@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="16"
+   height="16"
+   viewBox="0 0 16 16"
+   fill="none"
+   version="1.1"
+   id="svg4"
+   sodipodi:docname="icon-gray-wallet.svg"
+   inkscape:version="1.3 (0e150ed6c4, 2023-07-21)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs4" />
+  <sodipodi:namedview
+     id="namedview4"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="68.6875"
+     inkscape:cx="7.9927207"
+     inkscape:cy="8"
+     inkscape:window-width="2560"
+     inkscape:window-height="1334"
+     inkscape:window-x="-11"
+     inkscape:window-y="-11"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg4" />
+  <path
+     fill-rule="evenodd"
+     clip-rule="evenodd"
+     d="M1.3335 8C1.3335 3.49967 2.99991 2 8.0005 2C13.0004 2 14.6668 3.49967 14.6668 8C14.6668 12.4997 13.0004 14 8.0005 14C2.99991 14 1.3335 12.4997 1.3335 8Z"
+     stroke="#272727"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     id="path1"
+     style="stroke:#808080;stroke-opacity:1" />
+  <path
+     d="M14.5638 9.70237H11.7778C10.7633 9.70237 9.94067 8.89599 9.94067 7.9009C9.94067 6.90648 10.7633 6.1001 11.7778 6.1001H14.5419"
+     stroke="#272727"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     id="path2"
+     style="stroke:#808080;stroke-opacity:1" />
+  <path
+     d="M12.0916 7.8595H11.8786"
+     stroke="#272727"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     id="path3"
+     style="stroke:#808080;stroke-opacity:1" />
+  <path
+     d="M4.84033 5.11243H7.75058"
+     stroke="#272727"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     id="path4"
+     style="stroke:#808080;stroke-opacity:1" />
+</svg>

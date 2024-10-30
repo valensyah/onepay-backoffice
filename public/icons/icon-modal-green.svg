@@ -1,0 +1,10 @@
+<svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="72" height="72" rx="36" fill="#E3FFE6" fill-opacity="0.5"/>
+<circle cx="36" cy="36" r="23" fill="#BCF1B8"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M36.001 44.3911C42.938 44.3911 45.251 42.2931 45.251 36.0001C45.251 29.7061 42.938 27.6091 36.001 27.6091C29.064 27.6091 26.751 29.7061 26.751 36.0001C26.751 42.2931 29.064 44.3911 36.001 44.3911Z" stroke="#112950" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M39.5001 28.5C39.1667 30.3333 39.8001 34 45.0001 34" stroke="#112950" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M39.5001 43.5C39.1667 41.6667 39.8001 38 45.0001 38" stroke="#112950" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32.4999 28.5C32.8333 30.3333 32.1999 34 26.9999 34" stroke="#112950" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32.4999 43.5C32.8333 41.6667 32.1999 38 26.9999 38" stroke="#112950" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="36" cy="36" r="2" stroke="#112950" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

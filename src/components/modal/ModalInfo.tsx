@@ -1,0 +1,69 @@
+import { Box, Button, Modal, ModalBody, ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalOverlay, Stack, Text, useDisclosure } from "@chakra-ui/react"
+import { useEffect } from "react"
+import { AButton } from "../button/AButton"
+
+export interface OnModalReady {
+  close(): void
+  open(): void
+}
+
+interface ModalInfoProps {
+  trigger?: any
+  title: any
+  children: any
+  setOnModalReady?(cb: OnModalReady): void
+  mdWidth?: number | string
+  withoutClose?: boolean
+  headerBorder?: boolean
+  isFooter?:boolean
+  footerOkTitle?:string
+  handleFooterOk?():void
+  footerCancelTitle?:string
+  handleFooterCancel?():void
+}
+
+export function ModalInfo(props: ModalInfoProps) {
+  const { isOpen, onOpen, onClose } = useDisclosure();
+
+  useEffect(() => {
+    if (props.setOnModalReady) {
+      props.setOnModalReady({
+        close: onClose,
+        open: onOpen
+      });
+    }
+  }, [onClose]);
+
+  return (
+    <>
+      { props.trigger && <Box onClick={onOpen}>
+        { props.trigger }
+      </Box> }
+      <Modal blockScrollOnMount={false} isOpen={isOpen} onClose={onClose}>
+        <ModalOverlay />
+        <ModalContent
+          w={{ base: '100vw', md: props.mdWidth ?? '90vw' }}
+          maxW={{ base: '100vw', md: props.mdWidth ?? '90vw' }}>
+          { props.title && <ModalHeader
+            borderBottom={props.headerBorder ? 'solid 1px #EEE' : ''}>
+            { props.title }
+          </ModalHeader> }
+          { !props.withoutClose && <ModalCloseButton /> }
+          <ModalBody w={'100%'} pb={'24px'}>
+            { props.children }
+          </ModalBody>
+          {props.isFooter && (
+      <ModalFooter>
+        <Stack direction={'row'} spacing={4}>
+          {/* This button is now styled as primary */}
+          <AButton onClick={props.handleFooterCancel}>{props.footerCancelTitle}</AButton>
+          {/* This button is now styled as secondary */}
+          <AButton variant={'outline'} onClick={props.handleFooterOk}>{props.footerOkTitle}</AButton>
+        </Stack>
+      </ModalFooter>
+    )}
+        </ModalContent>
+      </Modal>
+    </>
+  )
+}

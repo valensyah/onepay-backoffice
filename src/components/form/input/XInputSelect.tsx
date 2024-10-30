@@ -1,0 +1,55 @@
+import { Select, SingleValue } from 'chakra-react-select';
+import { OptionData, XFormItemDropdown } from '../interface';
+import { Box } from '@chakra-ui/react';
+
+interface XInputSelectProps extends XFormItemDropdown {
+  clearValue?: boolean;
+}
+
+export function XInputSelect(props: XInputSelectProps) {
+  const list_option = props.options ?? ([] as OptionData[]);
+  const isError = props.error && props.displayError !== false;
+  const selectedOption = props.clearValue
+    ? null
+    : list_option.find((o: OptionData) => o.value == props.value);
+
+  return (
+    <Box>
+      <Select<OptionData>
+        useBasicStyles
+        colorScheme="purple"
+        value={selectedOption}
+        onChange={(option: SingleValue<OptionData>) =>
+          props.onChange && props.onChange(option?.value)
+        }
+        placeholder={props.placeholder}
+        isDisabled={props.disabled}
+        isOptionDisabled={(option) => option === selectedOption || option.is_disable === true}
+        options={list_option}
+        isClearable={props.isClearable ?? true}
+        chakraStyles={{
+          container(x) {
+            return {
+              ...x,
+              bg: '#FFF',
+              ...props.style,
+            };
+          },
+          control(x) {
+            return {
+              ...x,
+              border: isError
+                ? 'solid 1px red !important'
+                : 'solid 1px #A0A3BD !important',
+            };
+          },
+        }}
+      />
+      {isError && (
+        <Box color="red" fontSize="0.8em" mt="2px">
+          {props.error}
+        </Box>
+      )}
+    </Box>
+  );
+}

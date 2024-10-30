@@ -1,0 +1,126 @@
+import { Badge, Flex, Text } from '@chakra-ui/react';
+import { XInputDate } from './input/XInputDate';
+import { XInputFile } from './input/XInputFile';
+import { XInputMultipleCheck } from './input/XInputMultipleCheck';
+import { XInputMultiValue } from './input/XInputMultiValue';
+import { XInputNumber } from './input/XInputNumber';
+import { XInputPassword } from './input/XInputPassword';
+import { XInputRadioTick } from './input/XInputRadioTick';
+import { XInputSelect } from './input/XInputSelect';
+import { XInputSwitch } from './input/XInputSwitch';
+import { XInputText } from './input/XInputText';
+import { XInputTextarea } from './input/XInputTextarea';
+import { XFormItem } from './interface';
+import { XFormLabel } from './XFormLabel';
+import Link from 'next/link';
+import { AButton } from '../button/AButton';
+
+interface XFormProps {
+  forms: XFormItem[];
+  w?: string;
+  gap?: string | number;
+  type?: 'normal' | 'spec1';
+  color?: string;
+}
+
+export function XForm(props: XFormProps) {
+  return (
+    <Flex
+      w={props.w ? props.w : '100%'}
+      direction={'column'}
+      gap={props.gap ?? '24px'}
+    >
+      {props.forms
+        .filter((form: XFormItem) => !form.hide)
+        .map((form: XFormItem, i: number) => {
+          return (
+            <Flex
+              w={'100%'}
+              bg={'#FFF'}
+              _odd={{
+                bg: props.type === 'spec1' ? '#F7F7FC' : '',
+              }}
+              key={i}
+            >
+              <Flex w={'100%'}>
+                <XFormLabel
+                  index={i}
+                  color={'#262338'}
+                  prefix={form.prefix}
+                  label={form.label}
+                  tooltip={form.tooltip}
+                  bottom_text={form.bottom_text}
+                  withBorder={props.type === 'spec1'}
+                  rowMode={props.type === 'spec1'}
+                  isRequired={form.isRequired}
+                >
+                  {(() => {
+                    switch (form.type) {
+                      case 'text':
+                        return <XInputText {...form} />;
+                      case 'number':
+                        return <XInputNumber {...form} />;
+                      case 'password':
+                        return <XInputPassword {...form} />;
+                      case 'dropdown':
+                        return <XInputSelect {...form} />;
+                      case 'switch':
+                        return <XInputSwitch {...form} />;
+                      case 'multiple-check':
+                        return <XInputMultipleCheck {...form} />;
+                      case 'textarea':
+                        return <XInputTextarea {...form} />;
+                      case 'multivalue':
+                        return <XInputMultiValue {...form} />;
+                      case 'date':
+                        return <XInputDate {...form} />;
+                      case 'radio-tick':
+                        return <XInputRadioTick {...form} />;
+                      case 'file':
+                        return <XInputFile {...form} />;
+                      case 'constant':
+                        return <Text>{form.value}</Text>;
+                      case 'badge':
+                        return (
+                          <Flex>
+                            <Badge colorScheme={form.color}>
+                              {' '}
+                              {form.value}{' '}
+                            </Badge>
+                          </Flex>
+                        );
+                      case 'link':
+                        return (
+                          <Link
+                            color={'#E70000'}
+                            href={String(form.value)}
+                            target="_blank"
+                          >
+                            {form.value}
+                          </Link>
+                        );
+                      case 'switch':
+                        return <XInputSwitch {...form} />;
+                      case 'button':
+                        return (
+                          <Flex alignItems="center" justifyContent="flex-start">
+                            <AButton
+                              size={'sm'}
+                              width={'auto'}
+                              flexDirection={'column'}
+                              onClick={form.onClick}
+                            >
+                              {form.value}
+                            </AButton>
+                          </Flex>
+                        );
+                    }
+                  })()}
+                </XFormLabel>
+              </Flex>
+            </Flex>
+          );
+        })}
+    </Flex>
+  );
+}

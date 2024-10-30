@@ -1,0 +1,230 @@
+import { AButton } from '@/components/button/AButton';
+import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
+import { XForm } from '@/components/form/XForm';
+import { currencyFormatter, numberFormatter } from '@/components/input-number';
+import { PageStep } from '@/components/page-step/PageStep';
+import { Pagination } from '@/components/pagination/Pagination';
+import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
+import { TableFinalSettlementFilter } from '@/components/table-search-filter/TableFinalSettlementFilter';
+import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
+import { XTable } from '@/components/table/XTable';
+import { TemplateAuth } from '@/template-auth';
+import { IPagination, defaultErrorToastProps, defaultSuccessToastProps, openExcelBuffer } from '@/util';
+import { Flex, Image, Skeleton, Text, useToast } from '@chakra-ui/react';
+import axios from 'axios';
+import { AvailablePaymentMethod } from 'data-design/src/entity/AvailablePaymentMethod.entity';
+import { Merchant, MerchantType } from 'data-design/src/entity/Merchant.entity';
+import { Reconcile } from 'data-design/src/entity/Reconcile.entity';
+import { Settlement } from 'data-design/src/entity/Settlement.entity';
+import { Transaction } from 'data-design/src/entity/Transaction.entity';
+import _ from 'lodash';
+import moment from 'moment';
+import { useEffect, useState } from 'react';
+import { generateGetServerSideProps, initAuthorizationToken, useTokenCookie, WithAdminPageProps } from '../../../../cookies.util';
+import { Disbursement } from 'data-design/src/entity/Disbursement.entity';
+import { SettlementTransaction } from 'data-design/src/entity/SettlementTransaction.entity';
+import { MdRowing } from 'react-icons/md';
+export const getServerSideProps = generateGetServerSideProps('Daftar Transaksi');
+
+interface GroupMerchantSettlement {
+    merchant: Merchant
+    list_settlement: Settlement[]
+    // list_settlement_transaction: SettlementTransaction
+}
+
+export default function (props: WithAdminPageProps) {
+    const [loading, setLoading] = useState<boolean>(false);
+    const [loading_submit, setLoadingSubmit] = useState<boolean>(false);
+    const [list_settlement, setListSettlement] = useState<Settlement[]>([]);
+    const [range_date, setRangeDate] = useState<Date[]>([new Date(), new Date()]);
+    const [list_merchant, setListMerchant] = useState<Merchant[]>([]);
+    const [selected_group_merchant, setSelectedGroupMerchant] = useState<number[]>([]);
+    const [selected_transaction, setSelectedTransaction] = useState<Settlement[][]>();
+    const group_merchant_settlement = _.groupBy(list_settlement, x => x.merchant?.id);
+    const list_group_merchant_settlement: GroupMerchantSettlement[] = Object.keys(group_merchant_settlement).map((id: string) => ({
+        merchant: list_merchant.find((m: Merchant) => String(m.id) == id.split('-')[0])!,
+        list_settlement: group_merchant_settlement[id],
+        // list_settlement_transaction: group_merchant_settlement[id]
+    }));
+    const toast = useToast();
+
+    async function submit() {
+        setLoadingSubmit(true);
+        try {
+            //
+            let dataTemp = []
+            if (selected_transaction) {
+                for (const item of selected_transaction[0]) {
+                    dataTemp.push({ trx_id: item.id })
+                }
+            }
+            const result = await axios.post('/disbursement', { data: dataTemp })
+            toast({
+                description: 'Data has been changed',
+                ...defaultSuccessToastProps
+            });
+            search()
+        } catch (err: any) {
+            toast({
+                description: err.response.data.toString(),
+                ...defaultErrorToastProps
+            });
+            alert(err.response.data.toString());
+        } finally {
+            setLoadingSubmit(false);
+        }
+    }
+
+    async function search() {
+        setLoading(true);
+        try {
+            setListSettlement((await axios.get('/disbursement', {
+                params: {
+                    start_date: moment(range_date[0]).format('YYYY-MM-DD 00:00:00'),
+                    end_date: moment(range_date[1]).format('YYYY-MM-DD 23:59:59')
+                }
+            })).data);
+        } catch (err: any) {
+            alert(err.response.data.toString());
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    async function init() {
+        setLoading(true);
+        try {
+            setListMerchant((await axios.get('/merchant', {
+                params: {
+                    limit: Number.MAX_SAFE_INTEGER
+                }
+            })).data.data);
+        } catch (err: any) {
+            alert(err.response.data.toString());
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        search();
+    }, []);
+
+    return (
+        <TemplateAuth
+            admin={props.admin}>
+            <Flex
+                display={selected_group_merchant.length > 0 ? 'block' : 'none'}
+                zIndex={999}
+                position={'fixed'}
+                right={'48px'}
+                bottom={'24px'}>
+                <AButton
+                    onClick={submit}
+                    isLoading={loading_submit}
+                    fontWeight={400}>
+                    Save and Send to Merchant
+                </AButton>
+            </Flex>
+            <Flex
+                direction={'column'}
+                gap={'20px'}>
+                <PageStep
+                    items={[{
+                        label: 'Disbursement'
+                    }]} />
+                <Flex
+                    justify={'space-between'}>
+                    <Text
+                        fontSize={'1.9em'}
+                        fontWeight={900}>
+                        Disbursement
+                    </Text>
+                </Flex>
+                <ShadowContainer
+                    p={0}>
+                    <Flex
+                        direction={'column'}
+                        w={'100%'}
+                        gap={'12px'}>
+                        <Flex
+                            p={'12px'}
+                            justify={'space-between'}
+                            align={'center'}>
+                            <TableFinalSettlementFilter
+                                selectedRangeDate={range_date}
+                                onSelectedRangeDate={setRangeDate}
+                                loading={loading_submit}
+                                onSubmit={search} />
+                        </Flex>
+                        <Flex
+                            borderRadius={'12px'}
+                            bg={'#FFF'}
+                            direction={'column'}
+                            gap={'12px'}>
+                            <XTable
+                                loading={loading}
+                                selected={selected_group_merchant.map((group_merchant_id: number) => list_group_merchant_settlement.find((g: GroupMerchantSettlement) => g.merchant.id == group_merchant_id))}
+                                onSelected={(list_group: GroupMerchantSettlement[]) => { setSelectedGroupMerchant(list_group.map(x => x.merchant.id)); setSelectedTransaction(list_group.map(x => x.list_settlement)) }}
+                                data={{
+                                    header: [{
+                                        label: 'No',
+                                        key: 'index'
+                                    }, {
+                                        label: 'Merchant',
+                                        key: 'merchant',
+                                        renderValue(row: GroupMerchantSettlement) {
+                                            return row.merchant?.name ?? '-';
+                                        }
+                                    }, {
+                                        label: 'Bank',
+                                        key: 'bank',
+                                        renderValue(row: GroupMerchantSettlement) {
+                                            return row.merchant?.list_bank_account[0]?.bank_name ?? '-';
+                                        }
+                                    }, {
+                                        label: 'Account Number',
+                                        key: 'account-number',
+                                        renderValue(row: GroupMerchantSettlement) {
+                                            return row.merchant?.list_bank_account[0]?.bank_account_number ?? '-';
+                                        }
+                                    }, {
+                                        label: 'Total Transaction',
+                                        key: 'total',
+                                        renderValue(row: GroupMerchantSettlement) {
+                                            return numberFormatter.format(row.list_settlement.length);
+                                        }
+                                    }, {
+                                        label: 'Amount',
+                                        key: 'amount',
+                                        renderValue(row: Disbursement) {
+                                            return row.amount
+                                        }
+                                        // renderValue(row: GroupMerchantSettlement) {
+                                        //     // Ini perlu dicek perhitungannya
+                                        //     const total = row.list_settlement.reduce((acc: number, settlement: Settlement) => acc + (settlement.total_amount - settlement.total_fee - settlement.total_aditional_fee), 0);
+                                        //     return currencyFormatter.format(total);
+                                        // }
+                                    }, {
+                                        label: 'Disburse Date',
+                                        key: 'method',
+                                        renderValue(row: GroupMerchantSettlement) {
+                                            return '-';
+                                        }
+                                    }, {
+                                        label: 'Fee Bank',
+                                        key: 'fee-bank',
+                                        renderValue(row: GroupMerchantSettlement) {
+                                            return '';
+                                        }
+                                    }],
+                                    data: list_group_merchant_settlement
+                                }} />
+                        </Flex>
+                    </Flex>
+                </ShadowContainer>
+            </Flex>
+            <br /><br />
+        </TemplateAuth>
+    );
+}

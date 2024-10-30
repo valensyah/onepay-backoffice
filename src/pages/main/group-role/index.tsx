@@ -1,0 +1,105 @@
+import { AButton } from '@/components/button/AButton';
+import { XForm } from '@/components/form/XForm';
+import { currencyFormatter } from '@/components/input-number';
+import { PageStep } from '@/components/page-step/PageStep';
+import { Pagination } from '@/components/pagination/Pagination';
+import { XTable } from '@/components/table/XTable';
+import { TemplateAuth } from '@/template-auth';
+import { IPagination, openExcelBuffer } from '@/util';
+import { Flex, Image, Skeleton, Text } from '@chakra-ui/react';
+import axios from 'axios';
+import { GroupRole } from 'data-design/src/entity/GroupRole.entity';
+import moment from 'moment';
+import { useEffect, useState } from 'react';
+import { generateGetServerSideProps, initAuthorizationToken, useTokenCookie, WithAdminPageProps } from '../../../../cookies.util';
+export const getServerSideProps = generateGetServerSideProps('Daftar GroupRole');
+
+export default function(props: WithAdminPageProps) {
+  const [loading_download, setLoadingDownload] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [list_group_role, setListGroupRole] = useState<IPagination<GroupRole>>({
+    total: 0,
+    data: []
+  });
+  const [page, setPage] = useState<number>(0);
+  const [limit, setLimit] = useState<number>(10);
+  const total_page = Math.ceil(list_group_role.total / limit);
+
+  async function getListGroupRole() {
+    setLoading(true);
+    try {
+      setListGroupRole((await axios.get('/group-role', {
+        params: {
+          limit,
+          offset: page * limit
+        }
+      })).data);
+    } catch (err: any) {
+      alert(err.response.data.toString());
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    getListGroupRole();
+  }, [page, limit]);
+
+  return (
+    <TemplateAuth
+      admin={props.admin}>
+      <Flex 
+        direction={'column'}
+        gap={'20px'}>
+        <PageStep 
+          items={[{
+            label: 'Group Management'
+          }]} />
+        <Flex
+          justify={'space-between'}>
+          <Text 
+            fontSize={'1.9em'}
+            fontWeight={900}>
+            Group Management
+          </Text>
+          <AButton 
+            borderRadius={10}
+            onClick={() => window.location.href = '/main/group-role/add'}
+            isLoading={loading_download}
+            leftIcon={<Image src={'/icons/icon-add2.svg'} />}>
+            Add Group
+          </AButton>
+        </Flex>
+        <Flex 
+          borderRadius={'12px'}
+          bg={'#FFF'}
+          p={'18px'}
+          direction={'column'}
+          gap={'12px'}>
+          <XTable loading={loading} data={{
+            onRowClick(row: GroupRole) {
+              window.location.href = `/main/group-role/${row.id}`;
+            },
+            header: [{
+              label: 'Ref ID',
+              key: 'id'
+            }, {
+              label: 'Name',
+              key: 'name'
+            }, {
+              label: 'Date Created',
+              key: 'created_at'
+            }],
+            data: list_group_role.data
+          }} />
+          <Pagination 
+            page={page} 
+            numberOfPages={total_page} 
+            limit={limit}
+            onLimitChange={setLimit}
+            onPageChange={setPage} />
+        </Flex>
+      </Flex>
+    </TemplateAuth>
+  );
+}
