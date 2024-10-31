@@ -9,7 +9,7 @@ import dotenv from 'dotenv';
 import { cookies } from "next/dist/client/components/headers";
 
 dotenv.config();
-const cookies_name = process.env.COOKIES_NAME || 'kue-egate-backoffice';
+const cookies_name = process.env.COOKIES_NAME as string;
 
 export function getServerTokenCookie(req: any): string | undefined {
   return req.cookies[cookies_name];

@@ -15,7 +15,8 @@ const nextConfig = {
     return execSync(lastCommitCommand).toString().trim();
   },
   env: {
-    LIMIT_EXPORT_DATA: process.env.LIMIT_EXPORT_DATA
+    LIMIT_EXPORT_DATA: process.env.LIMIT_EXPORT_DATA,
+    COOKIES_NAME: process.env.COOKIES_NAME,
   }
 };
 
