@@ -80,6 +80,7 @@ export default function OTPAuthPage(props: any) {
         await router.push('/login');
       }
     } catch (error: any) {
+      console.error('Error verifying token', error);
       toast({
         description: error.response.data.toString(),
         ...defaultErrorToastProps,
@@ -91,6 +92,7 @@ export default function OTPAuthPage(props: any) {
 
   async function verifyOTP() {
     setLoading(true);
+    console.log('Verifying OTP', data);
     try {
       const response = await axios.post('/verify-otp', data);
       console.log('response', response.data);
@@ -113,6 +115,7 @@ export default function OTPAuthPage(props: any) {
 
       window.location.href = '/main';
     } catch (err: any) {
+      console.error("Error verifying OTP", err);
       if (err.response?.status === 429) {
         // If the OTP limit has been reached, redirect to the OTP auth page with new token
         toast({
