@@ -2,6 +2,7 @@ import { EmotionCacheProvider } from '@/EmotionCacheProvider'
 import '@/styles/globals.css'
 // pages/_app.js
 import { ChakraProvider } from '@chakra-ui/react'
+import { ReCaptchaProvider } from "next-recaptcha-v3";
 
 // 1. Import the extendTheme function
 import { extendTheme } from '@chakra-ui/react'
@@ -34,6 +35,7 @@ axios.defaults.headers.common['Access-Control-Allow-Origin'] = '*';
 function MyApp({ Component, pageProps }: any) {
   return (
 		<EmotionCacheProvider nonce='57512c2269b24147b5305b4ea9cdcda2'>
+      <ReCaptchaProvider siteKey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}>
       <ChakraProvider theme={theme}>
         <Head>
           <title>
@@ -43,6 +45,7 @@ function MyApp({ Component, pageProps }: any) {
         </Head>
         <Component {...pageProps} />
       </ChakraProvider>
+      </ReCaptchaProvider>
     </EmotionCacheProvider>
   )
 }
