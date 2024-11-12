@@ -24,11 +24,31 @@ interface OTPAuthData {
   otp: string;
 }
 
-export async function getServerSideProps(context: any) {
-  return {
-    props: {},
-  };
-}
+const RECAPTCHA_SITE_KEY = process.env.RECAPTCHA_SITE_KEY;
+const cookies_name = process.env.KUE_NAME ?? 'e-gate-cookies';
+
+export const getServerSideProps = setup(async (context: any) => {
+  let is_login = false;
+  let token = '';
+  try {
+    if (context.cookies[cookies_name]) {
+      is_login = true;
+    }
+  } catch (error) {
+    return { props: { token: '' } };
+  } finally {
+    if (is_login === true) {
+      return {
+        redirect: {
+          destination: '/main',
+          permanent: false,
+        },
+      };
+    } else {
+      return { props: { token, RECAPTCHA_SITE_KEY } };
+    }
+  }
+});
 
 export default function OTPAuthPage(props: any) {
   const router = useRouter();
