@@ -256,6 +256,10 @@ export default function (props: WithAdminPageProps) {
     if (selectedData) {
       let type
       switch (selectedData?.group) {
+        case GroupChannel.WITHDRAW:
+          type = GroupChannel.WITHDRAW;
+          break;
+          
         case GroupChannel.TOP_UP:
           type = GroupChannel.TOP_UP;
           break;

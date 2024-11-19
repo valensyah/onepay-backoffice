@@ -62,6 +62,7 @@ export default function (props: WithAdminPageProps) {
     { label: 'Transfer', value: 'TRANSFER' },
     { label: 'Transfer VA', value: 'TRANSFER_VA' },
     { label: 'OTC', value: 'OTC' },
+    { label: 'Withdraw', value: 'WITHDRAW' },
   ]);
 
   const [range_date, setRangeDate] = useState<Date[]>([

@@ -1,6 +1,7 @@
 import { AButton } from '@/components/button/AButton';
 import { StaticBackground } from '@/components/StaticBackground';
 import { WhiteBox } from '@/components/white-box/WhiteBox';
+import { setup } from '@/csrf';
 import { defaultErrorToastProps } from '@/util';
 import {
   Flex,

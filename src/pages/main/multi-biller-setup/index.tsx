@@ -79,6 +79,10 @@ export default function (props: WithAdminPageProps) {
       label: 'Transfer VA',
       value: 'TRANSFER_VA',
     },
+    {
+      label: 'Withdraw',
+      value: 'WITHDRAW',
+    }
   ]);
 
   async function getListBiller() {
