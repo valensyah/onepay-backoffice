@@ -18,6 +18,7 @@ const nextConfig = {
     LIMIT_EXPORT_DATA: process.env.LIMIT_EXPORT_DATA,
     COOKIES_NAME: process.env.COOKIES_NAME,
     NEXT_PUBLIC_RECAPTCHA_SITE_KEY: process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY,
+    KUE_NAME: process.env.KUE_NAME,
   }
 };
 

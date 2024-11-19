@@ -27,6 +27,7 @@ import { TabTransferService } from '@/components/merchant-forms-and-tabs/transfe
 import { TabTopupService } from '@/components/merchant-forms-and-tabs/topup-service/TabTopupService';
 import { TabTransactionService } from '@/components/merchant-forms-and-tabs/transaction-service/TabTransactionService';
 import { TabTransferVaService } from '@/components/merchant-forms-and-tabs/transfer-va-service/TabTransferVaService';
+import { TabWithdrawService } from '@/components/merchant-forms-and-tabs/withdraw-service/TabWithdrawService';
 
 export const getServerSideProps = generateGetServerSideProps(
   'merchant-production',
@@ -43,6 +44,7 @@ enum MerchantTabType {
   TRANSFER_SERVICE = 'TRANSFER_SERVICE',
   TRANSFER_VA_SERVICE = 'TRANSFER_VA_SERVICE',
   TOPUP_SERVICE = 'TOPUP_SERVICE',
+  WITHDRAW_SERVICE = 'WITHDRAW_SERVICE',
 }
 
 const BASIC_TABS = [
@@ -217,6 +219,10 @@ export default function (props: WithAdminPageProps) {
                         key: MerchantTabType.TOPUP_SERVICE,
                       },
                       {
+                        label: 'Withdraw Service',
+                        key: MerchantTabType.WITHDRAW_SERVICE,
+                      },
+                      {
                         label: 'Approval History',
                         key: MerchantTabType.HISTORY,
                       },
@@ -256,6 +262,10 @@ export default function (props: WithAdminPageProps) {
                       {
                         label: 'Topup Service',
                         key: MerchantTabType.TOPUP_SERVICE,
+                      },
+                      {
+                        label: 'Withdraw Service',
+                        key: MerchantTabType.WITHDRAW_SERVICE,
                       },
                       {
                         label: 'Approval History',
@@ -319,6 +329,14 @@ export default function (props: WithAdminPageProps) {
             )}
             {active_tab === MerchantTabType.TOPUP_SERVICE && (
               <TabTopupService
+                loading={loading}
+                onRefresh={init}
+                merchant={merchant}
+                merchant_base_url={props.merchant_base_url}
+              />
+            )}
+            {active_tab === MerchantTabType.WITHDRAW_SERVICE && (
+              <TabWithdrawService
                 loading={loading}
                 onRefresh={init}
                 merchant={merchant}
