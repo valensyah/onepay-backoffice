@@ -35,7 +35,7 @@ axios.defaults.headers.common['Access-Control-Allow-Origin'] = '*';
 function MyApp({ Component, pageProps }: any) {
   return (
 		<EmotionCacheProvider nonce='57512c2269b24147b5305b4ea9cdcda2'>
-      <ReCaptchaProvider siteKey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}>
+      <ReCaptchaProvider reCaptchaKey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}>
       <ChakraProvider theme={theme}>
         <Head>
           <title>
