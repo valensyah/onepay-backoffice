@@ -34,6 +34,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+data-design
+package-lock.json
+.gitmodules
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
