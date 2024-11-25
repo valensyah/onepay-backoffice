@@ -18,6 +18,7 @@ import axios from 'axios';
 import { useTokenCookie } from 'cookies.util';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import { ReCaptchaProvider } from "next-recaptcha-v3";
 
 interface OTPAuthData {
   email: string;
@@ -197,6 +198,7 @@ export default function OTPAuthPage(props: any) {
   }
 
   return (
+    <ReCaptchaProvider reCaptchaKey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}>
     <StaticBackground>
       <Flex
         w={'100%'}
@@ -265,5 +267,6 @@ export default function OTPAuthPage(props: any) {
         </WhiteBox>
       </Flex>
     </StaticBackground>
+    </ReCaptchaProvider>
   );
 }
