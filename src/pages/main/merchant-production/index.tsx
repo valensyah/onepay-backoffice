@@ -275,8 +275,14 @@ export default function (props: WithAdminPageProps) {
                 page={page}
                 numberOfPages={total_page}
                 limit={limit}
-                onLimitChange={setLimit}
-                onPageChange={setPage} />
+                onLimitChange={(newLimit) => {
+                  setLimit(newLimit);
+                  setPage(0);
+                }}
+                onPageChange={(newPage) => {
+                  setPage(newPage);
+                }}
+              />
             </Flex>
           </Flex>
         </ShadowContainer>
