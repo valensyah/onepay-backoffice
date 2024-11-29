@@ -255,10 +255,10 @@ export default function (props: WithAdminPageProps) {
               <AButton
                 isLoading={loading}
                 onClick={exportList}
-                borderColor={'#E70000'}
+                borderColor={'#2394E5'}
                 borderWidth={'1px'}
                 bgColor={'white'}
-                color={'#E70000'}
+                color={'#2394E5'}
               >
                 Export
               </AButton>

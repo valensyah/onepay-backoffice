@@ -113,7 +113,7 @@ export default function (props: WithAdminPageProps) {
             bgGradient={'linear-gradient(93.03deg, #15C593 15.16%, #15C593 99.91%)'}
             icon={'/icons/icon-dashboard-merchant.svg'} />
           <DashboardCard
-            bgGradient={'linear-gradient(93.03deg, #AA0000 15.16%, #E70000 99.91%)'}
+            bgGradient={'linear-gradient(93.03deg, #2394E5 15.16%, #2394E5 99.91%)'}
             icon={'/icons/icon-dashboard-heart.svg'}
             title={'Total Volume Paid Transaction on This Month'}
             description={numberFormatter.format(Math.floor(summary.volume_paid.vol_final))} />
@@ -141,7 +141,7 @@ export default function (props: WithAdminPageProps) {
                 <Text
                   fontSize={'.8em'}
                   fontWeight={700}
-                  color={'#E70000'}>
+                  color={'#2394E5'}>
                   View Report
                 </Text>
               </Link>
@@ -227,7 +227,7 @@ export default function (props: WithAdminPageProps) {
                     <Text
                       fontSize={'.8em'}
                       fontWeight={700}
-                      color={'#E70000'}>
+                      color={'#2394E5'}>
                       View All Merchant
                     </Text>
                   </Link>

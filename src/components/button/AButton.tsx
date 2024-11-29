@@ -11,7 +11,7 @@ export function AButton(props: AButtonProps) {
       bg = 'tranparent';
       break;
     default:
-      bg = '#e70000';
+      bg = '#2394E5';
       break;
   }
 
