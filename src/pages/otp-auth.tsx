@@ -27,7 +27,7 @@ interface OTPAuthData {
 }
 
 const RECAPTCHA_SITE_KEY = process.env.RECAPTCHA_SITE_KEY;
-const cookies_name = process.env.KUE_NAME ?? 'e-gate-cookies';
+const cookies_name = process.env.COOKIES_NAME ?? 'kue-onepay-backoffice';
 
 export const getServerSideProps = setup(async (context: any) => {
   let is_login = false;
@@ -249,7 +249,7 @@ export default function OTPAuthPage(props: any) {
               w={'50%'}
               onClick={resendMail}
               color={'white'}
-              bg={'#E70000'}
+              bg={'#2394E5'}
               _hover={{
                 bg: '#AA0000',
               }}
@@ -259,7 +259,7 @@ export default function OTPAuthPage(props: any) {
             </AButton>
             <Text mt={6}>
               Need help?{' '}
-              <Link color={'#E70000'} href="#">
+              <Link color={'#2394E5'} href="#">
                 Contact Us
               </Link>
             </Text>
