@@ -95,7 +95,7 @@ export default function(props: WithAdminPageProps) {
             <DashboardCard
               title={'Total Merchant'}
               description={numberFormatter.format(summary.basic_merchant + summary.verified_merchant + summary.inactive_merchant)}
-              bgGradient={'linear-gradient(93.03deg, #CA024F 15.16%, #FF75CB 99.91%)'}
+              bgGradient={'linear-gradient(93.03deg, #2394E5 15.16%, #2394E5 99.91%)'}
               icon={'/icons/icon-dashboard-merchant.svg'} />
           </Flex>
           <Flex

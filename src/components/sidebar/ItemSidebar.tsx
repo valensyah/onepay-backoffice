@@ -38,7 +38,7 @@ export function ItemSidebar(props: ItemSidebarProps) {
           p={'16px 30px'}
           m={'4px 0'}
           pl={`${30 + (props.level ?? 0) * 24}px`}
-          bg={match_router_path ? '#FEF2F2' : ''}
+          bg={match_router_path ? '#ECF6FF' : ''}
           align={'center'}
           justify={'space-between'}>
           <Flex
@@ -51,7 +51,7 @@ export function ItemSidebar(props: ItemSidebarProps) {
               objectFit={'contain'}
               src={match_router_path ? props.data.logoActive : props.data.logo} /> }
             <Text
-              color={match_router_path ?'#E70000':''}
+              color={match_router_path ?'#2394E5':''}
               fontSize={'.9em'}>
               { props.data.label }
             </Text>

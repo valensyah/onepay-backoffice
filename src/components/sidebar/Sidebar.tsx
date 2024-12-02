@@ -147,7 +147,7 @@ export function Sidebar(props: SidebarProps) {
         <Flex
           w={'32px'}
           h={'32px'}
-          bg={'#610BEF'}
+          bg={'#2394E5'}
           borderRadius={999}
           align={'center'}
           justify={'center'}

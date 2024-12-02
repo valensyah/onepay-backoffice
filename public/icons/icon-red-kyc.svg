@@ -41,7 +41,7 @@
      stroke-linecap="round"
      stroke-linejoin="round"
      id="path1"
-     style="stroke:#e70000;stroke-opacity:1" />
+     style="stroke:#2394E5;stroke-opacity:1" />
   <path
      fill-rule="evenodd"
      clip-rule="evenodd"
@@ -51,7 +51,7 @@
      stroke-linecap="round"
      stroke-linejoin="round"
      id="path2"
-     style="stroke:#e70000;stroke-opacity:1" />
+     style="stroke:#2394E5;stroke-opacity:1" />
   <path
      d="M23 6.25V6.25C23 5.08776 23 4.50665 22.8801 4.02808C22.5215 2.59638 21.4036 1.4785 19.9719 1.11987C19.4934 1 18.9122 1 17.75 1V1M23 16.75V16.75C23 17.9122 23 18.4934 22.8801 18.9719C22.5215 20.4036 21.4036 21.5215 19.9719 21.8801C19.4934 22 18.9122 22 17.75 22V22M2 6.25V6.25C2 5.08776 2 4.50665 2.11987 4.02808C2.4785 2.59638 3.59638 1.4785 5.02808 1.11987C5.50665 1 6.08776 1 7.25 1V1M2 16.75V16.75C2 17.9122 2 18.4934 2.11987 18.9719C2.4785 20.4036 3.59638 21.5215 5.02808 21.8801C5.50665 22 6.08776 22 7.25 22V22"
      stroke="#272727"
@@ -59,5 +59,5 @@
      stroke-linecap="round"
      stroke-linejoin="round"
      id="path3"
-     style="stroke:#e70000;stroke-opacity:1" />
+     style="stroke:#2394E5;stroke-opacity:1" />
 </svg>

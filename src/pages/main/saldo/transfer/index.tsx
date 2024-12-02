@@ -539,9 +539,9 @@ export default function (props: WithAdminPageProps) {
                       setQueryMerchantName(''); // replace with the initial value of queryBank
                     }}
                     bgColor={'white'}
-                    color={'#E70000'}
+                    color={'#2394E5'}
                     borderWidth={'1px'}
-                    borderColor={'#E70000'}
+                    borderColor={'#2394E5'}
                   >
                     Clear All Query
                   </AButton>
@@ -550,9 +550,9 @@ export default function (props: WithAdminPageProps) {
                   isLoading={loading}
                   onClick={exportList}
                   bgColor={'white'}
-                  color={'#E70000'}
+                  color={'#2394E5'}
                   borderWidth={'1px'}
-                  borderColor={'#E70000'}
+                  borderColor={'#2394E5'}
                 >
                   Export
                 </AButton>
@@ -946,7 +946,7 @@ export default function (props: WithAdminPageProps) {
             <Button
               onClick={modalResend.onClose}
               color={'white'}
-              bgColor={'#E70000'}
+              bgColor={'#2394E5'}
               mr={3}
             >
               Cancel
@@ -954,8 +954,8 @@ export default function (props: WithAdminPageProps) {
             <Button
               isLoading={loading_resend_webhook}
               bgColor={'white'}
-              color={'#E70000'}
-              border={'solid 1px #E70000'}
+              color={'#2394E5'}
+              border={'solid 1px #2394E5'}
               onClick={() => {
                 resendWebhookTransaction(transaction);
               }}
@@ -1013,7 +1013,7 @@ export default function (props: WithAdminPageProps) {
             <Button
               onClick={modalUpdate.onClose}
               color={'white'}
-              bgColor={'#E70000'}
+              bgColor={'#2394E5'}
               mr={3}
             >
               Cancel
@@ -1021,8 +1021,8 @@ export default function (props: WithAdminPageProps) {
             <Button
               isLoading={loading_update_status}
               bgColor={'white'}
-              color={'#E70000'}
-              border={'solid 1px #E70000'}
+              color={'#2394E5'}
+              border={'solid 1px #2394E5'}
               onClick={() => {
                 updateStatusTransaction(transaction);
               }}
@@ -1084,7 +1084,7 @@ export default function (props: WithAdminPageProps) {
             <Button
               onClick={modalFraud.onClose}
               color={'white'}
-              bgColor={'#E70000'}
+              bgColor={'#2394E5'}
               mr={3}
             >
               Cancel
@@ -1092,8 +1092,8 @@ export default function (props: WithAdminPageProps) {
             <Button
               isLoading={loading_update_fraud}
               bgColor={'white'}
-              color={'#E70000'}
-              border={'solid 1px #E70000'}
+              color={'#2394E5'}
+              border={'solid 1px #2394E5'}
               onClick={() => {
                 updateStatusFraud(transaction);
               }}
