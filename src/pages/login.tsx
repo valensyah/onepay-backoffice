@@ -108,7 +108,7 @@ export default function LoginPage() {
           objectPosition={'left bottom'}
           w={'100%'}
           h={'40%'}
-          src={'/login-ilustration.png'}
+          src={'/login-ilustration.svg'}
         />
       </Flex>
       <Flex flex={1}>
