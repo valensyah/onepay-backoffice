@@ -121,7 +121,7 @@ export default function(props: WithAdminPageProps) {
             <DashboardCard
               title={'Total Merchant'}
               description={numberFormatter.format(summary.basic_merchant + summary.verified_merchant + summary.inactive_merchant)}
-              bgGradient={'linear-gradient(93.03deg, #AA0000 15.16%, #E70000 99.91%)'}
+              bgGradient={'linear-gradient(93.03deg, #2394E5 15.16%, #2394E5 99.91%)'}
               color={'white'}
               icon={'/icons/icon-dashboard-merchant.svg'} />
           </Flex>
@@ -168,7 +168,7 @@ export default function(props: WithAdminPageProps) {
                 }}
                 disabledDateFilter={true}
               />
-              <AButton isLoading={loading} onClick={exportList} bgColor={'white'} color={'#E70000'} borderWidth={'1px'} borderColor={'#E70000'}>
+              <AButton isLoading={loading} onClick={exportList} bgColor={'white'} color={'#2394E5'} borderWidth={'1px'} borderColor={'#2394E5'}>
                 Export
               </AButton>
             </Flex>

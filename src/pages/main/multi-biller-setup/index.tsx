@@ -267,7 +267,7 @@ export default function (props: WithAdminPageProps) {
                       renderValue(row: AssignPaymentMethod) {
                         return (
                           <Text
-                            textColor={'#E70000'}
+                            textColor={'#2394E5'}
                             fontWeight={700}
                             fontSize={'14px'}
                             cursor={'pointer'}

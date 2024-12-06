@@ -18,7 +18,7 @@ export function TemplateAuth(props: TemplateAuthProps) {
     <Flex
       direction={'column'}
       h={'100vh'}
-      bg={'#F7F2F7'}>
+      bg={'#f0f4f7'}>
       {/* <NavbarAuth admin={props.admin} /> */}
       <Flex
         flex={1}

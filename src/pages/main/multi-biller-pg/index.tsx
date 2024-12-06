@@ -179,7 +179,7 @@ export default function (props: WithAdminPageProps) {
                         return (
                           <Link
                             href={`/main/multi-biller-pg/${mpg.id}`}
-                            color={'red'}
+                            color={'#2394E5'}
                             fontWeight={'bold'}
                           >
                             Edit

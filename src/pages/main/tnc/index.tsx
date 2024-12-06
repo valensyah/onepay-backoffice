@@ -97,10 +97,10 @@ export default function (props: WithAdminPageProps) {
             }],
             data: list_tnc.data,
             action: [{
-              label: 'Hapus',
+              label: 'Delete',
               type: 'danger',
               onClick(row: Tnc) {
-                if (confirm(`Hapus ${row.type}`)) {
+                if (confirm(`Delete ${row.type}`)) {
                   deleteTnc(row);
                 }
               }

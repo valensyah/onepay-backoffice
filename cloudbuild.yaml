@@ -1,0 +1,13 @@
+# Access the id_github file from Secret Manager, and setup SSH
+steps:
+- name: 'gcr.io/cloud-builders/gcloud'
+  id: Update server
+  entrypoint: /bin/sh
+  args:
+  - '-c'
+  - |
+    set -x && \
+    gcloud compute ssh dev-onepay --zone=asia-southeast1-b --command='/bin/sh /home/infragate/backoffice/.pull.sh'
+
+options:
+  logging: CLOUD_LOGGING_ONLY

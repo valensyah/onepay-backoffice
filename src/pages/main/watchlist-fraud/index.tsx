@@ -400,9 +400,9 @@ export default function (props: WithAdminPageProps) {
                     isLoading={loading}
                     onClick={exportList}
                     bgColor={'white'}
-                    color={'#E70000'}
+                    color={'#2394E5'}
                     borderWidth={'1px'}
-                    borderColor={'#E70000'}
+                    borderColor={'#2394E5'}
                     ml={2}
                   >
                     Export

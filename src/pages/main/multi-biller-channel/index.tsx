@@ -218,7 +218,7 @@ export default function (props: WithAdminPageProps) {
                         return (
                           <Link
                             href={`/main/multi-biller-channel/${mc.id}`}
-                            color={'red'}
+                            color={'#2394E5'}
                             fontWeight={'bold'}
                           >
                             Edit

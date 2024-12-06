@@ -37,17 +37,17 @@
      stroke="#262338"
      stroke-width="1.5"
      id="path1"
-     style="stroke:#e70000;stroke-opacity:1" />
+     style="stroke:#2394E5;stroke-opacity:1" />
   <path
      d="M4 11L4 14.5C4 18.2712 4 20.1569 5.17157 21.3284C6.34315 22.5 8.22876 22.5 12 22.5V22.5C15.7712 22.5 17.6569 22.5 18.8284 21.3284C20 20.1569 20 18.2712 20 14.5V10.5"
      stroke="#262338"
      stroke-width="1.5"
      id="path2"
-     style="stroke:#e70000;stroke-opacity:1" />
+     style="stroke:#2394E5;stroke-opacity:1" />
   <path
      d="M15 22.625L15 17C15 15.3431 13.6569 14 12 14V14C10.3431 14 9 15.3431 9 17L9 23"
      stroke="#262338"
      stroke-width="1.5"
      id="path3"
-     style="stroke:#e70000;stroke-opacity:1" />
+     style="stroke:#2394E5;stroke-opacity:1" />
 </svg>

@@ -102,10 +102,10 @@ export default function(props: WithAdminPageProps) {
             }],
             data: list_general_constant.data,
             action: [{
-              label: 'Hapus',
+              label: 'Delete',
               type: 'danger',
               onClick(row: GeneralConstant) {
-                if (confirm(`Hapus ${row.type} : ${row.label}`)) {
+                if (confirm(`Delete ${row.type} : ${row.label}`)) {
                   deleteGeneralConstant(row);
                 }
               }
