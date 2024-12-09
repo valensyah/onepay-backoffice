@@ -15,7 +15,7 @@ import { PaymentResourceAccess } from 'data-design/src/entity/PaymentResourceAcc
 import { FeeYesNoModal } from '@/components/modal/kind/FeeYesNoModal';
 import { FeeSuccessModal } from '@/components/modal/kind/FeeSuccessModal';
 import { PaymentResourceDuplicateModal } from '@/components/modal/kind/PaymentResourceDuplicateModal';
-import { AssignPaymentMethod } from 'data-design/src/entity/AssignPaymentMethod.entity';
+import { AssignPaymentMethod, Type } from 'data-design/src/entity/AssignPaymentMethod.entity';
 
 export const getServerSideProps = generateGetServerSideProps('merchant-production');
 export interface TransactionServiceRequest {
@@ -148,7 +148,7 @@ export default function(props: WithAdminPageProps) {
     try {
       const response = await axios.get(`/merchant/${id}`);
       setMerchant(response.data);
-      setListReqItem((response.data?.list_payment_resources_access ?? []).map((pra: PaymentResourceAccess) => ({
+      setListReqItem((response.data?.list_payment_resources_access ?? []).filter((pra: PaymentResourceAccess) => pra.assign_payment_method.type !== Type.WITHDRAW).map((pra: PaymentResourceAccess) => ({
         assign_payment_method_id: pra.assign_payment_method.id,
         channel_id: pra.assign_payment_method.channel.id,
         fee: pra.fee,
