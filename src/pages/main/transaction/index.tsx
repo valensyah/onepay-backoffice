@@ -718,6 +718,25 @@ export default function (props: WithAdminPageProps) {
                       },
                     },
                     {
+                      label : 'Reference ID Third Party',
+                      key : 'reference_id_third_party',
+                      renderValue(trx: Transaction) {
+                        let dataJSON;
+
+                        if (trx.data_qris.length > 0) {
+                          dataJSON = trx.data_qris[0].reference_id_third_party;
+                        } else if (trx.data_ewallet.length > 0) {
+                          dataJSON = trx.data_ewallet[0].reference_id_third_party;
+                        } else if (trx.data_virtual_account.length > 0) {
+                          dataJSON = trx.data_virtual_account[0].reference_id_third_party;
+                        } else if (trx.data_ovo.length > 0) {
+                          dataJSON = trx.data_ovo[0].reference_id_third_party;
+                        }
+
+                        return dataJSON ?? '-';
+                      }
+                    },
+                    {
                       label: 'Payment Type',
                       key: 'method',
                       renderValue(trx: Transaction) {
