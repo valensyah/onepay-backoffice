@@ -615,6 +615,13 @@ export default function (props: WithAdminPageProps) {
                       },
                     },
                     {
+                      label: 'Reference ID',
+                      key: 'referenceNoThirdParty',
+                      renderValue(trx: SendMoneyTransaction) {
+                        return trx.referenceNoThirdParty;
+                      },
+                    },
+                    {
                       label: 'Merchant Name',
                       key: 'merchant_name',
                       renderValue(trx: SendMoneyTransaction) {
