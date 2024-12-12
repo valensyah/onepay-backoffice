@@ -18,6 +18,7 @@ import { useEffect, useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { useDebounce } from "use-debounce";
 import { TransferVaServiceAcordionItem } from "./TransferVaServiceAcordionItem";
+import _ from "lodash";
 
 interface TabTransferVaServiceProps {
   loading?: boolean
@@ -53,6 +54,7 @@ export interface TransferVaServiceItemRequest {
 }
 
 export function TabTransferVaService(props: TabTransferVaServiceProps) {
+  let labelDataAccordion: string
   const router = useRouter();
   const { id } = router.query;
   const [loading, setLoading] = useState<boolean>(false);
@@ -72,6 +74,7 @@ export function TabTransferVaService(props: TabTransferVaServiceProps) {
   const [hasMore, setHasMore] = useState(
     (list_pra_disburs?.length ?? 0) > 10
   );
+  const group_payment_resources = _.groupBy((props.merchant?.list_payment_resources_access ?? []), x => x.assign_payment_method.channel.group);
 
   const fetchMoreData = () => {
     let data = list_pra_disburs ?? []; // Provide a default empty array if data is undefined
@@ -208,13 +211,13 @@ export function TabTransferVaService(props: TabTransferVaServiceProps) {
                 </Flex>
               ) : (
                 <Flex direction={'column'}>
-                  <Text
+                  {/* <Text
                     fontSize={'15px'}
                     mb={2}
                     fontWeight={500}
                     color={'#7E8587'}>
-                    Virtual Account
-                  </Text>
+                    BANK
+                  </Text> */}
                   <InfiniteScroll
                     dataLength={items.length}
                     next={fetchMoreData}
@@ -224,13 +227,24 @@ export function TabTransferVaService(props: TabTransferVaServiceProps) {
                   >
                     <Accordion allowToggle>
                       {
-                        items.map((data: PaymentResourceDisbursement) => (
-                          <TransferVaServiceAcordionItem
-                            data={data}
-                            key={data.id}
-                            onSubmit={submit}
-                          />
-                        ))}
+                        items.map((data: PaymentResourceDisbursement, index: number) => {
+                          const isFirstInGroup = labelDataAccordion !== data.assign_payment_method.channel.group;
+                          labelDataAccordion = data.assign_payment_method.channel.group;
+                          return (
+                            <Flex direction={'column'} key={index}>
+                              {isFirstInGroup && (
+                                <Text fontSize="15px" mb={2} fontWeight={500} color="#7E8587">
+                                  {data.assign_payment_method.channel.group.replace(/_/g, ' ')}
+                                </Text>
+                              )}
+                              <TransferVaServiceAcordionItem
+                                data={data}
+                                key={data.id}
+                                onSubmit={submit}
+                              />
+                            </Flex>
+                          )
+                      })}
                     </Accordion>
                   </InfiniteScroll>
                 </Flex>

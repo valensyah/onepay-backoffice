@@ -50,6 +50,7 @@ export interface TransferServiceItemRequest {
 }
 
 export function EditTransferService(props: EditTransferServiceProps) {
+  let labelDataAccordion: string
   const toast = useToast();
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -240,9 +241,6 @@ export function EditTransferService(props: EditTransferServiceProps) {
             </Flex>
           ) : (
             <Flex direction={'column'}>
-              <Text fontSize="15px" mb={2} fontWeight={500} color="#7E8587">
-                VIRTUAL ACCOUNT
-              </Text>
               <InfiniteScroll
                 dataLength={items.length}
                 next={fetchMoreData}
@@ -253,8 +251,16 @@ export function EditTransferService(props: EditTransferServiceProps) {
                 <Accordion allowToggle>
                   {
                     items.map((assign_pr: AssignPaymentMethod, index: number) => {
+                      const isFirstInGroup = labelDataAccordion !== assign_pr.channel.group;
+                      labelDataAccordion = assign_pr.channel.group;
+
                       return (
                         <Flex direction="column" key={index}>
+                          {isFirstInGroup && (
+                            <Text fontSize="15px" mb={2} fontWeight={500} color="#7E8587">
+                              {assign_pr.channel.group.replace(/_/g, ' ')}
+                            </Text>
+                          )}
                           <TransferServiceAcordionItemSelect
                             data={assign_pr}
                             merchant_base_url={props.merchant_base_url}

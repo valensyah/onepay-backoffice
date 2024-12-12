@@ -53,6 +53,7 @@ export interface TransferServiceItemRequest {
 }
 
 export function TabTransferService(props: TabTransferServiceProps) {
+  let labelDataAcordion: string
   const router = useRouter();
   const { id } = router.query;
   const [loading, setLoading] = useState<boolean>(false);
@@ -208,13 +209,6 @@ export function TabTransferService(props: TabTransferServiceProps) {
                 </Flex>
               ) : (
                 <Flex direction={'column'}>
-                  <Text
-                    fontSize={'15px'}
-                    mb={2}
-                    fontWeight={500}
-                    color={'#7E8587'}>
-                    Virtual Account
-                  </Text>
                   <InfiniteScroll
                     dataLength={items.length}
                     next={fetchMoreData}
@@ -224,13 +218,24 @@ export function TabTransferService(props: TabTransferServiceProps) {
                   >
                     <Accordion allowToggle>
                       {
-                        items.map((data: PaymentResourceDisbursement) => (
-                          <TransferServiceAcordionItem
-                            data={data}
-                            key={data.id}
-                            onSubmit={submit}
-                          />
-                        ))}
+                        items.map((data: PaymentResourceDisbursement, index: number) => {
+                          const isFirstInGroup = labelDataAcordion !== data.assign_payment_method.channel.group;
+                          labelDataAcordion = data.assign_payment_method.channel.group;
+                          return (
+                            <Flex direction={'column'} key={index}>
+                              {isFirstInGroup && (
+                                <Text fontSize="15px" mb={2} fontWeight={500} color="#7E8587">
+                                  {data.assign_payment_method.channel.group.replace(/_/g, ' ')}
+                                </Text>
+                              )}
+                              <TransferServiceAcordionItem
+                                data={data}
+                                key={data.id}
+                                onSubmit={submit}
+                              />
+                            </Flex>
+                          )
+                      })}
                     </Accordion>
                   </InfiniteScroll>
                 </Flex>
