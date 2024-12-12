@@ -53,6 +53,7 @@ export interface TopupServiceItemRequest {
 }
 
 export function TabTopupService(props: TabTopupServiceProps) {
+  let labelDataAcordion: string
   const router = useRouter();
   const { id } = router.query;
   const [loading, setLoading] = useState<boolean>(false);
@@ -209,13 +210,6 @@ export function TabTopupService(props: TabTopupServiceProps) {
                 </Flex>
               ) : (
                 <Flex direction={'column'}>
-                  <Text
-                    fontSize={'15px'}
-                    mb={2}
-                    fontWeight={500}
-                    color={'#7E8587'}>
-                    Virtual Account
-                  </Text>
                   <InfiniteScroll
                     dataLength={items.length}
                     next={fetchMoreData}
@@ -225,13 +219,25 @@ export function TabTopupService(props: TabTopupServiceProps) {
                   >
                     <Accordion allowToggle>
                       {
-                        items.map((data: PaymentResourceTopUp) => (
-                          <TopupServiceAcordionItem
-                            data={data}
-                            key={data.id}
-                            onSubmit={submit}
-                          />
-                        ))}
+                        items.map((data: PaymentResourceTopUp, index: number) => {
+                          const isFirstInGroup = labelDataAcordion !== data.assign_payment_method.channel.group;
+                          labelDataAcordion = data.assign_payment_method.channel.group;
+
+                          return (
+                            <Flex direction={'column'} key={index}>
+                              {isFirstInGroup && (
+                                <Text fontSize="15px" mb={2} fontWeight={500} color="#7E8587">
+                                  {data.assign_payment_method.channel.group.replace(/_/g, ' ')}
+                                </Text>
+                              )}
+                              <TopupServiceAcordionItem
+                                data={data}
+                                key={data.id}
+                                onSubmit={submit}
+                              />
+                            </Flex>
+                          )
+                      })}
                     </Accordion>
                   </InfiniteScroll>
                 </Flex>
