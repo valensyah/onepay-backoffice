@@ -77,6 +77,13 @@ export default function (props: any) {
                     value: String(transfer_transaction?.partner_reff),
                   },
                   {
+                    label: 'Reference ID',
+                    key: '',
+                    prefix: ':',
+                    type: 'constant',
+                    value: String(transfer_transaction?.referenceNoThirdParty),
+                  },
+                  {
                     label: 'Payment Gateway',
                     key: '',
                     prefix: ':',
