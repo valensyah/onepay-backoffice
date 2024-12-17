@@ -15,6 +15,7 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
+  Legend,
 } from 'recharts';
 import { DashboardData } from './interface';
 
@@ -35,13 +36,13 @@ const StatItem = ({ label, value }: { label: string; value: number }) => (
   </Flex>
 );
 
-const StatSection = ({ 
-  title, 
-  date, 
-  children 
-}: { 
-  title: string; 
-  date: string; 
+const StatSection = ({
+  title,
+  date,
+  children
+}: {
+  title: string;
+  date: string;
   children: React.ReactNode;
 }) => (
   <Box bg="white" p={6} borderRadius="xl" shadow="sm" flex={1}>
@@ -89,10 +90,23 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 const TransactionCard = ({ data, dateRange }: Props) => {
   // Transform daily transaction data for the chart
-  const chartData = data.daily_transaction.map(item => ({
+  const chartData = data.dailyTrxResults.map(item => ({
     date: new Date(item.date).getTime(),
-    value: item.value
+    value_cash_in: item.value_cash_in,
+    value_cash_out: item.value_cash_out,
   }));
+
+  // dummy data
+  // const chartData = [
+  //   { date: 1627699200000, value_cash_in: 100000000, value_cash_out: 50000000 },
+  //   { date: 1627785600000, value_cash_in: 200000000, value_cash_out: 100000000 },
+  //   { date: 1627872000000, value_cash_in: 300000000, value_cash_out: 150000000 },
+  //   { date: 1627958400000, value_cash_in: 400000000, value_cash_out: 200000000 },
+  //   { date: 1628044800000, value_cash_in: 500000000, value_cash_out: 250000000 },
+  //   { date: 1628131200000, value_cash_in: 600000000, value_cash_out: 300000000 },
+  //   { date: 1628217600000, value_cash_in: 700000000, value_cash_out: 350000000 },
+  // ];
+
 
   return (
     <Grid
@@ -105,21 +119,21 @@ const TransactionCard = ({ data, dateRange }: Props) => {
           title="Total Transaction"
           date={`${dateRange.startDate} till ${dateRange.endDate}`}
         >
-          <StatItem 
-            label="Paid" 
-            value={data.count_transaction.count_paid_transaction} 
+          <StatItem
+            label="Paid"
+            value={data.count_transaction.count_paid_transaction}
           />
-          <StatItem 
-            label="Settled" 
-            value={data.count_transaction.count_settled_transaction} 
+          <StatItem
+            label="Settled"
+            value={data.count_transaction.count_settled_transaction}
           />
-          <StatItem 
-            label="Unpaid" 
-            value={data.count_transaction.count_unpaid_transaction} 
+          <StatItem
+            label="Unpaid"
+            value={data.count_transaction.count_unpaid_transaction}
           />
-          <StatItem 
-            label="Failed" 
-            value={data.count_transaction.count_failed_transaction} 
+          <StatItem
+            label="Failed"
+            value={data.count_transaction.count_failed_transaction}
           />
         </StatSection>
 
@@ -127,17 +141,17 @@ const TransactionCard = ({ data, dateRange }: Props) => {
           title="Total Transfer"
           date={`${dateRange.startDate} till ${dateRange.endDate}`}
         >
-          <StatItem 
-            label="Success" 
-            value={data.count_transfer.count_send_money_success} 
+          <StatItem
+            label="Success"
+            value={data.count_transfer.count_send_money_success}
           />
-          <StatItem 
-            label="Process" 
-            value={data.count_transfer.count_send_money_on_process} 
+          <StatItem
+            label="Process"
+            value={data.count_transfer.count_send_money_on_process}
           />
-          <StatItem 
-            label="Failed" 
-            value={data.count_transfer.count_send_money_failed} 
+          <StatItem
+            label="Failed"
+            value={data.count_transfer.count_send_money_failed}
           />
         </StatSection>
       </VStack>
@@ -155,7 +169,13 @@ const TransactionCard = ({ data, dateRange }: Props) => {
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis 
+              <Legend
+                align="center"
+                verticalAlign="top"
+                iconType="circle"
+                wrapperStyle={{ paddingBottom: '20px' }}
+              />
+              <XAxis
                 dataKey="date"
                 type="number"
                 domain={['dataMin', 'dataMax']}
@@ -173,11 +193,21 @@ const TransactionCard = ({ data, dateRange }: Props) => {
               <Tooltip content={<CustomTooltip />} />
               <Line
                 type="monotone"
-                dataKey="value"
+                dataKey="value_cash_in"
                 stroke="#3182CE"
                 strokeWidth={2}
                 dot={{ r: 4 }}
                 activeDot={{ r: 6 }}
+                name="Cash In"
+              />
+              <Line
+                type="monotone"
+                dataKey="value_cash_out"
+                stroke="#E53E3E"
+                strokeWidth={2}
+                dot={{ r: 4 }}
+                activeDot={{ r: 6 }}
+                name="Cash Out"
               />
             </LineChart>
           </ResponsiveContainer>

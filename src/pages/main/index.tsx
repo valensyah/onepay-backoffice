@@ -26,6 +26,7 @@ export default function (props: WithAdminPageProps) {
     latest_verified_merchant: [],
     count_verified_merchant: 0,
     total_transfer: { sum: null },
+    dailyTrxResults: [],
     report_volume: { total_paid_amount: 0, total_settled_amount: 0, send_money_success_amount: 0 },
     count_transaction: { count_failed_transaction: 0, count_paid_transaction: 0, count_settled_transaction: 0, count_unpaid_transaction: 0 },
     count_transfer: { count_send_money_success: 0, count_send_money_on_process: 0, count_send_money_failed: 0 },
@@ -34,8 +35,6 @@ export default function (props: WithAdminPageProps) {
     moment().startOf('month').toDate(),
     moment().endOf('month').toDate()
   ]);
-
-  const total_volume_this_month = data.daily_transaction.reduce((acc: number, item: DashboardData.DailyTrx) => acc + +item.value, 0);
 
   async function init() {
     setLoading(true);
@@ -51,6 +50,10 @@ export default function (props: WithAdminPageProps) {
   useEffect(() => {
     init();
   }, []);
+
+  useEffect(() => {
+    init();
+  }, [range_date]);
 
   return (
     <TemplateAuth
