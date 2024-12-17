@@ -57,7 +57,7 @@ const PaymentTypeSection = ({ data }: Props) => {
         Top Payment Type
       </Text>
 
-      <Box height="300px">
+      <Box height="300px" justifyItems={'center'}> 
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -82,20 +82,19 @@ const PaymentTypeSection = ({ data }: Props) => {
         </ResponsiveContainer>
       </Box>
 
-      <Grid templateColumns="repeat(4, 1fr)" gap={4} mt={6}>
+      <Flex align={'center'}  w={'100%'} mt={6} justifyContent={'center'} gap={'24px'}>
         {pieData.map((item, index) => (
-          <Flex key={index} align="center">
+          <Flex key={index} direction={'column'} align={'center'}>
             <Box
               w="3"
               h="3"
-              borderRadius="full"
               bg={COLORS[index % COLORS.length]}
               mr={2}
             />
             <Text fontSize="sm">{item.name}</Text>
           </Flex>
         ))}
-      </Grid>
+      </Flex>
     </Box>
   );
 };
