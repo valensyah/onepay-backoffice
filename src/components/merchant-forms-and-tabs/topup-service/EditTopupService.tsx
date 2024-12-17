@@ -50,6 +50,7 @@ export interface TopupServiceItemRequest {
 }
 
 export function EditTopupService(props: EditTopupServiceProps) {
+  let labelDataAcordion: string
   const toast = useToast();
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -241,13 +242,13 @@ export function EditTopupService(props: EditTopupServiceProps) {
             </Flex>
           ) : (
             <Flex direction={'column'}>
-              <Text
+              {/* <Text
                 fontSize={'15px'}
                 mb={2}
                 fontWeight={500}
                 color={'#7E8587'}>
-                Virtual Account
-              </Text>
+                BANK
+              </Text> */}
               <InfiniteScroll
                 dataLength={items.length}
                 next={fetchMoreData}
@@ -258,8 +259,16 @@ export function EditTopupService(props: EditTopupServiceProps) {
                 <Accordion allowToggle>
                   {
                     items.map((assign_pr: AssignPaymentMethod, index: number) => {
+                      const isFirstInGroup = labelDataAcordion !== assign_pr.channel.group;
+                      labelDataAcordion = assign_pr.channel.group;
+
                       return (
                         <Flex direction="column" key={index}>
+                          {isFirstInGroup && (
+                            <Text fontSize="15px" mb={2} fontWeight={500} color="#7E8587">
+                              {assign_pr.channel.group.replace(/_/g, ' ')}
+                            </Text>
+                          )}
                           <TopupServiceAcordionItemSelect
                             data={assign_pr}
                             merchant_base_url={props.merchant_base_url}

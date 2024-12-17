@@ -165,6 +165,7 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
         }
       })
       const response_data = response.data.data
+      // console.log(response_data)
       setListAvailablePRInit(response_data);
       setListAvailablePR(response_data);
 

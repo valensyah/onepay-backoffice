@@ -3,6 +3,7 @@ import { Transaction } from 'data-design/src/entity/Transaction.entity';
 import { XForm } from '../../form/XForm';
 import moment from 'moment';
 import { currencyFormatter } from '@/components/input-number';
+import { XFormItem } from '@/components/form/interface';
 
 interface FormTransactionInformationProps {
   transaction?: Transaction;
@@ -12,8 +13,6 @@ interface FormTransactionInformationProps {
 export function FormTransactionInformation(
   props: FormTransactionInformationProps,
 ) {
-  console.log(props);
-
   let customer_name, unique_number, status, label;
   let typeform = 'link';
 
@@ -53,6 +52,8 @@ export function FormTransactionInformation(
       }
     }
 
+    if( transaction.customer_phone ) return transaction.customer_phone;
+
     return '-';
   }
 
@@ -74,6 +75,8 @@ export function FormTransactionInformation(
         }
       }
     }
+
+    if( transaction.merchant.email ) return transaction.merchant.email; 
 
     return '-';
   }
@@ -181,7 +184,7 @@ export function FormTransactionInformation(
       moment.utc(moment()).isAfter(props.transaction?.expiry_date) &&
       props.transaction?.success !== true &&
       props.transaction?.data_virtual_account[0].status ===
-        'WAITING_FOR_PAYMENT'
+      'WAITING_FOR_PAYMENT'
     ) {
       status = 'EXPIRED';
     } else if (
@@ -208,249 +211,75 @@ export function FormTransactionInformation(
     label = 'Virtual Account';
     typeform = 'constant';
   }
+  const paymentDetailForm: XFormItem[] = [
+    {
+      label: 'Identifier ID',
+      key: '',
+      prefix: ':',
+      type: 'constant',
+      value: String(props.transaction?.identifier_id ?? '-'),
+      placeholder: 'Reference',
+    },
+    {
+      label: 'Partner Reff',
+      key: '',
+      prefix: ':',
+      type: 'constant',
+      value: props.transaction?.partner_reff ?? "-",
+    },
+    {
+      label: 'Payment Gateway',
+      key: '',
+      prefix: ':',
+      type: 'badge',
+      value: String(
+        props.transaction?.pg_name || props.transaction?.type?.assign_payment_method?.pg?.name || '-',
+      ),
+      placeholder: 'Reference',
+    },
+    {
+      label: 'PG Code',
+      key: '',
+      prefix: ':',
+      type: 'constant',
+      value: String(
+        props.transaction?.type.assign_payment_method.pg.pg_code ?? '-',
+      ),
+      placeholder: 'Reference',
+    },
+    {
+      label: 'Payment Type',
+      key: '',
+      prefix: ':',
+      type: 'constant',
+      value: String(
+        props.transaction?.type.assign_payment_method.channel.name ?? '-',
+      ),
+      placeholder: 'Reference',
+    },
+  ]
+  if (props.transaction?.type.assign_payment_method.channel.name === 'VIRTUAL_ACCOUNT') {
+    paymentDetailForm.push({
+      label: 'Virtual Account Number',
+      key: '',
+      prefix: ':',
+      type: 'constant',
+      value: String(
+        props.transaction?.data_virtual_account[0]
+          .virtual_account_number ?? '-',
+      ),
+    })
+  }
 
   return (
     <Flex p={'8px 24px'} direction={'column'} gap={'6px'}>
-      <Text fontWeight={600}>Payment Detail</Text>
-      {props.transaction?.data_ovo.length! > 0 && (
-        <XForm
-          type={'spec1'}
-          gap={0}
-          forms={[
-            {
-              label: 'Identifier ID',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: String(props.transaction?.identifier_id),
-              placeholder: 'Reference',
-            },
-            {
-              label: 'Partner Reff',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: props.transaction?.partner_reff??"-",
-            },
-            {
-              label: 'Payment Gateway',
-              key: '',
-              prefix: ':',
-              type: 'badge',
-              value: String(
-                props.transaction?.pg_name || props.transaction?.type?.assign_payment_method?.pg?.name || '-',
-              ),
-              placeholder: 'Reference',
-            },
-            {
-              label: 'PG Code',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: String(
-                props.transaction?.type.assign_payment_method.pg.pg_code,
-              ),
-              placeholder: 'Reference',
-            },
-            {
-              label: 'Payment Type',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: String(
-                props.transaction?.type.assign_payment_method.channel.name,
-              ),
-              placeholder: 'Reference',
-            },
-          ]}
-        />
-      )}
-      {props.transaction?.data_ewallet.length! > 0 && (
-        <XForm
-          type={'spec1'}
-          gap={0}
-          forms={[
-            {
-              label: 'Identifier ID',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: String(props.transaction?.identifier_id),
-              placeholder: 'Reference',
-            },
-            {
-              label: 'Partner Reff',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: props.transaction?.partner_reff??"-",
-            },
-            {
-              label: 'Payment Gateway',
-              key: '',
-              prefix: ':',
-              type: 'badge',
-              value: String(
-                props.transaction?.pg_name || props.transaction?.type?.assign_payment_method?.pg?.name || '-',
-              ),
-              placeholder: 'Reference',
-            },
-            {
-              label: 'PG Code',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: String(
-                props.transaction?.type.assign_payment_method.pg.pg_code,
-              ),
-              placeholder: 'Reference',
-            },
-            {
-              label: 'Payment Type',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: String(
-                props.transaction?.type.assign_payment_method.channel.name,
-              ),
-              placeholder: 'Reference',
-            },
-          ]}
-        />
-      )}
-      {props.transaction?.data_qris.length! > 0 && (
-        <XForm
-          type={'spec1'}
-          gap={0}
-          forms={[
-            {
-              label: 'Reference',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: String(props.transaction?.identifier_id),
-              placeholder: 'Reference',
-            },
-            {
-              label: 'Partner Reff',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: props.transaction?.partner_reff??"-",
-            },
-            {
-              label: 'Payment Gateway',
-              key: '',
-              prefix: ':',
-              type: 'badge',
-              value: String(
-                props.transaction?.pg_name || props.transaction?.type?.assign_payment_method?.pg?.name || '-',
-              ),
-              placeholder: 'Reference',
-            },
-            {
-              label: 'PG Code',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: String(
-                props.transaction?.type.assign_payment_method.pg.pg_code,
-              ),
-              placeholder: 'Reference',
-            },
-            {
-              label: 'Customer Name',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: customer_name,
-              placeholder: 'Reference',
-            },
-            {
-              label: 'Payment Type',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: String(
-                props.transaction?.type.assign_payment_method.channel.name,
-              ),
-              placeholder: 'Reference',
-            },
-            {
-              label: label,
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: '-',
-              placeholder: 'Reference',
-            },
-          ]}
-        />
-      )}
-      {props.transaction?.data_virtual_account.length! > 0 && (
-        <XForm
-          type={'spec1'}
-          gap={0}
-          forms={[
-            {
-              label: 'Identifier ID',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: String(props.transaction?.identifier_id),
-              placeholder: 'Reference',
-            },
-            {
-              label: 'Partner Reff',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: props.transaction?.partner_reff??"-",
-            },
-            {
-              label: 'Payment Gateway',
-              key: '',
-              prefix: ':',
-              type: 'badge',
-              value: String(
-                props.transaction?.pg_name || props.transaction?.type?.assign_payment_method?.pg?.name || '-',
-              ),
-              placeholder: 'Reference',
-            },
-            {
-              label: 'PG Code',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: String(
-                props.transaction?.type.assign_payment_method.pg.pg_code,
-              ),
-              placeholder: 'Reference',
-            },
-            {
-              label: 'Payment Type',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: String(
-                props.transaction?.type.assign_payment_method.channel.name,
-              ),
-              placeholder: 'Reference',
-            },
-            {
-              label: 'Virtual Account Number',
-              key: '',
-              prefix: ':',
-              type: 'constant',
-              value: String(
-                props.transaction?.data_virtual_account[0]
-                  .virtual_account_number,
-              ),
-            },
-          ]}
-        />
-      )}
-      <Text fontWeight={600}>Transaction Detail</Text>
+      <Text fontWeight={'bold'}>Payment Detail</Text>
+      <XForm
+        type={'spec1'}
+        gap={0}
+        forms={paymentDetailForm}
+      />
+      <Text fontWeight={'bold'}>Transaction Detail</Text>
       <XForm
         type={'spec1'}
         gap={0}
@@ -460,7 +289,7 @@ export function FormTransactionInformation(
             key: '',
             prefix: ':',
             type: 'constant',
-            value: String(props.transaction?.id),
+            value: String(props.transaction?.id ?? '-'),
             placeholder: 'Reference',
           },
           {
@@ -468,7 +297,7 @@ export function FormTransactionInformation(
             key: '',
             prefix: ':',
             type: 'constant',
-            value: currencyFormatter.format(Number(props.transaction?.amount)),
+            value: currencyFormatter.format(Number(props.transaction?.amount ?? 0)),
             placeholder: 'Reference',
           },
           {
@@ -476,14 +305,14 @@ export function FormTransactionInformation(
             key: '',
             prefix: ':',
             type: 'constant',
-            value: Number(props.transaction?.fee_final).toString(),
+            value: Number(props.transaction?.fee_final ?? 0).toString(),
           },
           {
             label: 'Aditional Fee',
             key: '',
             prefix: ':',
             type: 'constant',
-            value: Number(props.transaction?.aditional_fee_final).toString(),
+            value: Number(props.transaction?.aditional_fee_final ?? 0).toString(),
           },
           {
             label: 'Fee Final',
@@ -491,8 +320,8 @@ export function FormTransactionInformation(
             prefix: ':',
             type: 'constant',
             value: (
-              Number(props.transaction?.aditional_fee_final) +
-              Number(props.transaction?.fee_final)
+              Number(props.transaction?.aditional_fee_final ?? 0) +
+              Number(props.transaction?.fee_final ?? 0)
             ).toString(),
           },
           {
@@ -500,9 +329,9 @@ export function FormTransactionInformation(
             key: '',
             prefix: ':',
             type: 'constant',
-            value: moment(String(props.transaction?.created_at)).format(
-              'YYYY-MM-DD HH:mm:ss',
-            ),
+            value: moment(String(props.transaction?.created_at)).isValid()
+              ? moment(String(props.transaction?.created_at)).format('YYYY-MM-DD HH:mm:ss')
+              : '-',
             placeholder: 'Reference',
           },
           {
@@ -514,14 +343,14 @@ export function FormTransactionInformation(
               status === 'PAID & SETTLED' || status === 'PAID'
                 ? 'green'
                 : status === 'FAILED' || status === 'EXPIRED'
-                ? 'red'
-                : 'gray',
+                  ? 'red'
+                  : 'gray',
             value: String(status),
             placeholder: 'Reference',
           },
         ]}
       />
-      <Text fontWeight={600}>Customer Detail</Text>
+      <Text fontWeight={'bold'}>Customer Detail</Text>
       <XForm
         type={'spec1'}
         gap={0}
@@ -531,7 +360,7 @@ export function FormTransactionInformation(
             key: '',
             prefix: ':',
             type: 'constant',
-            value: String(props.transaction?.merchant.name),
+            value: String(props.transaction?.merchant.name ?? '-'),
             placeholder: 'Reference',
           },
           {
@@ -539,7 +368,7 @@ export function FormTransactionInformation(
             key: '',
             prefix: ':',
             type: 'constant',
-            value: customerName,
+            value: customerName ?? '-',
             placeholder: 'Reference',
           },
           {
@@ -547,7 +376,7 @@ export function FormTransactionInformation(
             key: '',
             prefix: ':',
             type: 'constant',
-            value: telephone,
+            value: telephone ?? '-',
             placeholder: 'Reference',
           },
           {
@@ -555,7 +384,64 @@ export function FormTransactionInformation(
             key: '',
             prefix: ':',
             type: 'constant',
-            value: customerEmail,
+            value: customerEmail ?? '-',
+            placeholder: 'Reference',
+          },
+        ]}
+      />
+      <Text fontWeight={'bold'}>Transaction Date</Text>
+      <XForm
+        type={'spec1'}
+        gap={0}
+        forms={[
+          {
+            label: 'Transaction',
+            key: '',
+            prefix: ':',
+            type: 'constant',
+            value: moment(props.transaction?.created_at).isValid()
+              ? moment(props.transaction?.created_at).format('YYYY-MM-DD HH:mm:ss')
+              : '-',
+            placeholder: 'Reference',
+          },
+          {
+            label: 'Payment',
+            key: '',
+            prefix: ':',
+            type: 'constant',
+            value: moment(props.transaction?.payment_date).isValid()
+              ? moment(props.transaction?.payment_date).format('YYYY-MM-DD HH:mm:ss')
+              : '-',
+            placeholder: 'Reference',
+          },
+          {
+            label: 'Settled',
+            key: '',
+            prefix: ':',
+            type: 'constant',
+            value: moment(props.transaction?.settlement_date).isValid()
+              ? moment(props.transaction?.settlement_date).format('YYYY-MM-DD HH:mm:ss')
+              : '-',
+            placeholder: 'Reference',
+          },
+          {
+            label: 'Expired',
+            key: '',
+            prefix: ':',
+            type: 'constant',
+            value: props.transaction?.expired_date 
+            ? moment(props.transaction?.expired_date).format('YYYY-MM-DD HH:mm:ss') 
+            : moment(props.transaction?.expiry_date).format('YYYY-MM-DD HH:mm:ss') || '-',
+            placeholder: 'Reference',
+          },
+          {
+            label: 'Failed',
+            key: '',
+            prefix: ':',
+            type: 'constant',
+            value: moment(props.transaction?.failed_date).isValid()
+              ? moment(props.transaction?.failed_date).format('YYYY-MM-DD HH:mm:ss')
+              : '-',
             placeholder: 'Reference',
           },
         ]}

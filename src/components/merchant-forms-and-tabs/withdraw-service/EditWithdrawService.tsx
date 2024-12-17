@@ -51,6 +51,7 @@ export interface TopupServiceItemRequest {
 }
 
 export function EditWithdrawService(props: EditTopupServiceProps) {
+  let labelDataAccordion: string
   const toast = useToast();
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -242,13 +243,6 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
             </Flex>
           ) : (
             <Flex direction={'column'}>
-              <Text
-                fontSize={'15px'}
-                mb={2}
-                fontWeight={500}
-                color={'#7E8587'}>
-                Virtual Account
-              </Text>
               <InfiniteScroll
                 dataLength={items.length}
                 next={fetchMoreData}
@@ -259,8 +253,16 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
                 <Accordion allowToggle>
                   {
                     items.map((assign_pr: AssignPaymentMethod, index: number) => {
+                      const isFirstInGroup = labelDataAccordion !== assign_pr.channel.group;
+                      labelDataAccordion = assign_pr.channel.group;
+
                       return (
                         <Flex direction="column" key={index}>
+                          {isFirstInGroup && (
+                            <Text fontSize="15px" mb={2} fontWeight={500} color="#7E8587">
+                              {assign_pr.channel.group.replace(/_/g, ' ')}
+                            </Text>
+                          )}
                           <WithdrawServiceAcordionItemSelect
                             data={assign_pr}
                             merchant_base_url={props.merchant_base_url}

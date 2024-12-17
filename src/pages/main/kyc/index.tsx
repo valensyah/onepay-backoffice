@@ -38,6 +38,7 @@ export interface SummaryKYC {
 }
 
 export default function (props: WithAdminPageProps) {
+  const [isLoadedDataInit, setIsLoadedDataInit] = useState(false)
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
   const toast = useToast();
@@ -85,6 +86,7 @@ export default function (props: WithAdminPageProps) {
       alert(err.response.data.toString());
     } finally {
       setLoading(false);
+      setIsLoadedDataInit(true)
     }
   }
 
@@ -197,6 +199,12 @@ export default function (props: WithAdminPageProps) {
   useEffect(() => {
     init();
   }, []);
+
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      init();
+    }
+  }, [page, limit]);
 
   return (
     <TemplateAuth admin={props.admin}>
