@@ -13,8 +13,6 @@ interface FormTransactionInformationProps {
 export function FormTransactionInformation(
   props: FormTransactionInformationProps,
 ) {
-  console.log(props);
-
   let customer_name, unique_number, status, label;
   let typeform = 'link';
 
@@ -54,6 +52,8 @@ export function FormTransactionInformation(
       }
     }
 
+    if( transaction.customer_phone ) return transaction.customer_phone;
+
     return '-';
   }
 
@@ -75,6 +75,8 @@ export function FormTransactionInformation(
         }
       }
     }
+
+    if( transaction.merchant.email ) return transaction.merchant.email; 
 
     return '-';
   }
@@ -427,9 +429,9 @@ export function FormTransactionInformation(
             key: '',
             prefix: ':',
             type: 'constant',
-            value: moment(props.transaction?.expired_date).isValid()
-              ? moment(props.transaction?.expired_date).format('YYYY-MM-DD HH:mm:ss')
-              : '-',
+            value: props.transaction?.expired_date 
+            ? moment(props.transaction?.expired_date).format('YYYY-MM-DD HH:mm:ss') 
+            : moment(props.transaction?.expiry_date).format('YYYY-MM-DD HH:mm:ss') || '-',
             placeholder: 'Reference',
           },
           {
