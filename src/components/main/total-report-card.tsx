@@ -122,7 +122,7 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
           />
           <TransactionCard
             title="Success Transfer"
-            amount={props.summaryData.report_volume.send_money_success_amount}
+            amount={props.summaryData.total_transfer.sum ?? 0}
             bgColor="#00C09E"
           />
         </Grid>
