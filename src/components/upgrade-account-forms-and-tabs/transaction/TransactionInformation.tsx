@@ -13,10 +13,10 @@ interface FormTransactionInformationProps {
 export function FormTransactionInformation(
   props: FormTransactionInformationProps,
 ) {
-  let customer_name, unique_number, status, label;
+  let unique_number, status, label;
   let typeform = 'link';
 
-  function getCustomerName(transaction: any) {
+  function getReferenceIDThirdParty(transaction: any) {
     const dataSources = [
       transaction?.data_ewallet,
       transaction?.data_virtual_account,
@@ -25,65 +25,15 @@ export function FormTransactionInformation(
     ];
 
     for (const dataSource of dataSources) {
-      if (dataSource?.length > 0 && dataSource[0]?.customer_name) {
-        return dataSource[0].customer_name;
+      if (dataSource?.length > 0 && dataSource[0]?.reference_id_third_party) {
+        return dataSource[0].reference_id_third_party;
       }
     }
 
     return '';
   }
 
-  function getTelephone(transaction: any) {
-    const dataSources = [
-      transaction?.data_ewallet,
-      transaction?.data_virtual_account,
-      transaction?.data_qris,
-      transaction?.data_ovo,
-    ];
-
-    for (const dataSource of dataSources) {
-      if (dataSource?.length > 0) {
-        const parsedData = JSON.parse(
-          dataSource[0]?.transaction_id_third_party || '{}',
-        );
-        if (parsedData?.customer_phone) {
-          return parsedData.customer_phone;
-        }
-      }
-    }
-
-    if( transaction.customer_phone ) return transaction.customer_phone;
-
-    return '-';
-  }
-
-  function getCustomerEmail(transaction: any) {
-    const dataSources = [
-      transaction?.data_ewallet,
-      transaction?.data_virtual_account,
-      transaction?.data_qris,
-      transaction?.data_ovo,
-    ];
-
-    for (const dataSource of dataSources) {
-      if (dataSource?.length > 0) {
-        const parsedData = JSON.parse(
-          dataSource[0]?.transaction_id_third_party || '{}',
-        );
-        if (parsedData?.customer_email) {
-          return parsedData.customer_email;
-        }
-      }
-    }
-
-    if( transaction.merchant.email ) return transaction.merchant.email; 
-
-    return '-';
-  }
-
-  const customerName = getCustomerName(props.transaction);
-  const telephone = getTelephone(props.transaction);
-  const customerEmail = getCustomerEmail(props.transaction);
+  const referenceIdThirdParty = getReferenceIDThirdParty(props.transaction);
 
   if (props.transaction?.data_ovo.length! > 0) {
     if (
@@ -110,7 +60,6 @@ export function FormTransactionInformation(
     } else {
       status = 'UNPAID';
     }
-    customer_name = props?.transaction?.data_ovo[0].customer_name;
     unique_number = props.transaction?.data_ovo[0].payment_code;
     label = 'OVO';
     typeform = 'constant';
@@ -141,7 +90,6 @@ export function FormTransactionInformation(
     } else {
       status = 'UNPAID';
     }
-    customer_name = props?.transaction?.data_ewallet[0].customer_name;
     unique_number = props.transaction?.data_ewallet[0].payment_code;
     label = 'E-Wallet';
     typeform = 'constant';
@@ -174,7 +122,6 @@ export function FormTransactionInformation(
     }
     unique_number = ``;
     label = 'QR Image';
-    customer_name = props?.transaction?.data_qris[0].customer_name;
     typeform = 'link';
   }
 
@@ -205,7 +152,6 @@ export function FormTransactionInformation(
     } else {
       status = 'UNPAID';
     }
-    customer_name = props?.transaction?.data_virtual_account[0].customer_name;
     unique_number =
       props.transaction?.data_virtual_account[0].virtual_account_number;
     label = 'Virtual Account';
@@ -218,6 +164,14 @@ export function FormTransactionInformation(
       prefix: ':',
       type: 'constant',
       value: String(props.transaction?.identifier_id ?? '-'),
+      placeholder: 'Reference',
+    },
+    {
+      label: 'Reference ID Third Party',
+      key: '',
+      prefix: ':',
+      type: 'constant',
+      value: String(referenceIdThirdParty ?? '-'),
       placeholder: 'Reference',
     },
     {
@@ -308,7 +262,7 @@ export function FormTransactionInformation(
             value: Number(props.transaction?.fee_final ?? 0).toString(),
           },
           {
-            label: 'Aditional Fee',
+            label: 'Additional Fee',
             key: '',
             prefix: ':',
             type: 'constant',
@@ -368,7 +322,7 @@ export function FormTransactionInformation(
             key: '',
             prefix: ':',
             type: 'constant',
-            value: customerName ?? '-',
+            value: String(props.transaction?.customer_name ?? '-'),
             placeholder: 'Reference',
           },
           {
@@ -376,7 +330,7 @@ export function FormTransactionInformation(
             key: '',
             prefix: ':',
             type: 'constant',
-            value: telephone ?? '-',
+            value: String(props.transaction?.customer_phone ?? '-'),
             placeholder: 'Reference',
           },
           {
@@ -384,7 +338,7 @@ export function FormTransactionInformation(
             key: '',
             prefix: ':',
             type: 'constant',
-            value: customerEmail ?? '-',
+            value: String(props.transaction?.customer_email ?? '-'),
             placeholder: 'Reference',
           },
         ]}
