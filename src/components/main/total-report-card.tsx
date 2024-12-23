@@ -52,7 +52,7 @@ const TransactionCard = ({
       {title}
     </Text>
     <Text color="white" fontSize="2xl" fontWeight="bold">
-      IDR {amount.toLocaleString()}
+      IDR {amount || 0}
     </Text>
   </Box>
 );
@@ -122,7 +122,7 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
           />
           <TransactionCard
             title="Success Transfer"
-            amount={props.summaryData.total_transfer.sum ?? 0}
+            amount={props.summaryData.report_volume.send_money_success_amount}
             bgColor="#00C09E"
           />
         </Grid>
