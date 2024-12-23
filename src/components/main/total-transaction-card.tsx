@@ -225,8 +225,11 @@ const TransactionCard = ({ data, dateRange }: Props) => {
           </ResponsiveContainer>
         </Box>
 
-        {/* Payment Method Summary */}
-        <Box mt={6}>
+        {/* 
+          Payment Method Summary
+          just in case we need to show this again 
+        */}
+        {/* <Box mt={6}>
           <Text fontSize="md" fontWeight="500" mb={3}>
             Transaction by Payment Method
           </Text>
@@ -245,7 +248,7 @@ const TransactionCard = ({ data, dateRange }: Props) => {
               </Flex>
             ))}
           </VStack>
-        </Box>
+        </Box> */}
       </Box>
     </Grid>
   );
