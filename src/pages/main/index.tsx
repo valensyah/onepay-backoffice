@@ -39,7 +39,12 @@ export default function (props: WithAdminPageProps) {
   async function init() {
     setLoading(true);
     try {
-      setData((await axios.get('/summary/dashboard')).data);
+      setData((await axios.get('/summary/dashboard'), {
+        params: {
+          start_date: range_date[0],
+          end_date: range_date[1]
+        }       
+      }).data);
     } catch (err: any) {
       alert(err.response.data.toString());
     } finally {
