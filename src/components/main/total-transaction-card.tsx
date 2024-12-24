@@ -18,6 +18,7 @@ import {
   Legend,
 } from 'recharts';
 import { DashboardData } from './interface';
+import moment from 'moment';
 
 interface Props {
   data: DashboardData.SummaryDashboard;
@@ -31,7 +32,7 @@ const StatItem = ({ label, value }: { label: string; value: number }) => (
   <Flex justify="space-between" width="100%">
     <Text color="gray.600">{label}</Text>
     <Text fontWeight="600" color="gray.700">
-      {value.toLocaleString()}
+      {value || 0}
     </Text>
   </Flex>
 );
@@ -70,18 +71,16 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         borderColor="gray.200"
       >
         <Text fontWeight="bold" mb={2}>
-          {new Date(label).toLocaleDateString('id-ID', {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric'
-          })}
+          {moment(label).format('DD MMM YYYY')}
         </Text>
-        <Text color="gray.700">
-          Value: {payload[0].value.toLocaleString('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-          })}
-        </Text>
+        {payload.map((pld: any, index: number) => (
+          <Text key={index} color={pld.stroke}>
+            {pld.name}: {pld.value.toLocaleString('id-ID', {
+              style: 'currency',
+              currency: 'IDR',
+            })}
+          </Text>
+        ))}
       </Box>
     );
   }
@@ -90,15 +89,21 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 const TransactionCard = ({ data, dateRange }: Props) => {
   // Transform daily transaction data for the chart
-  const chartData = data.dailyTrxResults.map(item => ({
-    date: new Date(item.date).getTime(),
-    value_cash_in: item.value_cash_in,
-    value_cash_out: item.value_cash_out,
+  const chartData = data.dailyTrxResults
+  .sort((a, b) => moment(a.date).valueOf() - moment(b.date).valueOf())
+  .map(item => ({
+    date: moment(item.date).valueOf(),
+    value_cash_in: item.value_cash_in || 0,
+    value_cash_out: item.value_cash_out || 0,
   }));
+
+  console.log("chartData", chartData);
+  console.log("data di anaknya", data);
+  console.log("dateRange", dateRange);
 
   // dummy data
   // const chartData = [
-  //   { date: 1627699200000, value_cash_in: 100000000, value_cash_out: 50000000 },
+  //   { date: 1627699200000, value_cash_in: null, value_cash_out: 50000000 },
   //   { date: 1627785600000, value_cash_in: 200000000, value_cash_out: 100000000 },
   //   { date: 1627872000000, value_cash_in: 300000000, value_cash_out: 150000000 },
   //   { date: 1627958400000, value_cash_in: 400000000, value_cash_out: 200000000 },
@@ -180,7 +185,7 @@ const TransactionCard = ({ data, dateRange }: Props) => {
                 type="number"
                 domain={['dataMin', 'dataMax']}
                 tickFormatter={(timestamp) => {
-                  return new Date(timestamp).getDate().toString();
+                  return moment(timestamp).format('DD MMM');
                 }}
                 axisLine={false}
                 tickLine={false}
@@ -188,7 +193,16 @@ const TransactionCard = ({ data, dateRange }: Props) => {
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(value) => `${(value / 1000000).toFixed(0)}M`}
+                tickFormatter={(value) => {
+                  return new Intl.NumberFormat('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR',
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                  }).format(value);
+                }}
+                // Tambahkan ini untuk memastikan rentang nilai yang tepat
+                domain={[0, 'auto']}
               />
               <Tooltip content={<CustomTooltip />} />
               <Line
@@ -213,8 +227,11 @@ const TransactionCard = ({ data, dateRange }: Props) => {
           </ResponsiveContainer>
         </Box>
 
-        {/* Payment Method Summary */}
-        <Box mt={6}>
+        {/* 
+          Payment Method Summary
+          just in case we need to show this again 
+        */}
+        {/* <Box mt={6}>
           <Text fontSize="md" fontWeight="500" mb={3}>
             Transaction by Payment Method
           </Text>
@@ -233,7 +250,7 @@ const TransactionCard = ({ data, dateRange }: Props) => {
               </Flex>
             ))}
           </VStack>
-        </Box>
+        </Box> */}
       </Box>
     </Grid>
   );

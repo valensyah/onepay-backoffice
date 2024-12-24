@@ -81,7 +81,7 @@ export default function (props: any) {
                     key: '',
                     prefix: ':',
                     type: 'constant',
-                    value: String(transfer_transaction?.referenceNoThirdParty),
+                    value: String(transfer_transaction?.referenceNoThirdParty ?? '-'),
                   },
                   {
                     label: 'Payment Gateway',
@@ -188,7 +188,7 @@ export default function (props: any) {
                     key: '',
                     prefix: ':',
                     type: 'constant',
-                    value: String(transfer_transaction?.account_name),
+                    value: String(transfer_transaction?.account_name ?? '-'),
                     placeholder: 'Reference',
                   },
                   {

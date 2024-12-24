@@ -16,7 +16,7 @@ const TransactionCard = ({
   bgColor
 }: {
   title: string;
-  amount: number;
+  amount: string | null;
   bgColor: string;
 }) => (
   <Box
@@ -52,10 +52,24 @@ const TransactionCard = ({
       {title}
     </Text>
     <Text color="white" fontSize="2xl" fontWeight="bold">
-      IDR {amount.toLocaleString()}
+      {amount || 0}
     </Text>
   </Box>
 );
+
+const formatAmount = (value: string | null) => {
+  if (!value) return "IDR 0";
+  
+  // Konversi string ke number dan hapus digit nol yang tidak perlu
+  const numAmount = parseFloat(value);
+  
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  }).format(numAmount);
+};
 
 export default function TotalRecordCard(props: TotalRecordCardProps) {
   return (
@@ -112,17 +126,17 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
         <Grid templateColumns="repeat(3, 1fr)" gap={6}>
           <TransactionCard
             title="Paid Transaction"
-            amount={props.summaryData.report_volume.total_paid_amount}
+            amount={formatAmount(props.summaryData.report_volume.total_paid_amount?.toString() ?? null)}
             bgColor="#DC3545"
           />
           <TransactionCard
             title="Settled Transaction"
-            amount={props.summaryData.report_volume.total_settled_amount}
+            amount={formatAmount(props.summaryData.report_volume.total_settled_amount?.toString() ?? null)}
             bgColor="#FF7F50"
           />
           <TransactionCard
             title="Success Transfer"
-            amount={props.summaryData.total_transfer.sum ?? 0}
+            amount={formatAmount(props.summaryData.report_volume.send_money_success_amount?.toString() ?? null)}
             bgColor="#00C09E"
           />
         </Grid>
