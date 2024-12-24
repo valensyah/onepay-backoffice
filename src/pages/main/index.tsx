@@ -41,8 +41,8 @@ export default function (props: WithAdminPageProps) {
     try {
       setData((await axios.get('/summary/dashboard'), {
         params: {
-          start_date: range_date[0],
-          end_date: range_date[1]
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
         }       
       }).data);
     } catch (err: any) {
