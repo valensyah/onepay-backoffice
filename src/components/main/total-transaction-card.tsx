@@ -89,10 +89,12 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 const TransactionCard = ({ data, dateRange }: Props) => {
   // Transform daily transaction data for the chart
-  const chartData = data.dailyTrxResults.map(item => ({
+  const chartData = data.dailyTrxResults
+  .sort((a, b) => moment(a.date).valueOf() - moment(b.date).valueOf())
+  .map(item => ({
     date: moment(item.date).valueOf(),
-    value_cash_in: item.value_cash_in,
-    value_cash_out: item.value_cash_out,
+    value_cash_in: item.value_cash_in || 0,
+    value_cash_out: item.value_cash_out || 0,
   }));
 
   console.log("chartData", chartData);
