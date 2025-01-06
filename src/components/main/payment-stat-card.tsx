@@ -48,8 +48,8 @@ const PaymentTypeSection = ({ data }: Props) => {
   // Transform payment type data for pie chart
   const pieData = data.transaction_by_payment_type.map(item => ({
     name: item.payment_method?.name || 'Unknown',
-    value: item.total,
-  }));
+    value: Number(item.total), 
+  }));;
 
   return (
     <Box bg="white" p={6} borderRadius="xl" shadow="sm" boxShadow={'lg'}>
