@@ -313,8 +313,8 @@ export function TabProfitMerchantTopup() {
               },
             },
             {
-              label: 'Profit Egate',
-              key: 'egate_fee',
+              label: 'Profit OnePay',
+              key: 'one_pay_fee',
               renderValue(trx: TopupTransaction) {
                 return currencyFormatter.format(
                   Number(trx.egate_fee_final) +
