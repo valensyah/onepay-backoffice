@@ -14,6 +14,7 @@ import TotalRecordCard from '@/components/main/total-report-card';
 import TotalTransactionCard from '@/components/main/total-transaction-card';
 import TransactionCard from '@/components/main/total-transaction-card';
 import PaymentStatCard from '@/components/main/payment-stat-card';
+import WarningAccordion from '@/components/main/warning-accordion';
 export const getServerSideProps = generateGetServerSideProps('Dashboard');
 
 
@@ -30,6 +31,9 @@ export default function (props: WithAdminPageProps) {
     report_volume: { total_paid_amount: 0, total_settled_amount: 0, send_money_success_amount: 0 },
     count_transaction: { count_failed_transaction: 0, count_paid_transaction: 0, count_settled_transaction: 0, count_unpaid_transaction: 0 },
     count_transfer: { count_send_money_success: 0, count_send_money_on_process: 0, count_send_money_failed: 0 },
+    is_limit: false,
+    max_daily_amount: 0,
+    pg_daily_stats: 0
   });
   const [range_date, setRangeDate] = useState<Date[]>([
     moment().startOf('month').toDate(),
@@ -39,12 +43,13 @@ export default function (props: WithAdminPageProps) {
   async function init() {
     setLoading(true);
     try {
-      setData((await axios.get('/summary/dashboard', {
+      const response = await axios.get('/summary/dashboard', {
         params: {
           start_date: moment(range_date[0]).format('YYYY-MM-DD'),
           end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-        }       
-      })).data);
+        }
+      });
+      setData(response.data);
     } catch (err: any) {
       alert(err.response.data.toString());
     } finally {
@@ -88,6 +93,14 @@ export default function (props: WithAdminPageProps) {
             }}
           />
         </Flex>
+        {!data.is_limit && (
+          <WarningAccordion 
+            title='Transaction Volume Reached for BRICK PROD +2%'
+          >
+            <Text color={'#EB3454'} fontSize={'16px'} fontWeight={'400'}>
+            The transaction limit for today has been reached for Payment Gateway BRICK PROD 2 +2%. No further transactions can be processed or created on the Payment Gateway until the limit is reset at the end of tomorrow. Please check back tomorrow.
+            </Text>
+          </WarningAccordion>)}
         <TotalRecordCard summaryData={data} startDate={range_date[0]} endDate={range_date[1]} />
         <TransactionCard data={data} dateRange={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} />
         <PaymentStatCard data={data} />
