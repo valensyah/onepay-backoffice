@@ -93,11 +93,11 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     logoActive: '/icons/wallet-red.svg',
     code: 'saldo',
     children: [
-      {
-        label: 'History Topup',
-        href: '/main/saldo/topup',
-        code: 'saldo',
-      },
+      // {
+      //   label: 'History Topup',
+      //   href: '/main/saldo/topup',
+      //   code: 'saldo',
+      // },
       {
         label: 'History Transfer',
         href: '/main/saldo/transfer',
