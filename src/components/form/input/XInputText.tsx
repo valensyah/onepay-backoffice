@@ -1,4 +1,4 @@
-import { Tooltip ,Image, Input, InputLeftElement, Box } from "@chakra-ui/react";
+import { Tooltip ,Image, Input, InputLeftElement, Box, Text } from "@chakra-ui/react";
 import { InputIconContainer } from "../InputIconContainer";
 import { XFormItem, XFormItemText } from "../interface";
 import { XFormLabel } from "../XFormLabel";
@@ -46,6 +46,16 @@ export function XInputText(props: XInputTextProps) {
           {props.error}
         </Box>
       )}
+      {
+        props.warning && (
+          <>
+
+            <Text textColor="#ff0000" fontSize="0.6em">
+              Warning!. <span style={{ color: "#8F90A6" }}>{props.warning}</span>   
+            </Text>
+          </>
+        )
+      }
     </Box>
   );
 }
