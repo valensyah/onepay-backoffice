@@ -6,37 +6,49 @@ import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
 import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
-import { IPagination, defaultErrorToastProps, openExcelBuffer } from '@/util';
-import axios from 'axios';
+import { defaultErrorToastProps, IPagination } from '@/util';
 import {
   Box,
+  Button,
   Flex,
+  FormControl,
+  Image,
+  Input,
+  Link,
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalOverlay,
   Popover,
   PopoverBody,
   PopoverContent,
   PopoverTrigger,
   Portal,
+  Tag,
+  TagCloseButton,
+  TagLabel,
   Text,
-  Image,
-  useToast,
-  Link,
+  useDisclosure,
+  useToast
 } from '@chakra-ui/react';
+import axios from 'axios';
+
+import { XInputSelect } from '@/components/form/input/XInputSelect';
+import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
+import { OnModalReady } from '@/components/modal/ModalInfo';
+import { Merchant } from 'data-design/src/entity/Merchant.entity';
+import { MerchantTopup } from 'data-design/src/entity/MerchantTopup.entity';
 import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
+import saveAs from 'file-saver';
+import JSZip from 'jszip';
 import moment from 'moment';
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { KeyboardEvent, useEffect, useRef, useState } from 'react';
 import {
   generateGetServerSideProps,
   WithAdminPageProps,
 } from '../../../../../cookies.util';
-import { set } from 'lodash';
-import { MerchantTopup } from 'data-design/src/entity/MerchantTopup.entity';
-import { Merchant } from 'data-design/src/entity/Merchant.entity';
-import JSZip from 'jszip';
-import saveAs from 'file-saver';
-import { OnModalReady } from '@/components/modal/ModalInfo';
-import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
-
 export const getServerSideProps =
   generateGetServerSideProps('Saldo');
 
@@ -214,11 +226,109 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+  // for refund purpose
+  const modalRefund = useDisclosure();
+  const modalRefundConfirm = useDisclosure();
+  const modalRefundSuccessReview = useDisclosure();
+
+  const [refundType, setRefundType] = useState<string>('');
+  const [optionsRefundType] = useState<
+    { label: string; value: string }[]
+  >([
+    { label: 'Transfer', value: 'TRANSFER' },
+    { label: "Transaction", value: 'TRANSACTION' }
+  ]);
+  
+  // State to manage tags
+  const [tags, setTags] = useState<string[]>([]);
+  const [currentInput, setCurrentInput] = useState<string>("");
+
+  const [typeError, setTypeError] = useState(false); // Validation for type
+  const [tagsError, setTagsError] = useState(false); // Validation for tags
+
+  //response process refund
+  const [resProcessRefund, setResProcessRefund] = useState<string[]>([]);
+
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Add a tag to the list
+  const addTag = (): void => {
+    const trimmedInput = currentInput.trim();
+
+    if (trimmedInput && !tags.includes(trimmedInput)) {
+      setTags((prevTags) => [...prevTags, trimmedInput]);
+    }
+    setCurrentInput(""); // Clear the input
+  };
+
+  // Remove a tag from the list
+  const removeTag = (indexToRemove: number): void => {
+    setTags((prevTags) => prevTags.filter((_, index) => index !== indexToRemove));
+  };
+
+  // Handle key events (comma, TAB, Enter)
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
+    if (["Tab", ",", "Enter"].includes(event.key)) {
+      event.preventDefault(); // Prevent default behavior (e.g., tab navigation)
+      addTag();
+    }
+  };
+
+  const resetRefundData = (): void => {
+    setTags([])
+    setRefundType('')
+    setResProcessRefund([])
+  }
+
+  // Handle form submission
+  const handleRefundSubmit = (): void => {
+    console.log('tags', tags);
+
+    // Reset error states
+    setTypeError(false);
+    setTagsError(false);
+
+    // Validate fields
+    if (!refundType) {
+      setTypeError(true);
+    }
+
+    if (tags.length === 0) {
+      setTagsError(true);
+    }
+
+    // Show success if no validation errors
+    if (refundType && tags.length > 0) {
+      console.log("Refund Type:", refundType);
+      console.log("Tags:", tags);
+      modalRefund.onClose();
+      modalRefundConfirm.onOpen();
+    }
+  };
+
+  const handleRefundSubmitConfirm = async (): Promise<void> => {
+    try {
+      const res = await axios.post(`/payment/refund`, {
+        partner_reff: tags,
+        type: refundType
+      });
+      
+      setResProcessRefund(res.data.data)
+      modalRefundSuccessReview.onOpen();
+    } catch (err: any) {
+      toast({
+        description: err.response.data.toString(),
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      modalRefundConfirm.onClose();
+    }
+  };
+
   useEffect(() => {
     getMerchantAvailableBalance();
     getMerchantList();
   }, []);
-
 
   useEffect(() => {
     if (isLoadedDataInit) {
@@ -254,6 +364,11 @@ export default function (props: WithAdminPageProps) {
             Merchant Balance
           </Text>
         </Flex>
+        <Portal>
+          {modalRefundBalance()}
+          {modalRefundBalanceConfirm()}
+          {modalRefundBalanceSuccessReview()}
+        </Portal>
         <ShadowContainer p={0}>
           <Flex direction={'column'} w={'100%'} gap={'12px'}>
             <Flex p={'12px'} justify={'space-between'} align={'center'}>
@@ -403,11 +518,273 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Add Transfer</Text>
                   </Link>
                 </Flex>
+                <Flex
+                  align={'center'}
+                  position={'relative'}
+                  cursor={'pointer'}
+                  onClick={() => {
+                    console.log(mtop.id);
+                  }}
+                >
+                  <Link onClick={(event) => {
+                    modalRefund.onOpen();
+                  }}>
+                    <Box position={'absolute'} zIndex={99}>
+                      <Image
+                        ml={1}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/icon-card-refresh.svg'}
+                      />
+                    </Box>
+                    <Text ml={8}>Add Refund</Text>
+                  </Link>
+                </Flex>
               </Flex>
             </PopoverBody>
           </PopoverContent>
         </Portal>
       </Popover>
+    );
+  }
+
+  function modalRefundBalance() {
+    return (
+      <Modal
+        size="3xl"
+        isOpen={modalRefund.isOpen}
+        onClose={modalRefund.onClose}
+        isCentered
+        closeOnOverlayClick={false}
+      >
+        <ModalOverlay />
+        <ModalContent
+        >
+          <Flex p={6}>
+            <Text my={'auto'} fontWeight={'bold'} fontSize={'xl'}>
+              Add Refunded
+            </Text>
+          </Flex>
+          <ModalBody pb={6}>
+            <Flex align={'center'} gap={2} py={4} px={6} backgroundColor={'#FF69331A'} opacity={10} borderRadius={'lg'}>
+              <Image
+                w={'24px'}
+                h={'24px'}
+                objectFit={'contain'}
+                src={'/icons/icon-warning-orange.svg'}
+              />
+              <Text color={'#FF6933'} fontWeight={700}>
+                Please ensure that the partner reference you have entered is correct before proceeding with the refund.
+              </Text>
+            </Flex>
+            <FormControl mb={4}>
+              <Flex align={'start'} gap={2} mb={1}>
+                Type <Text color={'red'}>*</Text>
+              </Flex>
+              <XInputSelect
+                type={'dropdown'}
+                key={''}
+                value={refundType}
+                onChange={setRefundType}
+                placeholder='EG. Transaction'
+                options={optionsRefundType}
+                clearValue={refundType === ''}
+              />
+              {typeError && (
+                <Text color="red" fontSize="sm">
+                  Type is required.
+                </Text>
+              )}
+            </FormControl>
+            <Box
+              borderWidth="1px"
+              borderRadius="md"
+              minHeight="200px"
+              onClick={() => inputRef.current?.focus()}
+            >
+              <Box
+                p="2"
+                display="flex"
+                flexWrap="wrap"
+                gap="2"
+                alignItems="start"
+                justifyItems="start"
+                maxWidth={'max-content'}
+              >
+                {tags.map((tag, index) => (
+                  <Tag
+                    key={index}
+                    size="md"
+                    borderRadius="md"
+                    variant='outline' 
+                    colorScheme='gray'
+                  >
+                    <TagLabel>{tag}</TagLabel>
+                    <TagCloseButton onClick={() => removeTag(index)} />
+                  </Tag>
+                ))}
+
+                {/* Input Field */}
+                <Input
+                  ref={inputRef}
+                  value={currentInput}
+                  onChange={(e) => {
+                    const valueWithoutSpaces = e.target.value.replace(/\s+/g, "");
+                    setCurrentInput(valueWithoutSpaces);
+                  }}
+                  placeholder="Enter Partner Reff"
+                  onKeyDown={handleKeyDown}
+                  variant="unstyled"
+                  flex="1"
+                />
+              </Box>
+            </Box>
+            {tagsError && (
+              <Text color="red" fontSize="sm" mt={1}>
+                At least one tag is required.
+              </Text>
+            )}
+            <Text color={'gray'} fontSize={'13px'} mt={2}>
+              You can enter Partner Reff by adding comma (,) or pressing TAB button.
+            </Text>
+          </ModalBody>
+
+          <ModalFooter>
+            <Button
+              onClick={() => {
+                modalRefund.onClose();
+                resetRefundData();
+              }}
+              mr={3}
+              bgColor={'white'}
+              color={'#E70000'}
+              border={'solid 1px #E70000'}
+              borderRadius={'full'}
+            >
+              Cancel
+            </Button>
+            <Button
+              borderRadius={'full'}
+              bgColor={'#0085E4'}
+              color={'white'}
+              onClick={handleRefundSubmit}
+            >
+              Refund
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+    );
+  }
+
+  function modalRefundBalanceConfirm() {
+    return (
+      <Modal
+        size={'lg'}
+        isOpen={modalRefundConfirm.isOpen}
+        onClose={modalRefundConfirm.onClose}
+        isCentered
+        closeOnOverlayClick={false}
+      >
+        <ModalOverlay />
+        <ModalContent
+        >
+          <Flex p={6}>
+            <Text my={'auto'} fontWeight={'bold'} fontSize={'xl'}>
+              Refund Transaction
+            </Text>
+          </Flex>
+          <ModalBody pb={6}>
+            <Flex>
+              <Text>
+                You are about to refund Ref id <Text as="span" fontWeight={600}> {tags.length > 0 ? tags.join(", ") : "No tags added"} </Text>. Please ensure that the partner reference is correct. Are you sure you want to proceed?
+              </Text>
+            </Flex>
+          </ModalBody>
+
+          <ModalFooter>
+            <Flex w={'full'} gap={6}>
+              <Button
+                w={'full'}
+                onClick={() => {
+                  modalRefundConfirm.onClose();
+                  resetRefundData();
+                }}
+                borderRadius={'full'}
+                bgColor={'#FF3355'}
+                color={'white'}
+                >
+                Cancel
+              </Button>
+              <Button
+                w={'full'}
+                borderRadius={'full'}
+                bgColor={'white'}
+                color={'#E70000'}
+                border={'solid 1px #E70000'}
+                onClick={handleRefundSubmitConfirm}
+              >
+                Yes, Refund
+              </Button>
+            </Flex>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+    );
+  }
+
+  function modalRefundBalanceSuccessReview() {
+    return (
+      <Modal
+        isOpen={modalRefundSuccessReview.isOpen}
+        onClose={modalRefundSuccessReview.onClose}
+        isCentered
+        closeOnOverlayClick={false}
+        size={'2xl'}
+      >
+        <ModalOverlay/>
+        <ModalContent>
+          <Flex p={6}>
+            <Text my={'auto'} fontWeight={'bold'} fontSize={'xl'}>
+              Sumarry Refund
+            </Text>
+          </Flex>
+          <ModalBody pb={6}>
+            <Flex direction={'column'}>
+              <Text fontWeight={700} color={'#6E7191'} mb={5}>
+                You have successfully processed a refund for the following transaction(s):
+              </Text>
+
+              <Flex direction={'column'} fontWeight={400} color={'#8F90A6'}>
+                {resProcessRefund.map((item, index) => (
+                  <Text key={index}>
+                    {item}
+                  </Text>
+                ))}
+              </Flex>
+
+            </Flex>
+          </ModalBody>
+
+          <ModalFooter>
+            <Flex w={'full'} gap={6} justify={'center'}>
+              <Button
+                w={'fit-content'}
+                onClick={() => {
+                  modalRefundSuccessReview.onClose();
+                  resetRefundData();
+                }}
+                borderRadius={'full'}
+                bgColor={'#0085E4'}
+                color={'white'}
+                >
+                Close
+              </Button>
+            </Flex>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
     );
   }
 }
