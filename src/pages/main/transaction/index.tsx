@@ -1094,7 +1094,10 @@ export default function (props: WithAdminPageProps) {
     return (
       <Modal
         isOpen={modalResend.isOpen}
-        onClose={modalResend.onClose}
+        onClose={() => {
+          modalResend.onClose();
+          setCallbackUrl("");
+        }}
         isCentered
       >
         <ModalOverlay />
@@ -1133,7 +1136,10 @@ export default function (props: WithAdminPageProps) {
 
           <ModalFooter>
             <Button
-              onClick={modalResend.onClose}
+              onClick={() => {
+                modalResend.onClose();
+                setCallbackUrl("");
+              }}
               color={"white"}
               bgColor={"#0085E4"}
               mr={3}
@@ -1147,6 +1153,7 @@ export default function (props: WithAdminPageProps) {
               border={"solid 1px #0085E4"}
               onClick={() => {
                 resendWebhookTransaction(transaction);
+                setCallbackUrl("");
               }}
             >
               Send Webhook
@@ -1161,7 +1168,10 @@ export default function (props: WithAdminPageProps) {
     return (
       <Modal
         isOpen={modalUpdate.isOpen}
-        onClose={modalUpdate.onClose}
+        onClose={() => {
+          modalUpdate.onClose();
+          setCallbackUrl("");
+        }}
         isCentered
       >
         <ModalOverlay />
@@ -1214,6 +1224,7 @@ export default function (props: WithAdminPageProps) {
               border={"solid 1px #0085E4"}
               onClick={() => {
                 updateStatusTransaction(transaction);
+                setCallbackUrl("");
               }}
             >
               Update Status
@@ -1298,6 +1309,7 @@ export default function (props: WithAdminPageProps) {
               border={"solid 1px #0085E4"}
               onClick={() => {
                 updateFraudStatus(transaction);
+                setFraudTransaction("");
               }}
             >
               Fraud
