@@ -157,7 +157,7 @@ export default function (props: WithAdminPageProps) {
   ]);
   const total_page = Math.ceil(list_transaction.total / limit);
   const toast = useToast();
-  const [webhookType, setWebhookType] = useState<'PAID' | 'SETTLED'>('PAID');
+  const [webhookType, setWebhookType] = useState<"PAID" | "SETTLED">("PAID");
 
   const FRAUD_VARIABLE = {
     UP: 95,
@@ -903,7 +903,33 @@ export default function (props: WithAdminPageProps) {
                       label: "Action",
                       key: "action",
                       renderValue(trx: Transaction) {
-                        return action(trx);
+                        const getStatus = (data: any) => {
+                          if (
+                            moment.utc(moment()).isAfter(trx.expiry_date) &&
+                            trx.success !== true &&
+                            data[0].status === "WAITING_FOR_PAYMENT"
+                          ) {
+                            return "EXPIRED";
+                          } else if (
+                            trx.success === true &&
+                            data[0].status === "SETTLED"
+                          ) {
+                            return "SETTLED";
+                          } else if (
+                            trx.success === false &&
+                            data[0].status === "PAID"
+                          ) {
+                            return "PAID";
+                          } else if (
+                            trx.success === false &&
+                            data[0].status === "FAILED"
+                          ) {
+                            return "FAILED";
+                          } else {
+                            return "UNPAID";
+                          }
+                        };
+                        return action(trx, getStatus);
                       },
                     },
                   ],
@@ -930,7 +956,19 @@ export default function (props: WithAdminPageProps) {
     </TemplateAuth>
   );
 
-  function action(trx: Transaction) {
+  function action(trx: Transaction, getStatus?: any) {
+    let paymentData;
+    if (trx.data_qris?.length > 0) {
+      paymentData = trx.data_qris;
+    } else if (trx.data_ewallet?.length > 0) {
+      paymentData = trx.data_ewallet;
+    } else if (trx.data_virtual_account?.length > 0) {
+      paymentData = trx.data_virtual_account;
+    } else if (trx.data_ovo?.length > 0) {
+      paymentData = trx.data_ovo;
+    }
+
+    const currentStatus = paymentData ? getStatus(paymentData) : "UNKNOWN";
     return (
       <Popover variant={"responsive"}>
         <PopoverTrigger>
@@ -942,11 +980,7 @@ export default function (props: WithAdminPageProps) {
           <PopoverContent maxWidth="200px" maxHeight="300px">
             <PopoverBody>
               <Flex direction={"column"} gap={3} mr={2}>
-                <Flex
-                  align={"center"}
-                  position={"relative"}
-                  cursor={"pointer"}
-                >
+                <Flex align={"center"} position={"relative"} cursor={"pointer"}>
                   <Link href={`/main/transaction/${trx.id}`}>
                     <Box position={"absolute"} zIndex={99}>
                       <Image
@@ -960,31 +994,37 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Detail Transaction</Text>
                   </Link>
                 </Flex>
-                <Flex align={"center"} position={"relative"} cursor={"pointer"} onClick={() => {
-                  setTransaction(trx);
-                  modalUpdate.onOpen();
-                }}>
-                    <Box position={"absolute"} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={"20px"}
-                        h={"20px"}
-                        objectFit={"contain"}
-                        src={"/icons/repeat-circle-2.svg"}
-                      />
-                    </Box>
-                    <Text ml={8}>Update Status</Text>
-                </Flex>
                 <Flex
                   align={"center"}
                   position={"relative"}
                   cursor={"pointer"}
                   onClick={() => {
                     setTransaction(trx);
-                    setWebhookType('PAID');
-                    modalResend.onOpen();
+                    modalUpdate.onOpen();
                   }}
                 >
+                  <Box position={"absolute"} zIndex={99}>
+                    <Image
+                      ml={1}
+                      w={"20px"}
+                      h={"20px"}
+                      objectFit={"contain"}
+                      src={"/icons/repeat-circle-2.svg"}
+                    />
+                  </Box>
+                  <Text ml={8}>Update Status</Text>
+                </Flex>
+                {(currentStatus === "PAID" || currentStatus === "SETTLED") && (
+                  <Flex
+                    align={"center"}
+                    position={"relative"}
+                    cursor={"pointer"}
+                    onClick={() => {
+                      setTransaction(trx);
+                      setWebhookType("PAID");
+                      modalResend.onOpen();
+                    }}
+                  >
                     <Box position={"absolute"} zIndex={99}>
                       <Image
                         ml={1}
@@ -995,17 +1035,19 @@ export default function (props: WithAdminPageProps) {
                       />
                     </Box>
                     <Text ml={8}>Resend Webhook Paid</Text>
-                </Flex>
-                <Flex
-                  align={"center"}
-                  position={"relative"}
-                  cursor={"pointer"}
-                  onClick={() => {
-                    setTransaction(trx);
-                    setWebhookType('SETTLED');
-                    modalResend.onOpen();
-                  }}
-                >
+                  </Flex>
+                )}
+                {currentStatus === "SETTLED" && (
+                  <Flex
+                    align={"center"}
+                    position={"relative"}
+                    cursor={"pointer"}
+                    onClick={() => {
+                      setTransaction(trx);
+                      setWebhookType("SETTLED");
+                      modalResend.onOpen();
+                    }}
+                  >
                     <Box position={"absolute"} zIndex={99}>
                       <Image
                         ml={1}
@@ -1016,16 +1058,18 @@ export default function (props: WithAdminPageProps) {
                       />
                     </Box>
                     <Text ml={8}>Resend Webhook Settled</Text>
-                </Flex>
-                <Flex
-                  align={"center"}
-                  position={"relative"}
-                  cursor={"pointer"}
-                  onClick={() => {
-                    setTransaction(trx);
-                    modalFraud.onOpen();
-                  }}
-                >
+                  </Flex>
+                )}
+                {currentStatus === "FAILED" && (
+                  <Flex
+                    align={"center"}
+                    position={"relative"}
+                    cursor={"pointer"}
+                    onClick={() => {
+                      setTransaction(trx);
+                      modalFraud.onOpen();
+                    }}
+                  >
                     <Box position={"absolute"} zIndex={99}>
                       <Image
                         ml={1}
@@ -1036,7 +1080,8 @@ export default function (props: WithAdminPageProps) {
                       />
                     </Box>
                     <Text ml={8}>Update Fraud</Text>
-                </Flex>
+                  </Flex>
+                )}
               </Flex>
             </PopoverBody>
           </PopoverContent>
