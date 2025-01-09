@@ -721,8 +721,8 @@ export default function (props: WithAdminPageProps) {
                 w={'full'}
                 borderRadius={'full'}
                 bgColor={'white'}
-                color={'#E70000'}
-                border={'solid 1px #E70000'}
+                color={'#7E8587'}
+                border={'solid 1px #7E8587'}
                 onClick={handleRefundSubmitConfirm}
               >
                 Yes, Refund
