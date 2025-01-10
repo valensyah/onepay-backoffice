@@ -93,7 +93,7 @@ export default function (props: WithAdminPageProps) {
             }}
           />
         </Flex>
-        {!data.is_limit && (
+        {data.is_limit && (
           <WarningAccordion 
             title='Transaction Volume Reached for BRICK PROD +2%'
           >
