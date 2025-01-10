@@ -1,15 +1,19 @@
 import React from 'react';
 import {
   Box,
-  Grid,
   Text,
   Flex,
   Link,
   Avatar,
   VStack,
+  HStack,
+  Progress,
+  Divider,
 } from '@chakra-ui/react';
 import { DashboardData } from './interface';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import moment from 'moment';
+import { currencyFormatter } from '@/util';
 
 interface Props {
   data: DashboardData.SummaryDashboard;
@@ -48,16 +52,16 @@ const PaymentTypeSection = ({ data }: Props) => {
   // Transform payment type data for pie chart
   const pieData = data.transaction_by_payment_type.map(item => ({
     name: item.payment_method?.name || 'Unknown',
-    value: Number(item.total), 
+    value: Number(item.total),
   }));;
 
   return (
-    <Box bg="white" p={6} borderRadius="xl" shadow="sm" boxShadow={'lg'}>
+    <Box bg="white" p={6} borderRadius="xl" shadow="sm" boxShadow={'lg'} maxHeight={'246px'} flex={{base: 1/2, md: 1/3}}>
       <Text fontSize="xl" fontWeight="500" color="gray.700" mb={6}>
         Top Payment Type
       </Text>
 
-      <Box height="300px" justifyItems={'center'}> 
+      <Box height="100px" justifyItems={'center'}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -65,7 +69,7 @@ const PaymentTypeSection = ({ data }: Props) => {
               cx="50%"
               cy="50%"
               innerRadius={0}
-              outerRadius={100}
+              outerRadius={50}
               fill="#8884d8"
               paddingAngle={2}
               dataKey="value"
@@ -82,7 +86,7 @@ const PaymentTypeSection = ({ data }: Props) => {
         </ResponsiveContainer>
       </Box>
 
-      <Flex align={'center'}  w={'100%'} mt={6} justifyContent={'center'} gap={'24px'}>
+      <Flex align={'center'} w={'100%'} mt={6} justifyContent={'center'} gap={'24px'}>
         {pieData.map((item, index) => (
           <Flex key={index} direction={'column'} align={'center'}>
             <Box
@@ -101,7 +105,7 @@ const PaymentTypeSection = ({ data }: Props) => {
 
 const MerchantSection = ({ data }: Props) => {
   return (
-    <Box bg="white" p={6} borderRadius="xl" shadow="sm" boxShadow={'lg'}>
+    <Box bg="white" p={6} borderRadius="xl" shadow="sm" boxShadow={'lg'} flex={1}>
       <Flex justify="space-between" align="center" mb={6}>
         <Text fontSize="xl" fontWeight="500" color="gray.700">
           Latest Verified Merchant
@@ -135,12 +139,152 @@ const MerchantSection = ({ data }: Props) => {
   );
 };
 
+interface MonitoringThresholdsProps {
+  currentTransaction: number;
+  thresholdTransaction: number;
+  date: string;
+  onThresholdChange: (value: string) => void;
+}
+
+const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
+  currentTransaction,
+  thresholdTransaction,
+  date,
+  onThresholdChange,
+}) => {
+  // Calculate percentage
+  const percentage = Math.min(
+    Math.round((currentTransaction / thresholdTransaction) * 100),
+    100
+  );
+
+  return (
+    <Box
+      bg="white"
+      p={6}
+      borderRadius="xl"
+      boxShadow="sm"
+      flex={{ base: 1, md: 2/3}}
+    >
+      <Flex justify="space-between" align="center" mb={2}>
+        <HStack spacing={4}>
+          <Text
+            fontSize="2xl"
+            fontWeight="500"
+            color="gray.700"
+          >
+            Monitoring Payment Thresholds
+          </Text>
+          <Text
+            fontSize="md"
+            color="gray.500"
+          >
+            {date}
+          </Text>
+        </HStack>
+        {/* Hidde will use when pg can slect */}
+        {/* <Select
+          value={selectedThreshold}
+          onChange={(e) => onThresholdChange(e.target.value)}
+          width="200px"
+          size="md"
+          borderRadius="full"
+        >
+          <option value="BRICK+20%">BRICK +20%</option>
+          <option value="BRICK+30%">BRICK +30%</option>
+          <option value="BRICK+40%">BRICK +40%</option>
+        </Select> */}
+      </Flex>
+      <Divider mb={2} color={'#D4D4D4'} />
+
+      <Flex  mb={8}>
+        <VStack align="start" spacing={1} flex={1}>
+          <HStack spacing={1}>
+            <Text color="gray.500" fontSize="2xl">
+              IDR
+            </Text>
+            <Text
+              color="#0085E4"
+              fontSize="4xl"
+              fontWeight="bold"
+              lineHeight="1"
+            >
+              {Intl.NumberFormat('id-ID').format(currentTransaction)}
+            </Text>
+          </HStack>
+          <Text color="gray.500" fontSize="sm">
+            current transaction
+          </Text>
+        </VStack>
+        <Divider
+          orientation="vertical"
+          height="60px"
+          borderColor="#D4D4D4"
+        />
+        <VStack align="start" spacing={1} pl={6} flex={1}>
+          <HStack spacing={1}>
+            <Text color="gray.500" fontSize="2xl">
+              IDR
+            </Text>
+            <Text
+              color="gray.700"
+              fontSize="4xl"
+              fontWeight="bold"
+              lineHeight="1"
+            >
+              {Intl.NumberFormat('id-ID').format(thresholdTransaction)}
+            </Text>
+          </HStack>
+          <Text color="gray.500" fontSize="sm">
+            Thresholds Transaction
+          </Text>
+        </VStack>
+      </Flex>
+
+      <Box position="relative">
+        <Progress
+          value={percentage}
+          size="lg"
+          borderRadius="full"
+          colorScheme="blue"
+          max={100}
+          bg="#EFF6F7"
+          height="40px"
+        />
+        <Text
+          position="absolute"
+          left="50%"
+          top="50%"
+          transform="translate(-50%, -50%)"
+          color="white"
+          fontWeight="bold"
+          fontSize="13px"
+        >
+          {percentage}%
+        </Text>
+      </Box>
+    </Box>
+  );
+};
+
+
+
 const PaymentStatCard = ({ data }: Props) => {
   return (
-    <Grid templateColumns="repeat(2, 1fr)" gap={6}>
-      <PaymentTypeSection data={data} />
+    <Flex gap={6} direction={'column'}>
+      <Flex gap={6}>
+      <MonitoringPaymentThresholds
+          currentTransaction={data.pg_daily_stats}
+          thresholdTransaction={data.max_daily_amount}
+          date={moment(new Date()).format('DD MMM YYYY')}
+          onThresholdChange={(value) => {
+            console.log(value);
+          }}
+        />
+        <PaymentTypeSection data={data} />
+      </Flex>
       <MerchantSection data={data} />
-    </Grid>
+    </Flex>
   );
 };
 
