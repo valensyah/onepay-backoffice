@@ -283,7 +283,10 @@ const PaymentStatCard = ({ data }: Props) => {
         />
         <PaymentTypeSection data={data} />
       </Flex>
-      <MerchantSection data={data} />
+      {/*
+        comment this component just incase need to use 
+        <MerchantSection data={data} /> 
+      */}
     </Flex>
   );
 };
