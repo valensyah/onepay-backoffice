@@ -394,7 +394,7 @@ export default function (props: WithAdminPageProps) {
           new Set(
             merchants.data.map((merchant: Merchant) => ({
               label: merchant.name,
-              value: merchant.name,
+              value: merchant.id,
             })),
           ),
         ),
