@@ -88,8 +88,6 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 const TransactionCard = ({ data, dateRange }: Props) => {
-  const [selectedChart, setSelectedChart] = React.useState('cash_in');
-
   const chartData = data.dailyTrxResults
   .sort((a, b) => moment(a.date).valueOf() - moment(b.date).valueOf())
   .map(item => ({
@@ -168,14 +166,6 @@ const TransactionCard = ({ data, dateRange }: Props) => {
                 formatter={(value, entry) => {
                   return <span style={{fontSize: '10px', fontWeight:'500', color:'black'}}>{value}</span>;
                 }}
-                onClick={(e) => {
-                  if(e.value === 'Cash In') {
-                    setSelectedChart('cash_in');
-                  }
-                  if(e.value === 'Cash Out') {
-                    setSelectedChart('cash_out');
-                  }
-                }}
               />
               <XAxis
                 dataKey="date"
@@ -222,7 +212,6 @@ const TransactionCard = ({ data, dateRange }: Props) => {
                 activeDot={{ r: 6 }}
                 name="Cash In"
                 fill="url(#colorCashIn)"
-                hide={selectedChart !== 'cash_in'}
               />
               <Area
                 type="linear"
@@ -233,7 +222,6 @@ const TransactionCard = ({ data, dateRange }: Props) => {
                 dot={{ r: 4 }}
                 activeDot={{ r: 6 }}
                 name="Cash Out"
-                hide={selectedChart !== 'cash_out'}
               />
             </AreaChart>
           </ResponsiveContainer>
