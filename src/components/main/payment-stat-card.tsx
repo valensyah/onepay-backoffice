@@ -156,7 +156,7 @@ const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
   const percentage = Math.min(
     Math.round((currentTransaction / thresholdTransaction) * 100),
     100
-  );
+  ) || 0; 
 
   return (
     <Box
@@ -250,18 +250,21 @@ const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
           max={100}
           bg="#EFF6F7"
           height="40px"
-        />
-        <Text
-          position="absolute"
-          left="50%"
-          top="50%"
-          transform="translate(-50%, -50%)"
-          color="white"
-          fontWeight="bold"
-          fontSize="13px"
         >
-          {percentage}%
-        </Text>
+          <Flex position={'absolute'} left="0" top="0" height={'100%'} width={percentage == 0 ? '100%' : `${percentage}%`} background={'transparent'}>
+            <Text
+              position="absolute"
+              left="50%"
+              top="50%"
+              transform="translate(-50%, -50%)"
+              color={percentage == 0 ? 'black' : 'white'}
+              fontWeight="bold"
+              fontSize="13px"
+            >
+              {percentage}%
+            </Text>
+          </Flex>
+        </Progress>
       </Box>
     </Box>
   );
