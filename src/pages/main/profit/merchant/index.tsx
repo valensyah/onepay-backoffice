@@ -341,8 +341,8 @@ export default function (props: WithAdminPageProps) {
                     key: 'merchant_name',
                   },
                   {
-                    label: 'Profit Egate',
-                    key: 'profit_egate',
+                    label: 'Profit Onepay',
+                    key: 'profit_onepay',
                     renderValue(trx: ProfitMerchant) {
                       return currencyFormatter.format(trx.profit_egate);
                     },
