@@ -43,6 +43,7 @@ export namespace AdminCreateDTO {
     pg_name: string;
     pg_code: string;
     pg_status: string;
+    max_daily_amount: string;
     credential_pg: object;
   }
 }
@@ -56,6 +57,7 @@ export default function (props: WithAdminPageProps) {
       pg_name: '',
       pg_code: '',
       pg_status: '',
+      max_daily_amount: '',
       credential_pg: {},
     });
   const [loading, setLoading] = useState<boolean>(false);
@@ -139,6 +141,7 @@ export default function (props: WithAdminPageProps) {
           value,
         }),
       );
+      const maxDailyAmount = group_role.max_daily_amount.split('.')[0];
 
       setMultibill({
         hostname: group_role.hostname,
@@ -146,6 +149,7 @@ export default function (props: WithAdminPageProps) {
         pg_code: group_role.pg_code,
         pg_status: group_role.status,
         credential_pg: parsedCredentials,
+        max_daily_amount: maxDailyAmount,
       });
 
       setData(
@@ -200,6 +204,18 @@ export default function (props: WithAdminPageProps) {
       });
       setLoading(false);
       setIsSubmitted(false); // Re-enable button if there are errors
+      return;
+    }
+    else if (!multibill.max_daily_amount) {
+      toast({
+        description: 'Limit Amount of Daily cannot be empty',
+        status: 'error',
+        position: 'top',
+        duration: 1000,
+        isClosable: true,
+      });
+      setLoading(false);
+      setIsSubmitted(false);
       return;
     }
     try {
@@ -321,6 +337,24 @@ export default function (props: WithAdminPageProps) {
                     ...multibill,
                     pg_code,
                   });
+                },
+              },
+              {
+                label: 'Limit Amount of Daily',
+                isRequired: true,
+                warning: 'fill the form will limit the cumulative total amount of transactions for all merchants to the specified threshold.',
+                key: 'max_daily_amount',
+                placeholder: 'EG: 2.000.000.000.000',
+                type: 'text',
+                error: errors['max_daily_amount'],
+                value: multibill.max_daily_amount,
+                onChange(max_daily_amount: string) {
+                  if (/^[1-9]\d*$/.test(max_daily_amount) || max_daily_amount === "") {
+                    setMultibill({
+                      ...multibill,
+                      max_daily_amount,
+                    });
+                  }
                 },
               },
             ]}

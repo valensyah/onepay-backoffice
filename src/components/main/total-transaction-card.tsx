@@ -8,14 +8,14 @@ import {
   Flex,
 } from '@chakra-ui/react';
 import {
-  LineChart,
-  Line,
+  AreaChart,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
   Legend,
+  Area,
 } from 'recharts';
 import { DashboardData } from './interface';
 import moment from 'moment';
@@ -88,7 +88,6 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 const TransactionCard = ({ data, dateRange }: Props) => {
-  // Transform daily transaction data for the chart
   const chartData = data.dailyTrxResults
   .sort((a, b) => moment(a.date).valueOf() - moment(b.date).valueOf())
   .map(item => ({
@@ -96,22 +95,6 @@ const TransactionCard = ({ data, dateRange }: Props) => {
     value_cash_in: item.value_cash_in || 0,
     value_cash_out: item.value_cash_out || 0,
   }));
-
-  console.log("chartData", chartData);
-  console.log("data di anaknya", data);
-  console.log("dateRange", dateRange);
-
-  // dummy data
-  // const chartData = [
-  //   { date: 1627699200000, value_cash_in: null, value_cash_out: 50000000 },
-  //   { date: 1627785600000, value_cash_in: 200000000, value_cash_out: 100000000 },
-  //   { date: 1627872000000, value_cash_in: 300000000, value_cash_out: 150000000 },
-  //   { date: 1627958400000, value_cash_in: 400000000, value_cash_out: 200000000 },
-  //   { date: 1628044800000, value_cash_in: 500000000, value_cash_out: 250000000 },
-  //   { date: 1628131200000, value_cash_in: 600000000, value_cash_out: 300000000 },
-  //   { date: 1628217600000, value_cash_in: 700000000, value_cash_out: 350000000 },
-  // ];
-
 
   return (
     <Grid
@@ -172,13 +155,17 @@ const TransactionCard = ({ data, dateRange }: Props) => {
 
         <Box height="400px">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={chartData}>
+            <AreaChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <Legend
                 align="center"
                 verticalAlign="top"
                 iconType="circle"
+                iconSize={10}
                 wrapperStyle={{ paddingBottom: '20px' }}
+                formatter={(value, entry) => {
+                  return <span style={{fontSize: '10px', fontWeight:'500', color:'black'}}>{value}</span>;
+                }}
               />
               <XAxis
                 dataKey="date"
@@ -189,6 +176,7 @@ const TransactionCard = ({ data, dateRange }: Props) => {
                 }}
                 axisLine={false}
                 tickLine={false}
+                padding={{ left: 20, right: 20 }}
               />
               <YAxis
                 axisLine={false}
@@ -201,29 +189,41 @@ const TransactionCard = ({ data, dateRange }: Props) => {
                     maximumFractionDigits: 0
                   }).format(value);
                 }}
-                // Tambahkan ini untuk memastikan rentang nilai yang tepat
                 domain={[0, 'auto']}
+                width={80}
               />
               <Tooltip content={<CustomTooltip />} />
-              <Line
-                type="monotone"
+              <defs>
+                <linearGradient id="colorCashIn" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#0085E4" stopOpacity={1} />
+                  <stop offset="95%" stopColor="#0085E4" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="colorCashOut" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#E53E3E" stopOpacity={0.8} />
+                  <stop offset="95%" stopColor="#E53E3E" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <Area
+                type="linear"
                 dataKey="value_cash_in"
-                stroke="#3182CE"
+                stroke="#0085E4"
                 strokeWidth={2}
                 dot={{ r: 4 }}
                 activeDot={{ r: 6 }}
                 name="Cash In"
+                fill="url(#colorCashIn)"
               />
-              <Line
-                type="monotone"
+              <Area
+                type="linear"
                 dataKey="value_cash_out"
                 stroke="#E53E3E"
+                fill="url(#colorCashOut)"
                 strokeWidth={2}
                 dot={{ r: 4 }}
                 activeDot={{ r: 6 }}
                 name="Cash Out"
               />
-            </LineChart>
+            </AreaChart>
           </ResponsiveContainer>
         </Box>
 

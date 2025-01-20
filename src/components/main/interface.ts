@@ -52,6 +52,9 @@ export namespace DashboardData {
     total_transfer: TotalTransfer;
     report_volume: ReportVolume;
     count_transaction: CountTransaction;
+    is_limit: boolean;
+    max_daily_amount: number;
+    pg_daily_stats: number;
     count_transfer: CountTransfer;
   }
 }

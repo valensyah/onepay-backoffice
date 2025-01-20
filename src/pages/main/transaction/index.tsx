@@ -1,18 +1,18 @@
-import { AButton } from '@/components/button/AButton';
-import { XForm } from '@/components/form/XForm';
-import { currencyFormatter } from '@/components/input-number';
-import { PageStep } from '@/components/page-step/PageStep';
-import { Pagination } from '@/components/pagination/Pagination';
-import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
-import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
-import { XTable } from '@/components/table/XTable';
-import { TemplateAuth } from '@/template-auth';
+import { AButton } from "@/components/button/AButton";
+import { XForm } from "@/components/form/XForm";
+import { currencyFormatter } from "@/components/input-number";
+import { PageStep } from "@/components/page-step/PageStep";
+import { Pagination } from "@/components/pagination/Pagination";
+import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
+import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
+import { XTable } from "@/components/table/XTable";
+import { TemplateAuth } from "@/template-auth";
 import {
   IPagination,
   defaultErrorToastProps,
   defaultSuccessToastProps,
   openExcelBuffer,
-} from '@/util';
+} from "@/util";
 import {
   Badge,
   Flex,
@@ -31,27 +31,32 @@ import {
   Tooltip,
   useDisclosure,
   Portal,
-} from '@chakra-ui/react';
-import axios from 'axios';
-import { Transaction as Trx } from 'data-design/src/entity/Transaction.entity';
-import { FraudStatus } from 'data-design/src/entity/Transaction.entity';
-import moment from 'moment';
-import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+  Popover,
+  PopoverBody,
+  PopoverContent,
+  Link,
+  Box,
+  PopoverTrigger,
+} from "@chakra-ui/react";
+import axios from "axios";
+import { Transaction as Trx } from "data-design/src/entity/Transaction.entity";
+import { FraudStatus } from "data-design/src/entity/Transaction.entity";
+import moment from "moment";
+import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
 import {
   generateGetServerSideProps,
   WithAdminPageProps,
-} from '../../../../cookies.util';
-import { OptionData } from '@/components/form/interface';
-import { Merchant } from 'data-design/src/entity/Merchant.entity';
-import JSZip from 'jszip';
-import { saveAs } from 'file-saver';
+} from "../../../../cookies.util";
+import { OptionData } from "@/components/form/interface";
+import { Merchant } from "data-design/src/entity/Merchant.entity";
+import JSZip from "jszip";
+import { saveAs } from "file-saver";
 import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
-import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
-
+import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
 
 export const getServerSideProps =
-  generateGetServerSideProps('Daftar Transaksi');
+  generateGetServerSideProps("Daftar Transaksi");
 
 export namespace TransactionData {
   export interface detailSummary {
@@ -73,18 +78,21 @@ interface Transaction extends Trx {
 }
 
 export default function (props: WithAdminPageProps) {
-  const [isLoadedDataInit, setIsLoadedDataInit] = useState(false)
+  const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const router = useRouter();
   const { type } = router.query;
   const [loading_download, setLoadingDownload] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
-  const [queryStatus, setQueryStatus] = useState<string>('');
-  const [loading_resend_webhook, setLoadingResendWebhook] = useState<boolean>(false);
-  const [loading_update_status, setLoadingUpdateStatus] = useState<boolean>(false);
-  const [loading_fraud_status, setLoadingFraudStatus] = useState<boolean>(false);
-  const [queryMerchant, setQueryMerchant] = useState<string>('');
-  const [callback_url, setCallbackUrl] = useState<string>('');
-  const [fraud_description, setFraudTransaction] = useState<string>('');
+  const [queryStatus, setQueryStatus] = useState<string>("");
+  const [loading_resend_webhook, setLoadingResendWebhook] =
+    useState<boolean>(false);
+  const [loading_update_status, setLoadingUpdateStatus] =
+    useState<boolean>(false);
+  const [loading_fraud_status, setLoadingFraudStatus] =
+    useState<boolean>(false);
+  const [queryMerchant, setQueryMerchant] = useState<string>("");
+  const [callback_url, setCallbackUrl] = useState<string>("");
+  const [fraud_description, setFraudTransaction] = useState<string>("");
   const [list_transaction, setListTransaction] = useState<
     IPagination<Transaction>
   >({
@@ -101,24 +109,24 @@ export default function (props: WithAdminPageProps) {
 
   const [optionsStatus] = useState<OptionData[]>([
     {
-      label: 'PAID & SETTLED',
-      value: 'SETTLED',
+      label: "PAID & SETTLED",
+      value: "SETTLED",
     },
     {
-      label: 'PAID',
-      value: 'PAID',
+      label: "PAID",
+      value: "PAID",
     },
     {
-      label: 'UNPAID',
-      value: 'UNPAID',
+      label: "UNPAID",
+      value: "UNPAID",
     },
     {
-      label: 'EXPIRED',
-      value: 'EXPIRED',
+      label: "EXPIRED",
+      value: "EXPIRED",
     },
     {
-      label: 'FAILED',
-      value: 'FAILED',
+      label: "FAILED",
+      value: "FAILED",
     },
   ]);
   const [optionsMerchant, setOptionsMerchant] = useState<
@@ -137,18 +145,19 @@ export default function (props: WithAdminPageProps) {
     volume_failed: { ...DEFAULT_DETAIL_SUMMARY },
   };
   const [summary, setSummary] = useState<TransactionData.SummaryTransaction>(
-    DEFAULT_SUMMARY_TRANSACTION,
+    DEFAULT_SUMMARY_TRANSACTION
   );
 
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
-  const [q, setQ] = useState<string>('');
+  const [q, setQ] = useState<string>("");
   const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf('month').toDate(),
-    moment().endOf('month').toDate(),
+    moment().startOf("month").toDate(),
+    moment().endOf("month").toDate(),
   ]);
   const total_page = Math.ceil(list_transaction.total / limit);
   const toast = useToast();
+  const [webhookType, setWebhookType] = useState<"PAID" | "SETTLED">("PAID");
 
   const FRAUD_VARIABLE = {
     UP: 95,
@@ -166,22 +175,22 @@ export default function (props: WithAdminPageProps) {
       return;
     }
 
-    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
+    if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
       toast({
-        description: 'Date cannot be over than 3 months',
+        description: "Date cannot be over than 3 months",
         ...defaultErrorToastProps,
       });
       return;
     }
 
     try {
-      const response = await axios.get('/transaction', {
+      const response = await axios.get("/transaction", {
         params: {
           limit,
           offset: page * limit,
           type,
-          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+          start_date: moment(range_date[0]).format("YYYY-MM-DD"),
+          end_date: moment(range_date[1]).format("YYYY-MM-DD"),
           id: q,
           merchant_name: queryMerchant,
           status: queryStatus,
@@ -192,7 +201,7 @@ export default function (props: WithAdminPageProps) {
 
       if (response.data.data.length === 0) {
         toast({
-          description: 'Data tidak ditemukan atau tidak ada transaksi',
+          description: "Data tidak ditemukan atau tidak ada transaksi",
           ...defaultErrorToastProps,
         });
       }
@@ -203,7 +212,7 @@ export default function (props: WithAdminPageProps) {
       });
     } finally {
       setLoading(false);
-      setIsLoadedDataInit(true)
+      setIsLoadedDataInit(true);
     }
   }
 
@@ -214,9 +223,9 @@ export default function (props: WithAdminPageProps) {
       return;
     }
 
-    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
+    if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
       toast({
-        description: 'Date cannot be over than 3 months',
+        description: "Date cannot be over than 3 months",
         ...defaultErrorToastProps,
       });
       return;
@@ -234,7 +243,7 @@ export default function (props: WithAdminPageProps) {
         return;
       }
 
-      modalExport?.open()
+      modalExport?.open();
       const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 25000;
       const totalFile = Math.ceil(totalData / limitData);
 
@@ -244,20 +253,20 @@ export default function (props: WithAdminPageProps) {
       const bufferList = [];
 
       for (let i = 1; i <= totalFile; i++) {
-        const data = await axios.get('/transaction/export', {
+        const data = await axios.get("/transaction/export", {
           params: {
             limit: take,
             offset: skip,
             type,
-            start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-            end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            start_date: moment(range_date[0]).format("YYYY-MM-DD"),
+            end_date: moment(range_date[1]).format("YYYY-MM-DD"),
             id: q,
             merchant_name: queryMerchant,
             status: queryStatus,
           },
         });
 
-        bufferList.push(data.data.buffer)
+        bufferList.push(data.data.buffer);
         skip = skip + take;
         setProgressExport((i / totalFile) * 100);
       }
@@ -270,15 +279,18 @@ export default function (props: WithAdminPageProps) {
         i = i + 1;
       });
 
-      const content = await zip.generateAsync({ type: 'blob' });
+      const content = await zip.generateAsync({ type: "blob" });
       setTimeout(() => {
-        saveAs(content, `Transaction List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`);
+        saveAs(
+          content,
+          `Transaction List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`
+        );
       }, 1000);
     } catch (err: any) {
-      let errorDescription = '';
+      let errorDescription = "";
       if (err.response.data instanceof ArrayBuffer) {
         const decodedString = new TextDecoder().decode(
-          new Uint8Array(err.response.data),
+          new Uint8Array(err.response.data)
         );
         errorDescription = decodedString;
       } else {
@@ -291,8 +303,8 @@ export default function (props: WithAdminPageProps) {
     } finally {
       setTimeout(() => {
         setLoading(false);
-        setProgressExport(0)
-        modalExport?.close()
+        setProgressExport(0);
+        modalExport?.close();
       }, 1000);
     }
   }
@@ -305,7 +317,7 @@ export default function (props: WithAdminPageProps) {
         merchant_id: transaction.merchant.id,
       });
       toast({
-        description: 'Update Status Success',
+        description: "Update Status Success",
         ...defaultSuccessToastProps,
       });
       modalUpdate.onClose();
@@ -328,11 +340,11 @@ export default function (props: WithAdminPageProps) {
         merchant_id: transaction.merchant.id,
       });
       toast({
-        description: 'Report fraud Success',
+        description: "Report fraud Success",
         ...defaultSuccessToastProps,
       });
       modalFraud.onClose();
-      setFraudTransaction('');
+      setFraudTransaction("");
       getListTransaction();
     } catch (err: any) {
       toast({
@@ -350,9 +362,10 @@ export default function (props: WithAdminPageProps) {
       await axios.put(`/resend-webhook/transaction/${transaction.id}`, {
         callback_url: callback_url,
         merchant_id: transaction.merchant.id,
+        type: webhookType,
       });
       toast({
-        description: 'Resend Webhook Success',
+        description: "Resend Webhook Success",
         ...defaultSuccessToastProps,
       });
       modalResend.onClose();
@@ -366,7 +379,7 @@ export default function (props: WithAdminPageProps) {
       } else {
         // Handle the case where err.response or err.response.data is undefined
         toast({
-          description: 'An error occurred',
+          description: "An error occurred",
           ...defaultErrorToastProps,
         });
       }
@@ -377,13 +390,13 @@ export default function (props: WithAdminPageProps) {
 
   async function getListMerchant() {
     try {
-      const response = await axios.get('/merchant', {
+      const response = await axios.get("/merchant", {
         params: {
           limit: 1000,
           offset: 0,
           only_production: true,
-          q: '',
-          menu: 'TRANSACTION',
+          q: "",
+          menu: "TRANSACTION",
         },
       });
 
@@ -407,9 +420,15 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
-  const TransactionGridItem = ({ text, count }: { text: string, count: any }) => (
+  const TransactionGridItem = ({
+    text,
+    count,
+  }: {
+    text: string;
+    count: any;
+  }) => (
     <GridItem>
-      {text} Transaction{' '}
+      {text} Transaction{" "}
       <Text fontWeight="bold" as="span">
         {count}
       </Text>
@@ -444,11 +463,11 @@ export default function (props: WithAdminPageProps) {
       const end_date = moment(range_date[1]);
       end_date.set({ h: 23, m: 59, s: 59 });
 
-      const diff_day = end_date.diff(start_date, 'days');
+      const diff_day = end_date.diff(start_date, "days");
 
       if (diff_day >= 90) {
         toast({
-          description: 'Date cannot over than 3 month',
+          description: "Date cannot over than 3 month",
           ...defaultErrorToastProps,
         });
         setPage(0);
@@ -488,16 +507,16 @@ export default function (props: WithAdminPageProps) {
 
   return (
     <TemplateAuth admin={props.admin}>
-      <Flex direction={'column'} gap={'20px'}>
+      <Flex direction={"column"} gap={"20px"}>
         <PageStep
           items={[
             {
-              label: 'Transaction',
+              label: "Transaction",
             },
           ]}
         />
-        <Flex justify={'space-between'}>
-          <Text fontSize={'1.9em'} fontWeight={900}>
+        <Flex justify={"space-between"}>
+          <Text fontSize={"1.9em"} fontWeight={900}>
             Transaction
           </Text>
         </Flex>
@@ -561,8 +580,8 @@ export default function (props: WithAdminPageProps) {
           </Grid>
         </Box> */}
         <ShadowContainer p={0}>
-          <Flex direction={'column'} w={'100%'} gap={'12px'}>
-            <Flex p={'12px'} align={'center'} gap={'10px'}>
+          <Flex direction={"column"} w={"100%"} gap={"12px"}>
+            <Flex p={"12px"} align={"center"} gap={"10px"}>
               <TableSearchFilter
                 query={q}
                 onQueryChange={handleQueryChange}
@@ -579,10 +598,10 @@ export default function (props: WithAdminPageProps) {
                 onDatesChange={setRangeDate}
                 dates={range_date}
                 enabledDropdownFilter={true}
-                placeholder={'Merchant'}
+                placeholder={"Merchant"}
                 options={optionsMerchant}
                 disabledDateFilter={true}
-                clearValue={queryMerchant === ''}
+                clearValue={queryMerchant === ""}
               />
               <TableSearchFilter
                 query={queryStatus}
@@ -590,33 +609,30 @@ export default function (props: WithAdminPageProps) {
                 onDatesChange={setRangeDate}
                 dates={range_date}
                 enabledDropdownFilter={true}
-                placeholder={'Status'}
+                placeholder={"Status"}
                 options={optionsStatus}
-                clearValue={queryStatus === ''}
+                clearValue={queryStatus === ""}
               />
               <AButton
                 isLoading={loading}
                 onClick={exportList}
-                bgColor={'white'}
-                color={'#2394E5'}
-                borderWidth={'1px'}
-                borderColor={'#2394E5'}
+                bgColor={"white"}
+                color={"#2394E5"}
+                borderWidth={"1px"}
+                borderColor={"#2394E5"}
               >
                 Export
               </AButton>
             </Flex>
             <Flex
-              borderRadius={'12px'}
-              bg={'#FFF'}
-              direction={'column'}
-              gap={'12px'}
+              borderRadius={"12px"}
+              bg={"#FFF"}
+              direction={"column"}
+              gap={"12px"}
             >
               <XTable
                 loading={loading}
                 data={{
-                  onRowClick(row: Transaction) {
-                    window.location.href = `/main/transaction/${row.id}`;
-                  },
                   header: [
                     /*{
                   label: 'Fraud Status',
@@ -660,19 +676,21 @@ export default function (props: WithAdminPageProps) {
                     }
                   }
                 },*/ {
-                      label: 'Transaction ID',
-                      key: 'id',
+                      label: "Transaction ID",
+                      key: "id",
                     },
                     {
-                      label: 'Fraud Status',
-                      key: 'fraud_status',
+                      label: "Fraud Status",
+                      key: "fraud_status",
                       renderValue(trx: Transaction) {
                         const getStatusStyle = (fraud_status: string) => {
                           switch (fraud_status) {
-                            case 'NORMAL':
+                            case "NORMAL":
                               return <Badge colorScheme="green">Normal</Badge>;
-                            case 'FRAUD_DETECTED':
-                              return <Badge colorScheme="red">Fraud Detected</Badge>;
+                            case "FRAUD_DETECTED":
+                              return (
+                                <Badge colorScheme="red">Fraud Detected</Badge>
+                              );
                             default:
                               return <Badge>UNKNOWN</Badge>;
                           }
@@ -682,17 +700,17 @@ export default function (props: WithAdminPageProps) {
                       },
                     },
                     {
-                      label: 'Identifier ID',
-                      key: 'identifier_id',
+                      label: "Identifier ID",
+                      key: "identifier_id",
                       renderValue(trx: Transaction) {
                         return trx.identifier_id;
                       },
                     },
                     {
-                      label: 'Partner Reff',
-                      key: 'partner_reff',
+                      label: "Partner Reff",
+                      key: "partner_reff",
                       renderValue(trx: Transaction) {
-                        return trx.partner_reff ?? '-';
+                        return trx.partner_reff ?? "-";
                         // let dataJSON;
 
                         // if (trx.data_qris.length > 0) {
@@ -718,111 +736,111 @@ export default function (props: WithAdminPageProps) {
                       },
                     },
                     {
-                      label : 'Reference ID Third Party',
-                      key : 'reference_id_third_party',
+                      label: "Reference ID Third Party",
+                      key: "reference_id_third_party",
                       renderValue(trx: Transaction) {
                         let dataJSON;
 
                         if (trx.data_qris.length > 0) {
                           dataJSON = trx.data_qris[0].reference_id_third_party;
                         } else if (trx.data_ewallet.length > 0) {
-                          dataJSON = trx.data_ewallet[0].reference_id_third_party;
+                          dataJSON =
+                            trx.data_ewallet[0].reference_id_third_party;
                         } else if (trx.data_virtual_account.length > 0) {
-                          dataJSON = trx.data_virtual_account[0].reference_id_third_party;
+                          dataJSON =
+                            trx.data_virtual_account[0]
+                              .reference_id_third_party;
                         } else if (trx.data_ovo.length > 0) {
                           dataJSON = trx.data_ovo[0].reference_id_third_party;
                         }
 
-                        return dataJSON ?? '-';
-                      }
+                        return dataJSON ?? "-";
+                      },
                     },
                     {
-                      label: 'Payment Type',
-                      key: 'method',
+                      label: "Payment Type",
+                      key: "method",
                       renderValue(trx: Transaction) {
                         if (trx.data_qris.length > 0) {
-                          return 'QRIS';
-                        }
-                        else if (trx.data_ewallet.length > 0) {
-                          return 'E-Wallet';
-                        }
-                        else if (trx.data_ovo.length > 0) {
-                          return 'OVO';
-                        }
-                        else if (trx.data_virtual_account.length > 0) {
-                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()
-                            } - ${trx.data_virtual_account[0].virtual_account_number
-                            }`;
+                          return "QRIS";
+                        } else if (trx.data_ewallet.length > 0) {
+                          return "E-Wallet";
+                        } else if (trx.data_ovo.length > 0) {
+                          return "OVO";
+                        } else if (trx.data_virtual_account.length > 0) {
+                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
+                            trx.data_virtual_account[0].virtual_account_number
+                          }`;
                         } else {
                           // Handle the case where the properties are undefined
-                          return 'Data not available';
+                          return "Data not available";
                         }
                       },
                     },
                     {
-                      label: 'Amount',
-                      key: 'amount',
+                      label: "Amount",
+                      key: "amount",
                       renderValue(trx: Transaction) {
                         return currencyFormatter.format(trx.amount);
                       },
                     },
                     {
-                      label: 'Fee',
-                      key: 'fee',
+                      label: "Fee",
+                      key: "fee",
                       renderValue(trx: Transaction) {
                         return currencyFormatter.format(trx.fee_final);
                       },
                     },
                     {
-                      label: 'Aditional Fee',
-                      key: 'aditional_fee',
+                      label: "Aditional Fee",
+                      key: "aditional_fee",
                       renderValue(trx: Transaction) {
                         return currencyFormatter.format(
-                          trx.aditional_fee_final,
+                          trx.aditional_fee_final
                         );
                       },
                     },
                     {
-                      label: 'Fee Final',
-                      key: 'total_fee',
+                      label: "Fee Final",
+                      key: "total_fee",
                       renderValue(trx: Transaction) {
                         return currencyFormatter.format(
                           Number(trx.fee_final) +
-                          Number(trx.aditional_fee_final),
+                            Number(trx.aditional_fee_final)
                         );
                       },
                     },
                     {
-                      label: 'Merchant',
-                      key: 'merchant',
+                      label: "Merchant",
+                      key: "merchant",
                       renderValue(trx: Transaction) {
                         return trx.merchant.name;
                       },
                     },
                     {
-                      label: 'Date Created',
-                      key: 'created_at',
+                      label: "Date Created",
+                      key: "created_at",
                       renderValue(trx: Transaction) {
                         return moment(trx.created_at).format(
-                          'YYYY-MM-DD HH:mm',
+                          "YYYY-MM-DD HH:mm"
                         );
                       },
                     },
                     {
-                      label: 'Status',
-                      key: 'status',
+                      label: "Status",
+                      key: "status",
                       renderValue(trx: Transaction) {
                         const getStatusStyle = (status: string) => {
                           switch (status) {
-                            case 'EXPIRED':
+                            case "EXPIRED":
                               return <Badge colorScheme="red">EXPIRED</Badge>;
-                            case 'SETTLED':
+                            case "SETTLED":
                               return <Badge colorScheme="green">SETTLED</Badge>;
-                            case 'PAID':
+                            case "PAID":
                               return <Badge colorScheme="green">PAID</Badge>;
-                            case 'UNPAID':
+                            case "UNPAID":
                               return <Badge>UNPAID</Badge>;
-                            case 'FAILED':
+                            case "FAILED":
                               return <Badge colorScheme="red">FAILED</Badge>;
                             default:
                               return <Badge>UNKNOWN</Badge>;
@@ -833,30 +851,30 @@ export default function (props: WithAdminPageProps) {
                           if (
                             moment.utc(moment()).isAfter(trx.expiry_date) &&
                             trx.success !== true &&
-                            data[0].status === 'WAITING_FOR_PAYMENT'
+                            data[0].status === "WAITING_FOR_PAYMENT"
                           ) {
-                            return 'EXPIRED';
+                            return "EXPIRED";
                           } else if (
                             trx.success === true &&
-                            data[0].status === 'SETTLED'
+                            data[0].status === "SETTLED"
                           ) {
-                            return 'SETTLED';
+                            return "SETTLED";
                           } else if (
                             trx.success === false &&
-                            data[0].status === 'PAID'
+                            data[0].status === "PAID"
                           ) {
-                            return 'PAID';
+                            return "PAID";
                           } else if (
                             trx.success === false &&
-                            data[0].status === 'FAILED'
+                            data[0].status === "FAILED"
                           ) {
-                            return 'FAILED';
+                            return "FAILED";
                           } else {
-                            return 'UNPAID';
+                            return "UNPAID";
                           }
                         };
 
-                        let status = '';
+                        let status = "";
                         if (trx.data_qris.length > 0) {
                           status = getStatus(trx.data_qris);
                         } else if (trx.data_ewallet.length > 0) {
@@ -871,248 +889,54 @@ export default function (props: WithAdminPageProps) {
                       },
                     },
                     {
-                      label: 'Payment Gateway',
-                      key: 'payment_gateway',
+                      label: "Payment Gateway",
+                      key: "payment_gateway",
                       renderValue(trx: Transaction) {
-                        return trx?.pg_name?.toLocaleUpperCase() || trx?.type?.assign_payment_method?.pg?.name?.toLocaleUpperCase() || '-';
-                      }
+                        return (
+                          trx?.pg_name?.toLocaleUpperCase() ||
+                          trx?.type?.assign_payment_method?.pg?.name?.toLocaleUpperCase() ||
+                          "-"
+                        );
+                      },
                     },
                     {
-                      label: 'Action',
-                      key: 'action',
+                      label: "Action",
+                      key: "action",
                       renderValue(trx: Transaction) {
-
-                        const reportFraud = (
-                          <Tooltip
-                            hasArrow
-                            label="Report Fraud"
-                            bg="red.600"
-                          >
-                            <Image
-                              cursor={'pointer'}
-                              width={'25px'}
-                              src={'/icons/icon-fraud.svg'}
-                              onClick={(event) => {
-                                event.stopPropagation(); // Stop event propagation
-                                setTransaction(trx);
-                                setCallbackUrl('');
-                                modalFraud.onOpen();
-                              }}
-                            />
-                          </Tooltip>
-                        )
-
-                        const updateStatus = (
-                          <Tooltip
-                            hasArrow
-                            label="Update Status"
-                            bg="red.600"
-                          >
-                            <Image
-                              cursor={'pointer'}
-                              width={'25px'}
-                              src={'/icons/update-status-transaction.svg'}
-                              onClick={(event) => {
-                                event.stopPropagation(); // Stop event propagation
-                                setTransaction(trx);
-                                setCallbackUrl('');
-                                modalUpdate.onOpen();
-                              }}
-                            />
-                          </Tooltip>
-                        )
-
                         const getStatus = (data: any) => {
                           if (
                             moment.utc(moment()).isAfter(trx.expiry_date) &&
                             trx.success !== true &&
-                            data[0].status === 'WAITING_FOR_PAYMENT'
+                            data[0].status === "WAITING_FOR_PAYMENT"
                           ) {
-                            return 'EXPIRED';
+                            return "EXPIRED";
                           } else if (
                             trx.success === true &&
-                            data[0].status === 'SETTLED'
+                            data[0].status === "SETTLED"
                           ) {
-                            return 'SETTLED';
+                            return "SETTLED";
                           } else if (
                             trx.success === false &&
-                            data[0].status === 'PAID'
+                            data[0].status === "PAID"
                           ) {
-                            return 'PAID';
+                            return "PAID";
                           } else if (
                             trx.success === false &&
-                            data[0].status === 'FAILED'
+                            data[0].status === "FAILED"
                           ) {
-                            return 'FAILED';
+                            return "FAILED";
                           } else {
-                            return 'UNPAID';
+                            return "UNPAID";
                           }
                         };
-
-                        let status = '';
-                        if (trx.data_qris.length > 0) {
-                          status = getStatus(trx.data_qris);
-                        } else if (trx.data_ewallet.length > 0) {
-                          status = getStatus(trx.data_ewallet);
-                        } else if (trx.data_virtual_account.length > 0) {
-                          status = getStatus(trx.data_virtual_account);
-                        } else if (trx.data_ovo.length > 0) {
-                          status = getStatus(trx.data_ovo);
-                        }
-
-                        console.log('ini adalah status: '+status);
-
-                        if (status === 'SETTLED' && trx.success === true) {
-                          return (
-                            <Flex
-                              direction={'row'}
-                              align={'center'}
-                              gap={'8px'}
-                            >
-                              <Tooltip
-                                hasArrow
-                                label="Resend Webhook"
-                                bg="red.600"
-                              >
-                                <Image
-                                  cursor={'pointer'}
-                                  width={'25px'}
-                                  src={'/icons/resend-status-transaction.svg'}
-                                  onClick={(event) => {
-                                    event.stopPropagation(); // Stop event propagation
-                                    setTransaction(trx);
-                                    setCallbackUrl('');
-                                    modalResend.onOpen();
-                                  }}
-                                />
-                              </Tooltip>
-                              <Tooltip
-                                hasArrow
-                                label="Update Status"
-                                bg="red.600"
-                              >
-                                <Image
-                                  cursor={'pointer'}
-                                  width={'25px'}
-                                  src={'/icons/update-status-transaction.svg'}
-                                  onClick={(event) => {
-                                    event.stopPropagation(); // Stop event propagation
-                                    setTransaction(trx);
-                                    setCallbackUrl('');
-                                    modalUpdate.onOpen();
-                                  }}
-                                />
-                              </Tooltip>
-                            </Flex>
-                          );
-                        }
-                        else if (status === 'UNPAID') {
-                          return (
-                            <Flex
-                              direction={'row'}
-                              align={'center'}
-                              gap={'8px'}
-                            >
-                              <Tooltip
-                                hasArrow
-                                label="Update Status"
-                                bg="red.600"
-                              >
-                                <Image
-                                  cursor={'pointer'}
-                                  width={'25px'}
-                                  src={'/icons/update-status-transaction.svg'}
-                                  onClick={(event) => {
-                                    event.stopPropagation(); // Stop event propagation
-                                    setTransaction(trx);
-                                    setCallbackUrl('');
-                                    modalUpdate.onOpen();
-                                  }}
-                                />
-                              </Tooltip>
-                            </Flex>
-                          );
-                        }
-                        else if (status === 'PAID') {
-                          return (
-                            <Flex
-                              direction={'row'}
-                              align={'center'}
-                              gap={'8px'}
-                            >
-                              <Tooltip
-                                hasArrow
-                                label="Resend Webhook"
-                                bg="red.600"
-                              >
-                                <Image
-                                  cursor={'pointer'}
-                                  width={'25px'}
-                                  src={'/icons/resend-status-transaction.svg'}
-                                  onClick={(event) => {
-                                    event.stopPropagation(); // Stop event propagation
-                                    setTransaction(trx);
-                                    setCallbackUrl('');
-                                    modalResend.onOpen();
-                                  }}
-                                />
-                              </Tooltip>
-                              <Tooltip
-                                hasArrow
-                                label="Update Status"
-                                bg="red.600"
-                              >
-                                <Image
-                                  cursor={'pointer'}
-                                  width={'25px'}
-                                  src={'/icons/update-status-transaction.svg'}
-                                  onClick={(event) => {
-                                    event.stopPropagation(); // Stop event propagation
-                                    setTransaction(trx);
-                                    setCallbackUrl('');
-                                    modalUpdate.onOpen();
-                                  }}
-                                />
-                              </Tooltip>
-                            </Flex>
-                          );
-                        } else {
-                          return (
-                            <Flex
-                              direction={'row'}
-                              align={'center'}
-                              gap={'8px'}
-                            >
-                              <Tooltip
-                                hasArrow
-                                label="Resend Webhook"
-                                bg="red.600"
-                              >
-                                <Image
-                                  cursor={'pointer'}
-                                  width={'25px'}
-                                  src={'/icons/resend-status-transaction.svg'}
-                                  onClick={(event) => {
-                                    event.stopPropagation(); // Stop event propagation
-                                    setTransaction(trx);
-                                    setCallbackUrl('');
-                                    modalResend.onOpen();
-                                  }}
-                                />
-                              </Tooltip>
-                              {status === 'EXPIRED' ? updateStatus : ''}
-                              {trx.fraud_status === FraudStatus.NORMAL && status === 'FAILED' ? reportFraud : ''}
-                            </Flex>
-                          );
-                        }
-
+                        return action(trx, getStatus);
                       },
                     },
                   ],
                   data: list_transaction.data,
                 }}
               />
-              <Flex p={'12px 18px'}>
+              <Flex p={"12px 18px"}>
                 <Pagination
                   page={page}
                   numberOfPages={total_page}
@@ -1132,24 +956,161 @@ export default function (props: WithAdminPageProps) {
     </TemplateAuth>
   );
 
+  function action(trx: Transaction, getStatus?: any) {
+    let paymentData;
+    if (trx.data_qris?.length > 0) {
+      paymentData = trx.data_qris;
+    } else if (trx.data_ewallet?.length > 0) {
+      paymentData = trx.data_ewallet;
+    } else if (trx.data_virtual_account?.length > 0) {
+      paymentData = trx.data_virtual_account;
+    } else if (trx.data_ovo?.length > 0) {
+      paymentData = trx.data_ovo;
+    }
+
+    const currentStatus = paymentData ? getStatus(paymentData) : "UNKNOWN";
+    return (
+      <Popover variant={"responsive"}>
+        <PopoverTrigger>
+          <Text ml={1} cursor={"pointer"} onClick={(e) => e.stopPropagation()}>
+            ...
+          </Text>
+        </PopoverTrigger>
+        <Portal>
+          <PopoverContent maxWidth="200px" maxHeight="300px">
+            <PopoverBody>
+              <Flex direction={"column"} gap={3} mr={2}>
+                <Flex align={"center"} position={"relative"} cursor={"pointer"}>
+                  <Link href={`/main/transaction/${trx.id}`}>
+                    <Box position={"absolute"} zIndex={99}>
+                      <Image
+                        ml={1}
+                        w={"20px"}
+                        h={"20px"}
+                        objectFit={"contain"}
+                        src={"/icons/eye.svg"}
+                      />
+                    </Box>
+                    <Text ml={8}>Detail Transaction</Text>
+                  </Link>
+                </Flex>
+                <Flex
+                  align={"center"}
+                  position={"relative"}
+                  cursor={"pointer"}
+                  onClick={() => {
+                    setTransaction(trx);
+                    modalUpdate.onOpen();
+                  }}
+                >
+                  <Box position={"absolute"} zIndex={99}>
+                    <Image
+                      ml={1}
+                      w={"20px"}
+                      h={"20px"}
+                      objectFit={"contain"}
+                      src={"/icons/repeat-circle-2.svg"}
+                    />
+                  </Box>
+                  <Text ml={8}>Update Status</Text>
+                </Flex>
+                {(currentStatus === "PAID" || currentStatus === "SETTLED") && (
+                  <Flex
+                    align={"center"}
+                    position={"relative"}
+                    cursor={"pointer"}
+                    onClick={() => {
+                      setTransaction(trx);
+                      setWebhookType("PAID");
+                      modalResend.onOpen();
+                    }}
+                  >
+                    <Box position={"absolute"} zIndex={99}>
+                      <Image
+                        ml={1}
+                        w={"20px"}
+                        h={"20px"}
+                        objectFit={"contain"}
+                        src={"/icons/send-2.svg"}
+                      />
+                    </Box>
+                    <Text ml={8}>Resend Webhook Paid</Text>
+                  </Flex>
+                )}
+                {currentStatus === "SETTLED" && (
+                  <Flex
+                    align={"center"}
+                    position={"relative"}
+                    cursor={"pointer"}
+                    onClick={() => {
+                      setTransaction(trx);
+                      setWebhookType("SETTLED");
+                      modalResend.onOpen();
+                    }}
+                  >
+                    <Box position={"absolute"} zIndex={99}>
+                      <Image
+                        ml={1}
+                        w={"20px"}
+                        h={"20px"}
+                        objectFit={"contain"}
+                        src={"/icons/tick-circle.svg"}
+                      />
+                    </Box>
+                    <Text ml={8}>Resend Webhook Settled</Text>
+                  </Flex>
+                )}
+                {currentStatus === "FAILED" && (
+                  <Flex
+                    align={"center"}
+                    position={"relative"}
+                    cursor={"pointer"}
+                    onClick={() => {
+                      setTransaction(trx);
+                      modalFraud.onOpen();
+                    }}
+                  >
+                    <Box position={"absolute"} zIndex={99}>
+                      <Image
+                        ml={1}
+                        w={"20px"}
+                        h={"20px"}
+                        objectFit={"contain"}
+                        src={"/icons/wallet-search.svg"}
+                      />
+                    </Box>
+                    <Text ml={8}>Update Fraud</Text>
+                  </Flex>
+                )}
+              </Flex>
+            </PopoverBody>
+          </PopoverContent>
+        </Portal>
+      </Popover>
+    );
+  }
+
   function modalResendWebhook(transaction: Transaction) {
     return (
       <Modal
         isOpen={modalResend.isOpen}
-        onClose={modalResend.onClose}
+        onClose={() => {
+          modalResend.onClose();
+          setCallbackUrl("");
+        }}
         isCentered
       >
         <ModalOverlay />
         <ModalContent>
           <Flex py={6}>
             <Image
-              src={'/icons/repeat-circle.svg'}
+              src={"/icons/repeat-circle.svg"}
               mr={3}
-              width={'80px'}
+              width={"80px"}
               pl={6}
             ></Image>
-            <Text my={'auto'} fontWeight={'bold'} fontSize={'xl'}>
-              Resend Webhook to Merchant
+            <Text my={"auto"} fontWeight={"bold"} fontSize={"xl"}>
+              Resend Webhook {webhookType} to Merchant
             </Text>
           </Flex>
           <ModalCloseButton />
@@ -1158,10 +1119,10 @@ export default function (props: WithAdminPageProps) {
               <XForm
                 forms={[
                   {
-                    type: 'text',
-                    key: 'callback_url',
-                    placeholder: 'If you want to change the callback url',
-                    label: 'URL Webhook (Optional)',
+                    type: "text",
+                    key: "callback_url",
+                    placeholder: "If you want to change the callback url",
+                    label: "URL Webhook (Optional)",
                     required: false,
                     value: callback_url,
                     onChange(url_webhook: string) {
@@ -1175,20 +1136,24 @@ export default function (props: WithAdminPageProps) {
 
           <ModalFooter>
             <Button
-              onClick={modalResend.onClose}
-              color={'white'}
-              bgColor={'#E70000'}
+              onClick={() => {
+                modalResend.onClose();
+                setCallbackUrl("");
+              }}
+              color={"white"}
+              bgColor={"#0085E4"}
               mr={3}
             >
               Cancel
             </Button>
             <Button
               isLoading={loading_resend_webhook}
-              bgColor={'white'}
-              color={'#E70000'}
-              border={'solid 1px #E70000'}
+              bgColor={"white"}
+              color={"#0085E4"}
+              border={"solid 1px #0085E4"}
               onClick={() => {
                 resendWebhookTransaction(transaction);
+                setCallbackUrl("");
               }}
             >
               Send Webhook
@@ -1203,19 +1168,22 @@ export default function (props: WithAdminPageProps) {
     return (
       <Modal
         isOpen={modalUpdate.isOpen}
-        onClose={modalUpdate.onClose}
+        onClose={() => {
+          modalUpdate.onClose();
+          setCallbackUrl("");
+        }}
         isCentered
       >
         <ModalOverlay />
         <ModalContent>
           <Flex py={6}>
             <Image
-              src={'/icons/icon-popup-url-circle.svg'}
+              src={"/icons/icon-popup-url-circle.svg"}
               mr={3}
-              width={'80px'}
+              width={"80px"}
               pl={6}
             ></Image>
-            <Text my={'auto'} fontWeight={'bold'} fontSize={'xl'}>
+            <Text my={"auto"} fontWeight={"bold"} fontSize={"xl"}>
               Update Status
             </Text>
           </Flex>
@@ -1225,10 +1193,10 @@ export default function (props: WithAdminPageProps) {
               <XForm
                 forms={[
                   {
-                    type: 'text',
-                    key: 'callback_url',
-                    placeholder: 'If you want to change the callback url',
-                    label: 'URL Webhook (Optional)',
+                    type: "text",
+                    key: "callback_url",
+                    placeholder: "If you want to change the callback url",
+                    label: "URL Webhook (Optional)",
                     required: false,
                     value: callback_url,
                     onChange(url_webhook: string) {
@@ -1243,19 +1211,20 @@ export default function (props: WithAdminPageProps) {
           <ModalFooter>
             <Button
               onClick={modalUpdate.onClose}
-              color={'white'}
-              bgColor={'#E70000'}
+              color={"white"}
+              bgColor={"#0085E4"}
               mr={3}
             >
               Cancel
             </Button>
             <Button
               isLoading={loading_update_status}
-              bgColor={'white'}
-              color={'#E70000'}
-              border={'solid 1px #E70000'}
+              bgColor={"white"}
+              color={"#0085E4"}
+              border={"solid 1px #0085E4"}
               onClick={() => {
                 updateStatusTransaction(transaction);
+                setCallbackUrl("");
               }}
             >
               Update Status
@@ -1272,48 +1241,48 @@ export default function (props: WithAdminPageProps) {
         isOpen={modalFraud.isOpen}
         onClose={modalFraud.onClose}
         isCentered
-        size={'lg'}
+        size={"lg"}
       >
         <ModalOverlay />
         <ModalContent>
           <Flex pt={10} pb={5}>
             <Image
-              src={'/icons/money-remove.svg'}
+              src={"/icons/money-remove.svg"}
               mr={4}
-              width={'80px'}
+              width={"80px"}
               pl={6}
             ></Image>
-            <Text my={'auto'} fontWeight={'bold'} fontSize={'xl'}>
+            <Text my={"auto"} fontWeight={"bold"} fontSize={"xl"}>
               Transaction Failed
             </Text>
           </Flex>
           <ModalCloseButton />
           <ModalBody pb={6}>
             <FormControl>
-              <Text fontWeight={'400'} fontSize={'18px'}>
+              <Text fontWeight={"400"} fontSize={"18px"}>
                 Has the recent transaction with reference number
               </Text>
-              <Flex direction={'row'}>
-                <Text fontSize={'18px'}>
+              <Flex direction={"row"}>
+                <Text fontSize={"18px"}>
                   <b>{transaction.identifier_id} </b>
-                   been detected as suspicious activity?
+                  been detected as suspicious activity?
                 </Text>
               </Flex>
-              <Flex direction={'row'} mt={'24px'}>
-                <Text fontWeight={'700'} fontSize={'18px'}>
+              <Flex direction={"row"} mt={"24px"}>
+                <Text fontWeight={"700"} fontSize={"18px"}>
                   Description
                 </Text>
-                <Text fontWeight={'400'} fontSize={'18px'} ml={'4px'}>
+                <Text fontWeight={"400"} fontSize={"18px"} ml={"4px"}>
                   (Optional)
                 </Text>
               </Flex>
               <XForm
                 forms={[
                   {
-                    type: 'text',
-                    key: 'fraud_description',
-                    placeholder: 'type description',
-                    label: '',
+                    type: "text",
+                    key: "fraud_description",
+                    placeholder: "type description",
+                    label: "",
                     required: false,
                     value: fraud_description,
                     onChange(fraud_description: string) {
@@ -1327,19 +1296,20 @@ export default function (props: WithAdminPageProps) {
           <ModalFooter>
             <Button
               onClick={modalFraud.onClose}
-              color={'white'}
-              bgColor={'#E70000'}
+              color={"white"}
+              bgColor={"#0085E4"}
               mr={3}
             >
               Cancel
             </Button>
             <Button
               isLoading={loading_fraud_status}
-              bgColor={'white'}
-              color={'#E70000'}
-              border={'solid 1px #E70000'}
+              bgColor={"white"}
+              color={"#0085E4"}
+              border={"solid 1px #0085E4"}
               onClick={() => {
                 updateFraudStatus(transaction);
+                setFraudTransaction("");
               }}
             >
               Fraud

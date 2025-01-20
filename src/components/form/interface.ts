@@ -39,6 +39,7 @@ export interface XFormBase {
 export interface XFormItemText extends XFormBase {
   type?: 'text';
   value?: string;
+  warning?: string;
   onChange?(value: string): void;
 }
 

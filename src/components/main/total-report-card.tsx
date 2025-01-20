@@ -92,7 +92,7 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
           flex={1}
         >
           <Flex align={'center'} gap={'10px'}>
-            <Image src='/icons/icon-wallet-blue.svg' p={'6px'} borderRadius={'4px'} boxSize={'32px'} backgroundColor={'#7E85'} opacity={'0.5'} />
+            <Image src='/icons/icon-wallet-blue.svg' borderRadius={'4px'} boxSize={'32px'} />
             <Text color="#252525" fontSize="15px" fontWeight="400">Total Volume Available Balance All Merchant</Text>
           </Flex>
           <Text color="#555770" fontSize="32px" fontWeight="800">
@@ -104,7 +104,7 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
           flex={1}
         >
           <Flex align={'center'} gap={'10px'}>
-            <Image src='/icons/icon-shop.svg' p={'6px'} borderRadius={'4px'} boxSize={'32px'} backgroundColor={'#7E88'} opacity={'0.5'} />
+            <Image src='/icons/icon-shop.svg' borderRadius={'4px'} boxSize={'32px'}/>
             <Text color="#252525" fontSize="15px" fontWeight="400">Total Active Merchant</Text>
           </Flex>
           <Text color="#555770" fontSize="32px" fontWeight="800">

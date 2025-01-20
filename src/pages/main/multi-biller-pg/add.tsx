@@ -43,6 +43,7 @@ export namespace AdminCreateDTO {
     pg_name: string;
     pg_code: string;
     pg_status: string;
+    max_daily_amount: string;
     credential_pg: object;
   }
 }
@@ -54,6 +55,7 @@ export default function (props: WithAdminPageProps) {
       pg_name: '',
       pg_code: '',
       pg_status: '',
+      max_daily_amount: '',
       credential_pg: {},
     });
   const [loading, setLoading] = useState<boolean>(false);
@@ -132,6 +134,18 @@ export default function (props: WithAdminPageProps) {
       setIsSubmitted(false);
       return;
     }
+    else if (!multibill.max_daily_amount) {
+      toast({
+        description: 'Daily Transaction Limit cannot be empty',
+        status: 'error',
+        position: 'top',
+        duration: 1000,
+        isClosable: true,
+      });
+      setLoading(false);
+      setIsSubmitted(false);
+      return;
+    }
     if (data.length === 0) {
       toast({
         description: 'Detail Data PG cannot be empty',
@@ -192,7 +206,7 @@ export default function (props: WithAdminPageProps) {
           borderRadius={12}
         >
           <XForm
-            gap={'8px'}
+            gap={'15px'}
             forms={[
               {
                 labelSwith: 'Master PG',
@@ -214,7 +228,7 @@ export default function (props: WithAdminPageProps) {
                 label: 'PG Name',
                 isRequired: true,
                 key: 'pg_name',
-                placeholder: 'PG Name',
+                placeholder: 'Type PG name...',
                 type: 'text',
                 error: errors['pg_name'],
                 value: multibill.pg_name,
@@ -229,7 +243,7 @@ export default function (props: WithAdminPageProps) {
                 label: 'Hostname',
                 isRequired: true,
                 key: 'Hostname',
-                placeholder: 'Hostname',
+                placeholder: 'Type hostname PG...',
                 type: 'text',
                 error: errors['hostname'],
                 value: multibill.hostname,
@@ -244,7 +258,7 @@ export default function (props: WithAdminPageProps) {
                 label: 'PG Code',
                 isRequired: true,
                 key: 'pg_code',
-                placeholder: 'PG Code',
+                placeholder: 'Type PG code...',
                 type: 'text',
                 error: errors['pg_code'],
                 value: multibill.pg_code,
@@ -253,6 +267,24 @@ export default function (props: WithAdminPageProps) {
                     ...multibill,
                     pg_code,
                   });
+                },
+              },
+              {
+                label: 'Daily Transaction Limit (IDR)',
+                isRequired: true,
+                warning: 'fill the form will limit the cumulative total amount of transactions for all merchants to the specified threshold.',
+                key: 'max_daily_amount',
+                placeholder: 'EG: 2.000.000.000.000',
+                type: 'text',
+                error: errors['max_daily_amount'],
+                value: multibill.max_daily_amount,
+                onChange(max_daily_amount: string) {
+                  if (/^[1-9]\d*$/.test(max_daily_amount) || max_daily_amount === "") {
+                    setMultibill({
+                      ...multibill,
+                      max_daily_amount,
+                    });
+                  }
                 },
               },
             ]}
