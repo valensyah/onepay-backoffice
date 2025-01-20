@@ -6,8 +6,7 @@ import moment from 'moment';
 
 interface TotalRecordCardProps {
   summaryData: DashboardData.SummaryDashboard,
-  startDate: Date,
-  endDate: Date,
+  filterDate: Date,
 }
 
 const TransactionCard = ({
@@ -119,7 +118,7 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
             Total Report Volume
           </Text>
           <Text fontSize={'11px'} fontWeight={'300'} color="gray.500">
-            {moment(props.startDate).format('DD MMM YYYY') ?? "-"} till {moment(props.endDate).format('DD MMM YYYY') ?? "-"}
+            {moment(props.filterDate).format('DD MMM YYYY') ?? "-"}
           </Text>
         </Flex>
 

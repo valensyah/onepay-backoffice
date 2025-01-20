@@ -9,7 +9,7 @@ import { generateGetServerSideProps, WithAdminPageProps } from '../../../cookies
 import axios from 'axios';
 import moment from 'moment';
 import { DashboardData } from '@/components/main/interface';
-import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
+import { XInputDate } from '@/components/form/input/XInputDate';
 import TotalRecordCard from '@/components/main/total-report-card';
 import TotalTransactionCard from '@/components/main/total-transaction-card';
 import TransactionCard from '@/components/main/total-transaction-card';
@@ -35,18 +35,14 @@ export default function (props: WithAdminPageProps) {
     max_daily_amount: 0,
     pg_daily_stats: 0
   });
-  const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf('month').toDate(),
-    moment().endOf('month').toDate()
-  ]);
+  const [range_date, setRangeDate] = useState(moment().toDate());
 
   async function init() {
     setLoading(true);
     try {
       const response = await axios.get('/summary/dashboard', {
         params: {
-          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+          start_date: moment(range_date).format('YYYY-MM-DD'),
         }
       });
       setData(response.data);
@@ -80,16 +76,17 @@ export default function (props: WithAdminPageProps) {
             fontWeight={900}>
             Dashboard
           </Text>
-          <XInputRangeDate
-            dates={range_date}
+          <XInputDate
+            value={new Date()}
             key='date-range'
-            type='range-date'
-            onDateChange={(date) => {
+            type='date'
+            onChange={(date) => {
               setRangeDate(date);
             }}
             style={{
               backgroundColor: 'white',
               borderRadius: '16px',
+              width: '100px'
             }}
           />
         </Flex>
@@ -101,9 +98,9 @@ export default function (props: WithAdminPageProps) {
             The transaction limit for today has been reached for Payment Gateway BRICK PROD 2 +2%. No further transactions can be processed or created on the Payment Gateway until the limit is reset at the end of tomorrow. Please check back tomorrow.
             </Text>
           </WarningAccordion>)}
-        <TotalRecordCard summaryData={data} startDate={range_date[0]} endDate={range_date[1]} />
-        <TransactionCard data={data} dateRange={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} />
-        <PaymentStatCard data={data} />
+        <TotalRecordCard summaryData={data} filterDate={range_date} />
+        <TransactionCard data={data} filterDate={{ startDate: moment(range_date).format('DD MMM YYYY')}} />
+        <PaymentStatCard data={data} filterDate={moment(range_date).format('DD MMM YYYY')} />
       </Flex>
     </TemplateAuth>
   );

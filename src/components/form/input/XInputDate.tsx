@@ -8,6 +8,8 @@ interface XInputDateProps extends XFormItemDate {}
 export function XInputDate(props: XInputDateProps) {
   return (
     <Input 
+      maxWidth={'220px'}
+      backgroundColor={'white'}
       type={'date'}
       disabled={props.disabled}
       onKeyDown={props.onKeyDown}
