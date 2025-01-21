@@ -9,6 +9,7 @@ import {
   HStack,
   Progress,
   Divider,
+  Select
 } from '@chakra-ui/react';
 import { DashboardData } from './interface';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
@@ -183,17 +184,17 @@ const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
           </Text>
         </HStack>
         {/* Hidde will use when pg can slect */}
-        {/* <Select
-          value={selectedThreshold}
+        <Select
+          value={thresholdTransaction}
           onChange={(e) => onThresholdChange(e.target.value)}
           width="200px"
           size="md"
           borderRadius="full"
         >
-          <option value="BRICK+20%">BRICK +20%</option>
-          <option value="BRICK+30%">BRICK +30%</option>
-          <option value="BRICK+40%">BRICK +40%</option>
-        </Select> */}
+          <option value="20" selected={thresholdTransaction == 20}>BRICK +20%</option>
+          <option value="30" selected={thresholdTransaction == 30}>BRICK +30%</option>
+          <option value="40" selected={thresholdTransaction == 40}>BRICK +40%</option>
+        </Select>
       </Flex>
       <Divider mb={2} color={'#D4D4D4'} />
 
