@@ -39,6 +39,7 @@ import {
 } from '../../../../cookies.util';
 import { Progress } from '@chakra-ui/react';
 import { CalendarFilter } from '@/components/table-search-filter/CalendarFilter';
+import { DateFilter } from '@/components/table-search-filter/DateFilter';
 
 export const getServerSideProps =
     generateGetServerSideProps('Daftar Transaksi');
@@ -137,13 +138,9 @@ export default function (props: WithAdminPageProps) {
     const [page, setPage] = useState<number>(0);
     const [limit, setLimit] = useState<number>(10);
     const [q, setQ] = useState<string>('');
-    // const [range_date, setRangeDate] = useState<Date[]>([
-    //     moment().startOf('month').toDate(),
-    //     moment().endOf('month').toDate(),
-    // ]);
     const [range_date, setRangeDate] = useState<Date[]>([
-        moment().subtract(7, 'days').toDate(),  // Start date h-7
-        moment().subtract(1, 'days').toDate(),                      // End date hari ini
+        moment().toDate(), 
+        moment().toDate(),
     ]);
 
     const total_page = Math.ceil(list_transaction.total / limit);
@@ -427,12 +424,7 @@ export default function (props: WithAdminPageProps) {
     useEffect(() => {
         // Reset datepicker
         const today = new Date();
-        const yesterday = new Date(today);
-        yesterday.setDate(today.getDate() - 1); // Yesterday
-        const sevenDaysAgo = new Date(today);
-        sevenDaysAgo.setDate(today.getDate() - 7); // H-7
-        setRangeDate([sevenDaysAgo, yesterday]); // Reset range_date to H-7 until yesterday
-
+        setRangeDate([today, today]); // Reset range_date to H-7 until yesterday
         // if (isLoadedDataInit) {
         //     setPage(0);
         //     getListTransaction();
@@ -553,7 +545,7 @@ export default function (props: WithAdminPageProps) {
                                 disabledDateFilter={true}
                                 clearValue={queryMerchant === ''}
                             />
-                            <CalendarFilter
+                            {/* <CalendarFilter
                                 query={queryStatus}
                                 onQueryChange={setQueryStatus}
                                 onDatesChange={setRangeDate}
@@ -561,6 +553,14 @@ export default function (props: WithAdminPageProps) {
                                 placeholder={'Select Date'}
                                 options={optionsStatus}
                                 clearValue={queryStatus === ''}
+                                pgName={queryPg}
+                            /> */}
+
+                            <DateFilter
+                                date={range_date[1]}
+                                onDateChange={(date) => {
+                                    setRangeDate([date, date]);
+                                }}
                                 pgName={queryPg}
                             />
 
