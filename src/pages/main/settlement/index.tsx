@@ -154,50 +154,56 @@ export default function (props: WithAdminPageProps) {
     const generateSettlementProcess = async () => {
         setLoading(true);
         setModalSettlement({ ...modalSettlement, isOpen: true });
-
+    
         try {
             const response = await axios.post(`/generate-settlement`, {
                 end_date: moment(range_date[1]).format('YYYY-MM-DD'),
             });
-
-            // Hanya perbarui progress jika status respons adalah 200 (berhasil)
+    
             if (response.status === 200) {
                 console.log(`Generate settlement process for PAYLABS`);
-            } else {
-                console.error(`Failed to generate settlement process: ${response.statusText}`);
                 toast({
-                    description: '${response.message}',
-                    ...defaultErrorToastProps,
+                    description: 'Settlement process generated successfully!',
+                    status: 'success',
+                    duration: 5000,
+                    isClosable: true,
                 });
-                return;
-            }
-        } catch (error: any) {
-            // Tangkap kesalahan yang mungkin terjadi
-            if (error.response) {
-                if (error.response.status === 500) {
-                    console.error('Internal Server Error (500):', error.response.data.message || 'An internal server error occurred');
-                    toast({
-                        description: error.response.message,
-                        ...defaultErrorToastProps,
-                    });
-                } else {
-                    console.error(`Error: ${error.response.status} - ${error.response.data.message || error.message}`);
-                    toast({
-                        description: `${error.response.data.message || error.message}`,
-                        ...defaultErrorToastProps,
-                    });
-                }
             } else {
-                console.error(`Error generating settlement process: ${error.message}`);
-                toast({
-                    description: `${error.message}`,
-                    ...defaultErrorToastProps,
-                });
+                throw new Error(`Failed to generate settlement process: ${response.statusText}`);
             }
+        } catch (error) {
+            handleError(error);
         } finally {
             setLoading(false);
             setModalSettlement({ ...modalSettlement, isOpen: false });
         }
+    };
+    
+    const handleError = (error:any) => {
+        let errorMessage = 'An unexpected error occurred. Please try again later.';
+    
+        if (axios.isAxiosError(error)) {
+            if (error.response) {
+                // Handle specific HTTP error codes
+                if (error.response.status === 500) {
+                    errorMessage = `${error.response.data.message}`;
+                } else {
+                    errorMessage = error.response.data.message || error.response.statusText;
+                }
+            } else if (error.request) {
+                errorMessage = 'No response received from the server. Please check your network connection.';
+            } else {
+                errorMessage = error.message;
+            }
+        } else if (error instanceof Error) {
+            errorMessage = error.message;
+        }
+    
+        console.error(`Error: ${errorMessage}`);
+        toast({
+            description: errorMessage,
+            ...defaultErrorToastProps,
+        });
     };
 
     // LINKQU

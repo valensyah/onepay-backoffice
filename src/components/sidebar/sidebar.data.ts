@@ -192,7 +192,7 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     href: '/main/settlement',
     logo: '/icons/icon-gray-settlement.svg',
     logoActive: '/icons/icon-red-settlement.svg',
-    code: 'settlement',
+    code: 'settlement-final',
   },
   {
     //   label: 'Watchlist',
