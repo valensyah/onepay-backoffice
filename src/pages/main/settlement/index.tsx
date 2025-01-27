@@ -375,15 +375,18 @@ export default function (props: WithAdminPageProps) {
                     offset: 0,
                     only_production: true,
                     q: '',
-                    groups: ['VIRTUAL_ACCOUNT', 'QRIS', 'EWALLET', 'DEBIT', 'CREDIT', 'OTC'],
+                    groups: ['TRANSACTION'],
                 },
             });
 
             const channels: any = response.data;
             const uniqueChannelNames = Array.from(
-                new Set<string>(channels.data.map((channel: MasterChannel) => channel.name.toUpperCase()))
+                new Set<string>(channels.data.map((channel: MasterChannel) => {
+                    if (channel.assign_payment_method.some((assign_payment_method: any) => assign_payment_method.type === 'TRANSACTION')) {
+                        return channel.name.toUpperCase();
+                    }
+                }))
             );
-
             setOptionsChannel(
                 uniqueChannelNames.map((channelName: string) => ({
                     label: channelName,
