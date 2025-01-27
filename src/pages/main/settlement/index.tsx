@@ -375,7 +375,7 @@ export default function (props: WithAdminPageProps) {
                     offset: 0,
                     only_production: true,
                     q: '',
-                    groups: ['TRANSACTION'],
+                    groups: ['VIRTUAL_ACCOUNT', 'QRIS', 'EWALLET', 'DEBIT', 'CREDIT', 'OTC']
                 },
             });
 
