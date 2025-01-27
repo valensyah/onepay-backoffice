@@ -45,6 +45,7 @@ export function DateFilter(props: DateFilterProps) {
           src={'/icons/icon-calendar.svg'}
         />
       }
+      style={{ width: '150px' }}
     >
       <SingleDatepicker
         propsConfigs={{
