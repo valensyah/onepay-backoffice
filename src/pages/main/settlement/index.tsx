@@ -375,7 +375,7 @@ export default function (props: WithAdminPageProps) {
                     offset: 0,
                     only_production: true,
                     q: '',
-                    groups: ['VIRTUAL_ACCOUNT', 'QRIS', 'EWALLET', 'DEBIT', 'CREDIT', 'OTC'],
+                    groups: ['VIRTUAL_ACCOUNT', 'QRIS', 'EWALLET', 'DEBIT', 'CREDIT', 'OTC']
                 },
             });
 
@@ -387,7 +387,6 @@ export default function (props: WithAdminPageProps) {
                     }
                 }))
             );
-
             setOptionsChannel(
                 uniqueChannelNames.map((channelName: string) => ({
                     label: channelName,
