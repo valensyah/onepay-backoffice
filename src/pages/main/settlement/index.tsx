@@ -68,7 +68,7 @@ export default function (props: WithAdminPageProps) {
     const router = useRouter();
     const { type } = router.query;
     const [loading, setLoading] = useState<boolean>(false);
-    const [queryStatus, setQueryStatus] = useState<string>('');
+    const [queryStatus, setQueryStatus] = useState<string>('PAID');
     const [loading_settlement_process, setLoadingSettlementProcess] = useState<boolean>(false);
     const [queryPg, setQueryPg] = useState<string>('');
     const [queryChannel, setQueryChannel] = useState<string>('');
@@ -381,7 +381,11 @@ export default function (props: WithAdminPageProps) {
 
             const channels: any = response.data;
             const uniqueChannelNames = Array.from(
-                new Set<string>(channels.data.map((channel: MasterChannel) => channel.name.toUpperCase()))
+                new Set<string>(channels.data.map((channel: MasterChannel) => {
+                    if (channel.assign_payment_method.some((assign_payment_method: any) => assign_payment_method.type === 'TRANSACTION')) {
+                        return channel.name.toUpperCase();
+                    }
+                }))
             );
 
             setOptionsChannel(
@@ -435,7 +439,7 @@ export default function (props: WithAdminPageProps) {
         if (isLoadedDataInit) {
             getListTransaction();
         }
-    }, [queryMerchant, queryChannel]);
+    }, [queryMerchant, queryChannel, queryStatus]);
 
     useEffect(() => {
         if (isLoadedDataInit) {
@@ -522,6 +526,18 @@ export default function (props: WithAdminPageProps) {
                                 options={optionsPg}
                                 disabledDateFilter={true}
                                 clearValue={queryPg === ''}
+                            />
+                            <TableSearchFilter 
+                                query={queryStatus}
+                                onQueryChange={setQueryStatus}
+                                onDatesChange={setRangeDate}
+                                dates={range_date}
+                                enabledDropdownFilter={true}
+                                placeholder={'Select Status'}
+                                options={optionsStatus}
+                                value={queryStatus}
+                                disabledDateFilter={true}
+                                clearValue={queryStatus === ''}
                             />
                             <TableSearchFilter
                                 query={queryChannel}
