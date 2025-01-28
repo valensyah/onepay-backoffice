@@ -68,7 +68,6 @@ export default function (props: WithAdminPageProps) {
     const router = useRouter();
     const { type } = router.query;
     const [loading, setLoading] = useState<boolean>(false);
-    const [queryStatus, setQueryStatus] = useState<string>('PAID');
     const [loading_settlement_process, setLoadingSettlementProcess] = useState<boolean>(false);
     const [queryPg, setQueryPg] = useState<string>('');
     const [queryChannel, setQueryChannel] = useState<string>('');
@@ -304,8 +303,8 @@ export default function (props: WithAdminPageProps) {
                     merchant_id: queryMerchant,
                     pg_name: queryPg,
                     channel_name: queryChannel,
-                    status: queryPg === 'PAYLABS' ? 'SETTLED' : queryStatus,
-                    status_except: queryPg === 'LINKQU' ? 'SETTLED' : '',
+                    status: 'PAID',
+                    status_except: '',
                 },
             });
 
@@ -438,7 +437,7 @@ export default function (props: WithAdminPageProps) {
         if (isLoadedDataInit) {
             getListTransaction();
         }
-    }, [queryMerchant, queryChannel, queryStatus]);
+    }, [queryMerchant, queryChannel]);
 
     useEffect(() => {
         if (isLoadedDataInit) {
@@ -525,18 +524,6 @@ export default function (props: WithAdminPageProps) {
                                 options={optionsPg}
                                 disabledDateFilter={true}
                                 clearValue={queryPg === ''}
-                            />
-                            <TableSearchFilter 
-                                query={queryStatus}
-                                onQueryChange={setQueryStatus}
-                                onDatesChange={setRangeDate}
-                                dates={range_date}
-                                enabledDropdownFilter={true}
-                                placeholder={'Select Status'}
-                                options={optionsStatus}
-                                value={queryStatus}
-                                disabledDateFilter={true}
-                                clearValue={queryStatus === ''}
                             />
                             <TableSearchFilter
                                 query={queryChannel}
