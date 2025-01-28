@@ -40,6 +40,7 @@ import {
 import { Progress } from '@chakra-ui/react';
 import { CalendarFilter } from '@/components/table-search-filter/CalendarFilter';
 import { DateFilter } from '@/components/table-search-filter/DateFilter';
+import { MasterPG, PGStatus } from 'data-design/src/entity/MasterPG.entity';
 
 export const getServerSideProps =
     generateGetServerSideProps('Daftar Transaksi');
@@ -70,6 +71,7 @@ export default function (props: WithAdminPageProps) {
     const [loading, setLoading] = useState<boolean>(false);
     const [loading_settlement_process, setLoadingSettlementProcess] = useState<boolean>(false);
     const [queryPg, setQueryPg] = useState<string>('');
+    const [optionsDataPaymentGateway, setOptionsDataPaymentGateway] = useState<{ label: string; value: string; }[]>([]);
     const [queryChannel, setQueryChannel] = useState<string>('');
     // const [idMerchant, setIdMerchant] = useState<number>();
     const [queryMerchant, setQueryMerchant] = useState<string>('');
@@ -201,6 +203,36 @@ export default function (props: WithAdminPageProps) {
             ...defaultErrorToastProps,
         });
     };
+
+    const getListPg = async () =>{
+        try {
+            const response = await axios.get('/assign-payment-method-pg', {
+              params: {
+                limit: 1000,
+                offset: 0,
+              },
+            });
+            const list: any = response.data;
+            const uniquePGs = Array.from<string>(
+                new Set(
+                    list.data.map((pg: MasterPG) => {
+                        if (pg.status === PGStatus.ACTIVE) {
+                            return pg.name.toUpperCase();
+                        }
+                    })
+                )
+            ).map((pgName) => ({
+                label: pgName,
+                value: pgName,
+            }));
+            setOptionsDataPaymentGateway(uniquePGs);
+          } catch (err: any) {
+            toast({
+              description: err.response.data.toString(),
+              ...defaultErrorToastProps,
+            });
+          }
+    }
 
     // LINKQU
     const [callback_url, setCallbackUrl] = useState<string>('');
@@ -413,6 +445,7 @@ export default function (props: WithAdminPageProps) {
     useEffect(() => {
         getListMerchant();
         getListChannel();
+        getListPg();
         // getListTransaction();
         setIsLoadedDataInit(true)
     }, []);
@@ -521,7 +554,7 @@ export default function (props: WithAdminPageProps) {
                                 dates={range_date}
                                 enabledDropdownFilter={true}
                                 placeholder={'Select PG'}
-                                options={optionsPg}
+                                options={optionsDataPaymentGateway}
                                 disabledDateFilter={true}
                                 clearValue={queryPg === ''}
                             />
@@ -671,9 +704,24 @@ export default function (props: WithAdminPageProps) {
                                             label: 'Net Amount (IDR)',
                                             key: 'total_fee',
                                             renderValue(trx: Transaction) {
-                                                return currencyFormatter.format(Number(trx.fee_final) + Number(trx.aditional_fee_final));
+                                                return currencyFormatter.format(Number(trx.amount) - ( Number(trx.fee_final) + Number(trx.aditional_fee_final)));
                                             },
                                         },
+                                        {
+                                            label: 'Identifier Id',
+                                            key: 'identifier_id',
+                                            renderValue(trx: Transaction) {
+                                                return trx.identifier_id || '-';
+                                            },
+                                        },
+                                        {
+                                            label: 'Partner Reff',
+                                            key: 'partner_reff',
+                                            renderValue(trx: Transaction) {
+                                                return trx.partner_reff || '-';
+                                            },
+                                        },
+
                                         // {
                                         //     label: 'Status',
                                         //     key: 'status',
@@ -742,7 +790,7 @@ export default function (props: WithAdminPageProps) {
                                 }}
                             />
 
-                            {queryPg !== 'LINKQU' && queryPg !== 'PAYLABS' && (
+                            {!queryPg && (
                                 <div>
                                     <div style={{ textAlign: 'center', marginBottom: '100px' }}>
                                         Please select PG first
