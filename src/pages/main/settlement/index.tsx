@@ -156,54 +156,56 @@ export default function (props: WithAdminPageProps) {
     isOpen: false,
     onClose: () => setModalSettlement({ ...modalSettlement, isOpen: false }),
   });
+
   const generateSettlementProcess = async () => {
     setLoading(true);
     setModalSettlement({ ...modalSettlement, isOpen: true });
-
+  
     try {
       const response = await axios.post(`/generate-settlement`, {
         end_date: moment(range_date[1]).format("YYYY-MM-DD"),
         pg_name: queryPg,
       });
 
-      const files = response.data.data?.files || response.data.details?.files;
-      if (files?.length) {
-        for (const [index, fileUrl] of files.entries()) {
+      if (response.data.details?.files) {
+        console.log('Found files:', response.data.details.files);
+  
+        for (const [index, fileUrl] of response.data.details.files.entries()) {
           try {
-            const fileResponse = await axios.get(fileUrl, {
-              responseType: "blob",
-              timeout: 30000,
+            const filename = fileUrl.split('/').pop()?.split('?')[0] || `settlement-${index + 1}.zip`;
+            
+            const downloadResponse = await axios({
+              url: `/api/download-settlement`, // Your backend proxy endpoint
+              method: 'POST',
+              data: { 
+                fileUrl,
+                filename
+              },
+              responseType: 'blob',
+              timeout: 30000
             });
-
-            const url = window.URL.createObjectURL(
-              new Blob([fileResponse.data])
-            );
-            const link = document.createElement("a");
+  
+            // Create blob URL and trigger download
+            const blob = new Blob([downloadResponse.data], { type: 'application/zip' });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
             link.href = url;
-            const filename =
-              fileUrl.split("/").pop()?.split("?")[0] ||
-              `settlement-${index + 1}.zip`;
-            link.setAttribute("download", filename);
+            link.download = filename;
             document.body.appendChild(link);
             link.click();
-            link.parentNode?.removeChild(link);
+            document.body.removeChild(link);
             window.URL.revokeObjectURL(url);
-
+  
             toast({
-              description: `File ${index + 1} downloaded successfully`,
+              description: `Downloaded file ${index + 1}`,
               status: "success",
-              duration: 3000,
+              duration: 2000,
               isClosable: true,
             });
           } catch (downloadError) {
-            console.error(
-              `Error downloading file ${index + 1}:`,
-              downloadError
-            );
+            console.error(`Error downloading file ${index + 1}:`, downloadError);
             toast({
-              description: `Failed to download file ${
-                index + 1
-              }. Please try again.`,
+              description: `Failed to download file ${index + 1}`,
               status: "error",
               duration: 3000,
               isClosable: true,
@@ -211,23 +213,16 @@ export default function (props: WithAdminPageProps) {
           }
         }
       }
-      if (response.status === 200) {
-        console.log(`Generate settlement process for PAYLABS`);
-        toast({
-          description: "Settlement process generated successfully!",
-          status: "success",
-          duration: 5000,
-          isClosable: true,
-        });
-        setTimeout(() => {
-          window.location.reload();
-        }, 3000);
-      } else {
-        throw new Error(
-          `Failed to generate settlement process: ${response.statusText}`
-        );
-      }
+  
+      toast({
+        description: response.data.message || 'Settlement generated successfully',
+        status: "success",
+        duration: 3000,
+        isClosable: true,
+      });
+  
     } catch (error) {
+      console.error('Settlement error:', error);
       handleError(error);
     } finally {
       setLoading(false);
@@ -240,14 +235,50 @@ export default function (props: WithAdminPageProps) {
 
     if (axios.isAxiosError(error)) {
       if (error.response) {
-        // Handle specific HTTP error codes
-        if (error.response.status === 500) {
-          errorMessage = `${error.response.data.message}`;
+        const errorData = error.response.data;
+
+        const errorFiles = errorData.details?.files;
+        if (errorFiles?.length) {
+          errorFiles.forEach(async (fileUrl: string, index: number) => {
+            try {
+              const fileResponse = await axios.get(fileUrl, {
+                responseType: "blob",
+                timeout: 30000,
+              });
+
+              const url = window.URL.createObjectURL(
+                new Blob([fileResponse.data])
+              );
+              const link = document.createElement("a");
+              link.href = url;
+              const filename =
+                fileUrl.split("/").pop()?.split("?")[0] ||
+                `settlement-${index + 1}.zip`;
+              link.setAttribute("download", filename);
+              document.body.appendChild(link);
+              link.click();
+              link.parentNode?.removeChild(link);
+              window.URL.revokeObjectURL(url);
+            } catch (downloadError) {
+              console.error(
+                `Error downloading file ${index + 1}:`,
+                downloadError
+              );
+            }
+          });
+        }
+
+        if (errorData.code === "ERROR") {
+          errorMessage = errorData.message;
+          if (errorData.details) {
+            if (typeof errorData.details === "string") {
+              errorMessage += `: ${errorData.details}`;
+            } else if (errorData.details.totalProcessed) {
+              errorMessage += ` (${errorData.details.successCount} succeeded, ${errorData.details.failedCount} failed)`;
+            }
+          }
         } else {
-          errorMessage =
-            error.response.data.message ||
-            error.response.statusText ||
-            error.response;
+          errorMessage = errorData.message || error.response.statusText;
         }
       } else if (error.request) {
         errorMessage =
