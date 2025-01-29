@@ -166,6 +166,51 @@ export default function (props: WithAdminPageProps) {
         pg_name: queryPg,
       });
 
+      const files = response.data.data?.files || response.data.details?.files;
+      if (files?.length) {
+        for (const [index, fileUrl] of files.entries()) {
+          try {
+            const fileResponse = await axios.get(fileUrl, {
+              responseType: "blob",
+              timeout: 30000,
+            });
+
+            const url = window.URL.createObjectURL(
+              new Blob([fileResponse.data])
+            );
+            const link = document.createElement("a");
+            link.href = url;
+            const filename =
+              fileUrl.split("/").pop()?.split("?")[0] ||
+              `settlement-${index + 1}.zip`;
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            link.parentNode?.removeChild(link);
+            window.URL.revokeObjectURL(url);
+
+            toast({
+              description: `File ${index + 1} downloaded successfully`,
+              status: "success",
+              duration: 3000,
+              isClosable: true,
+            });
+          } catch (downloadError) {
+            console.error(
+              `Error downloading file ${index + 1}:`,
+              downloadError
+            );
+            toast({
+              description: `Failed to download file ${
+                index + 1
+              }. Please try again.`,
+              status: "error",
+              duration: 3000,
+              isClosable: true,
+            });
+          }
+        }
+      }
       if (response.status === 200) {
         console.log(`Generate settlement process for PAYLABS`);
         toast({
@@ -174,33 +219,6 @@ export default function (props: WithAdminPageProps) {
           duration: 5000,
           isClosable: true,
         });
-        console.log('response.data', response.data);
-        if (response.data.details?.files) {
-          response.data.details.files.forEach(async (fileUrl: string, index: number) => {
-            try {
-              const fileResponse = await axios.get(fileUrl, {
-                responseType: 'blob'
-              });
-              const url = window.URL.createObjectURL(new Blob([fileResponse.data]));
-              const link = document.createElement('a');
-              link.href = url;
-              const filename = fileUrl.split('/').pop()?.split('?')[0] || `settlement-${index + 1}.zip`;
-              link.setAttribute('download', filename);
-              document.body.appendChild(link);
-              link.click();
-              link.parentNode?.removeChild(link);
-              window.URL.revokeObjectURL(url);
-            } catch (error) {
-              console.error(`Error downloading file ${index + 1}:`, error);
-              toast({
-                description: `Failed to download file ${index + 1}`,
-                status: "error",
-                duration: 3000,
-                isClosable: true,
-              });
-            }
-          });
-        }
         setTimeout(() => {
           window.location.reload();
         }, 3000);
@@ -227,7 +245,9 @@ export default function (props: WithAdminPageProps) {
           errorMessage = `${error.response.data.message}`;
         } else {
           errorMessage =
-            error.response.data.message || error.response.statusText || error.response;
+            error.response.data.message ||
+            error.response.statusText ||
+            error.response;
         }
       } else if (error.request) {
         errorMessage =
