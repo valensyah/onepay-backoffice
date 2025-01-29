@@ -184,7 +184,9 @@ export default function (props: WithAdminPageProps) {
     } finally {
       setLoading(false);
       setModalSettlement({ ...modalSettlement, isOpen: false });
-      window.location.reload();
+      setTimeout(() => {
+        window.location.reload();
+      }, 3000);
     }
   };
 
