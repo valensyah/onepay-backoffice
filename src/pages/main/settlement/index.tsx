@@ -217,7 +217,7 @@ export default function (props: WithAdminPageProps) {
                 new Set(
                     list.data.map((pg: MasterPG) => {
                         if (pg.status === PGStatus.ACTIVE) {
-                            return pg.name.toUpperCase();
+                            return pg.pg_code.toUpperCase();
                         }
                     })
                 )
