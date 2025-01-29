@@ -13,6 +13,7 @@ import moment from 'moment';
 import { TemplateAuth } from '@/template-auth';
 import { XForm } from '@/components/form/XForm';
 import { SendMoneyTransaction } from 'data-design/src/entity/SendMoneyTransaction.entity';
+import { DetailTransfer } from '@/components/history-transfer-detail/DetailTransfer';
 
 export const getServerSideProps = generateGetServerSideProps('transaction-detail');
 
@@ -52,8 +53,8 @@ export default function (props: any) {
         <PageStep
           items={[
             {
-              label: 'Topup',
-              href: 'main/saldo/topup',
+              label: 'Transfer',
+              href: 'main/saldo/transfer',
             },
             {
               label: 'Detail',
@@ -62,155 +63,7 @@ export default function (props: any) {
         />
         <Back />
         <ShadowContainer p={0}>
-          <Flex direction={'column'} w={'100%'} gap={'30px'}>
-            <Flex p={'8px 24px'} direction={'column'} gap={'6px'}>
-              <Text fontWeight={600}>Payment Detail</Text>
-              <XForm
-                type={'spec1'}
-                gap={0}
-                forms={[
-                  {
-                    label: 'Partner Reff',
-                    key: '',
-                    prefix: ':',
-                    type: 'constant',
-                    value: String(transfer_transaction?.partner_reff),
-                  },
-                  {
-                    label: 'Reference ID',
-                    key: '',
-                    prefix: ':',
-                    type: 'constant',
-                    value: String(transfer_transaction?.referenceNoThirdParty ?? '-'),
-                  },
-                  {
-                    label: 'Payment Gateway',
-                    key: '',
-                    prefix: ':',
-                    type: 'badge',
-                    value: String(
-                      transfer_transaction?.pg_name || transfer_transaction?.pra_disburse?.assign_payment_method?.pg?.name,
-                    ),
-                    placeholder: 'Reference',
-                  },
-                  {
-                    label: 'PG Code',
-                    key: '',
-                    prefix: ':',
-                    type: 'constant',
-                    value: String(
-                      transfer_transaction?.pg_code || transfer_transaction?.pra_disburse?.assign_payment_method?.pg?.pg_code,
-                    ),
-                    placeholder: 'Reference',
-                  },
-                ]}
-              />
-              <Text fontWeight={600}>Transaction Detail</Text>
-              <XForm
-                type={'spec1'}
-                gap={0}
-                forms={[
-                  {
-                    label: 'Transaction Date ',
-                    key: '',
-                    prefix: ':',
-                    type: 'constant',
-                    value: moment(
-                      String(transfer_transaction?.created_at),
-                    ).format('YYYY-MM-DD HH:mm:ss'),
-                    placeholder: 'Reference',
-                  },
-                  {
-                    label: 'Amount (IDR)',
-                    key: '',
-                    prefix: ':',
-                    type: 'constant',
-                    value: Number(transfer_transaction?.amount).toString(),
-                    placeholder: 'Reference',
-                  },
-                  {
-                    label: 'Fee (IDR)',
-                    key: '',
-                    prefix: ':',
-                    type: 'constant',
-                    value: Number(
-                      transfer_transaction?.fee_final,
-                    ).toString(),
-                  },
-                  {
-                    label: 'Aditional Fee (IDR)',
-                    key: '',
-                    prefix: ':',
-                    type: 'constant',
-                    value: Number(
-                      transfer_transaction?.aditional_fee_final,
-                    ).toString(),
-                  },
-                  {
-                    label: 'Fee Final (IDR)',
-                    key: '',
-                    prefix: ':',
-                    type: 'constant',
-                    value: (
-                      Number(transfer_transaction?.aditional_fee_final) +
-                      Number(transfer_transaction?.fee_final)
-                    ).toString(),
-                  },
-                  {
-                    label: 'Status',
-                    key: '',
-                    prefix: ':',
-                    type: 'badge',
-                    color:
-                      transfer_transaction?.status === 'SUCCESS'
-                        ? 'green' : transfer_transaction?.status === 'ON_PROCESS' 
-                        ? 'yellow' : 'red',
-                    value: String(transfer_transaction?.status),
-                    placeholder: 'Reference',
-                  },
-                ]}
-              />
-              <Text fontWeight={600}>Customer Detail</Text>
-              <XForm
-                type={'spec1'}
-                gap={0}
-                forms={[
-                  {
-                    label: 'Merchant',
-                    key: '',
-                    prefix: ':',
-                    type: 'constant',
-                    value: String(transfer_transaction?.merchant.name),
-                    placeholder: 'Reference',
-                  },
-                  {
-                    label: 'Customer Name',
-                    key: '',
-                    prefix: ':',
-                    type: 'constant',
-                    value: String(transfer_transaction?.account_name ?? '-'),
-                    placeholder: 'Reference',
-                  },
-                  {
-                    label : 'Payment Type',
-                    key: '',
-                    prefix: ':',
-                    type: 'constant',
-                    value: String(transfer_transaction?.pra_disburse?.assign_payment_method?.channel.name),
-                    placeholder: 'Reference',
-                  },
-                  {
-                    label: 'Account Number',
-                    key: '',
-                    prefix: ':',
-                    type: 'constant',
-                    value: String(transfer_transaction?.account_number),
-                    placeholder: 'Reference',
-                  }
-                ]}
-              />
-            </Flex>
-          </Flex>
+          <DetailTransfer transfer_transaction={transfer_transaction} />
         </ShadowContainer>
       </Flex>
     </TemplateAuth>

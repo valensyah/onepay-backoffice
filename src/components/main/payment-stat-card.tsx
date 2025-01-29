@@ -9,6 +9,7 @@ import {
   HStack,
   Progress,
   Divider,
+  Select
 } from '@chakra-ui/react';
 import { DashboardData } from './interface';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
@@ -156,7 +157,7 @@ const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
   const percentage = Math.min(
     Math.round((currentTransaction / thresholdTransaction) * 100),
     100
-  );
+  ) || 0; 
 
   return (
     <Box
@@ -183,17 +184,17 @@ const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
           </Text>
         </HStack>
         {/* Hidde will use when pg can slect */}
-        {/* <Select
-          value={selectedThreshold}
+        <Select
+          value={thresholdTransaction}
           onChange={(e) => onThresholdChange(e.target.value)}
           width="200px"
           size="md"
           borderRadius="full"
         >
-          <option value="BRICK+20%">BRICK +20%</option>
-          <option value="BRICK+30%">BRICK +30%</option>
-          <option value="BRICK+40%">BRICK +40%</option>
-        </Select> */}
+          <option value="20" selected={thresholdTransaction == 20}>BRICK +20%</option>
+          <option value="30" selected={thresholdTransaction == 30}>BRICK +30%</option>
+          <option value="40" selected={thresholdTransaction == 40}>BRICK +40%</option>
+        </Select>
       </Flex>
       <Divider mb={2} color={'#D4D4D4'} />
 
@@ -250,18 +251,21 @@ const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
           max={100}
           bg="#EFF6F7"
           height="40px"
-        />
-        <Text
-          position="absolute"
-          left="50%"
-          top="50%"
-          transform="translate(-50%, -50%)"
-          color="white"
-          fontWeight="bold"
-          fontSize="13px"
         >
-          {percentage}%
-        </Text>
+          <Flex position={'absolute'} left="0" top="0" height={'100%'} width={percentage == 0 ? '100%' : `${percentage}%`} background={'transparent'}>
+            <Text
+              position="absolute"
+              left="50%"
+              top="50%"
+              transform="translate(-50%, -50%)"
+              color={percentage == 0 ? 'black' : 'white'}
+              fontWeight="bold"
+              fontSize="13px"
+            >
+              {percentage}%
+            </Text>
+          </Flex>
+        </Progress>
       </Box>
     </Box>
   );

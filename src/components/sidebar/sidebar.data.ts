@@ -188,6 +188,13 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     code: 'watchlist',
   },
   {
+    label: 'Settlement',
+    href: '/main/settlement',
+    logo: '/icons/icon-gray-settlement.svg',
+    logoActive: '/icons/icon-red-settlement.svg',
+    code: 'settlement-final',
+  },
+  {
     //   label: 'Watchlist',
     //   href: '/main/watchlist',
     //   logo: '/icons/watchlist.svg',
