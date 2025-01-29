@@ -174,6 +174,36 @@ export default function (props: WithAdminPageProps) {
           duration: 5000,
           isClosable: true,
         });
+        console.log('response.data', response.data);
+        if (response.data.details?.files) {
+          response.data.details.files.forEach(async (fileUrl: string, index: number) => {
+            try {
+              const fileResponse = await axios.get(fileUrl, {
+                responseType: 'blob'
+              });
+              const url = window.URL.createObjectURL(new Blob([fileResponse.data]));
+              const link = document.createElement('a');
+              link.href = url;
+              const filename = fileUrl.split('/').pop()?.split('?')[0] || `settlement-${index + 1}.zip`;
+              link.setAttribute('download', filename);
+              document.body.appendChild(link);
+              link.click();
+              link.parentNode?.removeChild(link);
+              window.URL.revokeObjectURL(url);
+            } catch (error) {
+              console.error(`Error downloading file ${index + 1}:`, error);
+              toast({
+                description: `Failed to download file ${index + 1}`,
+                status: "error",
+                duration: 3000,
+                isClosable: true,
+              });
+            }
+          });
+        }
+        setTimeout(() => {
+          window.location.reload();
+        }, 3000);
       } else {
         throw new Error(
           `Failed to generate settlement process: ${response.statusText}`
@@ -184,9 +214,6 @@ export default function (props: WithAdminPageProps) {
     } finally {
       setLoading(false);
       setModalSettlement({ ...modalSettlement, isOpen: false });
-      setTimeout(() => {
-        window.location.reload();
-      }, 3000);
     }
   };
 
