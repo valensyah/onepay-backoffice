@@ -217,7 +217,7 @@ export default function (props: WithAdminPageProps) {
                 new Set(
                     list.data.map((pg: MasterPG) => {
                         if (pg.status === PGStatus.ACTIVE) {
-                            return pg.pg_code.toUpperCase();
+                            return pg.name.toUpperCase();
                         }
                     })
                 )
@@ -431,16 +431,6 @@ export default function (props: WithAdminPageProps) {
             });
         }
     }
-
-
-    // const TransactionGridItem = ({ text, count }: { text: string, count: any }) => (
-    //     <GridItem>
-    //         {text} Transaction{' '}
-    //         <Text fontWeight="bold" as="span">
-    //             {count}
-    //         </Text>
-    //     </GridItem>
-    // );
 
     useEffect(() => {
         getListMerchant();
@@ -798,7 +788,7 @@ export default function (props: WithAdminPageProps) {
                                 </div>
                             )}
 
-                            {queryPg === 'PAYLABS' && (
+                            {queryPg.toLowerCase().includes('paylabs') && (
                                 <AButton
                                     isLoading={loading}
                                     onClick={generateSettlementProcess}
