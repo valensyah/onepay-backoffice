@@ -163,6 +163,7 @@ export default function (props: WithAdminPageProps) {
     try {
       const response = await axios.post(`/generate-settlement`, {
         end_date: moment(range_date[1]).format("YYYY-MM-DD"),
+        pg_name: queryPg,
       });
 
       if (response.status === 200) {
@@ -196,7 +197,7 @@ export default function (props: WithAdminPageProps) {
           errorMessage = `${error.response.data.message}`;
         } else {
           errorMessage =
-            error.response.data.message || error.response.statusText;
+            error.response.data.message || error.response.statusText || error.response;
         }
       } else if (error.request) {
         errorMessage =
