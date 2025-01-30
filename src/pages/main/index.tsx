@@ -59,6 +59,7 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     init();
+    console.log(range_date)
   }, [range_date]);
 
   return (
@@ -77,7 +78,7 @@ export default function (props: WithAdminPageProps) {
             Dashboard
           </Text>
           <XInputDate
-            value={new Date()}
+            value={range_date}
             key='date-range'
             type='date'
             onChange={(date) => {
