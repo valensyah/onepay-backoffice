@@ -18,6 +18,7 @@ import { currencyFormatter } from '@/util';
 
 interface Props {
   data: DashboardData.SummaryDashboard;
+  filterDate?: string;
 }
 
 // Colors for pie chart
@@ -273,14 +274,14 @@ const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
 
 
 
-const PaymentStatCard = ({ data }: Props) => {
+const PaymentStatCard = ({ data, filterDate }: Props) => {
   return (
     <Flex gap={6} direction={'column'}>
       <Flex gap={6}>
       <MonitoringPaymentThresholds
           currentTransaction={data.pg_daily_stats}
           thresholdTransaction={data.max_daily_amount}
-          date={moment(new Date()).format('DD MMM YYYY')}
+          date={filterDate ? filterDate : moment(new Date()).format('DD MMM YYYY')}
           onThresholdChange={(value) => {
             console.log(value);
           }}

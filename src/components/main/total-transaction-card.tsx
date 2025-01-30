@@ -22,9 +22,8 @@ import moment from 'moment';
 
 interface Props {
   data: DashboardData.SummaryDashboard;
-  dateRange: {
+  filterDate: {
     startDate: string;
-    endDate: string;
   };
 }
 
@@ -87,7 +86,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return null;
 };
 
-const TransactionCard = ({ data, dateRange }: Props) => {
+const TransactionCard = ({ data, filterDate }: Props) => {
   const chartData = data.dailyTrxResults
   .sort((a, b) => moment(a.date).valueOf() - moment(b.date).valueOf())
   .map(item => ({
@@ -105,7 +104,7 @@ const TransactionCard = ({ data, dateRange }: Props) => {
       <VStack w={'100%'} align="stretch" spacing={4} boxShadow={'lg'} borderRadius={'lg'}>
         <StatSection
           title="Total Transaction"
-          date={`${dateRange.startDate} till ${dateRange.endDate}`}
+          date={`${filterDate.startDate}`}
         >
           <StatItem
             label="Paid"
@@ -127,7 +126,7 @@ const TransactionCard = ({ data, dateRange }: Props) => {
 
         <StatSection
           title="Total Transfer"
-          date={`${dateRange.startDate} till ${dateRange.endDate}`}
+          date={`${filterDate.startDate}`}
         >
           <StatItem
             label="Success"
@@ -150,7 +149,7 @@ const TransactionCard = ({ data, dateRange }: Props) => {
           Total Volume Transaction
         </Text>
         <Text fontSize="sm" color="gray.500" mb={4}>
-          {dateRange.startDate} till {dateRange.endDate}
+          {filterDate.startDate}
         </Text>
 
         <Box height="400px">
