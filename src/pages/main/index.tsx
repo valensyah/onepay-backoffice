@@ -77,19 +77,21 @@ export default function (props: WithAdminPageProps) {
             fontWeight={900}>
             Dashboard
           </Text>
-          <XInputDate
-            value={range_date}
-            key='date-range'
-            type='date'
-            onChange={(date) => {
-              setRangeDate(date);
-            }}
-            style={{
-              backgroundColor: 'white',
-              borderRadius: '16px',
-              width: '100px'
-            }}
-          />
+          <Flex width={150}>
+            <XInputDate
+              value={range_date}
+              key='date-range'
+              type='date'
+              onChange={(date) => {
+                setRangeDate(date);
+              }}
+              style={{
+                backgroundColor: 'white',
+                borderRadius: '16px',
+                maxWidth: '100px'
+              }}
+            />
+          </Flex>
         </Flex>
         {data.is_limit && (
           <WarningAccordion 
