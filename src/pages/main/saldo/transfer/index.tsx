@@ -108,6 +108,11 @@ export default function (props: WithAdminPageProps) {
   const [optionsBank, setOptionsBank] = useState<
     { label: string; value: string }[]
   >([]);
+  const [pgName, setPgName] = useState<string>('');
+
+  const handlePgName = (newQuery: string) => {
+    setPgName(newQuery.trim());
+  }
 
   const handleQueryChange = (newQuery: string) => {
     setQ(newQuery.trim());
@@ -169,6 +174,7 @@ export default function (props: WithAdminPageProps) {
       merchant_name: querymerchantName,
       status: queryStatus,
       bank_name: queryBank,
+      pg_name: pgName
     };
 
     try {
@@ -392,7 +398,7 @@ export default function (props: WithAdminPageProps) {
       setPage(0);
       getListTransaction();
     }
-  }, [q, queryBank, queryStatus, querymerchantName]);
+  }, [q, queryBank, queryStatus, querymerchantName, pgName]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
@@ -516,6 +522,15 @@ export default function (props: WithAdminPageProps) {
                 </Flex>
                 {showFilters && (
                   <Flex direction={'revert'} gap={'12px'}>
+                    <TableSearchFilter
+                      query={q}
+                      onQueryChange={handlePgName}
+                      onDatesChange={setRangeDate}
+                      dates={range_date}
+                      placeholder={'Search by PG name'}
+                      disabledDateFilter={true}
+                      clearValue={pgName === ''}
+                    />
                     <TableSearchFilter
                       query={queryBank}
                       onQueryChange={setQueryBank}
