@@ -108,10 +108,11 @@ export default function (props: WithAdminPageProps) {
   const [optionsBank, setOptionsBank] = useState<
     { label: string; value: string }[]
   >([]);
-  const [pgName, setPgName] = useState<string>('');
+  const [pg, setPg] = useState<number>(0);
+  const [pgList, setPGList] = useState<any>('');
 
-  const handlePgName = (newQuery: string) => {
-    setPgName(newQuery.trim());
+  const handlePgId = (newQuery: string) => {
+    setPg(parseInt(newQuery));
   }
 
   const handleQueryChange = (newQuery: string) => {
@@ -174,7 +175,7 @@ export default function (props: WithAdminPageProps) {
       merchant_name: querymerchantName,
       status: queryStatus,
       bank_name: queryBank,
-      pg_name: pgName
+      pg_id: pg
     };
 
     try {
@@ -382,9 +383,32 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+  async function getListPG() {
+    try {
+      const response = await axios.get('/master-pg');
+      const options = response.data.map((item: { id: 0, name: '' }) => {
+        return { label: item.name, value: item.id }
+      })
+      setPGList(options);
+      if (response.data.length === 0) {
+        toast({
+          description: 'Data list PG tidak ditemukan atau tidak ada transaksi',
+          ...defaultErrorToastProps,
+        });
+      }
+    } catch (err: any) {
+      console.log(err)
+      toast({
+        description: err.response.data.toString(),
+        ...defaultErrorToastProps,
+      });
+    }
+  }
+
   useEffect(() => {
     getListMerchant();
     getListTransaction();
+    getListPG();
   }, []);
 
   useEffect(() => {
@@ -398,7 +422,7 @@ export default function (props: WithAdminPageProps) {
       setPage(0);
       getListTransaction();
     }
-  }, [q, queryBank, queryStatus, querymerchantName, pgName]);
+  }, [q, queryBank, queryStatus, querymerchantName, pg]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
@@ -524,12 +548,14 @@ export default function (props: WithAdminPageProps) {
                   <Flex direction={'revert'} gap={'12px'}>
                     <TableSearchFilter
                       query={q}
-                      onQueryChange={handlePgName}
+                      onQueryChange={handlePgId}
                       onDatesChange={setRangeDate}
                       dates={range_date}
-                      placeholder={'Search by PG name'}
+                      enabledDropdownFilter={true}
+                      placeholder={'Search by PG'}
+                      options={pgList}
                       disabledDateFilter={true}
-                      clearValue={pgName === ''}
+                      clearValue={querymerchantName === ''}
                     />
                     <TableSearchFilter
                       query={queryBank}
