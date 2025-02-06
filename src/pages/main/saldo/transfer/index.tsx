@@ -112,7 +112,7 @@ export default function (props: WithAdminPageProps) {
   const [pgList, setPGList] = useState<any>('');
 
   const handlePgId = (newQuery: string) => {
-    setPg(parseInt(newQuery));
+    setPg(Number(newQuery));
   }
 
   const handleQueryChange = (newQuery: string) => {
