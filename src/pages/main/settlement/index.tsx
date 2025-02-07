@@ -7,7 +7,7 @@ import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
 import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
 import { XTable } from "@/components/table/XTable";
 import { TemplateAuth } from "@/template-auth";
-import { defaultErrorToastProps, IPagination } from "@/util";
+import { defaultErrorToastProps, defaultSuccessToastProps, IPagination } from "@/util";
 import {
   Badge,
   Flex,
@@ -197,32 +197,28 @@ export default function (props: WithAdminPageProps) {
             window.URL.revokeObjectURL(url);
   
             toast({
-              description: `Downloaded file ${index + 1}`,
-              status: "success",
-              duration: 2000,
-              isClosable: true,
-            });
+              ...defaultSuccessToastProps,
+              description: `File ${index + 1} downloaded successfully`,
+            })
           } catch (downloadError) {
-            console.error(`Error downloading file ${index + 1}:`, downloadError);
             toast({
-              description: `Failed to download file ${index + 1}`,
-              status: "error",
-              duration: 3000,
-              isClosable: true,
-            });
+              ...defaultErrorToastProps,
+              description: `Error downloading file ${index + 1}`,
+            })
           }
         }
       }
   
       toast({
-        description: response.data.message || 'Settlement generated successfully',
-        status: "success",
-        duration: 3000,
-        isClosable: true,
-      });
+        ...defaultSuccessToastProps,
+        description: 'Settlement process has been generated successfully.',
+      })
   
     } catch (error) {
-      console.error('Settlement error:', error);
+      toast({
+        ...defaultErrorToastProps,
+        description: 'An error occurred while generating the settlement process',
+      })
       handleError(error);
     } finally {
       setLoading(false);
