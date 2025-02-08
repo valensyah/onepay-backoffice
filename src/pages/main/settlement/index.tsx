@@ -512,6 +512,10 @@ export default function (props: WithAdminPageProps) {
         end_date: moment(range_date[1]).format("YYYY-MM-DD"),
         pg_name: queryPg,
         localFilePath: fileSelected,
+      }, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        }
       })
 
       if(response.status == 200){
