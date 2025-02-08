@@ -107,16 +107,16 @@ export default function (props: WithAdminPageProps) {
       value: "FAILED",
     },
   ]);
-  const [optionsPg] = useState<OptionData[]>([
-    {
-      label: "LINKQU",
-      value: "LINKQU",
-    },
-    {
-      label: "PAYLABS",
-      value: "PAYLABS",
-    },
-  ]);
+  // const [optionsPg] = useState<OptionData[]>([
+  //   {
+  //     label: "LINKQU",
+  //     value: "LINKQU",
+  //   },
+  //   {
+  //     label: "PAYLABS",
+  //     value: "PAYLABS",
+  //   },
+  // ]);
 
   const [optionsChannel, setOptionsChannel] = useState<
     { label: string; value: string }[]
@@ -713,17 +713,17 @@ export default function (props: WithAdminPageProps) {
               direction={"column"}
               gap={"12px"}
             >
-              {queryPg === "LINKQU" && (
+                {(queryPg === "LINKQU" || queryPg === "ONEBRICK") && (
                 <div style={{ marginLeft: "20px" }}>
                   <input
-                    id="check-all"
-                    style={{ marginRight: "10px" }}
-                    type="checkbox"
-                    onChange={(e) => handleCheckAll(e.target.checked)}
+                  id="check-all"
+                  style={{ marginRight: "10px" }}
+                  type="checkbox"
+                  onChange={(e) => handleCheckAll(e.target.checked)}
                   />
                   <span>Select All</span>
                 </div>
-              )}
+                )}
 
               <XTable
                 loading={loading}
@@ -733,15 +733,15 @@ export default function (props: WithAdminPageProps) {
                       label: "",
                       key: "checkbox",
                       renderValue(trx: Transaction) {
-                        return queryPg === "LINKQU" ? (
+                        return queryPg === "LINKQU" || queryPg === "ONEBRICK" ? (
                           <input
-                            type="checkbox"
-                            className="transaction-checkbox"
-                            onChange={(e) =>
-                              handleCheckboxChange(trx, e.target.checked)
-                            }
+                          type="checkbox"
+                          className="transaction-checkbox"
+                          onChange={(e) =>
+                            handleCheckboxChange(trx, e.target.checked)
+                          }
                           />
-                        ) : null; // Hanya tampilkan checkbox jika pg_name = 'LINKQU'
+                        ) : null; // Hanya tampilkan checkbox jika pg_name = 'LINKQU' atau 'ONEBRICK'
                       },
                     },
                     {
@@ -937,7 +937,7 @@ export default function (props: WithAdminPageProps) {
                   Generate Settlement Process
                 </AButton>
               )}
-              {queryPg && queryPg === "LINKQU" && (
+                {(queryPg === "LINKQU" || queryPg === "ONEBRICK") && (
                 <AButton
                   isLoading={loading}
                   onClick={updateSettlementProcess}
@@ -952,7 +952,7 @@ export default function (props: WithAdminPageProps) {
                 >
                   Update Settlement Process
                 </AButton>
-              )}
+                )}
               <Modal
                 isOpen={modalSettlement.isOpen}
                 onClose={modalSettlement.onClose}
