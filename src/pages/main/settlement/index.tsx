@@ -69,6 +69,8 @@ export default function (props: WithAdminPageProps) {
   const [loading_settlement_process, setLoadingSettlementProcess] =
     useState<boolean>(false);
   const [queryPg, setQueryPg] = useState<string>("");
+  const [pgCode, setPgCode] = useState<string>("");
+
   const [optionsDataPaymentGateway, setOptionsDataPaymentGateway] = useState<
     { label: string; value: string }[]
   >([]);
@@ -156,6 +158,33 @@ export default function (props: WithAdminPageProps) {
     isOpen: false,
     onClose: () => setModalSettlement({ ...modalSettlement, isOpen: false }),
   });
+
+  const getPgCodeByName = async (pgName: string) => {
+    const pg = optionsDataPaymentGateway.find(option => option.label === pgName);
+    if (pg) {
+      const response = await axios.get("/assign-payment-method-pg", {
+      params: {
+        limit: 1000,
+        offset: 0,
+      },
+      });
+      const list: any = response.data;
+      const pgData = list.data.find((pg: MasterPG) => pg.name.toUpperCase() === pgName && pg.status === PGStatus.ACTIVE);
+      for (const pg of list.data) {
+        if (pg.name.toUpperCase() === pgName && pg.status === PGStatus.ACTIVE) {
+          return pg.pg_code.toUpperCase();
+        }
+      }
+    }
+    return "";
+  };
+
+  const handlePgChange = async (query: string) => {
+        setQueryPg(query);
+        const pgCode = await getPgCodeByName(query);
+        setPgCode(pgCode);
+        console.log("Selected PG:", query, pgCode);
+  };
 
   const generateSettlementProcess = async () => {
     setLoading(true);
@@ -657,7 +686,7 @@ export default function (props: WithAdminPageProps) {
             <Flex p={"12px"} align={"center"} gap={"10px"}>
               <TableSearchFilter
                 query={queryPg}
-                onQueryChange={setQueryPg}
+                onQueryChange={handlePgChange}
                 onDatesChange={setRangeDate}
                 dates={range_date}
                 enabledDropdownFilter={true}
@@ -713,7 +742,7 @@ export default function (props: WithAdminPageProps) {
               direction={"column"}
               gap={"12px"}
             >
-                {(queryPg === "LINKQU" || queryPg === "ONEBRICK") && (
+                {(pgCode === "LINKQU" || pgCode === "ONEBRICK") && (
                 <div style={{ marginLeft: "20px" }}>
                   <input
                   id="check-all"
@@ -733,7 +762,7 @@ export default function (props: WithAdminPageProps) {
                       label: "",
                       key: "checkbox",
                       renderValue(trx: Transaction) {
-                        return queryPg === "LINKQU" || queryPg === "ONEBRICK" ? (
+                        return pgCode === "LINKQU" || pgCode === "ONEBRICK" ? (
                           <input
                           type="checkbox"
                           className="transaction-checkbox"
@@ -937,7 +966,7 @@ export default function (props: WithAdminPageProps) {
                   Generate Settlement Process
                 </AButton>
               )}
-                {(queryPg === "LINKQU" || queryPg === "ONEBRICK") && (
+                {(pgCode === "LINKQU" || pgCode === "ONEBRICK") && (
                 <AButton
                   isLoading={loading}
                   onClick={updateSettlementProcess}
