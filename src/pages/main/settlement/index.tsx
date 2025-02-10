@@ -437,14 +437,20 @@ export default function (props: WithAdminPageProps) {
   const uploadAndProcessSettlement = async () => {
   try {
     const formData = new FormData();
-    
-    // Format the date properly
     formData.append('end_date', moment(range_date[1]).format("YYYY-MM-DD"));
     formData.append('pg_name', queryPg);
-    
-    // Ensure file exists and append with correct field name
     if (fileSelected instanceof File) {
       formData.append('file', fileSelected);
+    }
+
+    if(!fileSelected) {
+      toast({
+        title: "Failed to upload settlement file",
+        description: "Please select a file",
+        status: "error",
+        ...defaultErrorToastProps,
+      });
+      return;
     }
 
     const response = await axios.post("/generate-settlement", formData, {
