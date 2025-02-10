@@ -40,6 +40,7 @@ import { CalendarFilter } from "@/components/table-search-filter/CalendarFilter"
 import { DateFilter } from "@/components/table-search-filter/DateFilter";
 import { MasterPG, PGStatus } from "data-design/src/entity/MasterPG.entity";
 import FileUploadModal from "@/components/settlement/FileUploadModal";
+import { set } from "lodash";
 
 export const getServerSideProps =
   generateGetServerSideProps("Daftar Transaksi");
@@ -439,10 +440,6 @@ export default function (props: WithAdminPageProps) {
     const formData = new FormData();
     formData.append('end_date', moment(range_date[1]).format("YYYY-MM-DD"));
     formData.append('pg_name', queryPg);
-    if (fileSelected instanceof File) {
-      formData.append('file', fileSelected);
-    }
-
     if(!fileSelected) {
       toast({
         title: "Failed to upload settlement file",
@@ -451,6 +448,30 @@ export default function (props: WithAdminPageProps) {
         ...defaultErrorToastProps,
       });
       return;
+    }
+
+    if(fileSelected.size > 10000000) {
+      toast({
+        title: "Failed to upload settlement file",
+        description: "File size exceeds 10MB",
+        status: "error",
+        ...defaultErrorToastProps,
+      });
+      return;
+    }
+
+    if(fileSelected.type !== "csv") {
+      toast({
+        title: "Failed to upload settlement file",
+        description: "File must be a CSV File",
+        status: "error",
+        ...defaultErrorToastProps,
+      });
+      return
+    }
+
+    if (fileSelected instanceof File) {
+      formData.append('file', fileSelected);
     }
 
     const response = await axios.post("/generate-settlement", formData, {
@@ -467,6 +488,7 @@ export default function (props: WithAdminPageProps) {
         ...defaultSuccessToastProps,
       });
       setModalUploadIsOpen(false);
+      setFileSelected(null);
     }
   } catch (error:any) {
     toast({
