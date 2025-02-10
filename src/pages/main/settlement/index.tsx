@@ -461,7 +461,16 @@ export default function (props: WithAdminPageProps) {
       return  
     }
 
-    if(fileSelected.type !== ".csv" && fileSelected.type !== "application/vnd.ms-excel") {
+    const validCSVTypes = [
+      'csv',
+      'application/vnd.ms-excel',
+      'text/csv',
+      'application/csv',
+      'text/x-csv',
+      'application/x-csv'
+    ];
+    
+    if (!validCSVTypes.includes(fileSelected.type)) {
       toast({
         title: "Failed to upload settlement file",
         description: "File must be a CSV File",
@@ -469,7 +478,7 @@ export default function (props: WithAdminPageProps) {
         ...defaultErrorToastProps,
       });
       setFileSelected(null);
-      return
+      return;
     }
 
     if (fileSelected instanceof File) {
