@@ -457,16 +457,18 @@ export default function (props: WithAdminPageProps) {
         status: "error",
         ...defaultErrorToastProps,
       });
-      return;
+      setFileSelected(null);
+      return  
     }
 
-    if(fileSelected.type !== "csv") {
+    if(fileSelected.type !== ".csv" && fileSelected.type !== "application/vnd.ms-excel") {
       toast({
         title: "Failed to upload settlement file",
         description: "File must be a CSV File",
         status: "error",
         ...defaultErrorToastProps,
       });
+      setFileSelected(null);
       return
     }
 

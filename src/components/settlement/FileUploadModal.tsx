@@ -12,13 +12,12 @@ import {
     ModalFooter,
     Icon,
 } from '@chakra-ui/react';
-import { useState } from 'react';
-import { FiFile } from 'react-icons/fi'; // Import file icon
+import { FiFile, FiCheckCircle, FiTrash } from 'react-icons/fi'; // Import file icons
 
 interface FileUploadModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onFileChange: (file: File) => void;
+    onFileChange: (file: File | null) => void;
     handleUpload: () => void;
     selectedFile: File | null;
 }
@@ -53,7 +52,10 @@ const FileUploadModal = ({
                         <Box display="flex" alignItems="center" gap={3}>
                             <Icon as={FiFile} boxSize={6} color="gray.400" />
                             {selectedFile ? (
-                                <Text color="gray.700">{selectedFile.name}</Text>
+                                <>
+                                    <Text color="gray.700">{selectedFile.name}</Text>
+                                    <Icon as={FiCheckCircle} color="green.500" />
+                                </>
                             ) : (
                                 <>
                                     <Text color="gray.700">Please select your file</Text>
@@ -77,6 +79,11 @@ const FileUploadModal = ({
                                     </label>
                                 </>
                             )}
+                            {selectedFile ? (
+                                <Box ml="auto">
+                                    <Icon as={FiTrash} onClick={() => onFileChange(null)} cursor="pointer" />
+                                </Box>
+                            ) : null}
                         </Box>
                     </Box>
                     <Text fontSize="sm" color="gray.500" display="flex" alignItems="center" gap={2}>
