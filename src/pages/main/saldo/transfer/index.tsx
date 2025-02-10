@@ -105,14 +105,15 @@ export default function (props: WithAdminPageProps) {
   const [queryBank, setQueryBank] = useState<string>('');
   const [queryStatus, setQueryStatus] = useState<string>('');
   const [querymerchantName, setQueryMerchantName] = useState<string>('');
+  const [queryPg, setQueryPg] = useState<string>('')
   const [optionsBank, setOptionsBank] = useState<
     { label: string; value: string }[]
   >([]);
-  const [pg, setPg] = useState<number>(0);
-  const [pgList, setPGList] = useState<any>('');
+  const [pg, setPg] = useState<string>('');
+  const [pgList, setPGList] = useState<any>([]);
 
   const handlePgId = (newQuery: string) => {
-    setPg(Number(newQuery));
+    setPg(newQuery);
   }
 
   const handleQueryChange = (newQuery: string) => {
@@ -175,7 +176,7 @@ export default function (props: WithAdminPageProps) {
       merchant_name: querymerchantName,
       status: queryStatus,
       bank_name: queryBank,
-      pg_id: pg
+      pg_name: pg
     };
 
     try {
@@ -387,7 +388,7 @@ export default function (props: WithAdminPageProps) {
     try {
       const response = await axios.get('/master-pg');
       const options = response.data.map((item: { id: 0, name: '' }) => {
-        return { label: item.name, value: item.id }
+        return { label: item.name, value: item.name }
       })
       setPGList(options);
       if (response.data.length === 0) {
@@ -547,7 +548,7 @@ export default function (props: WithAdminPageProps) {
                 {showFilters && (
                   <Flex direction={'revert'} gap={'12px'}>
                     <TableSearchFilter
-                      query={q}
+                      query={pg}
                       onQueryChange={handlePgId}
                       onDatesChange={setRangeDate}
                       dates={range_date}
@@ -555,7 +556,7 @@ export default function (props: WithAdminPageProps) {
                       placeholder={'Search by PG'}
                       options={pgList}
                       disabledDateFilter={true}
-                      clearValue={querymerchantName === ''}
+                      clearValue={pg === ''}
                     />
                     <TableSearchFilter
                       query={queryBank}
