@@ -113,17 +113,6 @@ export default function (props: WithAdminPageProps) {
       value: "FAILED",
     },
   ]);
-  // const [optionsPg] = useState<OptionData[]>([
-  //   {
-  //     label: "LINKQU",
-  //     value: "LINKQU",
-  //   },
-  //   {
-  //     label: "PAYLABS",
-  //     value: "PAYLABS",
-  //   },
-  // ]);
-
   const [optionsChannel, setOptionsChannel] = useState<
     { label: string; value: string }[]
   >([]);
@@ -145,7 +134,6 @@ export default function (props: WithAdminPageProps) {
   const [summary, setSummary] = useState<TransactionData.SummaryTransaction>(
     DEFAULT_SUMMARY_TRANSACTION
   );
-
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
   const [q, setQ] = useState<string>("");
@@ -153,10 +141,13 @@ export default function (props: WithAdminPageProps) {
     moment().toDate(),
     moment().toDate(),
   ]);
-
+  const [callback_url, setCallbackUrl] = useState<string>("");
+  const [checkedTransactions, setCheckedTransactions] = useState<Transaction[]>(
+    []
+  );
+  const [progress, setProgress] = useState(0);
   const total_page = Math.ceil(list_transaction.total / limit);
   const toast = useToast();
-
   // PAYLABS
   const [modalSettlement, setModalSettlement] = useState({
     isOpen: false,
@@ -357,11 +348,6 @@ export default function (props: WithAdminPageProps) {
   };
 
   // LINKQU
-  const [callback_url, setCallbackUrl] = useState<string>("");
-  const [checkedTransactions, setCheckedTransactions] = useState<Transaction[]>(
-    []
-  );
-  const [progress, setProgress] = useState(0);
   const handleCheckboxChange = (trx: Transaction, isChecked: boolean) => {
     if (isChecked) {
       setCheckedTransactions([...checkedTransactions, trx]);
@@ -371,6 +357,7 @@ export default function (props: WithAdminPageProps) {
       );
     }
   };
+
   const updateSettlementProcess = async () => {
     setLoading(true);
     setModalSettlement({ ...modalSettlement, isOpen: true });
@@ -426,6 +413,7 @@ export default function (props: WithAdminPageProps) {
       }
     }, 2000);
   };
+
   const handleCheckAll = (isChecked: boolean) => {
     const checkboxes = document.querySelectorAll(
       ".transaction-checkbox"
@@ -445,6 +433,50 @@ export default function (props: WithAdminPageProps) {
       // handleCheckboxChange(allTransactionIds[index], isChecked);
     });
   };
+
+  const uploadAndProcessSettlement = async () => {
+  try {
+    const formData = new FormData();
+    formData.append('end_date', moment(range_date[1]).format("YYYY-MM-DD"));
+    formData.append('pg_name', queryPg);
+    if (fileSelected instanceof File) {
+      formData.append('file', fileSelected);
+    }
+
+    if(!fileSelected) {
+      toast({
+        title: "Failed to upload settlement file",
+        description: "Please select a file",
+        status: "error",
+        ...defaultErrorToastProps,
+      });
+      return;
+    }
+
+    const response = await axios.post("/generate-settlement", formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+
+    if(response.status === 202) {
+      toast({
+        title: "Settlement file uploaded",
+        status: "success",
+        description: "Settlement file uploaded successfully, please wait for the process to complete",
+        ...defaultSuccessToastProps,
+      });
+      setModalUploadIsOpen(false);
+    }
+  } catch (error:any) {
+    toast({
+      title: "Failed to upload settlement file",
+      description: error.response.data.message.toString(),
+      status: "error",
+      ...defaultErrorToastProps,
+    });
+  }
+};
 
   async function getListTransaction() {
     if (!range_date[0] || !range_date[1]) {
@@ -534,38 +566,7 @@ export default function (props: WithAdminPageProps) {
       });
     }
   }
-
-  const uploadAndProcessSettlement = async () => {
-    try {
-      const response = await axios.post("/generate-settlement", {
-        end_date: moment(range_date[1]).format("YYYY-MM-DD"),
-        pg_name: queryPg,
-        localFilePath: fileSelected,
-      }, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        }
-      })
-
-      if(response.status == 200){
-        toast({
-          title: "Settlement file uploaded",
-          status: "success",
-          description: "Settlement file uploaded successfully, please wait for the process to complete",
-          ...defaultSuccessToastProps,
-        })
-        setModalUploadIsOpen(false)
-      }
-    } catch (error) {
-      toast({
-        title: "Failed to upload settlement file",
-        description: "Please check the file and try again, or contact the administrator",
-        status: "error",
-        ...defaultErrorToastProps,
-      })
-    }
-  };
-
+  
   async function getListChannel() {
     try {
       const response = await axios.get("/multi-biller/channel", {
@@ -752,17 +753,6 @@ export default function (props: WithAdminPageProps) {
                 disabledDateFilter={true}
                 clearValue={queryMerchant === ""}
               />
-              {/* <CalendarFilter
-                                query={queryStatus}
-                                onQueryChange={setQueryStatus}
-                                onDatesChange={setRangeDate}
-                                dates={range_date}
-                                placeholder={'Select Date'}
-                                options={optionsStatus}
-                                clearValue={queryStatus === ''}
-                                pgName={queryPg}
-                            /> */}
-
               <DateFilter
                 date={range_date[1]}
                 onDateChange={(date) => {
@@ -907,71 +897,7 @@ export default function (props: WithAdminPageProps) {
                         return trx.partner_reff || "-";
                       },
                     },
-
-                    // {
-                    //     label: 'Status',
-                    //     key: 'status',
-                    //     renderValue(trx: Transaction) {
-                    //         const getStatusStyle = (status: string) => {
-                    //             switch (status) {
-                    //                 case 'EXPIRED':
-                    //                     return <Badge colorScheme="red">EXPIRED</Badge>;
-                    //                 case 'SETTLED':
-                    //                     return <Badge colorScheme="green">SETTLED</Badge>;
-                    //                 case 'PAID':
-                    //                     return <Badge colorScheme="green">PAID</Badge>;
-                    //                 case 'UNPAID':
-                    //                     return <Badge>UNPAID</Badge>;
-                    //                 case 'FAILED':
-                    //                     return <Badge colorScheme="red">FAILED</Badge>;
-                    //                 default:
-                    //                     return <Badge>UNKNOWN</Badge>;
-                    //             }
-                    //         };
-
-                    //         const getStatus = (data: any) => {
-                    //             if (
-                    //                 moment.utc(moment()).isAfter(trx.expiry_date) &&
-                    //                 trx.success !== true &&
-                    //                 data[0].status === 'WAITING_FOR_PAYMENT'
-                    //             ) {
-                    //                 return 'EXPIRED';
-                    //             } else if (
-                    //                 trx.success === true &&
-                    //                 data[0].status === 'SETTLED'
-                    //             ) {
-                    //                 return 'SETTLED';
-                    //             } else if (
-                    //                 trx.success === false &&
-                    //                 data[0].status === 'PAID'
-                    //             ) {
-                    //                 return 'PAID';
-                    //             } else if (
-                    //                 trx.success === false &&
-                    //                 data[0].status === 'FAILED'
-                    //             ) {
-                    //                 return 'FAILED';
-                    //             } else {
-                    //                 return 'UNPAID';
-                    //             }
-                    //         };
-
-                    //         let status = '';
-                    //         if (trx.data_qris.length > 0) {
-                    //             status = getStatus(trx.data_qris);
-                    //         } else if (trx.data_ewallet.length > 0) {
-                    //             status = getStatus(trx.data_ewallet);
-                    //         } else if (trx.data_virtual_account.length > 0) {
-                    //             status = getStatus(trx.data_virtual_account);
-                    //         } else if (trx.data_ovo.length > 0) {
-                    //             status = getStatus(trx.data_ovo);
-                    //         }
-
-                    //         return getStatusStyle(status);
-                    //     },
-                    // },
                   ],
-                  // data: list_transaction.data,
                   data: list_transaction.data.filter(
                     (trx) => trx.status !== "FAILED"
                   ),
