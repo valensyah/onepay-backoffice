@@ -12,7 +12,8 @@ import {
     ModalFooter,
     Icon,
 } from '@chakra-ui/react';
-import { FiFile, FiCheckCircle, FiTrash } from 'react-icons/fi'; // Import file icons
+import { FiCheckCircle, FiTrash } from 'react-icons/fi'; // Import file icons
+import { RiFileExcel2Fill } from "react-icons/ri";
 
 interface FileUploadModalProps {
     isOpen: boolean;
@@ -50,7 +51,7 @@ const FileUploadModal = ({
                         mb={4}
                     >
                         <Box display="flex" alignItems="center" gap={3}>
-                            <Icon as={FiFile} boxSize={6} color="gray.400" />
+                            <Icon as={RiFileExcel2Fill} boxSize={6} color="gray.400" />
                             {selectedFile ? (
                                 <>
                                     <Text color="gray.700">{selectedFile.name}</Text>
@@ -87,8 +88,8 @@ const FileUploadModal = ({
                         </Box>
                     </Box>
                     <Text fontSize="sm" color="gray.500" display="flex" alignItems="center" gap={2}>
-                        <Icon as={FiFile} />
-                        You can retrieve the settlement file on the biller platform
+                        <Icon as={RiFileExcel2Fill} />
+                        You can retrieve the settlement file on the biller platform.
                     </Text>
                 </ModalBody>
                 <ModalFooter gap={2}>
