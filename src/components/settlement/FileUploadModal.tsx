@@ -1,0 +1,100 @@
+import {
+    Modal,
+    ModalOverlay,
+    ModalContent,
+    ModalHeader,
+    ModalCloseButton,
+    ModalBody,
+    Box,
+    Text,
+    Button,
+    Input,
+    ModalFooter,
+    Icon,
+} from '@chakra-ui/react';
+import { useState } from 'react';
+import { FiFile } from 'react-icons/fi'; // Import file icon
+
+interface FileUploadModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    onFileChange: (file: File) => void;
+    handleUpload: () => void;
+    selectedFile: File | null;
+}
+
+const FileUploadModal = ({
+    isOpen,
+    onClose,
+    onFileChange,
+    handleUpload,
+    selectedFile,
+}: FileUploadModalProps) => {
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (!e.target.files) return;
+        onFileChange(e.target.files[0]);
+    };
+    
+
+    return (
+        <Modal isOpen={isOpen} onClose={onClose}>
+            <ModalOverlay />
+            <ModalContent>
+                <ModalHeader color="gray.700">Upload File Settlement</ModalHeader>
+                <ModalCloseButton />
+                <ModalBody>
+                    <Box
+                        border="1px dashed"
+                        borderColor="gray.300"
+                        borderRadius="md"
+                        p={6}
+                        mb={4}
+                    >
+                        <Box display="flex" alignItems="center" gap={3}>
+                            <Icon as={FiFile} boxSize={6} color="gray.400" />
+                            {selectedFile ? (
+                                <Text color="gray.700">{selectedFile.name}</Text>
+                            ) : (
+                                <>
+                                    <Text color="gray.700">Please select your file</Text>
+                                    <Text color="red.500">*</Text>
+                                    <Input
+                                        type="file"
+                                        onChange={handleFileChange}
+                                        display="none"
+                                        id="file-input"
+                                        accept='.csv'
+                                    />
+                                    <label htmlFor="file-input">
+                                        <Button
+                                            as="span"
+                                            size="sm"
+                                            colorScheme="blue"
+                                            variant="outline"
+                                        >
+                                            Select File
+                                        </Button>
+                                    </label>
+                                </>
+                            )}
+                        </Box>
+                    </Box>
+                    <Text fontSize="sm" color="gray.500" display="flex" alignItems="center" gap={2}>
+                        <Icon as={FiFile} />
+                        You can retrieve the settlement file on the biller platform
+                    </Text>
+                </ModalBody>
+                <ModalFooter gap={2}>
+                    <Button variant="outline" onClick={onClose}>
+                        Cancel
+                    </Button>
+                    <Button colorScheme="blue" onClick={handleUpload}>
+                        Upload
+                    </Button>
+                </ModalFooter>
+            </ModalContent>
+        </Modal>
+    );
+};
+
+export default FileUploadModal;

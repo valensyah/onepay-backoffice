@@ -10,6 +10,7 @@ import { TemplateAuth } from "@/template-auth";
 import { defaultErrorToastProps, defaultSuccessToastProps, IPagination } from "@/util";
 import {
   Badge,
+  Button,
   Flex,
   GridItem,
   Image,
@@ -38,6 +39,7 @@ import { Progress } from "@chakra-ui/react";
 import { CalendarFilter } from "@/components/table-search-filter/CalendarFilter";
 import { DateFilter } from "@/components/table-search-filter/DateFilter";
 import { MasterPG, PGStatus } from "data-design/src/entity/MasterPG.entity";
+import FileUploadModal from "@/components/settlement/FileUploadModal";
 
 export const getServerSideProps =
   generateGetServerSideProps("Daftar Transaksi");
@@ -84,6 +86,8 @@ export default function (props: WithAdminPageProps) {
     data: [],
   });
   const [transaction, setTransaction] = useState<Transaction>({} as any);
+  const [fileSelected, setFileSelected] = useState<File | null>(null);
+  const [modalUploadIsOpen, setModalUploadIsOpen] = useState(false);
 
   // const modalSettlement = useDisclosure();
 
@@ -189,7 +193,7 @@ export default function (props: WithAdminPageProps) {
   const generateSettlementProcess = async () => {
     setLoading(true);
     setModalSettlement({ ...modalSettlement, isOpen: true });
-  
+
     try {
       const response = await axios.post(`/generate-settlement`, {
         end_date: moment(range_date[1]).format("YYYY-MM-DD"),
@@ -198,22 +202,22 @@ export default function (props: WithAdminPageProps) {
 
       if (response.data.details?.files) {
         console.log('Found files:', response.data.details.files);
-  
+
         for (const [index, fileUrl] of response.data.details.files.entries()) {
           try {
             const filename = fileUrl.split('/').pop()?.split('?')[0] || `settlement-${index + 1}.zip`;
-            
+
             const downloadResponse = await axios({
               url: `/api/download-settlement`, // Your backend proxy endpoint
               method: 'POST',
-              data: { 
+              data: {
                 fileUrl,
                 filename
               },
               responseType: 'blob',
               timeout: 30000
             });
-  
+
             // Create blob URL and trigger download
             const blob = new Blob([downloadResponse.data], { type: 'application/zip' });
             const url = window.URL.createObjectURL(blob);
@@ -224,7 +228,7 @@ export default function (props: WithAdminPageProps) {
             link.click();
             document.body.removeChild(link);
             window.URL.revokeObjectURL(url);
-  
+
             toast({
               ...defaultSuccessToastProps,
               description: `File ${index + 1} downloaded successfully`,
@@ -237,12 +241,12 @@ export default function (props: WithAdminPageProps) {
           }
         }
       }
-  
+
       toast({
         ...defaultSuccessToastProps,
         description: 'Settlement process has been generated successfully.',
       })
-  
+
     } catch (error) {
       toast({
         ...defaultErrorToastProps,
@@ -530,6 +534,37 @@ export default function (props: WithAdminPageProps) {
       });
     }
   }
+
+  const uploadAndProcessSettlement = async () => {
+    try {
+      const response = await axios.post("/generate-settlement", {
+        end_date: moment(range_date[1]).format("YYYY-MM-DD"),
+        pg_name: queryPg,
+        localFilePath: fileSelected,
+      }, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        }
+      })
+
+      if(response.status == 200){
+        toast({
+          title: "Settlement file uploaded",
+          status: "success",
+          description: "Settlement file uploaded successfully, please wait for the process to complete",
+          ...defaultSuccessToastProps,
+        })
+        setModalUploadIsOpen(false)
+      }
+    } catch (error) {
+      toast({
+        title: "Failed to upload settlement file",
+        description: "Please check the file and try again, or contact the administrator",
+        status: "error",
+        ...defaultErrorToastProps,
+      })
+    }
+  };
 
   async function getListChannel() {
     try {
@@ -853,8 +888,8 @@ export default function (props: WithAdminPageProps) {
                       renderValue(trx: Transaction) {
                         return currencyFormatter.format(
                           Number(trx.amount) -
-                            (Number(trx.fee_final) +
-                              Number(trx.aditional_fee_final))
+                          (Number(trx.fee_final) +
+                            Number(trx.aditional_fee_final))
                         );
                       },
                     },
@@ -950,21 +985,49 @@ export default function (props: WithAdminPageProps) {
                   </div>
                 </div>
               )}
-
               {queryPg && queryPg.toLowerCase().includes("paylabs") && (
-                <AButton
-                  isLoading={loading}
-                  onClick={generateSettlementProcess}
-                  bgColor={"red"}
-                  color={"white"}
-                  borderWidth={"1px"}
-                  borderColor={"#E70000"}
-                  width={"300px"}
-                  marginRight={"20px"}
-                  ml={"auto"}
-                >
-                  Generate Settlement Process
-                </AButton>
+                <Flex p={"12px 18px"} justify={"flex-end"} gap={4}>
+                  <Button
+                    isLoading={loading}
+                    onClick={() => setModalUploadIsOpen(true)}
+                    bgColor={" #0085E4"}
+                    color={"white"}
+                    p={'18px'}
+                    pl={'22px'}
+                    pr={'19px'}
+                    borderRadius={999}
+                  >
+                    Upload Settlement
+                  </Button>
+                  <FileUploadModal
+                    isOpen={modalUploadIsOpen}
+                    onClose={() => {
+                      setModalUploadIsOpen(false)
+                      setFileSelected(null)
+                    }}
+                    handleUpload={() => { 
+                      uploadAndProcessSettlement()
+                    }}
+                    onFileChange={(file) => {
+                      setFileSelected(file);
+                    }}
+                    selectedFile={fileSelected}
+                  />
+                  <Button
+                    isLoading={loading}
+                    onClick={() => {
+                      generateSettlementProcess()
+                    }}
+                    bgColor={"#0085E4"}
+                    color={"white"}
+                    p={'18px'}
+                    pl={'22px'}
+                    pr={'19px'}
+                    borderRadius={999}
+                  >
+                    Generate Settlement Process
+                  </Button>
+                </Flex>
               )}
                 {(pgCode === "LINKQU" || pgCode === "ONEBRICK") && (
                 <AButton
