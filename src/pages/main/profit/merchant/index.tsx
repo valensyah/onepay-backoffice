@@ -220,7 +220,6 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     if (isLoadedDataInit) {
-      setPage(0);
       getListProfitMerchant();
     }
   }, [page, limit, q, queryTypeProfitMerchant, querySelectPartner]);
