@@ -1,6 +1,6 @@
 import { TemplateAuth } from '@/template-auth';
 import { Flex, Text, useToast } from '@chakra-ui/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../cookies.util';
 import axios from 'axios';
 import moment from 'moment';
@@ -51,6 +51,16 @@ export default function (props: WithAdminPageProps) {
         }
       });
       setData(response.data);
+
+      // Reset selected PG threshold when data updates
+      if (selectedPgTreshold) {
+        const updatedPgThreshold = response.data.pg_daily_limit_stats.find(
+          (pg: any) => pg.pg_id === selectedPgTreshold.pg_id
+        );
+        if (updatedPgThreshold) {
+          setSelectedPgTreshold(updatedPgThreshold);
+        }
+      }
     } catch (err: any) {
       alert(err.response.data.toString());
     } finally {
@@ -58,13 +68,20 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+  // Update initialPgTreshold calculation
+  const initialPgTreshold = useMemo(() => {
+    return selectedPgTreshold ||
+      data.pg_daily_limit_stats.find(pg => pg.is_limit) ||
+      data.pg_daily_limit_stats[0];
+  }, [selectedPgTreshold, data.pg_daily_limit_stats]);
+
   useEffect(() => {
     init();
   }, []);
 
   useEffect(() => {
     init();
-  }, [range_date, selectedPgTresholdDate]);
+  }, [range_date, selectedPgTresholdDate]); // Remove selectedPgTreshold from dependencies
 
   return (
     <TemplateAuth
@@ -86,15 +103,6 @@ export default function (props: WithAdminPageProps) {
             key='date-range'
             type='range-date'
             onDateChange={(dates) => {
-              // validate if date range is not more than 31 days
-              if (moment(dates[1]).diff(moment(dates[0]), 'days') > 31) {
-                toast({
-                  ...defaultErrorToastProps,
-                  title: 'Date range must not exceed 31 days',
-                  description: 'Please select a date range that is not more than 31 days.'
-                })
-                return;
-              }
               setRangeDate(dates);
             }}
             style={{
@@ -125,7 +133,7 @@ export default function (props: WithAdminPageProps) {
             <PaymentStatCard
               data={data}
               selectedPgTresholdDate={selectedPgTresholdDate}
-              selectedPgTreshold={selectedPgTreshold || data.pg_daily_limit_stats[0]}
+              selectedPgTreshold={initialPgTreshold}
               onSelectedPgTresholdChange={(value) => setSelectedPgTreshold(value)}
               onSelectedPgTresholdDateChange={(value) => setSelectedPgTresholdDate(value)}
             /></>
