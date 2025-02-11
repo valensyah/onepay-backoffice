@@ -24,6 +24,7 @@ interface Props {
   data: DashboardData.SummaryDashboard;
   filterDate: {
     startDate: string;
+    endDate: string;
   };
 }
 
@@ -88,12 +89,12 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 const TransactionCard = ({ data, filterDate }: Props) => {
   const chartData = data.dailyTrxResults
-  .sort((a, b) => moment(a.date).valueOf() - moment(b.date).valueOf())
-  .map(item => ({
-    date: moment(item.date).valueOf(),
-    value_cash_in: item.value_cash_in || 0,
-    value_cash_out: item.value_cash_out || 0,
-  }));
+    .sort((a, b) => moment(a.date).valueOf() - moment(b.date).valueOf())
+    .map(item => ({
+      date: moment(item.date).valueOf(),
+      value_cash_in: Number(item.value_cash_in) || 0,
+      value_cash_out: Number(item.value_cash_out) || 0,
+    }));
 
   return (
     <Grid
@@ -149,7 +150,7 @@ const TransactionCard = ({ data, filterDate }: Props) => {
           Total Volume Transaction
         </Text>
         <Text fontSize="sm" color="gray.500" mb={4}>
-          {filterDate.startDate}
+          {filterDate.startDate} - {filterDate.endDate}
         </Text>
 
         <Box height="400px">
@@ -163,7 +164,7 @@ const TransactionCard = ({ data, filterDate }: Props) => {
                 iconSize={10}
                 wrapperStyle={{ paddingBottom: '20px' }}
                 formatter={(value, entry) => {
-                  return <span style={{fontSize: '10px', fontWeight:'500', color:'black'}}>{value}</span>;
+                  return <span style={{ fontSize: '10px', fontWeight: '500', color: 'black' }}>{value}</span>;
                 }}
               />
               <XAxis
@@ -176,6 +177,8 @@ const TransactionCard = ({ data, filterDate }: Props) => {
                 axisLine={false}
                 tickLine={false}
                 padding={{ left: 20, right: 20 }}
+                ticks={chartData.map(item => item.date)}
+                angle={-25}
               />
               <YAxis
                 axisLine={false}

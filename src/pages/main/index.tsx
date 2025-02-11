@@ -1,20 +1,16 @@
-import { LatestVerifiedMerchantItem } from '@/components/components-dashboard/LatestVerifiedMerchantItem';
-import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
-import { PageStep } from '@/components/page-step/PageStep';
-import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
 import { TemplateAuth } from '@/template-auth';
-import { Flex, Link, Text } from '@chakra-ui/react';
+import { Flex, Text, useToast } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../cookies.util';
 import axios from 'axios';
 import moment from 'moment';
 import { DashboardData } from '@/components/main/interface';
-import { XInputDate } from '@/components/form/input/XInputDate';
 import TotalRecordCard from '@/components/main/total-report-card';
-import TotalTransactionCard from '@/components/main/total-transaction-card';
 import TransactionCard from '@/components/main/total-transaction-card';
 import PaymentStatCard from '@/components/main/payment-stat-card';
 import WarningAccordion from '@/components/main/warning-accordion';
+import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
+import { defaultErrorToastProps } from '@/util';
 export const getServerSideProps = generateGetServerSideProps('Dashboard');
 
 
@@ -33,16 +29,25 @@ export default function (props: WithAdminPageProps) {
     count_transfer: { count_send_money_success: 0, count_send_money_on_process: 0, count_send_money_failed: 0 },
     is_limit: false,
     max_daily_amount: 0,
-    pg_daily_stats: 0
+    pg_daily_limit_stats: []
   });
-  const [range_date, setRangeDate] = useState(moment().toDate());
+  const [range_date, setRangeDate] = useState<Date[]>([
+    moment().startOf('month').toDate(),
+    moment().toDate()
+  ]);
+  const toast = useToast();
+
+  const [selectedPgTreshold, setSelectedPgTreshold] = useState<DashboardData.PgDailyLimit>();
+  const [selectedPgTresholdDate, setSelectedPgTresholdDate] = useState<Date>(new Date());
 
   async function init() {
     setLoading(true);
     try {
       const response = await axios.get('/summary/dashboard', {
         params: {
-          start_date: moment(range_date).format('YYYY-MM-DD'),
+          start_date: moment(range_date[0]).startOf('month').format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+          pg_daily_limit_date: moment(selectedPgTresholdDate).format('YYYY-MM-DD')
         }
       });
       setData(response.data);
@@ -59,8 +64,7 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     init();
-    console.log(range_date)
-  }, [range_date]);
+  }, [range_date, selectedPgTresholdDate]);
 
   return (
     <TemplateAuth
@@ -77,33 +81,55 @@ export default function (props: WithAdminPageProps) {
             fontWeight={900}>
             Dashboard
           </Text>
-          <Flex width={150}>
-            <XInputDate
-              value={range_date}
-              key='date-range'
-              type='date'
-              onChange={(date) => {
-                setRangeDate(date);
-              }}
-              style={{
-                backgroundColor: 'white',
-                borderRadius: '16px',
-                maxWidth: '100px'
-              }}
-            />
-          </Flex>
+          <XInputRangeDate
+            dates={range_date}
+            key='date-range'
+            type='range-date'
+            onDateChange={(dates) => {
+              // validate if date range is not more than 31 days
+              if (moment(dates[1]).diff(moment(dates[0]), 'days') > 31) {
+                toast({
+                  ...defaultErrorToastProps,
+                  title: 'Date range must not exceed 31 days',
+                  description: 'Please select a date range that is not more than 31 days.'
+                })
+                return;
+              }
+              setRangeDate(dates);
+            }}
+            style={{
+              backgroundColor: 'white',
+              borderRadius: '16px',
+              padding: '0 10px',  // padding: '0 10px'
+              width: '220px',
+            }}
+          />
         </Flex>
-        {data.is_limit && (
-          <WarningAccordion 
-            title='Transaction Volume Reached for BRICK PROD +2%'
-          >
-            <Text color={'#EB3454'} fontSize={'16px'} fontWeight={'400'}>
-            The transaction limit for today has been reached for Payment Gateway BRICK PROD 2 +2%. No further transactions can be processed or created on the Payment Gateway until the limit is reset at the end of tomorrow. Please check back tomorrow.
-            </Text>
-          </WarningAccordion>)}
-        <TotalRecordCard summaryData={data} filterDate={range_date} />
-        <TransactionCard data={data} filterDate={{ startDate: moment(range_date).format('DD MMM YYYY')}} />
-        <PaymentStatCard data={data} filterDate={moment(range_date).format('DD MMM YYYY')} />
+
+        {!loading && (
+          <>
+            {data.pg_daily_limit_stats.map((pg_daily, index) => (
+              (pg_daily?.is_limit) && (
+                <WarningAccordion
+                  key={index}
+                  title={`Transaction Volume Reached for ${pg_daily?.pg_name}`}
+                >
+                  <Text color={'#EB3454'} fontSize={'16px'} fontWeight={'400'}>
+                    The transaction limit for today has been reached for Payment Gateway {pg_daily?.pg_name}. No further transactions can be processed or created on the Payment Gateway until the limit is reset at the end of tomorrow. Please check back tomorrow.
+                  </Text>
+                </WarningAccordion>
+              )
+            ))}
+            <TotalRecordCard summaryData={data} filterDate={range_date} />
+            <TransactionCard data={data} filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} />
+            <PaymentStatCard
+              data={data}
+              selectedPgTresholdDate={selectedPgTresholdDate}
+              selectedPgTreshold={selectedPgTreshold || data.pg_daily_limit_stats[0]}
+              onSelectedPgTresholdChange={(value) => setSelectedPgTreshold(value)}
+              onSelectedPgTresholdDateChange={(value) => setSelectedPgTresholdDate(value)}
+            /></>
+        )}
       </Flex>
     </TemplateAuth>
   );
