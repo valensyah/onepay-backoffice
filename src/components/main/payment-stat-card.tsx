@@ -9,16 +9,22 @@ import {
   HStack,
   Progress,
   Divider,
-  Select
+  Select,
+  Image
 } from '@chakra-ui/react';
 import { DashboardData } from './interface';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import moment from 'moment';
 import { currencyFormatter } from '@/util';
+import { SingleDatepicker } from 'chakra-dayzed-datepicker';
+import { InputIconContainer } from '../form/InputIconContainer';
 
 interface Props {
   data: DashboardData.SummaryDashboard;
-  filterDate?: string;
+  selectedPgTreshold: DashboardData.PgDailyLimit;
+  selectedPgTresholdDate: Date;
+  onSelectedPgTresholdChange: (value: DashboardData.PgDailyLimit) => void;
+  onSelectedPgTresholdDateChange: (value: Date) => void;
 }
 
 // Colors for pie chart
@@ -50,7 +56,11 @@ const CustomTooltip = ({ active, payload }: any) => {
   return null;
 };
 
-const PaymentTypeSection = ({ data }: Props) => {
+interface PaymentTypeSectionProps {
+  data: DashboardData.SummaryDashboard;
+}
+
+const PaymentTypeSection = ({ data }: PaymentTypeSectionProps) => {
   // Transform payment type data for pie chart
   const pieData = data.transaction_by_payment_type.map(item => ({
     name: item.payment_method?.name || 'Unknown',
@@ -58,7 +68,7 @@ const PaymentTypeSection = ({ data }: Props) => {
   }));;
 
   return (
-    <Box bg="white" p={6} borderRadius="xl" shadow="sm" boxShadow={'lg'} maxHeight={'246px'} flex={{base: 1/2, md: 1/3}}>
+    <Box bg="white" p={6} borderRadius="xl" shadow="sm" boxShadow={'lg'} maxHeight={'246px'} flex={{ base: 1 / 2, md: 1 / 3 }}>
       <Text fontSize="xl" fontWeight="500" color="gray.700" mb={6}>
         Top Payment Type
       </Text>
@@ -142,31 +152,28 @@ const MerchantSection = ({ data }: Props) => {
 };
 
 interface MonitoringThresholdsProps {
-  currentTransaction: number;
-  thresholdTransaction: number;
-  date: string;
-  onThresholdChange: (value: string) => void;
+  currentPgDaily: DashboardData.PgDailyLimit;
+  data: DashboardData.SummaryDashboard;
+  selectedPgTresholdDate: Date;
+  onThresholdChange: (value: DashboardData.PgDailyLimit) => void;
+  onSelectedPgTresholdDateChange: (value: Date) => void;
 }
 
 const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
-  currentTransaction,
-  thresholdTransaction,
-  date,
+  currentPgDaily,
+  selectedPgTresholdDate,
+  onSelectedPgTresholdDateChange,
+  data,
   onThresholdChange,
 }) => {
-  // Calculate percentage
-  const percentage = Math.min(
-    Math.round((currentTransaction / thresholdTransaction) * 100),
-    100
-  ) || 0; 
-
+  const percentage = (Number(currentPgDaily?.pg_daily_stats) / Number(currentPgDaily?.max_daily_amount)) * 100;
   return (
     <Box
       bg="white"
       p={6}
       borderRadius="xl"
       boxShadow="sm"
-      flex={{ base: 1, md: 2/3}}
+      flex={{ base: 1, md: 2 / 3 }}
     >
       <Flex justify="space-between" align="center" mb={2}>
         <HStack spacing={4}>
@@ -181,25 +188,63 @@ const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
             fontSize="md"
             color="gray.500"
           >
-            {date}
+            {selectedPgTresholdDate ? moment(selectedPgTresholdDate).format('DD MMM YYYY') : moment(new Date()).format('DD MMM YYYY')}
           </Text>
         </HStack>
         {/* Hidde will use when pg can slect */}
-        <Select
-          value={thresholdTransaction}
-          onChange={(e) => onThresholdChange(e.target.value)}
-          width="200px"
-          size="md"
-          borderRadius="full"
-        >
-          <option value="20" selected={thresholdTransaction == 20}>BRICK +20%</option>
-          <option value="30" selected={thresholdTransaction == 30}>BRICK +30%</option>
-          <option value="40" selected={thresholdTransaction == 40}>BRICK +40%</option>
-        </Select>
+        <Flex gap={'8px'}>
+          <Select
+            value={currentPgDaily?.pg_id}
+            onChange={(e) => {
+              const pgDaily = data.pg_daily_limit_stats.find(
+                (pg) => pg?.pg_id.toString() === e.target.value
+              );
+              if (pgDaily) {
+                onThresholdChange(pgDaily);
+              }
+            }}
+            width="200px"
+            size="md"
+            borderRadius="16px"
+          >
+            {data.pg_daily_limit_stats.map((pg) => (
+              <option key={pg.pg_id} value={pg.pg_id} selected={pg.pg_id === currentPgDaily?.pg_id}>
+                {pg?.pg_name}
+              </option>
+            ))}
+          </Select>
+          <InputIconContainer
+            rightItem={
+              <Image
+                mr={'12px'}
+                w={'20px'}
+                h={'20px'}
+                objectFit={'contain'}
+                src={'/icons/icon-calendar.svg'}
+              />
+            }
+            style={{ width: '150px' }}
+          >
+            <SingleDatepicker
+              propsConfigs={{
+                inputProps: {
+                  style: {
+                    border: 'solid 1px #A0A3BD !important',
+                    borderRadius: '16px',
+                    padding: '14px !important',
+                  }
+                }
+              }}
+              onDateChange={onSelectedPgTresholdDateChange}
+              maxDate={moment().toDate()}
+              date={selectedPgTresholdDate}
+            />
+          </InputIconContainer>
+        </Flex>
       </Flex>
       <Divider mb={2} color={'#D4D4D4'} />
 
-      <Flex  mb={8}>
+      <Flex mb={8}>
         <VStack align="start" spacing={1} flex={1}>
           <HStack spacing={1}>
             <Text color="gray.500" fontSize="2xl">
@@ -211,7 +256,7 @@ const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
               fontWeight="bold"
               lineHeight="1"
             >
-              {Intl.NumberFormat('id-ID').format(currentTransaction)}
+              {Intl.NumberFormat('id-ID').format(currentPgDaily?.pg_daily_stats || 0)}
             </Text>
           </HStack>
           <Text color="gray.500" fontSize="sm">
@@ -234,7 +279,7 @@ const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
               fontWeight="bold"
               lineHeight="1"
             >
-              {Intl.NumberFormat('id-ID').format(thresholdTransaction)}
+              {Intl.NumberFormat('id-ID').format(currentPgDaily?.max_daily_amount || 0)}
             </Text>
           </HStack>
           <Text color="gray.500" fontSize="sm">
@@ -274,19 +319,26 @@ const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
 
 
 
-const PaymentStatCard = ({ data, filterDate }: Props) => {
+const PaymentStatCard = ({ data, selectedPgTresholdDate, selectedPgTreshold, onSelectedPgTresholdChange, onSelectedPgTresholdDateChange }: Props) => {
   return (
     <Flex gap={6} direction={'column'}>
       <Flex gap={6}>
-      <MonitoringPaymentThresholds
-          currentTransaction={data.pg_daily_stats}
-          thresholdTransaction={data.max_daily_amount}
-          date={filterDate ? filterDate : moment(new Date()).format('DD MMM YYYY')}
-          onThresholdChange={(value) => {
-            console.log(value);
-          }}
-        />
-        <PaymentTypeSection data={data} />
+        {data && (
+          <>
+            <MonitoringPaymentThresholds
+              data={data}
+              currentPgDaily={selectedPgTreshold}
+              selectedPgTresholdDate={selectedPgTresholdDate || new Date()}
+              onThresholdChange={(value) => {
+                onSelectedPgTresholdChange(value);
+              }}
+              onSelectedPgTresholdDateChange={(value) => {
+                onSelectedPgTresholdDateChange(value);
+              }}
+            />
+            <PaymentTypeSection data={data} />
+          </>)
+        }
       </Flex>
       {/*
         comment this component just incase need to use 

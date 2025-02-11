@@ -7,6 +7,14 @@ export namespace DashboardData {
     sum: number | null;
   }
 
+  export interface PgDailyLimit {
+    pg_id: number;
+    pg_name: string;
+    max_daily_amount: number;
+    pg_daily_stats: number;
+    is_limit: boolean;
+  }
+
   export interface ReportVolume {
     total_paid_amount: number;
     total_settled_amount: number;
@@ -54,7 +62,7 @@ export namespace DashboardData {
     count_transaction: CountTransaction;
     is_limit: boolean;
     max_daily_amount: number;
-    pg_daily_stats: number;
     count_transfer: CountTransfer;
+    pg_daily_limit_stats: PgDailyLimit[];
   }
 }
