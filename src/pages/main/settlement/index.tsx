@@ -7,7 +7,11 @@ import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
 import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
 import { XTable } from "@/components/table/XTable";
 import { TemplateAuth } from "@/template-auth";
-import { defaultErrorToastProps, defaultSuccessToastProps, IPagination } from "@/util";
+import {
+  defaultErrorToastProps,
+  defaultSuccessToastProps,
+  IPagination,
+} from "@/util";
 import {
   Badge,
   Button,
@@ -156,16 +160,21 @@ export default function (props: WithAdminPageProps) {
   });
 
   const getPgCodeByName = async (pgName: string) => {
-    const pg = optionsDataPaymentGateway.find(option => option.label === pgName);
+    const pg = optionsDataPaymentGateway.find(
+      (option) => option.label === pgName
+    );
     if (pg) {
       const response = await axios.get("/assign-payment-method-pg", {
-      params: {
-        limit: 1000,
-        offset: 0,
-      },
+        params: {
+          limit: 1000,
+          offset: 0,
+        },
       });
       const list: any = response.data;
-      const pgData = list.data.find((pg: MasterPG) => pg.name.toUpperCase() === pgName && pg.status === PGStatus.ACTIVE);
+      const pgData = list.data.find(
+        (pg: MasterPG) =>
+          pg.name.toUpperCase() === pgName && pg.status === PGStatus.ACTIVE
+      );
       for (const pg of list.data) {
         if (pg.name.toUpperCase() === pgName && pg.status === PGStatus.ACTIVE) {
           return pg.pg_code.toUpperCase();
@@ -176,10 +185,10 @@ export default function (props: WithAdminPageProps) {
   };
 
   const handlePgChange = async (query: string) => {
-        setQueryPg(query);
-        const pgCode = await getPgCodeByName(query);
-        setPgCode(pgCode);
-        console.log("Selected PG:", query, pgCode);
+    setQueryPg(query);
+    const pgCode = await getPgCodeByName(query);
+    setPgCode(pgCode);
+    console.log("Selected PG:", query, pgCode);
   };
 
   const generateSettlementProcess = async () => {
@@ -193,27 +202,31 @@ export default function (props: WithAdminPageProps) {
       });
 
       if (response.data.details?.files) {
-        console.log('Found files:', response.data.details.files);
+        console.log("Found files:", response.data.details.files);
 
         for (const [index, fileUrl] of response.data.details.files.entries()) {
           try {
-            const filename = fileUrl.split('/').pop()?.split('?')[0] || `settlement-${index + 1}.zip`;
+            const filename =
+              fileUrl.split("/").pop()?.split("?")[0] ||
+              `settlement-${index + 1}.zip`;
 
             const downloadResponse = await axios({
               url: `/api/download-settlement`, // Your backend proxy endpoint
-              method: 'POST',
+              method: "POST",
               data: {
                 fileUrl,
-                filename
+                filename,
               },
-              responseType: 'blob',
-              timeout: 30000
+              responseType: "blob",
+              timeout: 30000,
             });
 
             // Create blob URL and trigger download
-            const blob = new Blob([downloadResponse.data], { type: 'application/zip' });
+            const blob = new Blob([downloadResponse.data], {
+              type: "application/zip",
+            });
             const url = window.URL.createObjectURL(blob);
-            const link = document.createElement('a');
+            const link = document.createElement("a");
             link.href = url;
             link.download = filename;
             document.body.appendChild(link);
@@ -224,26 +237,26 @@ export default function (props: WithAdminPageProps) {
             toast({
               ...defaultSuccessToastProps,
               description: `File ${index + 1} downloaded successfully`,
-            })
+            });
           } catch (downloadError) {
             toast({
               ...defaultErrorToastProps,
               description: `Error downloading file ${index + 1}`,
-            })
+            });
           }
         }
       }
 
       toast({
         ...defaultSuccessToastProps,
-        description: 'Settlement process has been generated successfully.',
-      })
-
+        description: "Settlement process has been generated successfully.",
+      });
     } catch (error) {
       toast({
         ...defaultErrorToastProps,
-        description: 'An error occurred while generating the settlement process',
-      })
+        description:
+          "An error occurred while generating the settlement process",
+      });
       handleError(error);
     } finally {
       setLoading(false);
@@ -436,80 +449,81 @@ export default function (props: WithAdminPageProps) {
   };
 
   const uploadAndProcessSettlement = async () => {
-  try {
-    const formData = new FormData();
-    formData.append('end_date', moment(range_date[1]).format("YYYY-MM-DD"));
-    formData.append('pg_name', queryPg);
-    if(!fileSelected) {
-      toast({
-        title: "Failed to upload settlement file",
-        description: "Please select a file",
-        status: "error",
-        ...defaultErrorToastProps,
-      });
-      return;
-    }
-
-    if(fileSelected.size > 10000000) {
-      toast({
-        title: "Failed to upload settlement file",
-        description: "File size exceeds 10MB",
-        status: "error",
-        ...defaultErrorToastProps,
-      });
-      setFileSelected(null);
-      return  
-    }
-
-    const validCSVTypes = [
-      'csv',
-      'application/vnd.ms-excel',
-      'text/csv',
-      'application/csv',
-      'text/x-csv',
-      'application/x-csv'
-    ];
-    
-    if (!validCSVTypes.includes(fileSelected.type)) {
-      toast({
-        title: "Failed to upload settlement file",
-        description: "File must be a CSV File",
-        status: "error",
-        ...defaultErrorToastProps,
-      });
-      setFileSelected(null);
-      return;
-    }
-
-    if (fileSelected instanceof File) {
-      formData.append('file', fileSelected);
-    }
-
-    const response = await axios.post("/generate-settlement", formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
+    try {
+      const formData = new FormData();
+      formData.append("end_date", moment(range_date[1]).format("YYYY-MM-DD"));
+      formData.append("pg_name", queryPg);
+      if (!fileSelected) {
+        toast({
+          title: "Failed to upload settlement file",
+          description: "Please select a file",
+          status: "error",
+          ...defaultErrorToastProps,
+        });
+        return;
       }
-    });
 
-    if(response.status === 202) {
-      toast({
-        title: "Settlement file uploaded",
-        status: "success",
-        description: "Settlement file uploaded successfully, please wait for the process to complete",
-        ...defaultSuccessToastProps,
+      if (fileSelected.size > 10000000) {
+        toast({
+          title: "Failed to upload settlement file",
+          description: "File size exceeds 10MB",
+          status: "error",
+          ...defaultErrorToastProps,
+        });
+        setFileSelected(null);
+        return;
+      }
+
+      const validCSVTypes = [
+        "csv",
+        "application/vnd.ms-excel",
+        "text/csv",
+        "application/csv",
+        "text/x-csv",
+        "application/x-csv",
+      ];
+
+      if (!validCSVTypes.includes(fileSelected.type)) {
+        toast({
+          title: "Failed to upload settlement file",
+          description: "File must be a CSV File",
+          status: "error",
+          ...defaultErrorToastProps,
+        });
+        setFileSelected(null);
+        return;
+      }
+
+      if (fileSelected instanceof File) {
+        formData.append("file", fileSelected);
+      }
+
+      const response = await axios.post("/generate-settlement", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
       });
-      setModalUploadIsOpen(false);
-      setFileSelected(null);
+
+      if (response.status === 202) {
+        toast({
+          title: "Settlement file uploaded",
+          status: "success",
+          description:
+            "Settlement file uploaded successfully, please wait for the process to complete",
+          ...defaultSuccessToastProps,
+        });
+        setModalUploadIsOpen(false);
+        setFileSelected(null);
+      }
+    } catch (error: any) {
+      toast({
+        title: "Failed to upload settlement file",
+        description: error.response.data.message.toString(),
+        status: "error",
+        ...defaultErrorToastProps,
+      });
     }
-  } catch (error:any) {
-    toast({
-      title: "Failed to upload settlement file",
-      description: error.response.data.message.toString(),
-      status: "error",
-      ...defaultErrorToastProps,
-    });
-  }
-};
+  };
 
   async function getListTransaction() {
     if (!range_date[0] || !range_date[1]) {
@@ -599,7 +613,7 @@ export default function (props: WithAdminPageProps) {
       });
     }
   }
-  
+
   async function getListChannel() {
     try {
       const response = await axios.get("/multi-biller/channel", {
@@ -800,17 +814,17 @@ export default function (props: WithAdminPageProps) {
               direction={"column"}
               gap={"12px"}
             >
-                {(pgCode === "LINKQU" || pgCode === "ONEBRICK") && (
+              {(pgCode === "LINKQU" || pgCode === "ONEBRICK") && (
                 <div style={{ marginLeft: "20px" }}>
                   <input
-                  id="check-all"
-                  style={{ marginRight: "10px" }}
-                  type="checkbox"
-                  onChange={(e) => handleCheckAll(e.target.checked)}
+                    id="check-all"
+                    style={{ marginRight: "10px" }}
+                    type="checkbox"
+                    onChange={(e) => handleCheckAll(e.target.checked)}
                   />
                   <span>Select All</span>
                 </div>
-                )}
+              )}
 
               <XTable
                 loading={loading}
@@ -822,11 +836,11 @@ export default function (props: WithAdminPageProps) {
                       renderValue(trx: Transaction) {
                         return pgCode === "LINKQU" || pgCode === "ONEBRICK" ? (
                           <input
-                          type="checkbox"
-                          className="transaction-checkbox"
-                          onChange={(e) =>
-                            handleCheckboxChange(trx, e.target.checked)
-                          }
+                            type="checkbox"
+                            className="transaction-checkbox"
+                            onChange={(e) =>
+                              handleCheckboxChange(trx, e.target.checked)
+                            }
                           />
                         ) : null; // Hanya tampilkan checkbox jika pg_name = 'LINKQU' atau 'ONEBRICK'
                       },
@@ -911,8 +925,8 @@ export default function (props: WithAdminPageProps) {
                       renderValue(trx: Transaction) {
                         return currencyFormatter.format(
                           Number(trx.amount) -
-                          (Number(trx.fee_final) +
-                            Number(trx.aditional_fee_final))
+                            (Number(trx.fee_final) +
+                              Number(trx.aditional_fee_final))
                         );
                       },
                     },
@@ -951,9 +965,9 @@ export default function (props: WithAdminPageProps) {
                     onClick={() => setModalUploadIsOpen(true)}
                     bgColor={" #0085E4"}
                     color={"white"}
-                    p={'18px'}
-                    pl={'22px'}
-                    pr={'19px'}
+                    p={"18px"}
+                    pl={"22px"}
+                    pr={"19px"}
                     borderRadius={999}
                   >
                     Upload Settlement
@@ -961,11 +975,11 @@ export default function (props: WithAdminPageProps) {
                   <FileUploadModal
                     isOpen={modalUploadIsOpen}
                     onClose={() => {
-                      setModalUploadIsOpen(false)
-                      setFileSelected(null)
+                      setModalUploadIsOpen(false);
+                      setFileSelected(null);
                     }}
-                    handleUpload={() => { 
-                      uploadAndProcessSettlement()
+                    handleUpload={() => {
+                      uploadAndProcessSettlement();
                     }}
                     onFileChange={(file) => {
                       setFileSelected(file);
@@ -975,20 +989,20 @@ export default function (props: WithAdminPageProps) {
                   <Button
                     isLoading={loading}
                     onClick={() => {
-                      generateSettlementProcess()
+                      generateSettlementProcess();
                     }}
                     bgColor={"#0085E4"}
                     color={"white"}
-                    p={'18px'}
-                    pl={'22px'}
-                    pr={'19px'}
+                    p={"18px"}
+                    pl={"22px"}
+                    pr={"19px"}
                     borderRadius={999}
                   >
                     Generate Settlement Process
                   </Button>
                 </Flex>
               )}
-                {(pgCode === "LINKQU" || pgCode === "ONEBRICK") && (
+              {(pgCode === "LINKQU" || pgCode === "ONEBRICK") && (
                 <AButton
                   isLoading={loading}
                   onClick={updateSettlementProcess}
@@ -1003,7 +1017,7 @@ export default function (props: WithAdminPageProps) {
                 >
                   Update Settlement Process
                 </AButton>
-                )}
+              )}
               <Modal
                 isOpen={modalSettlement.isOpen}
                 onClose={modalSettlement.onClose}

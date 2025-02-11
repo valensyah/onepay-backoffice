@@ -89,7 +89,7 @@ const FileUploadModal = ({
                     </Box>
                     <Text fontSize="sm" color="gray.500" display="flex" alignItems="center" gap={2}>
                         <Icon as={RiFileExcel2Fill} />
-                        You can retrieve the settlement file on the biller platform.
+                        You can retrieve the settlement file from paylabs.
                     </Text>
                 </ModalBody>
                 <ModalFooter gap={2}>
