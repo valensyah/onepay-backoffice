@@ -184,12 +184,7 @@ const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
           >
             Monitoring Payment Thresholds
           </Text>
-          <Text
-            fontSize="md"
-            color="gray.500"
-          >
-            {selectedPgTresholdDate ? moment(selectedPgTresholdDate).format('DD MMM YYYY') : moment(new Date()).format('DD MMM YYYY')}
-          </Text>
+        
         </HStack>
         {/* Hidde will use when pg can slect */}
         <Flex gap={'8px'}>
