@@ -291,12 +291,13 @@ export const serverLogger = {
 };
 
 export const generateGetServerSideProps = (page_name: string) => {
-  const f : any = async (context: GetServerSidePropsContext) => {
+  const f : any = async (context: any) => {
     console.log("Generating getServerSideProps for page:", page_name);
+    console.log('Context:', context);
+    console.log("Cookies:", context.cookies);
 
     // Get token from either cookies object or req.cookies
-    const token =
-      context.req.cookies?.["kue-onepay-backoffice"] ||
+    const token = context.cookies?.["kue-onepay-backoffice"] ||
       getServerTokenCookie(context.req);
 
     console.log("Token:", token);
