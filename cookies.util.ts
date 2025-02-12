@@ -291,7 +291,7 @@ export const serverLogger = {
 };
 
 export const generateGetServerSideProps = (page_name: string) => {
-  const f = async (context: GetServerSidePropsContext) => {
+  const f : any = async (context: GetServerSidePropsContext) => {
     console.log("Generating getServerSideProps for page:", page_name);
 
     // Get token from either cookies object or req.cookies
