@@ -9,11 +9,7 @@ const nextConfig = {
   poweredByHeader: false,
   webpack: (config) => {
     config.resolve.fallback = { 
-      fs: false , 
-      "react-native-sqlite-storage": false,
-      // Add any other Node.js modules that need to be handled
-      path: false,
-      crypto: false};
+      fs: false };
     return config;
   },
   async generateBuildId() {
