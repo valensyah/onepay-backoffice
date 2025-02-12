@@ -113,6 +113,8 @@ function check_perm(page_name: string, admin: Admin) {
 async function _getServerSideProps(req: any, page_name: string): Promise<GetServerSidePropsResult<WithAdminPageProps>> {
   const token = getServerTokenCookie(req);
 
+  console.log('Token get server side:', token);
+
   if (!token) {
 
     return NEXT_ERROR_RETURN;
@@ -241,6 +243,8 @@ export const serverLogger = {
 
 export const generateGetServerSideProps = (page_name: string) => {
   const f = async (context: any) => {
+    console.log('Generating getServerSideProps for page:', page_name);
+    console.log('Context:', context);
     const token = getServerTokenCookie(context.req);
     console.log('Token:', token);
 
