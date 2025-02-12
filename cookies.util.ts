@@ -9,13 +9,13 @@ import dotenv from "dotenv";
 
 dotenv.config();
 const cookies_name =
-  (process.env.COOKIES_NAME as string) || "kue-egate-backoffice";
+  (process.env.COOKIES_NAME as string);
 console.log("Cookies name:", cookies_name);
 
 export function getServerTokenCookie(req: any): string | undefined {
   if (!req) return undefined;
 
-  const COOKIE_NAME = "kue-onepay-backoffice";
+  const COOKIE_NAME = cookies_name;
 
   // Try accessing cookies property directly
   if (req.cookies && req.cookies[COOKIE_NAME]) {
@@ -34,8 +34,6 @@ export function getServerTokenCookie(req: any): string | undefined {
     return cookies[COOKIE_NAME];
   }
 
-  console.log("Cookie headers:", req.headers?.cookie);
-  console.log("Cookies object:", req.cookies);
   return undefined;
 }
 
@@ -142,8 +140,6 @@ async function _getServerSideProps(
 ): Promise<GetServerSidePropsResult<WithAdminPageProps>> {
   const token = getServerTokenCookie(req);
 
-  console.log("Token get server side:", token);
-
   if (!token) {
     return NEXT_ERROR_RETURN;
   }
@@ -220,8 +216,6 @@ export const serverLogger = {
   async logPageAccess({ page_name, ipAddress, userAgent, token }: LogParams) {
     try {
       const browserInfo = this.parseBrowserInfo(userAgent);
-
-      console.log("Making request to log page access");
       await axios.post(
         "/admin-log",
         {
@@ -242,8 +236,6 @@ export const serverLogger = {
           timeout: 5000, // 5 second timeout
         }
       );
-
-      console.log("Successfully logged page access for", page_name);
 
       return true;
     } catch (error) {
@@ -292,15 +284,10 @@ export const serverLogger = {
 
 export const generateGetServerSideProps = (page_name: string) => {
   const f : any = async (context: any) => {
-    console.log("Generating getServerSideProps for page:", page_name);
-    console.log('Context:', context);
-    console.log("Cookies:", context.cookies);
 
     // Get token from either cookies object or req.cookies
-    const token = context.cookies?.["kue-onepay-backoffice"] ||
+    const token = context.cookies?.[cookies_name] ||
       getServerTokenCookie(context.req);
-
-    console.log("Token:", token);
 
     if (!token) {
       console.log("No token found");
