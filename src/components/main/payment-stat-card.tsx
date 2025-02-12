@@ -166,7 +166,7 @@ const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
   data,
   onThresholdChange,
 }) => {
-  const percentage = (Number(currentPgDaily?.pg_daily_stats) / Number(currentPgDaily?.max_daily_amount)) * 100;
+  const percentage = (Number(currentPgDaily?.pg_daily_stats) / Number(currentPgDaily?.max_daily_amount)) * 100 || 0;
   return (
     <Box
       bg="white"
