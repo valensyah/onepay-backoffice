@@ -8,7 +8,8 @@ const nextConfig = {
   swcMinify: true,
   poweredByHeader: false,
   webpack: (config) => {
-    config.resolve.fallback = { fs: false };
+    config.resolve.fallback = { 
+      fs: false };
     return config;
   },
   async generateBuildId() {

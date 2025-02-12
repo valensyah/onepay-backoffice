@@ -17,7 +17,7 @@ import { TemplateAuth } from '@/template-auth';
 import { XForm } from '@/components/form/XForm';
 
 export const getServerSideProps =
-  generateGetServerSideProps('transaction-detail');
+  generateGetServerSideProps('Topup Detail');
 
 export default function (props: any) {
   const router = useRouter();

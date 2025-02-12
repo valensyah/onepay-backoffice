@@ -10,7 +10,7 @@ import { Flex } from '@chakra-ui/react';
 import { generateGetServerSideProps, WithAdminPageProps } from 'cookies.util';
 import { useState } from 'react';
 
-export const getServerSideProps = generateGetServerSideProps('Profit Merchant');
+export const getServerSideProps = generateGetServerSideProps('Detail Profit Merchant');
 
 enum MerchantTabType {
   TRANSACTION = 'TRANSACTION',

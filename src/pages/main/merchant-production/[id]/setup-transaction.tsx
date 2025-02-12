@@ -17,7 +17,7 @@ import { FeeSuccessModal } from '@/components/modal/kind/FeeSuccessModal';
 import { PaymentResourceDuplicateModal } from '@/components/modal/kind/PaymentResourceDuplicateModal';
 import { AssignPaymentMethod, Type } from 'data-design/src/entity/AssignPaymentMethod.entity';
 
-export const getServerSideProps = generateGetServerSideProps('merchant-production');
+export const getServerSideProps = generateGetServerSideProps('merchant-production Setup Transaction Service');
 export interface TransactionServiceRequest {
   merchant_id?: number
   list_pra: TransactionServiceItemRequest[]

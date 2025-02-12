@@ -49,7 +49,7 @@ import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
 import { OnModalReady } from '@/components/modal/ModalInfo';
 
 export const getServerSideProps =
-  generateGetServerSideProps('Daftar Transaksi');
+  generateGetServerSideProps('Daftar Transaksi Transfer');
 
 export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {
@@ -105,9 +105,16 @@ export default function (props: WithAdminPageProps) {
   const [queryBank, setQueryBank] = useState<string>('');
   const [queryStatus, setQueryStatus] = useState<string>('');
   const [querymerchantName, setQueryMerchantName] = useState<string>('');
+  const [queryPg, setQueryPg] = useState<string>('')
   const [optionsBank, setOptionsBank] = useState<
     { label: string; value: string }[]
   >([]);
+  const [pg, setPg] = useState<string>('');
+  const [pgList, setPGList] = useState<any>([]);
+
+  const handlePgId = (newQuery: string) => {
+    setPg(newQuery);
+  }
 
   const handleQueryChange = (newQuery: string) => {
     setQ(newQuery.trim());
@@ -169,6 +176,7 @@ export default function (props: WithAdminPageProps) {
       merchant_name: querymerchantName,
       status: queryStatus,
       bank_name: queryBank,
+      pg_name: pg
     };
 
     try {
@@ -376,9 +384,32 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+  async function getListPG() {
+    try {
+      const response = await axios.get('/master-pg');
+      const options = response.data.map((item: { id: 0, name: '' }) => {
+        return { label: item.name, value: item.name }
+      })
+      setPGList(options);
+      if (response.data.length === 0) {
+        toast({
+          description: 'Data list PG tidak ditemukan atau tidak ada transaksi',
+          ...defaultErrorToastProps,
+        });
+      }
+    } catch (err: any) {
+      console.log(err)
+      toast({
+        description: err.response.data.toString(),
+        ...defaultErrorToastProps,
+      });
+    }
+  }
+
   useEffect(() => {
     getListMerchant();
     getListTransaction();
+    getListPG();
   }, []);
 
   useEffect(() => {
@@ -392,7 +423,7 @@ export default function (props: WithAdminPageProps) {
       setPage(0);
       getListTransaction();
     }
-  }, [q, queryBank, queryStatus, querymerchantName]);
+  }, [q, queryBank, queryStatus, querymerchantName, pg]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
@@ -516,6 +547,17 @@ export default function (props: WithAdminPageProps) {
                 </Flex>
                 {showFilters && (
                   <Flex direction={'revert'} gap={'12px'}>
+                    <TableSearchFilter
+                      query={pg}
+                      onQueryChange={handlePgId}
+                      onDatesChange={setRangeDate}
+                      dates={range_date}
+                      enabledDropdownFilter={true}
+                      placeholder={'Search by PG'}
+                      options={pgList}
+                      disabledDateFilter={true}
+                      clearValue={pg === ''}
+                    />
                     <TableSearchFilter
                       query={queryBank}
                       onQueryChange={setQueryBank}

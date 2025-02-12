@@ -7,9 +7,14 @@ import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
 import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
 import { XTable } from "@/components/table/XTable";
 import { TemplateAuth } from "@/template-auth";
-import { defaultErrorToastProps, IPagination } from "@/util";
+import {
+  defaultErrorToastProps,
+  defaultSuccessToastProps,
+  IPagination,
+} from "@/util";
 import {
   Badge,
+  Button,
   Flex,
   GridItem,
   Image,
@@ -38,9 +43,11 @@ import { Progress } from "@chakra-ui/react";
 import { CalendarFilter } from "@/components/table-search-filter/CalendarFilter";
 import { DateFilter } from "@/components/table-search-filter/DateFilter";
 import { MasterPG, PGStatus } from "data-design/src/entity/MasterPG.entity";
+import FileUploadModal from "@/components/settlement/FileUploadModal";
+import { set } from "lodash";
 
 export const getServerSideProps =
-  generateGetServerSideProps("Daftar Transaksi");
+  generateGetServerSideProps("Settlement");
 
 export namespace TransactionData {
   export interface detailSummary {
@@ -69,6 +76,8 @@ export default function (props: WithAdminPageProps) {
   const [loading_settlement_process, setLoadingSettlementProcess] =
     useState<boolean>(false);
   const [queryPg, setQueryPg] = useState<string>("");
+  const [pgCode, setPgCode] = useState<string>("");
+
   const [optionsDataPaymentGateway, setOptionsDataPaymentGateway] = useState<
     { label: string; value: string }[]
   >([]);
@@ -82,6 +91,8 @@ export default function (props: WithAdminPageProps) {
     data: [],
   });
   const [transaction, setTransaction] = useState<Transaction>({} as any);
+  const [fileSelected, setFileSelected] = useState<File | null>(null);
+  const [modalUploadIsOpen, setModalUploadIsOpen] = useState(false);
 
   // const modalSettlement = useDisclosure();
 
@@ -107,17 +118,6 @@ export default function (props: WithAdminPageProps) {
       value: "FAILED",
     },
   ]);
-  const [optionsPg] = useState<OptionData[]>([
-    {
-      label: "LINKQU",
-      value: "LINKQU",
-    },
-    {
-      label: "PAYLABS",
-      value: "PAYLABS",
-    },
-  ]);
-
   const [optionsChannel, setOptionsChannel] = useState<
     { label: string; value: string }[]
   >([]);
@@ -139,7 +139,6 @@ export default function (props: WithAdminPageProps) {
   const [summary, setSummary] = useState<TransactionData.SummaryTransaction>(
     DEFAULT_SUMMARY_TRANSACTION
   );
-
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
   const [q, setQ] = useState<string>("");
@@ -147,20 +146,55 @@ export default function (props: WithAdminPageProps) {
     moment().toDate(),
     moment().toDate(),
   ]);
-
+  const [callback_url, setCallbackUrl] = useState<string>("");
+  const [checkedTransactions, setCheckedTransactions] = useState<Transaction[]>(
+    []
+  );
+  const [progress, setProgress] = useState(0);
   const total_page = Math.ceil(list_transaction.total / limit);
   const toast = useToast();
-
   // PAYLABS
   const [modalSettlement, setModalSettlement] = useState({
     isOpen: false,
     onClose: () => setModalSettlement({ ...modalSettlement, isOpen: false }),
   });
 
+  const getPgCodeByName = async (pgName: string) => {
+    const pg = optionsDataPaymentGateway.find(
+      (option) => option.label === pgName
+    );
+    if (pg) {
+      const response = await axios.get("/assign-payment-method-pg", {
+        params: {
+          limit: 1000,
+          offset: 0,
+        },
+      });
+      const list: any = response.data;
+      const pgData = list.data.find(
+        (pg: MasterPG) =>
+          pg.name.toUpperCase() === pgName && pg.status === PGStatus.ACTIVE
+      );
+      for (const pg of list.data) {
+        if (pg.name.toUpperCase() === pgName && pg.status === PGStatus.ACTIVE) {
+          return pg.pg_code.toUpperCase();
+        }
+      }
+    }
+    return "";
+  };
+
+  const handlePgChange = async (query: string) => {
+    setQueryPg(query);
+    const pgCode = await getPgCodeByName(query);
+    setPgCode(pgCode);
+    console.log("Selected PG:", query, pgCode);
+  };
+
   const generateSettlementProcess = async () => {
     setLoading(true);
     setModalSettlement({ ...modalSettlement, isOpen: true });
-  
+
     try {
       const response = await axios.post(`/generate-settlement`, {
         end_date: moment(range_date[1]).format("YYYY-MM-DD"),
@@ -168,61 +202,61 @@ export default function (props: WithAdminPageProps) {
       });
 
       if (response.data.details?.files) {
-        console.log('Found files:', response.data.details.files);
-  
+        console.log("Found files:", response.data.details.files);
+
         for (const [index, fileUrl] of response.data.details.files.entries()) {
           try {
-            const filename = fileUrl.split('/').pop()?.split('?')[0] || `settlement-${index + 1}.zip`;
-            
+            const filename =
+              fileUrl.split("/").pop()?.split("?")[0] ||
+              `settlement-${index + 1}.zip`;
+
             const downloadResponse = await axios({
               url: `/api/download-settlement`, // Your backend proxy endpoint
-              method: 'POST',
-              data: { 
+              method: "POST",
+              data: {
                 fileUrl,
-                filename
+                filename,
               },
-              responseType: 'blob',
-              timeout: 30000
+              responseType: "blob",
+              timeout: 30000,
             });
-  
+
             // Create blob URL and trigger download
-            const blob = new Blob([downloadResponse.data], { type: 'application/zip' });
+            const blob = new Blob([downloadResponse.data], {
+              type: "application/zip",
+            });
             const url = window.URL.createObjectURL(blob);
-            const link = document.createElement('a');
+            const link = document.createElement("a");
             link.href = url;
             link.download = filename;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             window.URL.revokeObjectURL(url);
-  
+
             toast({
-              description: `Downloaded file ${index + 1}`,
-              status: "success",
-              duration: 2000,
-              isClosable: true,
+              ...defaultSuccessToastProps,
+              description: `File ${index + 1} downloaded successfully`,
             });
           } catch (downloadError) {
-            console.error(`Error downloading file ${index + 1}:`, downloadError);
             toast({
-              description: `Failed to download file ${index + 1}`,
-              status: "error",
-              duration: 3000,
-              isClosable: true,
+              ...defaultErrorToastProps,
+              description: `Error downloading file ${index + 1}`,
             });
           }
         }
       }
-  
+
       toast({
-        description: response.data.message || 'Settlement generated successfully',
-        status: "success",
-        duration: 3000,
-        isClosable: true,
+        ...defaultSuccessToastProps,
+        description: "Settlement process has been generated successfully.",
       });
-  
     } catch (error) {
-      console.error('Settlement error:', error);
+      toast({
+        ...defaultErrorToastProps,
+        description:
+          "An error occurred while generating the settlement process",
+      });
       handleError(error);
     } finally {
       setLoading(false);
@@ -328,11 +362,6 @@ export default function (props: WithAdminPageProps) {
   };
 
   // LINKQU
-  const [callback_url, setCallbackUrl] = useState<string>("");
-  const [checkedTransactions, setCheckedTransactions] = useState<Transaction[]>(
-    []
-  );
-  const [progress, setProgress] = useState(0);
   const handleCheckboxChange = (trx: Transaction, isChecked: boolean) => {
     if (isChecked) {
       setCheckedTransactions([...checkedTransactions, trx]);
@@ -342,6 +371,7 @@ export default function (props: WithAdminPageProps) {
       );
     }
   };
+
   const updateSettlementProcess = async () => {
     setLoading(true);
     setModalSettlement({ ...modalSettlement, isOpen: true });
@@ -397,6 +427,7 @@ export default function (props: WithAdminPageProps) {
       }
     }, 2000);
   };
+
   const handleCheckAll = (isChecked: boolean) => {
     const checkboxes = document.querySelectorAll(
       ".transaction-checkbox"
@@ -415,6 +446,83 @@ export default function (props: WithAdminPageProps) {
       checkbox.checked = isChecked;
       // handleCheckboxChange(allTransactionIds[index], isChecked);
     });
+  };
+
+  const uploadAndProcessSettlement = async () => {
+    try {
+      const formData = new FormData();
+      formData.append("end_date", moment(range_date[1]).format("YYYY-MM-DD"));
+      formData.append("pg_name", queryPg);
+      if (!fileSelected) {
+        toast({
+          title: "Failed to upload settlement file",
+          description: "Please select a file",
+          status: "error",
+          ...defaultErrorToastProps,
+        });
+        return;
+      }
+
+      if (fileSelected.size > 10000000) {
+        toast({
+          title: "Failed to upload settlement file",
+          description: "File size exceeds 10MB",
+          status: "error",
+          ...defaultErrorToastProps,
+        });
+        setFileSelected(null);
+        return;
+      }
+
+      const validCSVTypes = [
+        "csv",
+        "application/vnd.ms-excel",
+        "text/csv",
+        "application/csv",
+        "text/x-csv",
+        "application/x-csv",
+      ];
+
+      if (!validCSVTypes.includes(fileSelected.type)) {
+        toast({
+          title: "Failed to upload settlement file",
+          description: "File must be a CSV File",
+          status: "error",
+          ...defaultErrorToastProps,
+        });
+        setFileSelected(null);
+        return;
+      }
+
+      if (fileSelected instanceof File) {
+        formData.append("file", fileSelected);
+      }
+
+      const response = await axios.post("/generate-settlement", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      if (response.status === 202) {
+        toast({
+          title: "Settlement file uploaded",
+          status: "success",
+          description:
+            "Settlement file uploaded successfully, please wait for the process to complete",
+          ...defaultSuccessToastProps,
+        });
+        setModalUploadIsOpen(false);
+        setFileSelected(null);
+      }
+    } catch (error: any) {
+      toast({
+        title: "Failed to upload settlement file",
+        description: error.response.data.message.toString(),
+        status: "error",
+        ...defaultErrorToastProps,
+      });
+    }
   };
 
   async function getListTransaction() {
@@ -661,7 +769,7 @@ export default function (props: WithAdminPageProps) {
             <Flex p={"12px"} align={"center"} gap={"10px"}>
               <TableSearchFilter
                 query={queryPg}
-                onQueryChange={setQueryPg}
+                onQueryChange={handlePgChange}
                 onDatesChange={setRangeDate}
                 dates={range_date}
                 enabledDropdownFilter={true}
@@ -692,17 +800,6 @@ export default function (props: WithAdminPageProps) {
                 disabledDateFilter={true}
                 clearValue={queryMerchant === ""}
               />
-              {/* <CalendarFilter
-                                query={queryStatus}
-                                onQueryChange={setQueryStatus}
-                                onDatesChange={setRangeDate}
-                                dates={range_date}
-                                placeholder={'Select Date'}
-                                options={optionsStatus}
-                                clearValue={queryStatus === ''}
-                                pgName={queryPg}
-                            /> */}
-
               <DateFilter
                 date={range_date[1]}
                 onDateChange={(date) => {
@@ -717,7 +814,7 @@ export default function (props: WithAdminPageProps) {
               direction={"column"}
               gap={"12px"}
             >
-              {queryPg === "LINKQU" && (
+              {(pgCode === "LINKQU" || pgCode === "ONEBRICK") && (
                 <div style={{ marginLeft: "20px" }}>
                   <input
                     id="check-all"
@@ -737,7 +834,7 @@ export default function (props: WithAdminPageProps) {
                       label: "",
                       key: "checkbox",
                       renderValue(trx: Transaction) {
-                        return queryPg === "LINKQU" ? (
+                        return pgCode === "LINKQU" || pgCode === "ONEBRICK" ? (
                           <input
                             type="checkbox"
                             className="transaction-checkbox"
@@ -745,7 +842,7 @@ export default function (props: WithAdminPageProps) {
                               handleCheckboxChange(trx, e.target.checked)
                             }
                           />
-                        ) : null; // Hanya tampilkan checkbox jika pg_name = 'LINKQU'
+                        ) : null; // Hanya tampilkan checkbox jika pg_name = 'LINKQU' atau 'ONEBRICK'
                       },
                     },
                     {
@@ -847,71 +944,7 @@ export default function (props: WithAdminPageProps) {
                         return trx.partner_reff || "-";
                       },
                     },
-
-                    // {
-                    //     label: 'Status',
-                    //     key: 'status',
-                    //     renderValue(trx: Transaction) {
-                    //         const getStatusStyle = (status: string) => {
-                    //             switch (status) {
-                    //                 case 'EXPIRED':
-                    //                     return <Badge colorScheme="red">EXPIRED</Badge>;
-                    //                 case 'SETTLED':
-                    //                     return <Badge colorScheme="green">SETTLED</Badge>;
-                    //                 case 'PAID':
-                    //                     return <Badge colorScheme="green">PAID</Badge>;
-                    //                 case 'UNPAID':
-                    //                     return <Badge>UNPAID</Badge>;
-                    //                 case 'FAILED':
-                    //                     return <Badge colorScheme="red">FAILED</Badge>;
-                    //                 default:
-                    //                     return <Badge>UNKNOWN</Badge>;
-                    //             }
-                    //         };
-
-                    //         const getStatus = (data: any) => {
-                    //             if (
-                    //                 moment.utc(moment()).isAfter(trx.expiry_date) &&
-                    //                 trx.success !== true &&
-                    //                 data[0].status === 'WAITING_FOR_PAYMENT'
-                    //             ) {
-                    //                 return 'EXPIRED';
-                    //             } else if (
-                    //                 trx.success === true &&
-                    //                 data[0].status === 'SETTLED'
-                    //             ) {
-                    //                 return 'SETTLED';
-                    //             } else if (
-                    //                 trx.success === false &&
-                    //                 data[0].status === 'PAID'
-                    //             ) {
-                    //                 return 'PAID';
-                    //             } else if (
-                    //                 trx.success === false &&
-                    //                 data[0].status === 'FAILED'
-                    //             ) {
-                    //                 return 'FAILED';
-                    //             } else {
-                    //                 return 'UNPAID';
-                    //             }
-                    //         };
-
-                    //         let status = '';
-                    //         if (trx.data_qris.length > 0) {
-                    //             status = getStatus(trx.data_qris);
-                    //         } else if (trx.data_ewallet.length > 0) {
-                    //             status = getStatus(trx.data_ewallet);
-                    //         } else if (trx.data_virtual_account.length > 0) {
-                    //             status = getStatus(trx.data_virtual_account);
-                    //         } else if (trx.data_ovo.length > 0) {
-                    //             status = getStatus(trx.data_ovo);
-                    //         }
-
-                    //         return getStatusStyle(status);
-                    //     },
-                    // },
                   ],
-                  // data: list_transaction.data,
                   data: list_transaction.data.filter(
                     (trx) => trx.status !== "FAILED"
                   ),
@@ -925,23 +958,51 @@ export default function (props: WithAdminPageProps) {
                   </div>
                 </div>
               )}
-
               {queryPg && queryPg.toLowerCase().includes("paylabs") && (
-                <AButton
-                  isLoading={loading}
-                  onClick={generateSettlementProcess}
-                  bgColor={"red"}
-                  color={"white"}
-                  borderWidth={"1px"}
-                  borderColor={"#E70000"}
-                  width={"300px"}
-                  marginRight={"20px"}
-                  ml={"auto"}
-                >
-                  Generate Settlement Process
-                </AButton>
+                <Flex p={"12px 18px"} justify={"flex-end"} gap={4}>
+                  <Button
+                    isLoading={loading}
+                    onClick={() => setModalUploadIsOpen(true)}
+                    bgColor={" #0085E4"}
+                    color={"white"}
+                    p={"18px"}
+                    pl={"22px"}
+                    pr={"19px"}
+                    borderRadius={999}
+                  >
+                    Upload Settlement
+                  </Button>
+                  <FileUploadModal
+                    isOpen={modalUploadIsOpen}
+                    onClose={() => {
+                      setModalUploadIsOpen(false);
+                      setFileSelected(null);
+                    }}
+                    handleUpload={() => {
+                      uploadAndProcessSettlement();
+                    }}
+                    onFileChange={(file) => {
+                      setFileSelected(file);
+                    }}
+                    selectedFile={fileSelected}
+                  />
+                  <Button
+                    isLoading={loading}
+                    onClick={() => {
+                      generateSettlementProcess();
+                    }}
+                    bgColor={"#0085E4"}
+                    color={"white"}
+                    p={"18px"}
+                    pl={"22px"}
+                    pr={"19px"}
+                    borderRadius={999}
+                  >
+                    Generate Settlement Process
+                  </Button>
+                </Flex>
               )}
-              {queryPg && queryPg === "LINKQU" && (
+              {(pgCode === "LINKQU" || pgCode === "ONEBRICK") && (
                 <AButton
                   isLoading={loading}
                   onClick={updateSettlementProcess}

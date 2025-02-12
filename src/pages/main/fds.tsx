@@ -47,7 +47,6 @@ import {
   StepDescription,
   StepSeparator,
 } from '@chakra-ui/stepper';
-import { Permission } from 'data-design/src/entity/Permission.entity';
 export const getServerSideProps = generateGetServerSideProps('Daftar FDS');
 
 export namespace FdsDTO {

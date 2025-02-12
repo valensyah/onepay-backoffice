@@ -68,6 +68,17 @@ export default function LoginPage() {
           withCredentials: true,
         })
       ).data;
+      if(!token) {
+        toast({
+          description: 'Email atau password salah',
+          status: 'error',
+          duration: 5000,
+          isClosable: true,
+          position: 'top',
+        });
+        setLoading(false);
+        return
+      }
       window.location.href = `/otp-auth?token=${token}&email=${login_data.email}`;
     } catch (err: any) {
       toast({

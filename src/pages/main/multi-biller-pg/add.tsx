@@ -35,7 +35,7 @@ import { XTable } from '@/components/table/XTable';
 import { DeleteIcon } from '@chakra-ui/icons';
 import { set } from 'lodash';
 export const getServerSideProps =
-  generateGetServerSideProps('Tambah Group Role');
+  generateGetServerSideProps('Tambah Multi Biller PG');
 
 export namespace AdminCreateDTO {
   export interface AdminCreateRequestData {

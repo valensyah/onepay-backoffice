@@ -36,7 +36,7 @@ import { XTable } from "@/components/table/XTable";
 import { DeleteIcon } from "@chakra-ui/icons";
 import { MasterPG } from "data-design/src/entity/MasterPG.entity";
 export const getServerSideProps =
-  generateGetServerSideProps("Tambah Group Role");
+  generateGetServerSideProps("Detail Multi Biller PG");
 
 export namespace AdminCreateDTO {
   export interface AdminCreateRequestData {

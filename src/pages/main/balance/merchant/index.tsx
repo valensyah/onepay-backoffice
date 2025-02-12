@@ -50,7 +50,7 @@ import {
   WithAdminPageProps,
 } from '../../../../../cookies.util';
 export const getServerSideProps =
-  generateGetServerSideProps('Saldo');
+  generateGetServerSideProps('Saldo Merchant');
 
 export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {
