@@ -12,11 +12,23 @@ const cookies_name = process.env.COOKIES_NAME as string || 'kue-egate-backoffice
 console.log('Cookies name:', cookies_name);
 
 export function getServerTokenCookie(req: any): string | undefined {
-  if (!req || !req.cookies) {
-    return undefined;
+  if (!req) return undefined;
+
+  // First try cookies object
+  if (req.cookies && req.cookies['kue-onepay-backoffice']) {
+    return req.cookies['kue-onepay-backoffice'];
   }
-  console.log('Cookies:', req.cookies);
-  return req.cookies[cookies_name];
+
+  // Then try headers cookie string
+  if (req.headers && req.headers.cookie) {
+    const cookies = req.headers.cookie.split(';');
+    const tokenCookie = cookies.find((c: string) => c.trim().startsWith('kue-onepay-backoffice='));
+    if (tokenCookie) {
+      return tokenCookie.split('=')[1].trim();
+    }
+  }
+
+  return undefined;
 }
 
 
@@ -244,39 +256,41 @@ export const serverLogger = {
 export const generateGetServerSideProps = (page_name: string) => {
   const f = async (context: any) => {
     console.log('Generating getServerSideProps for page:', page_name);
-    console.log('Context:', context);
-    const token = getServerTokenCookie(context.req);
-    console.log('Token:', token);
-
+    
     if (!context || !context.req) {
+      console.log('No context or request object');
       return NEXT_ERROR_RETURN;
     }
+
+    // Log raw cookie header for debugging
+    console.log('Raw cookie header:', context.req.headers.cookie);
     
-    if (token) {
-      try {
-        const ipAddress = getIpFromRequest(context.req);
-        const userAgent = context.req.headers['user-agent'] || '';
+    const token = getServerTokenCookie(context.req);
+    console.log('Parsed token:', token);
 
-        // Log the page access without blocking the page load
-        serverLogger.logPageAccess({
-          page_name,
-          ipAddress,
-          userAgent,
-          token
-        }).catch(console.error); 
-
-        return await _getServerSideProps(context.req, page_name);
-      } catch (err: any) {
-        // Clear cookies on error
-        const cookies = new Cookies();
-        const cookies_name = process.env.COOKIES_NAME || 'kue-egate-backoffice';
-        cookies.remove(cookies_name);
-        
-        return NEXT_ERROR_RETURN;
-      }
+    if (!token) {
+      console.log('No token found');
+      return NEXT_ERROR_RETURN;
     }
-    
-    return _getServerSideProps(context.req, page_name);
+
+    try {
+      const ipAddress = getIpFromRequest(context.req);
+      const userAgent = context.req.headers['user-agent'] || '';
+
+      await serverLogger.logPageAccess({
+        page_name,
+        ipAddress,
+        userAgent,
+        token
+      }).catch(console.error);
+
+      return await _getServerSideProps(context.req, page_name);
+    } catch (err: any) {
+      console.error('Error in getServerSideProps:', err);
+      const cookies = new Cookies();
+      cookies.remove(cookies_name);
+      return NEXT_ERROR_RETURN;
+    }
   };
 
   const is_dev = process.env.NODE_ENV === 'development';
