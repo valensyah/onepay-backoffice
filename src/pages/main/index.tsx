@@ -9,9 +9,10 @@ import TotalRecordCard from '@/components/main/total-report-card';
 import TransactionCard from '@/components/main/total-transaction-card';
 import PaymentStatCard from '@/components/main/payment-stat-card';
 import WarningAccordion from '@/components/main/warning-accordion';
+export const getServerSideProps = generateGetServerSideProps('Dashboard Admin');
 import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
 import { defaultErrorToastProps } from '@/util';
-export const getServerSideProps = generateGetServerSideProps('Dashboard');
+
 
 
 export default function (props: WithAdminPageProps) {

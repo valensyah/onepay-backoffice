@@ -25,7 +25,7 @@ import { PageStep } from '@/components/page-step/PageStep';
 import { SendMoneyBank } from 'data-design/src/entity/SendMoneyBank.entity';
 import { Merchant } from 'data-design/src/entity/Merchant.entity';
 
-export const getServerSideProps = generateGetServerSideProps('Account Binding');
+export const getServerSideProps = generateGetServerSideProps('Tambah Account Binding');
 
 export namespace PaymentMethodCreateDTO {
   export interface PaymentMethodCreateRequestData {

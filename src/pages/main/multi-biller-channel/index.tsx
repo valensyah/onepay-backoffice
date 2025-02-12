@@ -23,7 +23,7 @@ import { MasterChannel } from 'data-design/src/entity/MasterChannel.entity';
 import { OptionData } from '@/components/form/interface';
 
 export const getServerSideProps =
-  generateGetServerSideProps('Daftar Transaksi');
+  generateGetServerSideProps('Daftar Multi Biller Channel');
 
 export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {

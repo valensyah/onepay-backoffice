@@ -47,7 +47,7 @@ import FileUploadModal from "@/components/settlement/FileUploadModal";
 import { set } from "lodash";
 
 export const getServerSideProps =
-  generateGetServerSideProps("Daftar Transaksi");
+  generateGetServerSideProps("Settlement");
 
 export namespace TransactionData {
   export interface detailSummary {

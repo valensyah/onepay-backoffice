@@ -15,6 +15,7 @@ export function getServerTokenCookie(req: any): string | undefined {
   return req.cookies[cookies_name];
 }
 
+
 export function useTokenCookie() {
   const [cookie, setCookie] = useCookies([cookies_name]);
 
@@ -114,6 +115,7 @@ async function _getServerSideProps(req: any, page_name: string): Promise<GetServ
   }
 
   let admin: Admin;
+
   try {
 
     admin = (await axios.get('/profile', {
@@ -171,17 +173,19 @@ export const generateGetServerSideProps = (page_name: string) => {
     if (token) {
       try {
         const ipAddress = getIpFromRequest(context);
+        //const roleAdmin =
         const userAgent = context.headers['user-agent'];
-        await axios.post('/admin-log', {
-          page_name,
-          ipAddress,
-          userAgent
-        }, {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
-
+        console.log('Mau Lompat')
+        // await axios.post('/admin-log', {
+        //   page_name,
+        //   ipAddress,
+        //   userAgent,
+        // }, {
+        //   headers: {
+        //     'Authorization': `Bearer ${token}`
+        //   }
+        // });
+        console.log('lompat nih')
       } catch (err: any) {
 
         // remove cookie

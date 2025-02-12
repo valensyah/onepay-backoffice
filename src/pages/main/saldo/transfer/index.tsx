@@ -49,7 +49,7 @@ import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
 import { OnModalReady } from '@/components/modal/ModalInfo';
 
 export const getServerSideProps =
-  generateGetServerSideProps('Daftar Transaksi');
+  generateGetServerSideProps('Daftar Transaksi Transfer');
 
 export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {

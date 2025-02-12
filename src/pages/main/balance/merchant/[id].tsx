@@ -15,7 +15,7 @@ import { SendMoneyBank } from 'data-design/src/entity/SendMoneyBank.entity';
 import merchant from '.';
 
 
-export const getServerSideProps = generateGetServerSideProps('Saldo');
+export const getServerSideProps = generateGetServerSideProps('Detail Saldo Merchant');
 
 export namespace PaymentMethodCreateDTO {
   export interface PaymentMethodCreateRequestData {

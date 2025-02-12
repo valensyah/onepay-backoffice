@@ -15,7 +15,7 @@ import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../../cookies.util';
 
-export const getServerSideProps = generateGetServerSideProps('merchant-production');
+export const getServerSideProps = generateGetServerSideProps('merchant-production Setup Transfer VA Service');
 
 export interface TransferVaServiceRequest {
   merchant_id?: number
