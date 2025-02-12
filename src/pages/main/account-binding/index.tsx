@@ -19,7 +19,7 @@ import {
 import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import { BindingAccount } from 'data-design/src/entity/BindingAccount.entity';
 
-export const getServerSideProps = generateGetServerSideProps('Account Binding');
+export const getServerSideProps = generateGetServerSideProps('Daftar Account Binding');
 
 export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {

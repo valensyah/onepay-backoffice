@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../../cookies.util';
 import { PaymentResourceDuplicateModal } from '@/components/modal/kind/PaymentResourceDuplicateModal';
 
-export const getServerSideProps = generateGetServerSideProps('merchant-production');
+export const getServerSideProps = generateGetServerSideProps('merchant-production Setup Topup Service');
 
 export interface TopUpServiceRequest {
   merchant_id?: number

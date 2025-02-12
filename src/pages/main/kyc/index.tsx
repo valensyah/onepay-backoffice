@@ -29,7 +29,7 @@ import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 
 
-export const getServerSideProps = generateGetServerSideProps('Dashboard');
+export const getServerSideProps = generateGetServerSideProps('Index KYC');
 
 export interface SummaryKYC {
   needs_review: number;

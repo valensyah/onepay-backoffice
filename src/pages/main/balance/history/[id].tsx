@@ -25,7 +25,7 @@ import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
 import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
 
 export const getServerSideProps =
-  generateGetServerSideProps('Saldo');
+  generateGetServerSideProps('History Merchant Balance');
 
 export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false)

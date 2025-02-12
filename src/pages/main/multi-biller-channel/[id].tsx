@@ -13,7 +13,7 @@ import {
 import { ConnectionStatus } from '@/components/form/interface';
 import { MasterChannel } from 'data-design/src/entity/MasterChannel.entity';
 export const getServerSideProps =
-  generateGetServerSideProps('Tambah Group Role');
+  generateGetServerSideProps('Detail Multi Biller Channel');
 
 export namespace AdminCreateDTO {
   export interface AdminCreateRequestData {

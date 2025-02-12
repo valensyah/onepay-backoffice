@@ -15,7 +15,8 @@ import TotalTransactionCard from '@/components/main/total-transaction-card';
 import TransactionCard from '@/components/main/total-transaction-card';
 import PaymentStatCard from '@/components/main/payment-stat-card';
 import WarningAccordion from '@/components/main/warning-accordion';
-export const getServerSideProps = generateGetServerSideProps('Dashboard');
+
+export const getServerSideProps = generateGetServerSideProps('Dashboard Admin');
 
 
 export default function (props: WithAdminPageProps) {

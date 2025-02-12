@@ -13,7 +13,7 @@ import {
 import { defaultErrorToastProps } from '@/util';
 import { ConnectionStatus } from '@/components/form/interface';
 export const getServerSideProps =
-  generateGetServerSideProps('Tambah Group Role');
+  generateGetServerSideProps('Tambah Multi Biller Channel');
 
 export namespace AdminCreateDTO {
   export interface AdminCreateRequestData {

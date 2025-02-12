@@ -29,7 +29,7 @@ import JSZip from 'jszip';
 import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
 
 export const getServerSideProps =
-  generateGetServerSideProps('Daftar Transaksi');
+  generateGetServerSideProps('Daftar Watchlist Fraud');
 
 
 

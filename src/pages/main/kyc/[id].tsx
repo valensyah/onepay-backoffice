@@ -38,7 +38,7 @@ import {
 import { TabHistoryApproval } from '@/components/upgrade-account-forms-and-tabs/history/historyApproval';
 import { ApprovalLevel } from 'data-design/src/entity/approval.enum';
 import moment from 'moment';
-export const getServerSideProps = generateGetServerSideProps('Dashboard');
+export const getServerSideProps = generateGetServerSideProps('KYC Detail');
 
 enum KYCTabType {
   BASIC_INFORMATION = 'BASIC_INFORMATION',
