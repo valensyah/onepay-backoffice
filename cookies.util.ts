@@ -1,39 +1,48 @@
 import { setup } from "@/csrf";
 import axios from "axios";
 import { Admin } from "data-design/src/entity/Admin.entity";
-import { AdminLog } from "data-design/src/entity/AdminLog.entity";
-import { GetServerSidePropsContext, GetServerSidePropsResult } from "next";
+import { GetServerSidePropsResult } from "next";
 import { useCookies } from "react-cookie";
-import { Cookies } from "react-cookie";
 import dotenv from "dotenv";
+import { parse } from "cookie";
+import { jwtDecode } from "jwt-decode";
+
+// Add this at the top of your file
+if (!process.env.COOKIES_NAME) {
+  console.warn("COOKIES_NAME environment variable is not set");
+}
 
 dotenv.config();
-const cookies_name =
-  (process.env.COOKIES_NAME as string);
-console.log("Cookies name:", cookies_name);
+const cookies_name = process.env.COOKIES_NAME as string;
 
 export function getServerTokenCookie(req: any): string | undefined {
-  if (!req) return undefined;
-
-  const COOKIE_NAME = cookies_name;
-
-  // Try accessing cookies property directly
-  if (req.cookies && req.cookies[COOKIE_NAME]) {
-    return req.cookies[COOKIE_NAME];
+  console.log("Getting token from request");
+  
+  if (!req) {
+    console.log("No req object found from getServerTokenCookie");
+    return undefined;
   }
 
-  // If cookies not in req, try parsing from cookie header
-  if (req.headers && req.headers.cookie) {
-    const cookieStr = req.headers.cookie;
-    const cookies = cookieStr.split(";").reduce((acc: any, curr: any) => {
-      const [key, value] = curr.trim().split("=");
-      acc[key] = value;
-      return acc;
-    }, {});
+  const cookiesName = process.env.COOKIES_NAME;
+  console.log("Cookie name being searched for:", cookiesName);
 
-    return cookies[COOKIE_NAME];
+  if (req.cookie) {
+    console.log("Request appears to be headers object, parsing cookie string");
+    const parsedCookies = parse(req.cookie);
+    return cookiesName ? parsedCookies[cookiesName] : undefined;
+  }
+  if (req.cookies && cookiesName && req.cookies[cookiesName]) {
+    console.log("Found token in req.cookies");
+    return req.cookies[cookiesName];
   }
 
+  if (req.headers?.cookie) {
+    console.log("Parsing cookies from headers");
+    const parsedCookies = parse(req.headers.cookie);
+    return cookiesName ? parsedCookies[cookiesName] : undefined;
+  }
+
+  console.log("No cookies found in request");
   return undefined;
 }
 
@@ -138,9 +147,12 @@ async function _getServerSideProps(
   req: any,
   page_name: string
 ): Promise<GetServerSidePropsResult<WithAdminPageProps>> {
-  const token = getServerTokenCookie(req);
+
+  const token = getServerTokenCookie(req.req.headers);
+
 
   if (!token) {
+    console.log("❌ No token found");
     return NEXT_ERROR_RETURN;
   }
 
@@ -175,7 +187,7 @@ async function _getServerSideProps(
     return {
       props: {
         admin,
-        cookie: req.headers.cookie,
+        cookie: req.req.headers.cookie,
         merchant_base_url: String(process.env.MERCHANT_BASE_URL),
       },
     };
@@ -184,7 +196,7 @@ async function _getServerSideProps(
   return {
     props: {
       admin,
-      cookie: req.headers.cookie,
+      cookie: req.req.headers.cookie,
     },
   };
 }
@@ -216,6 +228,7 @@ export const serverLogger = {
   async logPageAccess({ page_name, ipAddress, userAgent, token }: LogParams) {
     try {
       const browserInfo = this.parseBrowserInfo(userAgent);
+      const admin_id = extractAdminId(token);
       await axios.post(
         "/admin-log",
         {
@@ -240,7 +253,6 @@ export const serverLogger = {
       return true;
     } catch (error) {
       console.error(`Failed to log page access for ${page_name}:`, error);
-      // Don't throw error - we don't want to break page access if logging fails
       return false;
     }
   },
@@ -283,11 +295,8 @@ export const serverLogger = {
 };
 
 export const generateGetServerSideProps = (page_name: string) => {
-  const f : any = async (context: any) => {
-
-    // Get token from either cookies object or req.cookies
-    const token = context.cookies?.[cookies_name] ||
-      getServerTokenCookie(context.req);
+  const f: any = async (context: any) => {
+    const token = getServerTokenCookie(context.req);
 
     if (!token) {
       console.log("No token found");
@@ -296,7 +305,7 @@ export const generateGetServerSideProps = (page_name: string) => {
 
     try {
       const ipAddress = getIpFromRequest(context.req);
-      const userAgent = context.headers["user-agent"] || "";
+      const userAgent = context.req?.headers["user-agent"] || "";
 
       await serverLogger
         .logPageAccess({
@@ -320,6 +329,16 @@ export const generateGetServerSideProps = (page_name: string) => {
 
 export async function initAuthorizationToken(token: string) {
   axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+}
+
+function extractAdminId(token: string): number | undefined {
+  try {
+    const decoded = jwtDecode<{ data: { admin_id: number } }>(token);
+    return decoded.data.admin_id;
+  } catch (error) {
+    console.error("Error decoding token:", error);
+    return undefined;
+  }
 }
 
 export const NEXT_ERROR_RETURN = {
