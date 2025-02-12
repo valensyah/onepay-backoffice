@@ -309,7 +309,7 @@ export const generateGetServerSideProps = (page_name: string) => {
 
     try {
       const ipAddress = getIpFromRequest(context.req);
-      const userAgent = context.req.headers["user-agent"] || "";
+      const userAgent = context.headers["user-agent"] || "";
 
       await serverLogger
         .logPageAccess({
@@ -320,7 +320,7 @@ export const generateGetServerSideProps = (page_name: string) => {
         })
         .catch(console.error);
 
-      return await _getServerSideProps(context.req, page_name);
+      return await _getServerSideProps(context, page_name);
     } catch (err: any) {
       console.error("Error in getServerSideProps:", err);
       return NEXT_ERROR_RETURN;
