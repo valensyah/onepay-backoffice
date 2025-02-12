@@ -8,9 +8,12 @@ import { Cookies } from 'react-cookie';
 import dotenv from 'dotenv';
 
 dotenv.config();
-const cookies_name = process.env.COOKIES_NAME as string;
+const cookies_name = process.env.COOKIES_NAME as string || 'kue-egate-backoffice';
 
 export function getServerTokenCookie(req: any): string | undefined {
+  if (!req || !req.cookies) {
+    return undefined;
+  }
   return req.cookies[cookies_name];
 }
 
@@ -154,6 +157,9 @@ async function _getServerSideProps(req: any, page_name: string): Promise<GetServ
 }
 
 function getIpFromRequest(req: any): string {
+  if (!req || !req.headers) {
+    return '';
+  }
   const forwardedFor = req.headers['x-forwarded-for']
 
   if (forwardedFor) {
@@ -234,6 +240,11 @@ export const serverLogger = {
 export const generateGetServerSideProps = (page_name: string) => {
   const f = async (context: any) => {
     const token = getServerTokenCookie(context.req);
+    console.log('Token:', token);
+
+    if (!context || !context.req) {
+      return NEXT_ERROR_RETURN;
+    }
     
     if (token) {
       try {
