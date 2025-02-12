@@ -1,12 +1,11 @@
 import { setup } from "@/csrf";
 import axios from "axios";
 import { Admin } from "data-design/src/entity/Admin.entity";
-import cookie from "cookie"
+import { AdminLog } from 'data-design/src/entity/AdminLog.entity';
 import { GetServerSidePropsContext, GetServerSidePropsResult } from "next";
 import { useCookies } from "react-cookie";
 import { Cookies } from 'react-cookie';
 import dotenv from 'dotenv';
-import { cookies } from "next/dist/client/components/headers";
 
 dotenv.config();
 const cookies_name = process.env.COOKIES_NAME as string;
@@ -167,41 +166,105 @@ function getIpFromRequest(req: any): string {
   }
 }
 
+interface LogParams {
+  page_name: string;
+  ipAddress: string;
+  userAgent: string;
+  token: string;
+}
+
+export const serverLogger = {
+  async logPageAccess({ page_name, ipAddress, userAgent, token }: LogParams) {
+    try {
+      const browserInfo = this.parseBrowserInfo(userAgent);
+      
+      console.log('Making request to log page access')
+      await axios.post('/admin-log', {
+        page_name,
+        ipAddress,
+        userAgent,
+        action_category: 'PAGE_ACCESS',
+        action_status: 'SUCCESS',
+        request_method: 'GET',
+        url: `/pages/${page_name.toLowerCase().replace(/ /g, '-')}`,
+        ...browserInfo
+      }, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        timeout: 5000 // 5 second timeout
+      });
+
+      console.log('Successfully logged page access for', page_name);
+
+      return true;
+    } catch (error) {
+      console.error(`Failed to log page access for ${page_name}:`, error);
+      // Don't throw error - we don't want to break page access if logging fails
+      return false;
+    }
+  },
+
+  parseBrowserInfo(userAgent: string) {
+    try {
+      const isChrome = /chrome/i.test(userAgent);
+      const isFirefox = /firefox/i.test(userAgent);
+      const isSafari = /safari/i.test(userAgent);
+      const isWindows = /windows/i.test(userAgent);
+      const isMac = /macintosh/i.test(userAgent);
+      const isLinux = /linux/i.test(userAgent);
+      const isMobile = /mobile/i.test(userAgent);
+
+      return {
+        browser: isChrome ? 'Chrome' : isFirefox ? 'Firefox' : isSafari ? 'Safari' : 'Other',
+        os: isWindows ? 'Windows' : isMac ? 'MacOS' : isLinux ? 'Linux' : 'Other',
+        device: isMobile ? 'Mobile' : 'Desktop'
+      };
+    } catch (error) {
+      return {
+        browser: 'Unknown',
+        os: 'Unknown',
+        device: 'Unknown'
+      };
+    }
+  }
+};
+
 export const generateGetServerSideProps = (page_name: string) => {
   const f = async (context: any) => {
-    const token = getServerTokenCookie(context);
+    const token = getServerTokenCookie(context.req);
+    
     if (token) {
       try {
-        const ipAddress = getIpFromRequest(context);
-        //const roleAdmin =
-        const userAgent = context.headers['user-agent'];
-        console.log('Mau Lompat')
-        // await axios.post('/admin-log', {
-        //   page_name,
-        //   ipAddress,
-        //   userAgent,
-        // }, {
-        //   headers: {
-        //     'Authorization': `Bearer ${token}`
-        //   }
-        // });
-        console.log('lompat nih')
-      } catch (err: any) {
+        const ipAddress = getIpFromRequest(context.req);
+        const userAgent = context.req.headers['user-agent'] || '';
 
-        // remove cookie
+        // Log the page access without blocking the page load
+        serverLogger.logPageAccess({
+          page_name,
+          ipAddress,
+          userAgent,
+          token
+        }).catch(console.error); 
+
+        return await _getServerSideProps(context.req, page_name);
+      } catch (err: any) {
+        // Clear cookies on error
         const cookies = new Cookies();
         const cookies_name = process.env.COOKIES_NAME || 'kue-egate-backoffice';
         cookies.remove(cookies_name);
-        console.log("COOKIES CLEARED");
-
+        
         return NEXT_ERROR_RETURN;
       }
     }
-    return _getServerSideProps(context, page_name);
+    
+    return _getServerSideProps(context.req, page_name);
   };
-  const is_dev = process.env.NODE_ENV as string === 'dev';
+
+  const is_dev = process.env.NODE_ENV === 'development';
   return is_dev ? f : setup(f);
-}
+};
 
 export async function initAuthorizationToken(token: string) {
   axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
