@@ -9,11 +9,13 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 const cookies_name = process.env.COOKIES_NAME as string || 'kue-egate-backoffice';
+console.log('Cookies name:', cookies_name);
 
 export function getServerTokenCookie(req: any): string | undefined {
   if (!req || !req.cookies) {
     return undefined;
   }
+  console.log('Cookies:', req.cookies);
   return req.cookies[cookies_name];
 }
 
