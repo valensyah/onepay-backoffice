@@ -14,20 +14,27 @@ console.log('Cookies name:', cookies_name);
 export function getServerTokenCookie(req: any): string | undefined {
   if (!req) return undefined;
 
-  // First try cookies object
-  if (req.cookies && req.cookies['kue-onepay-backoffice']) {
-    return req.cookies['kue-onepay-backoffice'];
+  const COOKIE_NAME = 'kue-onepay-backoffice';
+
+  // Try accessing cookies property directly
+  if (req.cookies && req.cookies[COOKIE_NAME]) {
+    return req.cookies[COOKIE_NAME];
   }
 
-  // Then try headers cookie string
+  // If cookies not in req, try parsing from cookie header
   if (req.headers && req.headers.cookie) {
-    const cookies = req.headers.cookie.split(';');
-    const tokenCookie = cookies.find((c: string) => c.trim().startsWith('kue-onepay-backoffice='));
-    if (tokenCookie) {
-      return tokenCookie.split('=')[1].trim();
-    }
+    const cookieStr = req.headers.cookie;
+    const cookies = cookieStr.split(';').reduce((acc: any, curr:any) => {
+      const [key, value] = curr.trim().split('=');
+      acc[key] = value;
+      return acc;
+    }, {});
+    
+    return cookies[COOKIE_NAME];
   }
 
+  console.log('Cookie headers:', req.headers?.cookie);
+  console.log('Cookies object:', req.cookies);
   return undefined;
 }
 
