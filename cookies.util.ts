@@ -168,7 +168,7 @@ async function _getServerSideProps(
   let cookies : any = {};
 
   console.log('Getting server side props');
-  console.log('Request:', req);
+  // console.log('Request:', req);
 
   if(process.env.NODE_ENV === 'development') {
     cookies = req.req.headers;
@@ -177,7 +177,8 @@ async function _getServerSideProps(
     return cookies;
   }
 
-  const token = getServerTokenCookie( req || cookies);
+  console.log('Mau cek token');
+  const token = getServerTokenCookie(cookies);
 
 
   if (!token) {
