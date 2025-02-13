@@ -23,6 +23,8 @@ export function getServerTokenCookie(req: any): string | undefined {
     return undefined;
   }
 
+  console.log("Request object found before processed:", req);
+
   // Convert req object depending on environment
   let reqObj;
   if (process.env.NODE_ENV === 'development') {
@@ -171,11 +173,7 @@ async function _getServerSideProps(
   if(process.env.NODE_ENV === 'development') {
     cookies = req.req.headers;
   } else {
-    cookies = getCookiesFromContext(req) || req
-    console.log('Cookies 1:', cookies);
-    console.log('Cookies JSON:', JSON.stringify(cookies));
-    cookies = JSON.parse(cookies);
-    console.log('Cookies 2:', cookies);
+    cookies = getCookiesFromContext(req)
     return cookies;
   }
 
