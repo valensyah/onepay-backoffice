@@ -23,6 +23,8 @@ export function getServerTokenCookie(req: any): string | undefined {
     return undefined;
   }
 
+  console.log("Request object found:", req);
+
   const cookiesName = process.env.COOKIES_NAME;
   console.log("Cookie name being searched for:", cookiesName);
 
