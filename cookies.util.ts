@@ -152,8 +152,15 @@ async function _getServerSideProps(
   req: any,
   page_name: string
 ): Promise<GetServerSidePropsResult<WithAdminPageProps>> {
+  let cookies : any = {};
 
-  const token = getServerTokenCookie(req.req.headers || req);
+  if(process.env.NODE_ENV === 'development') {
+    cookies = req.req.headers;
+  } else {
+    cookies = getCookiesFromContext(req) || req
+  }
+
+  const token = getServerTokenCookie(req.req.headers || req || cookies);
 
 
   if (!token) {
@@ -316,14 +323,13 @@ function getCookiesFromContext(context: any) {
 export const generateGetServerSideProps = (page_name: string) => {
   const f: any = async (context: any) => {
     console.log('Generating getServerSideProps');
-    const cookies = getCookiesFromContext(context);
-    console.log('Cookies From Context:', cookies);
-    console.log('Context:', context);
-    console.log('Context cookies:', context.cookies);
-    console.log('Context.req:', context.req);
-    console.log('Context.req.headers:', context.req.headers);
-    console.log('Context.req.cookie:', context.req.cookies);
-    const token = getServerTokenCookie(context.req);
+    let cookies : any = {};
+    if(process.env.NODE_ENV === 'development') {
+      cookies = context.req
+    } else {
+      cookies = getCookiesFromContext(context);
+    }
+    const token = getServerTokenCookie(cookies || context.req);
 
     if (!token) {
       console.log("No token found");
