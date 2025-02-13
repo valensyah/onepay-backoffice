@@ -23,41 +23,26 @@ export function getServerTokenCookie(req: any): string | undefined {
     return undefined;
   }
 
-  console.log("Request object found before processed:", req);
-
-  // Convert req object depending on environment
-  let reqObj;
-  if (process.env.NODE_ENV === 'development') {
-    console.log("Running in development mode, using req object directly");
-    reqObj = req;
-  } else {
-    console.log("Running in production mode, extracting req object");
-    // Parse if string, otherwise use as is
-    reqObj = typeof req === 'string' ? JSON.parse(req) : req;
-  }
-
-  console.log("Request object found:", reqObj);
-
-  const cookiesName = process.env.COOKIES_NAME;
-  console.log("Cookie name being searched for:", cookiesName);
-
-  if (cookiesName && reqObj[cookiesName]) {
+  // Return token directly if it exists at root level
+  const cookiesName = process.env.COOKIES_NAME as string;
+  if (cookiesName && req[cookiesName]) {
     console.log("Found token directly in request object");
-    return reqObj[cookiesName];
+    return req[cookiesName];
   }
-  if (reqObj.cookie) {
-    console.log("Request appears to be headers object, parsing cookie string");
-    const parsedCookies = parse(reqObj.cookie);
-    return cookiesName ? parsedCookies[cookiesName] : undefined;
+
+  // No need for environment check or parsing since we already have the cookie
+  // Just return it if it exists
+  const token = req?.[cookiesName];
+  if (token) {
+    return token;
   }
-  if (reqObj.cookies && cookiesName && reqObj.cookies[cookiesName]) {
-    console.log("Found token in req.cookies");
-    return reqObj.cookies[cookiesName];
-  }
-  if (reqObj.headers?.cookie) {
-    console.log("Parsing cookies from headers");
-    const parsedCookies = parse(reqObj.headers.cookie);
-    return cookiesName ? parsedCookies[cookiesName] : undefined;
+
+  // Only if direct access fails, try other methods
+  let cookieString = req.cookie || req.headers?.cookie;
+  if (cookieString) {
+    console.log("Parsing cookie string");
+    const parsedCookies = parse(cookieString);
+    return parsedCookies[cookiesName];
   }
 
   console.log("No cookies found in request");
@@ -165,20 +150,19 @@ async function _getServerSideProps(
   req: any,
   page_name: string
 ): Promise<GetServerSidePropsResult<WithAdminPageProps>> {
-  let cookies : any = {};
+  let cookies: any = {};
 
   console.log('Getting server side props');
-  // console.log('Request:', req);
 
-  if(process.env.NODE_ENV === 'development') {
+  // Simplify cookie extraction
+  if (process.env.NODE_ENV === 'development') {
     cookies = req.req.headers;
   } else {
-    cookies = getCookiesFromContext(req)
+    // In production, pass the direct cookie object if available
+    cookies = req.req || req;
   }
 
-  console.log('Mau cek token');
   const token = getServerTokenCookie(cookies);
-
 
   if (!token) {
     console.log("❌ No token found");
@@ -186,7 +170,6 @@ async function _getServerSideProps(
   }
 
   let admin: Admin;
-
   try {
     admin = (
       await axios.get("/profile", {
@@ -204,30 +187,22 @@ async function _getServerSideProps(
         },
       };
     }
-  } catch (err: any) {
-    return NEXT_ERROR_RETURN;
-  }
 
-  if (
-    page_name === "transaction-detail" ||
-    page_name === "merchant-production" ||
-    page_name === "Merchant Basic"
-  ) {
+    // Always return in props format
     return {
       props: {
         admin,
-        cookie: req.req.headers.cookie,
-        merchant_base_url: String(process.env.MERCHANT_BASE_URL),
+        cookie: token, // Use token directly as cookie
+        ...(page_name === "transaction-detail" || 
+           page_name === "merchant-production" || 
+           page_name === "Merchant Basic" 
+           ? { merchant_base_url: String(process.env.MERCHANT_BASE_URL) }
+           : {})
       },
     };
+  } catch (err: any) {
+    return NEXT_ERROR_RETURN;
   }
-
-  return {
-    props: {
-      admin,
-      cookie: req.req.headers.cookie,
-    },
-  };
 }
 
 function getIpFromRequest(req: any): string {
