@@ -316,12 +316,17 @@ export const generateGetServerSideProps = (page_name: string) => {
   const f: any = async (context: any) => {
     console.log('Generating getServerSideProps');
     let cookies : any = {};
+    let reqObject: any;
+
     if(process.env.NODE_ENV === 'development') {
-      cookies = context.req
+      reqObject = context.req;
+      cookies = context.req;
     } else {
+      reqObject = context;
       cookies = getCookiesFromContext(context);
     }
-    const token = getServerTokenCookie(cookies || context.req);
+
+    const token = getServerTokenCookie(cookies || reqObject);
 
     if (!token) {
       console.log("No token found");
@@ -329,17 +334,26 @@ export const generateGetServerSideProps = (page_name: string) => {
     }
 
     try {
-      const ipAddress = getIpFromRequest(context.req);
-      const userAgent = context.req?.headers["user-agent"] || "";
+      const ipAddress = process.env.NODE_ENV === 'development' 
+        ? getIpFromRequest(reqObject)
+        : getIpFromRequest(context);
 
-      // await serverLogger
-      //   .logPageAccess({
-      //     page_name,
-      //     ipAddress,
-      //     userAgent,
-      //     token,
-      //   })
-      //   .catch(console.error);
+      // Get user agent based on environment
+      const userAgent = process.env.NODE_ENV === 'development'
+        ? reqObject?.headers["user-agent"] || ""
+        : context?.headers?.["user-agent"] || reqObject?.["user-agent"] || "";
+
+      console.log('IP Address:', ipAddress);
+      console.log('User Agent:', userAgent);
+
+      await serverLogger
+        .logPageAccess({
+          page_name,
+          ipAddress,
+          userAgent,
+          token,
+        })
+        .catch(console.error);
 
       return await _getServerSideProps(context, page_name);
     } catch (err: any) {
