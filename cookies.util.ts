@@ -172,6 +172,8 @@ async function _getServerSideProps(
     cookies = req.req.headers;
   } else {
     cookies = getCookiesFromContext(req) || req
+    console.log('Cookies:', cookies);
+    console.log('Cookies JSON:', JSON.stringify(cookies));
   }
 
   const token = getServerTokenCookie(req.req.headers || req || cookies);
