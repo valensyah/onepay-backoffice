@@ -165,6 +165,9 @@ async function _getServerSideProps(
 ): Promise<GetServerSidePropsResult<WithAdminPageProps>> {
   let cookies : any = {};
 
+  console.log('Getting server side props');
+  console.log('Request:', req);
+
   if(process.env.NODE_ENV === 'development') {
     cookies = req.req.headers;
   } else {
@@ -351,14 +354,14 @@ export const generateGetServerSideProps = (page_name: string) => {
       const ipAddress = getIpFromRequest(context.req);
       const userAgent = context.req?.headers["user-agent"] || "";
 
-      await serverLogger
-        .logPageAccess({
-          page_name,
-          ipAddress,
-          userAgent,
-          token,
-        })
-        .catch(console.error);
+      // await serverLogger
+      //   .logPageAccess({
+      //     page_name,
+      //     ipAddress,
+      //     userAgent,
+      //     token,
+      //   })
+      //   .catch(console.error);
 
       return await _getServerSideProps(context, page_name);
     } catch (err: any) {
