@@ -23,25 +23,27 @@ export function getServerTokenCookie(req: any): string | undefined {
     return undefined;
   }
 
-  console.log("Request object found, checking for cookies");
-  console.log("Request object:", req);
-
   const cookiesName = process.env.COOKIES_NAME;
   console.log("Cookie name being searched for:", cookiesName);
 
-  if (req.cookie) {
-    console.log("Request appears to be headers object, parsing cookie string");
+  // Case 1: If we receive a headers object directly
+  if (typeof req === 'object' && !req.headers && req.cookie) {
+    console.log("Parsing direct headers object");
     const parsedCookies = parse(req.cookie);
     return cookiesName ? parsedCookies[cookiesName] : undefined;
   }
+
+  // Case 2: If req.cookies is already parsed (local dev)
   if (req.cookies && cookiesName && req.cookies[cookiesName]) {
     console.log("Found token in req.cookies");
     return req.cookies[cookiesName];
   }
 
-  if (req.headers?.cookie) {
-    console.log("Parsing cookies from headers");
-    const parsedCookies = parse(req.headers.cookie);
+  // Case 3: If we need to parse headers.cookie
+  const cookieHeader = req.headers?.cookie || req.cookie;
+  if (cookieHeader) {
+    console.log("Parsing cookies from header");
+    const parsedCookies = parse(cookieHeader);
     return cookiesName ? parsedCookies[cookiesName] : undefined;
   }
 
@@ -151,7 +153,7 @@ async function _getServerSideProps(
   page_name: string
 ): Promise<GetServerSidePropsResult<WithAdminPageProps>> {
 
-  const token = getServerTokenCookie(req.req.headers);
+  const token = getServerTokenCookie(req.req.headers || req.req);
 
 
   if (!token) {
