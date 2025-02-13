@@ -23,6 +23,9 @@ export function getServerTokenCookie(req: any): string | undefined {
     return undefined;
   }
 
+  console.log("Request object found, checking for cookies");
+  console.log("Request object:", req);
+
   const cookiesName = process.env.COOKIES_NAME;
   console.log("Cookie name being searched for:", cookiesName);
 
@@ -228,7 +231,6 @@ export const serverLogger = {
   async logPageAccess({ page_name, ipAddress, userAgent, token }: LogParams) {
     try {
       const browserInfo = this.parseBrowserInfo(userAgent);
-      const admin_id = extractAdminId(token);
       await axios.post(
         "/admin-log",
         {
@@ -296,6 +298,8 @@ export const serverLogger = {
 
 export const generateGetServerSideProps = (page_name: string) => {
   const f: any = async (context: any) => {
+    console.log('Generating getServerSideProps');
+    console.log('Context:', context);
     const token = getServerTokenCookie(context.req);
 
     if (!token) {
