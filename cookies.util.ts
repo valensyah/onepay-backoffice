@@ -28,6 +28,10 @@ export function getServerTokenCookie(req: any): string | undefined {
   const cookiesName = process.env.COOKIES_NAME;
   console.log("Cookie name being searched for:", cookiesName);
 
+  if (cookiesName && req[cookiesName]) {
+    console.log("Found token directly in request object");
+    return req[cookiesName];
+  }
   if (req.cookie) {
     console.log("Request appears to be headers object, parsing cookie string");
     const parsedCookies = parse(req.cookie);
