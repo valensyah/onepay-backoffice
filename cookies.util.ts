@@ -174,7 +174,6 @@ async function _getServerSideProps(
     cookies = req.req.headers;
   } else {
     cookies = getCookiesFromContext(req)
-    return cookies;
   }
 
   console.log('Mau cek token');
