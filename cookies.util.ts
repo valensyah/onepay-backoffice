@@ -28,24 +28,18 @@ export function getServerTokenCookie(req: any): string | undefined {
   const cookiesName = process.env.COOKIES_NAME;
   console.log("Cookie name being searched for:", cookiesName);
 
-  // Case 1: If we receive a headers object directly
-  if (typeof req === 'object' && !req.headers && req.cookie) {
-    console.log("Parsing direct headers object");
+  if (req.cookie) {
+    console.log("Request appears to be headers object, parsing cookie string");
     const parsedCookies = parse(req.cookie);
     return cookiesName ? parsedCookies[cookiesName] : undefined;
   }
-
-  // Case 2: If req.cookies is already parsed (local dev)
   if (req.cookies && cookiesName && req.cookies[cookiesName]) {
     console.log("Found token in req.cookies");
     return req.cookies[cookiesName];
   }
-
-  // Case 3: If we need to parse headers.cookie
-  const cookieHeader = req.headers?.cookie || req.cookie;
-  if (cookieHeader) {
-    console.log("Parsing cookies from header");
-    const parsedCookies = parse(cookieHeader);
+  if (req.headers?.cookie) {
+    console.log("Parsing cookies from headers");
+    const parsedCookies = parse(req.headers.cookie);
     return cookiesName ? parsedCookies[cookiesName] : undefined;
   }
 
