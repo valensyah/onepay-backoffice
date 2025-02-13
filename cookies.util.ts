@@ -166,15 +166,20 @@ async function _getServerSideProps(
   let cookies : any = {};
 
   console.log('Getting server side props');
+  console.log('Request:', req);
 
   if(process.env.NODE_ENV === 'development') {
     cookies = req.req.headers;
   } else {
-    cookies = JSON.stringify(req);
+    cookies = getCookiesFromContext(req) || req
+    console.log('Cookies 1:', cookies);
+    console.log('Cookies JSON:', JSON.stringify(cookies));
+    cookies = JSON.parse(cookies);
+    console.log('Cookies 2:', cookies);
     return cookies;
   }
 
-  const token = getServerTokenCookie(req.req.headers || req || cookies);
+  const token = getServerTokenCookie( req || cookies);
 
 
   if (!token) {
