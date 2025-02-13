@@ -23,27 +23,38 @@ export function getServerTokenCookie(req: any): string | undefined {
     return undefined;
   }
 
-  console.log("Request object found:", req);
+  // Convert req object depending on environment
+  let reqObj;
+  if (process.env.NODE_ENV === 'development') {
+    console.log("Running in development mode, using req object directly");
+    reqObj = req;
+  } else {
+    console.log("Running in production mode, extracting req object");
+    // Parse if string, otherwise use as is
+    reqObj = typeof req === 'string' ? JSON.parse(req) : req;
+  }
+
+  console.log("Request object found:", reqObj);
 
   const cookiesName = process.env.COOKIES_NAME;
   console.log("Cookie name being searched for:", cookiesName);
 
-  if (cookiesName && req[cookiesName]) {
+  if (cookiesName && reqObj[cookiesName]) {
     console.log("Found token directly in request object");
-    return req[cookiesName];
+    return reqObj[cookiesName];
   }
-  if (req.cookie) {
+  if (reqObj.cookie) {
     console.log("Request appears to be headers object, parsing cookie string");
-    const parsedCookies = parse(req.cookie);
+    const parsedCookies = parse(reqObj.cookie);
     return cookiesName ? parsedCookies[cookiesName] : undefined;
   }
-  if (req.cookies && cookiesName && req.cookies[cookiesName]) {
+  if (reqObj.cookies && cookiesName && reqObj.cookies[cookiesName]) {
     console.log("Found token in req.cookies");
-    return req.cookies[cookiesName];
+    return reqObj.cookies[cookiesName];
   }
-  if (req.headers?.cookie) {
+  if (reqObj.headers?.cookie) {
     console.log("Parsing cookies from headers");
-    const parsedCookies = parse(req.headers.cookie);
+    const parsedCookies = parse(reqObj.headers.cookie);
     return cookiesName ? parsedCookies[cookiesName] : undefined;
   }
 
