@@ -153,7 +153,7 @@ async function _getServerSideProps(
   page_name: string
 ): Promise<GetServerSidePropsResult<WithAdminPageProps>> {
 
-  const token = getServerTokenCookie(req.req.headers || req.req);
+  const token = getServerTokenCookie(req.req.headers || req);
 
 
   if (!token) {
