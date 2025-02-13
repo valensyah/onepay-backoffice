@@ -298,13 +298,31 @@ export const serverLogger = {
   },
 };
 
+function getCookiesFromContext(context: any) {
+  if (!context.headers || !context.headers.cookie) {
+    console.log('No cookies found');
+    return {};
+  }
+
+  const cookies = parse(context.headers.cookie);
+  console.log('Extracted Cookies:', cookies);
+
+  return cookies;
+}
+
+
+
+
 export const generateGetServerSideProps = (page_name: string) => {
   const f: any = async (context: any) => {
     console.log('Generating getServerSideProps');
+    const cookies = getCookiesFromContext(context);
+    console.log('Cookies From Context:', cookies);
     console.log('Context:', context);
+    console.log('Context cookies:', context.cookies);
     console.log('Context.req:', context.req);
     console.log('Context.req.headers:', context.req.headers);
-    console.log('Context.req.cookie:', context.req.cookie);
+    console.log('Context.req.cookie:', context.req.cookies);
     const token = getServerTokenCookie(context.req);
 
     if (!token) {
