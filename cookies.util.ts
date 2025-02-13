@@ -302,6 +302,9 @@ export const generateGetServerSideProps = (page_name: string) => {
   const f: any = async (context: any) => {
     console.log('Generating getServerSideProps');
     console.log('Context:', context);
+    console.log('Context.req:', context.req);
+    console.log('Context.req.headers:', context.req.headers);
+    console.log('Context.req.cookie:', context.req.cookie);
     const token = getServerTokenCookie(context.req);
 
     if (!token) {
