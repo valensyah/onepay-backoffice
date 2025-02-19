@@ -849,6 +849,20 @@ export default function (props: WithAdminPageProps) {
                                   }}
                                 />
                               </Tooltip>
+                              <Tooltip
+                                hasArrow
+                                label="Log Status"
+                                bg="red.600"
+                              >
+                                <Image
+                                  cursor={'pointer'}
+                                  width={'20px'}
+                                  src={'/icons/icon-log-status.svg'}
+                                  onClick={(event) => {
+                                    window.location.href = `/main/saldo/transfer/${trx.id}/log-status?partner_reff=${trx.partner_reff}`;
+                                  }}
+                                />
+                              </Tooltip>
                             </Flex>
                           );
                         }

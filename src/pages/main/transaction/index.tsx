@@ -1035,6 +1035,20 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Detail Transaction</Text>
                   </Link>
                 </Flex>
+                <Flex align={"center"} position={"relative"} cursor={"pointer"}>
+                  <Link href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}>
+                    <Box position={"absolute"} zIndex={99}>
+                      <Image
+                        ml={1}
+                        w={"20px"}
+                        h={"20px"}
+                        objectFit={"contain"}
+                        src={"/icons/icon-log-status.svg"}
+                      />
+                    </Box>
+                    <Text ml={8}>Log Status</Text>
+                  </Link>
+                </Flex>
                 <Flex
                   align={"center"}
                   position={"relative"}

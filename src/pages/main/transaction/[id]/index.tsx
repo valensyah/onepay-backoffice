@@ -10,7 +10,7 @@ import axios from 'axios';
 import { Transaction } from 'data-design/src/entity/Transaction.entity';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
-import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
+import { generateGetServerSideProps, WithAdminPageProps } from '../../../../../cookies.util';
 
 export const getServerSideProps = generateGetServerSideProps('transaction-detail');
 
