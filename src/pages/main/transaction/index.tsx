@@ -106,6 +106,12 @@ export default function (props: WithAdminPageProps) {
   const modalFraud = useDisclosure();
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
+  const [pg, setPg] = useState<string>('');
+  const [pgList, setPGList] = useState<any>([]);
+
+  const handlePgId = (newQuery: string) => {
+    setPg(newQuery);
+  }
 
   const [optionsStatus] = useState<OptionData[]>([
     {
@@ -194,6 +200,7 @@ export default function (props: WithAdminPageProps) {
           id: q,
           merchant_name: queryMerchant,
           status: queryStatus,
+          pg_name: pg
         },
       });
 
@@ -435,7 +442,30 @@ export default function (props: WithAdminPageProps) {
     </GridItem>
   );
 
+  async function getListPG() {
+    try {
+      const response = await axios.get('/master-pg');
+      const options = response.data.map((item: { id: 0, name: '' }) => {
+        return { label: item.name, value: item.name }
+      })
+      setPGList(options);
+      if (response.data.length === 0) {
+        toast({
+          description: 'Data list PG tidak ditemukan atau tidak ada transaksi',
+          ...defaultErrorToastProps,
+        });
+      }
+    } catch (err: any) {
+      console.log(err)
+      toast({
+        description: err.response.data.toString(),
+        ...defaultErrorToastProps,
+      });
+    }
+  }
+
   useEffect(() => {
+    getListPG()
     getListMerchant();
     getListTransaction();
   }, []);
@@ -451,7 +481,7 @@ export default function (props: WithAdminPageProps) {
       setPage(0);
       getListTransaction();
     }
-  }, [q, queryMerchant, queryStatus]);
+  }, [q, queryMerchant, queryStatus, pg]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
@@ -612,6 +642,17 @@ export default function (props: WithAdminPageProps) {
                 placeholder={"Status"}
                 options={optionsStatus}
                 clearValue={queryStatus === ""}
+              />
+              <TableSearchFilter
+                query={pg}
+                onQueryChange={handlePgId}
+                onDatesChange={setRangeDate}
+                dates={range_date}
+                enabledDropdownFilter={true}
+                placeholder={'Search by PG'}
+                options={pgList}
+                disabledDateFilter={true}
+                clearValue={pg === ''}
               />
               <AButton
                 isLoading={loading}
@@ -992,6 +1033,20 @@ export default function (props: WithAdminPageProps) {
                       />
                     </Box>
                     <Text ml={8}>Detail Transaction</Text>
+                  </Link>
+                </Flex>
+                <Flex align={"center"} position={"relative"} cursor={"pointer"}>
+                  <Link href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}>
+                    <Box position={"absolute"} zIndex={99}>
+                      <Image
+                        ml={1}
+                        w={"20px"}
+                        h={"20px"}
+                        objectFit={"contain"}
+                        src={"/icons/icon-log-status.svg"}
+                      />
+                    </Box>
+                    <Text ml={8}>Log Status</Text>
                   </Link>
                 </Flex>
                 <Flex

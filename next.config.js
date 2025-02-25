@@ -8,8 +8,10 @@ const nextConfig = {
   swcMinify: true,
   poweredByHeader: false,
   webpack: (config) => {
-    config.resolve.fallback = { 
-      fs: false };
+    config.resolve.fallback = {
+      fs: false,
+      "react-native-sqlite-storage": false,
+    };
     return config;
   },
   async generateBuildId() {
@@ -20,7 +22,7 @@ const nextConfig = {
     COOKIES_NAME: process.env.COOKIES_NAME,
     NEXT_PUBLIC_RECAPTCHA_SITE_KEY: process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY,
     KUE_NAME: process.env.KUE_NAME,
-  }
+  },
 };
 
 module.exports = nextConfig;
