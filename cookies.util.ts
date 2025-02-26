@@ -17,7 +17,7 @@ const cookies_name = process.env.COOKIES_NAME as string;
 
 export function getServerTokenCookie(req: any): string | undefined {
   console.log("Getting token from request");
-  
+
   if (!req) {
     console.log("No req object found from getServerTokenCookie");
     return undefined;
@@ -121,7 +121,7 @@ const page_permission = [
   { page: "transaction-detail", perm: "transaction" },
   { page: "Profit Merchant", perm: "profit" },
   { page: "Saldo", perm: "saldo" },
-  { page: "Void & Refund", perm: "DISABLED" },
+  { page: "Void-Refund", perm: "void-refund" },
   { page: "Watch List", perm: "DISABLED" },
 ];
 
@@ -148,14 +148,14 @@ function check_perm(page_name: string, admin: Admin) {
 
 async function _getServerSideProps(
   req: any,
-  page_name: string
+  page_name: string,
 ): Promise<GetServerSidePropsResult<WithAdminPageProps>> {
   let cookies: any = {};
 
-  console.log('Getting server side props');
+  console.log("Getting server side props");
 
   // Simplify cookie extraction
-  if (process.env.NODE_ENV === 'development') {
+  if (process.env.NODE_ENV === "development") {
     cookies = req.req.headers;
   } else {
     // In production, pass the direct cookie object if available
@@ -193,11 +193,11 @@ async function _getServerSideProps(
       props: {
         admin,
         cookie: token, // Use token directly as cookie
-        ...(page_name === "transaction-detail" || 
-           page_name === "merchant-production" || 
-           page_name === "Merchant Basic" 
-           ? { merchant_base_url: String(process.env.MERCHANT_BASE_URL) }
-           : {})
+        ...(page_name === "transaction-detail" ||
+        page_name === "merchant-production" ||
+        page_name === "Merchant Basic"
+          ? { merchant_base_url: String(process.env.MERCHANT_BASE_URL) }
+          : {}),
       },
     };
   } catch (err: any) {
@@ -250,7 +250,7 @@ export const serverLogger = {
             "Content-Type": "application/json",
           },
           timeout: 5000, // 5 second timeout
-        }
+        },
       );
 
       return true;
@@ -299,26 +299,23 @@ export const serverLogger = {
 
 function getCookiesFromContext(context: any) {
   if (!context.headers || !context.headers.cookie) {
-    console.log('No cookies found');
+    console.log("No cookies found");
     return {};
   }
 
   const cookies = parse(context.headers.cookie);
-  console.log('Extracted Cookies:', cookies);
+  console.log("Extracted Cookies:", cookies);
 
   return cookies;
 }
 
-
-
-
 export const generateGetServerSideProps = (page_name: string) => {
   const f: any = async (context: any) => {
-    console.log('Generating getServerSideProps');
-    let cookies : any = {};
+    console.log("Generating getServerSideProps");
+    let cookies: any = {};
     let reqObject: any;
 
-    if(process.env.NODE_ENV === 'development') {
+    if (process.env.NODE_ENV === "development") {
       reqObject = context.req;
       cookies = context.req;
     } else {
@@ -334,17 +331,19 @@ export const generateGetServerSideProps = (page_name: string) => {
     }
 
     try {
-      const ipAddress = process.env.NODE_ENV === 'development' 
-        ? getIpFromRequest(reqObject)
-        : getIpFromRequest(context);
+      const ipAddress =
+        process.env.NODE_ENV === "development"
+          ? getIpFromRequest(reqObject)
+          : getIpFromRequest(context);
 
       // Get user agent based on environment
-      const userAgent = process.env.NODE_ENV === 'development'
-        ? reqObject?.headers["user-agent"] || ""
-        : context?.headers?.["user-agent"] || reqObject?.["user-agent"] || "";
+      const userAgent =
+        process.env.NODE_ENV === "development"
+          ? reqObject?.headers["user-agent"] || ""
+          : context?.headers?.["user-agent"] || reqObject?.["user-agent"] || "";
 
-      console.log('IP Address:', ipAddress);
-      console.log('User Agent:', userAgent);
+      console.log("IP Address:", ipAddress);
+      console.log("User Agent:", userAgent);
 
       await serverLogger
         .logPageAccess({
