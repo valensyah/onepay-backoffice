@@ -1,48 +1,49 @@
-import { AButton } from '@/components/button/AButton';
-import { numberFormatter } from '@/components/input-number';
-import { PageStep } from '@/components/page-step/PageStep';
-import { Pagination } from '@/components/pagination/Pagination';
-import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
-import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
-import { XTable } from '@/components/table/XTable';
-import { TemplateAuth } from '@/template-auth';
-import { IPagination, defaultErrorToastProps, openExcelBuffer } from '@/util';
-import axios from 'axios';
-import { Flex, Text, useToast, Link, Badge } from '@chakra-ui/react';
-import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
-import moment from 'moment';
-import { useRouter } from 'next/router';
-import { use, useCallback, useEffect, useState } from 'react';
+import { AButton } from "@/components/button/AButton";
+import { numberFormatter } from "@/components/input-number";
+import { PageStep } from "@/components/page-step/PageStep";
+import { Pagination } from "@/components/pagination/Pagination";
+import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
+import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
+import { XTable } from "@/components/table/XTable";
+import { TemplateAuth } from "@/template-auth";
+import { IPagination, defaultErrorToastProps, openExcelBuffer } from "@/util";
+import axios from "axios";
+import { Flex, Text, useToast, Link, Badge } from "@chakra-ui/react";
+import { SendMoneyTransaction as Trx } from "data-design/src/entity/SendMoneyTransaction.entity";
+import moment from "moment";
+import { useRouter } from "next/router";
+import { use, useCallback, useEffect, useState } from "react";
 import {
   generateGetServerSideProps,
   WithAdminPageProps,
-} from '../../../../cookies.util';
-import { OptionData } from '@/components/form/interface';
-import { FraudCard } from '@/components/watchlist-fraud-card/FraudCard';
-import { FraudList } from 'data-design/src/entity/FraudList.entity';
-import { Merchant } from 'data-design/src/entity/Merchant.entity';
-import { MasterChannel } from 'data-design/src/entity/MasterChannel.entity';
-import { type } from 'data-design/src/entity/FraudList.entity';
-import { OnModalReady } from '@/components/modal/ModalInfo';
-import saveAs from 'file-saver';
-import JSZip from 'jszip';
-import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
+} from "../../../../cookies.util";
+import { OptionData } from "@/components/form/interface";
+import { FraudCard } from "@/components/watchlist-fraud-card/FraudCard";
+import { FraudList } from "data-design/src/entity/FraudList.entity";
+import { Merchant } from "data-design/src/entity/Merchant.entity";
+import { MasterChannel } from "data-design/src/entity/MasterChannel.entity";
+import { type } from "data-design/src/entity/FraudList.entity";
+import { OnModalReady } from "@/components/modal/ModalInfo";
+import saveAs from "file-saver";
+import JSZip from "jszip";
+import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
 
-export const getServerSideProps =
-  generateGetServerSideProps('Daftar Watchlist Fraud');
-
-
+export const getServerSideProps = generateGetServerSideProps(
+  "Daftar Watchlist Fraud",
+);
 
 interface SendMoneyTransaction extends Trx {}
 
 export default function (props: WithAdminPageProps) {
-  const [isLoadedDataInit, setIsLoadedDataInit] = useState(false)
+  const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const router = useRouter();
   const { type } = router.query;
   const [loading_download, setLoadingDownload] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [fraudlist, setFraudList] = useState<
-    IPagination<FraudList> & { counts: { transaction: number, transfer: number, topUp: number } }
+    IPagination<FraudList> & {
+      counts: { transaction: number; transfer: number; topUp: number };
+    }
   >({
     total: 0,
     data: [],
@@ -51,10 +52,10 @@ export default function (props: WithAdminPageProps) {
 
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
-  const [queryName, setQueryName] = useState<string>('');
-  const [queryMerchant, setQueryMerchant] = useState<string>('');
-  const [queryChannel, setQueryChannel] = useState<string>('');
-  const [queryType, setQueryType] = useState<string>('');
+  const [queryName, setQueryName] = useState<string>("");
+  const [queryMerchant, setQueryMerchant] = useState<string>("");
+  const [queryChannel, setQueryChannel] = useState<string>("");
+  const [queryType, setQueryType] = useState<string>("");
   const [showFilters, setShowFilters] = useState<boolean>(false);
   const [optionsMerchant, setOptionsMerchant] = useState<OptionData[]>([]);
   const [optionsChannel, setOptionsChannel] = useState<OptionData[]>([]);
@@ -62,30 +63,30 @@ export default function (props: WithAdminPageProps) {
   const [progressExport, setProgressExport] = useState<number>(0);
 
   const [optionsStatus] = useState<OptionData[]>([
-    { label: 'Top Up', value: 'TOPUP' },
-    { label: 'Transfer', value: 'TRANSFER' },
-    { label: 'Transaction', value: 'TRANSACTION' }
+    { label: "Top Up", value: "TOPUP" },
+    { label: "Transfer", value: "TRANSFER" },
+    { label: "Transaction", value: "TRANSACTION" },
   ]);
 
   const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf('month').toDate(),
-    moment().endOf('month').toDate(),
+    moment().startOf("month").toDate(),
+    moment().endOf("month").toDate(),
   ]);
 
   const total_page = Math.ceil(fraudlist.total / limit);
   const toast = useToast();
 
   const getFraudList = useCallback(async () => {
-    if(range_date.length<2){
-      return
+    if (range_date.length < 2) {
+      return;
     }
     setLoading(true);
 
     const params = {
       limit,
       offset: page * limit,
-      start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-      end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+      start_date: moment(range_date[0]).format("YYYY-MM-DD"),
+      end_date: moment(range_date[1]).format("YYYY-MM-DD"),
       identifier_id: queryName,
       merchant_id: queryMerchant,
       channel_name: queryChannel,
@@ -93,11 +94,11 @@ export default function (props: WithAdminPageProps) {
     };
 
     try {
-      const response = await axios.get('/watchlist-fraud', { params });
+      const response = await axios.get("/watchlist-fraud", { params });
       setFraudList(response.data);
       if (response.data.data.length === 0) {
         toast({
-          description: 'Data tidak ditemukan atau tidak ada transaksi',
+          description: "Data tidak ditemukan atau tidak ada transaksi",
           ...defaultErrorToastProps,
         });
       }
@@ -105,24 +106,33 @@ export default function (props: WithAdminPageProps) {
       alert(err.response.data.toString());
     } finally {
       setLoading(false);
-      setIsLoadedDataInit(true)
+      setIsLoadedDataInit(true);
     }
-  }, [limit, page, queryName, queryChannel, queryMerchant, toast, queryType, range_date]);
+  }, [
+    limit,
+    page,
+    queryName,
+    queryChannel,
+    queryMerchant,
+    toast,
+    queryType,
+    range_date,
+  ]);
 
   async function exportList() {
     setLoadingDownload(true);
     if (!range_date[0] || !range_date[1]) {
       return;
     }
-    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
+    if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
       toast({
-        description: 'Date cannot be over than 3 months',
+        description: "Date cannot be over than 3 months",
         ...defaultErrorToastProps,
       });
       return;
     }
 
-    try{
+    try {
       const totalData = fraudlist.total ?? 0;
 
       if (totalData === 0) {
@@ -134,7 +144,7 @@ export default function (props: WithAdminPageProps) {
         return;
       }
 
-      modalExport?.open()
+      modalExport?.open();
       const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 25000;
       const totalFile = Math.ceil(totalData / limitData);
 
@@ -142,24 +152,24 @@ export default function (props: WithAdminPageProps) {
       let skip = 0;
 
       const bufferList = [];
-      for(let i = 1; i <= totalFile; i++){
-        const response = await axios.get('/watchlist-fraud/export', {
-          params : {
-            limit : take,
+      for (let i = 1; i <= totalFile; i++) {
+        const response = await axios.get("/watchlist-fraud/export", {
+          params: {
+            limit: take,
             offset: skip,
-            start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-            end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            start_date: moment(range_date[0]).format("YYYY-MM-DD"),
+            end_date: moment(range_date[1]).format("YYYY-MM-DD"),
             identifier_id: queryName,
             merchant_id: queryMerchant,
             channel_name: queryChannel,
             type: queryType,
-          }
+          },
         });
-        bufferList.push(response.data.buffer)
+        bufferList.push(response.data.buffer);
         skip = skip + take;
         setProgressExport((i / totalFile) * 100);
-    }
-    const zip = new JSZip();
+      }
+      const zip = new JSZip();
 
       let i = 1;
       bufferList.forEach((file: any) => {
@@ -167,12 +177,15 @@ export default function (props: WithAdminPageProps) {
         i = i + 1;
       });
 
-      const content = await zip.generateAsync({ type: 'blob' });
+      const content = await zip.generateAsync({ type: "blob" });
       setTimeout(() => {
-        saveAs(content, `Fraud List ${moment().format("DD-MM-YYYY HH:mm:ss")}.zip`);
+        saveAs(
+          content,
+          `Fraud List ${moment().format("DD-MM-YYYY HH:mm:ss")}.zip`,
+        );
       }, 1000);
     } catch (err: any) {
-      let errorDescription = '';
+      let errorDescription = "";
       if (err.response.data instanceof ArrayBuffer) {
         const decodedString = new TextDecoder().decode(
           new Uint8Array(err.response.data),
@@ -188,8 +201,8 @@ export default function (props: WithAdminPageProps) {
     } finally {
       setTimeout(() => {
         setLoading(false);
-        setProgressExport(0)
-        modalExport?.close()
+        setProgressExport(0);
+        modalExport?.close();
       }, 1000);
     }
   }
@@ -215,19 +228,19 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     if (isLoadedDataInit) {
-      if(range_date.length<2){
-        return
+      if (range_date.length < 2) {
+        return;
       }
 
       const start_date = range_date[0];
       const end_date = moment(range_date[1]);
       end_date.set({ h: 23, m: 59, s: 59 });
 
-      const diff_day = end_date.diff(start_date, 'days');
+      const diff_day = end_date.diff(start_date, "days");
 
       if (diff_day >= 90) {
         toast({
-          description: 'Date cannot over than 3 month',
+          description: "Date cannot over than 3 month",
           ...defaultErrorToastProps,
         });
         setPage(0);
@@ -241,13 +254,13 @@ export default function (props: WithAdminPageProps) {
 
   async function getListMerchant() {
     try {
-      const response = await axios.get('/merchant', {
+      const response = await axios.get("/merchant", {
         params: {
           limit: 1000,
           offset: 0,
           only_production: true,
-          q: '',
-          menu: 'TRANSACTION',
+          q: "",
+          menu: "TRANSACTION",
         },
       });
 
@@ -272,20 +285,26 @@ export default function (props: WithAdminPageProps) {
   }
 
   async function getlistPaymentChannel() {
-    try{
-      const response = await axios.get('/master-channel?type=watchlist');
+    try {
+      const response = await axios.get("/master-channel?type=watchlist");
       const list_mc: MasterChannel[] = response.data;
       setOptionsChannel(
         Array.from(
           new Set(
             list_mc.map((mc: MasterChannel) => ({
               label: mc.name.toLowerCase(),
-              value: mc.name.toLowerCase().includes("e-wallet") ? mc.name.toLowerCase().replace("e-wallet", "").replace(" ", "").toLowerCase() : mc.name.toLowerCase()
+              value: mc.name.toLowerCase().includes("e-wallet")
+                ? mc.name
+                    .toLowerCase()
+                    .replace("e-wallet", "")
+                    .replace(" ", "")
+                    .toLowerCase()
+                : mc.name.toLowerCase(),
             })),
           ),
         ),
       );
-    }catch(err: any){
+    } catch (err: any) {
       toast({
         description: err.response.data.toString(),
         ...defaultErrorToastProps,
@@ -295,18 +314,18 @@ export default function (props: WithAdminPageProps) {
 
   return (
     <TemplateAuth admin={props.admin}>
-      <Flex direction={'column'} gap={'20px'}>
+      <Flex direction={"column"} gap={"20px"}>
         <PageStep
           items={[
             {
-              label: 'Watchlist',
-              href: '/main/watchlist-fraud',
+              label: "Watchlist",
+              href: "/main/watchlist-fraud",
             },
           ]}
         />
-          <Text fontSize={'1.9em'} fontWeight={900}>
-            Watchlist Fraud
-          </Text>
+        <Text fontSize={"1.9em"} fontWeight={900}>
+          Watchlist Fraud
+        </Text>
         <Flex gap="16px" w="100%">
           <FraudCard
             title="Transaction"
@@ -328,18 +347,18 @@ export default function (props: WithAdminPageProps) {
           />
         </Flex>
         <ShadowContainer p={0}>
-          <Flex direction={'column'} w={'100%'} gap={'12px'}>
-            <Flex p={'12px'} justify={'space-between'} align={'center'}>
-              <Flex direction={'column'} gap={'16px'}>
-                <Flex direction={'row'} gap={'12px'}>
+          <Flex direction={"column"} w={"100%"} gap={"12px"}>
+            <Flex p={"12px"} justify={"space-between"} align={"center"}>
+              <Flex direction={"column"} gap={"16px"}>
+                <Flex direction={"row"} gap={"12px"}>
                   <TableSearchFilter
                     query={queryName}
                     onQueryChange={setQueryName}
                     onDatesChange={setRangeDate}
                     dates={range_date}
-                    placeholder={'Search ...'}
+                    placeholder={"Search ..."}
                     disabledDateFilter={true}
-                    clearValue={queryName === ''}
+                    clearValue={queryName === ""}
                     enableTooltip={true}
                     tooltipText="Search by Identifier ID, Partner Reff, VA, or Customer Name"
                   />
@@ -349,11 +368,11 @@ export default function (props: WithAdminPageProps) {
                     onDatesChange={setRangeDate}
                     dates={range_date}
                     enabledDropdownFilter={true}
-                    placeholder={'All Merchant'}
+                    placeholder={"All Merchant"}
                     options={optionsMerchant}
                     value={queryMerchant}
                     disabledDateFilter={true}
-                    clearValue={queryMerchant === ''}
+                    clearValue={queryMerchant === ""}
                   />
                   <TableSearchFilter
                     query={queryChannel}
@@ -361,59 +380,59 @@ export default function (props: WithAdminPageProps) {
                     onDatesChange={setRangeDate}
                     dates={range_date}
                     enabledDropdownFilter={true}
-                    placeholder={'Payment Channel'}
+                    placeholder={"Payment Channel"}
                     options={optionsChannel}
                     value={queryChannel}
                     disabledDateFilter={true}
-                    clearValue={queryChannel === ''}
+                    clearValue={queryChannel === ""}
                   />
                   <AButton
-                      isLoading={loading}
-                      bgColor={'white'}
-                      leftIcon={
-                        <img
-                          src="/icons/filter-group-data.svg"
-                          alt="Clear Icon"
-                        />
-                      }
-                      onClick={() => setShowFilters(!showFilters)}
-                    />
+                    isLoading={loading}
+                    bgColor={"white"}
+                    leftIcon={
+                      <img
+                        src="/icons/filter-group-data.svg"
+                        alt="Clear Icon"
+                      />
+                    }
+                    onClick={() => setShowFilters(!showFilters)}
+                  />
                 </Flex>
                 {showFilters && (
-                <Flex direction={'revert'} gap={'12px'}>
-                <TableSearchFilter
-                    query={queryType}
-                    onQueryChange={setQueryType}
-                    onDatesChange={setRangeDate}
-                    dates={range_date}
-                    enabledDropdownFilter={true}
-                    placeholder={'All type'}
-                    options={optionsStatus}
-                    value={queryType}
-                    clearValue={queryType === ''}
-                  />
+                  <Flex direction={"revert"} gap={"12px"}>
+                    <TableSearchFilter
+                      query={queryType}
+                      onQueryChange={setQueryType}
+                      onDatesChange={setRangeDate}
+                      dates={range_date}
+                      enabledDropdownFilter={true}
+                      placeholder={"All type"}
+                      options={optionsStatus}
+                      value={queryType}
+                      clearValue={queryType === ""}
+                    />
                   </Flex>
                 )}
               </Flex>
               <Flex>
-                  <AButton
-                    isLoading={loading}
-                    onClick={exportList}
-                    bgColor={'white'}
-                    color={'#2394E5'}
-                    borderWidth={'1px'}
-                    borderColor={'#2394E5'}
-                    ml={2}
-                  >
-                    Export
-                  </AButton>
-                </Flex>
+                <AButton
+                  isLoading={loading}
+                  onClick={exportList}
+                  bgColor={"white"}
+                  color={"#2394E5"}
+                  borderWidth={"1px"}
+                  borderColor={"#2394E5"}
+                  ml={2}
+                >
+                  Export
+                </AButton>
+              </Flex>
             </Flex>
             <Flex
-              borderRadius={'12px'}
-              bg={'#FFF'}
-              direction={'column'}
-              gap={'12px'}
+              borderRadius={"12px"}
+              bg={"#FFF"}
+              direction={"column"}
+              gap={"12px"}
             >
               <XTable
                 loading={loading}
@@ -423,87 +442,91 @@ export default function (props: WithAdminPageProps) {
                   },
                   header: [
                     {
-                      label: 'ID Trx',
-                      key: 'id',
+                      label: "ID Trx",
+                      key: "id",
                       renderValue(fl: FraudList) {
                         switch (fl.type) {
-                          case 'TRANSACTION' as type.TRANSACTION:
+                          case "TRANSACTION" as type.TRANSACTION:
                             return fl?.identifier_id ?? "-";
-                          case 'TRANSFER' as type.TRANSFER:
+                          case "TRANSFER" as type.TRANSFER:
                             return fl?.merchant_reff ?? "-";
-                          case 'TOPUP' as type.TOPUP:
+                          case "TOPUP" as type.TOPUP:
                             return fl?.payment_reff ?? "-";
                           default:
-                            return '-';
+                            return "-";
                         }
                       },
                     },
                     {
-                      label: 'Partner Reff',
-                      key: 'partner_reff',
+                      label: "Partner Reff",
+                      key: "partner_reff",
                       renderValue(fl: FraudList) {
-                        return fl?.partner_reff ?? "-"
+                        return fl?.partner_reff ?? "-";
                       },
                     },
                     {
-                      label: 'Payment Type',
-                      key: 'payment_type',
+                      label: "Payment Type",
+                      key: "payment_type",
                       renderValue(fl: FraudList) {
                         if (fl.account_number !== "") {
-                          return fl.channel + ' - ' + fl.account_number;
+                          return fl.channel + " - " + fl.account_number;
                         } else {
                           return fl.channel;
                         }
                       },
                     },
                     {
-                      label: 'Type',
-                      key: 'type',
+                      label: "Type",
+                      key: "type",
                       renderValue(fl: FraudList) {
-                        return fl?.type ?? "-"
+                        return fl?.type ?? "-";
                       },
                     },
                     {
-                      label: 'Merchant Name',
-                      key: 'merchant_name',
+                      label: "Merchant Name",
+                      key: "merchant_name",
                       renderValue(fl: FraudList) {
-                        return fl?.merchant?.name ?? "-"
+                        return fl?.merchant?.name ?? "-";
                       },
                     },
                     {
-                      label: 'Customer Name',
-                      key: 'customer_name',
+                      label: "Customer Name",
+                      key: "customer_name",
                       renderValue(fl: FraudList) {
-                        return fl?.customer_name ?? "-"
+                        return fl?.customer_name ?? "-";
                       },
                     },
                     {
-                      label: 'Suspected Fraud at',
-                      key: 'suspected_fraud_at',
+                      label: "Suspected Fraud at",
+                      key: "suspected_fraud_at",
                       renderValue(fl: FraudList) {
-                        return moment(fl?.created_at).format('DD MMM YYYY HH:mm:ss');
+                        return moment(fl?.created_at).format(
+                          "DD MMM YYYY HH:mm:ss",
+                        );
                       },
                     },
                     {
-                      label: 'Payment Gateway',
-                      key: 'payment_gateway',
+                      label: "Payment Gateway",
+                      key: "payment_gateway",
                       renderValue(fl: FraudList) {
                         return fl?.pg_name ?? "-";
                       },
                     },
                     {
-                      label: 'Description',
-                      key: 'description',
+                      label: "Description",
+                      key: "description",
                       renderValue(fl: FraudList) {
-                        const description = fl?.description || '-';
-                        return description.length > 100 ? `${description.substring(0, 100)}...` : description;
+                        const description = fl?.description || "-";
+                        return description.length > 100
+                          ? `${description.substring(0, 100)}...`
+                          : description;
                       },
                     },
                   ],
                   data: fraudlist.data,
                 }}
               />
-              <Flex p={'12px 18px'}>
+              <Flex p={"12px 18px"}>
                 <Pagination
                   page={page}
                   numberOfPages={total_page}
