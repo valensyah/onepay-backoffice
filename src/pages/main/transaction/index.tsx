@@ -40,7 +40,6 @@ import {
 } from "@chakra-ui/react";
 import axios from "axios";
 import { Transaction as Trx } from "data-design/src/entity/Transaction.entity";
-import { FraudStatus } from "data-design/src/entity/Transaction.entity";
 import moment from "moment";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -106,12 +105,12 @@ export default function (props: WithAdminPageProps) {
   const modalFraud = useDisclosure();
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
-  const [pg, setPg] = useState<string>('');
+  const [pg, setPg] = useState<string>("");
   const [pgList, setPGList] = useState<any>([]);
 
   const handlePgId = (newQuery: string) => {
     setPg(newQuery);
-  }
+  };
 
   const [optionsStatus] = useState<OptionData[]>([
     {
@@ -151,7 +150,7 @@ export default function (props: WithAdminPageProps) {
     volume_failed: { ...DEFAULT_DETAIL_SUMMARY },
   };
   const [summary, setSummary] = useState<TransactionData.SummaryTransaction>(
-    DEFAULT_SUMMARY_TRANSACTION
+    DEFAULT_SUMMARY_TRANSACTION,
   );
 
   const [page, setPage] = useState<number>(0);
@@ -200,7 +199,7 @@ export default function (props: WithAdminPageProps) {
           id: q,
           merchant_name: queryMerchant,
           status: queryStatus,
-          pg_name: pg
+          pg_name: pg,
         },
       });
 
@@ -290,14 +289,14 @@ export default function (props: WithAdminPageProps) {
       setTimeout(() => {
         saveAs(
           content,
-          `Transaction List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`
+          `Transaction List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`,
         );
       }, 1000);
     } catch (err: any) {
       let errorDescription = "";
       if (err.response.data instanceof ArrayBuffer) {
         const decodedString = new TextDecoder().decode(
-          new Uint8Array(err.response.data)
+          new Uint8Array(err.response.data),
         );
         errorDescription = decodedString;
       } else {
@@ -444,19 +443,19 @@ export default function (props: WithAdminPageProps) {
 
   async function getListPG() {
     try {
-      const response = await axios.get('/master-pg');
-      const options = response.data.map((item: { id: 0, name: '' }) => {
-        return { label: item.name, value: item.name }
-      })
+      const response = await axios.get("/master-pg");
+      const options = response.data.map((item: { id: 0; name: "" }) => {
+        return { label: item.name, value: item.name };
+      });
       setPGList(options);
       if (response.data.length === 0) {
         toast({
-          description: 'Data list PG tidak ditemukan atau tidak ada transaksi',
+          description: "Data list PG tidak ditemukan atau tidak ada transaksi",
           ...defaultErrorToastProps,
         });
       }
     } catch (err: any) {
-      console.log(err)
+      console.log(err);
       toast({
         description: err.response.data.toString(),
         ...defaultErrorToastProps,
@@ -465,7 +464,7 @@ export default function (props: WithAdminPageProps) {
   }
 
   useEffect(() => {
-    getListPG()
+    getListPG();
     getListMerchant();
     getListTransaction();
   }, []);
@@ -649,10 +648,10 @@ export default function (props: WithAdminPageProps) {
                 onDatesChange={setRangeDate}
                 dates={range_date}
                 enabledDropdownFilter={true}
-                placeholder={'Search by PG'}
+                placeholder={"Search by PG"}
                 options={pgList}
                 disabledDateFilter={true}
-                clearValue={pg === ''}
+                clearValue={pg === ""}
               />
               <AButton
                 isLoading={loading}
@@ -837,7 +836,7 @@ export default function (props: WithAdminPageProps) {
                       key: "aditional_fee",
                       renderValue(trx: Transaction) {
                         return currencyFormatter.format(
-                          trx.aditional_fee_final
+                          trx.aditional_fee_final,
                         );
                       },
                     },
@@ -847,7 +846,7 @@ export default function (props: WithAdminPageProps) {
                       renderValue(trx: Transaction) {
                         return currencyFormatter.format(
                           Number(trx.fee_final) +
-                            Number(trx.aditional_fee_final)
+                            Number(trx.aditional_fee_final),
                         );
                       },
                     },
@@ -863,7 +862,7 @@ export default function (props: WithAdminPageProps) {
                       key: "created_at",
                       renderValue(trx: Transaction) {
                         return moment(trx.created_at).format(
-                          "YYYY-MM-DD HH:mm"
+                          "YYYY-MM-DD HH:mm",
                         );
                       },
                     },
@@ -1036,7 +1035,9 @@ export default function (props: WithAdminPageProps) {
                   </Link>
                 </Flex>
                 <Flex align={"center"} position={"relative"} cursor={"pointer"}>
-                  <Link href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}>
+                  <Link
+                    href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}
+                  >
                     <Box position={"absolute"} zIndex={99}>
                       <Image
                         ml={1}
