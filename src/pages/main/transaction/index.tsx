@@ -53,6 +53,7 @@ import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
 import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
+import { VoidRefundType } from "../../../../data-design/src/entity/VoidRefund.entity";
 
 export const getServerSideProps =
   generateGetServerSideProps("Daftar Transaksi");
@@ -877,11 +878,15 @@ export default function (props: WithAdminPageProps) {
                             case "SETTLED":
                               return <Badge colorScheme="green">SETTLED</Badge>;
                             case "PAID":
-                              return <Badge colorScheme="green">PAID</Badge>;
+                              return <Badge colorScheme="blue">PAID</Badge>;
                             case "UNPAID":
                               return <Badge>UNPAID</Badge>;
                             case "FAILED":
                               return <Badge colorScheme="red">FAILED</Badge>;
+                            case "VOID":
+                              return <Badge colorScheme="purple">VOID</Badge>;
+                            case "REFUND":
+                              return <Badge colorScheme="cyan">REFUND</Badge>;
                             default:
                               return <Badge>UNKNOWN</Badge>;
                           }
@@ -890,22 +895,22 @@ export default function (props: WithAdminPageProps) {
                         const getStatus = (data: any) => {
                           if (
                             moment.utc(moment()).isAfter(trx.expiry_date) &&
-                            trx.success !== true &&
+                            !trx.success &&
                             data[0].status === "WAITING_FOR_PAYMENT"
                           ) {
                             return "EXPIRED";
                           } else if (
-                            trx.success === true &&
+                            trx.success &&
                             data[0].status === "SETTLED"
                           ) {
                             return "SETTLED";
                           } else if (
-                            trx.success === false &&
+                            !trx.success &&
                             data[0].status === "PAID"
                           ) {
                             return "PAID";
                           } else if (
-                            trx.success === false &&
+                            !trx.success &&
                             data[0].status === "FAILED"
                           ) {
                             return "FAILED";
@@ -914,15 +919,34 @@ export default function (props: WithAdminPageProps) {
                           }
                         };
 
+                        // Check for void_refund first (highest priority)
+                        if (trx.void_refund && trx.void_refund.length > 0) {
+                          // Directly determine status from void_refund type
+                          if (trx.void_refund[0].type === "VOID") {
+                            return getStatusStyle("VOID");
+                          } else if (trx.void_refund[0].type === "REFUND") {
+                            return getStatusStyle("REFUND");
+                          }
+                        }
+
+                        // Then check other data types
                         let status = "";
-                        if (trx.data_qris.length > 0) {
+                        if (trx.data_qris && trx.data_qris.length > 0) {
                           status = getStatus(trx.data_qris);
-                        } else if (trx.data_ewallet.length > 0) {
+                        } else if (
+                          trx.data_ewallet &&
+                          trx.data_ewallet.length > 0
+                        ) {
                           status = getStatus(trx.data_ewallet);
-                        } else if (trx.data_virtual_account.length > 0) {
+                        } else if (
+                          trx.data_virtual_account &&
+                          trx.data_virtual_account.length > 0
+                        ) {
                           status = getStatus(trx.data_virtual_account);
-                        } else if (trx.data_ovo.length > 0) {
+                        } else if (trx.data_ovo && trx.data_ovo.length > 0) {
                           status = getStatus(trx.data_ovo);
+                        } else {
+                          status = "UNKNOWN";
                         }
 
                         return getStatusStyle(status);
@@ -946,22 +970,22 @@ export default function (props: WithAdminPageProps) {
                         const getStatus = (data: any) => {
                           if (
                             moment.utc(moment()).isAfter(trx.expiry_date) &&
-                            trx.success !== true &&
+                            !trx.success &&
                             data[0].status === "WAITING_FOR_PAYMENT"
                           ) {
                             return "EXPIRED";
                           } else if (
-                            trx.success === true &&
+                            trx.success &&
                             data[0].status === "SETTLED"
                           ) {
                             return "SETTLED";
                           } else if (
-                            trx.success === false &&
+                            !trx.success &&
                             data[0].status === "PAID"
                           ) {
                             return "PAID";
                           } else if (
-                            trx.success === false &&
+                            !trx.success &&
                             data[0].status === "FAILED"
                           ) {
                             return "FAILED";
