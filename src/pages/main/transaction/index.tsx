@@ -415,8 +415,16 @@ export default function (props: WithAdminPageProps) {
       };
 
       const response = await axios.get('/core-log', { params });
-      setCoreLog(response.data);
-      if (response.data.data.length === 0) {
+      const logItems = response.data;
+
+      // Filter logItems to only include items where response_data contains "partner_reff"
+      const filteredLogItems = logItems.data.filter((log: CoreLog) => {
+        return log.response_data.includes("partner_reff");
+      });
+
+      setCoreLog({ ...logItems, data: filteredLogItems });
+
+      if (filteredLogItems.length === 0) {
         toast({
           description: 'Data tidak ditemukan atau tidak ada transaksi',
           ...defaultErrorToastProps,
@@ -1490,9 +1498,17 @@ export default function (props: WithAdminPageProps) {
                     label: 'Description',
                     key: 'response_data',
                     renderValue(log: CoreLog) {
-                      return log?.response_data;
+                      if (!log?.response_data) return '';
+                  
+                      const responseData = JSON.parse(log.response_data);
+                      
+                      return Object.entries(responseData).map(([key, value]) => (
+                        <div key={key}>
+                          <strong>{key.charAt(0).toUpperCase() + key.slice(1)}:</strong> {String(value)}
+                        </div>
+                      ));
                     },
-                  },
+                  },                  
                   {
                     label: 'URL',
                     key: 'url',
