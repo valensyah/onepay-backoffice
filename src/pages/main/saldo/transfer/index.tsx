@@ -32,6 +32,7 @@ import {
 } from '@chakra-ui/react';
 import axios from 'axios';
 import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
+import { CoreLog } from 'data-design/src/entity/CoreLog.entity';
 import moment from 'moment';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -65,11 +66,21 @@ export default function (props: WithAdminPageProps) {
   const router = useRouter();
   const { type } = router.query;
   const [loading_download, setLoadingDownload] = useState<boolean>(false);
+  const [loading_log_status, setLoadingLogStatus] =
+  useState<boolean>(false);
+
   const [callback_url, setCallbackUrl] = useState<string>('');
   const [description_fraud, setDescriptionFraud] = useState<string>('');
   const [transaction, setTransaction] = useState<SendMoneyTransaction>(
     {} as any,
   );
+  const [core_log, setCoreLog] = useState<
+  IPagination<CoreLog>
+>({
+  total: 0,
+  data: [],
+});
+
   const [loading_update_status, setLoadingUpdateStatus] =
     useState<boolean>(false);
   const [loading_resend_webhook, setLoadingResendWebhook] =
@@ -80,6 +91,7 @@ export default function (props: WithAdminPageProps) {
   const modalResend = useDisclosure();
   const modalUpdate = useDisclosure();
   const modalFraud = useDisclosure();
+  const modalLog = useDisclosure();
 
   const [loading, setLoading] = useState<boolean>(false);
   const [list_transaction, setListTransaction] = useState<
@@ -198,6 +210,37 @@ export default function (props: WithAdminPageProps) {
       setIsLoadedDataInit(true);
     }
   }
+
+
+  async function showLogStatus(transaction: SendMoneyTransaction) {
+    setLoadingLogStatus(true);
+    try {
+      const params = {
+        limit,
+        offset: page * limit,
+        merchant_id: transaction.merchant.id,
+      };
+
+      const response = await axios.get('/core-log', { params });
+      setCoreLog(response.data);
+      if (response.data.data.length === 0) {
+        toast({
+          description: 'Data tidak ditemukan atau tidak ada transaksi',
+          ...defaultErrorToastProps,
+        });
+      }
+      setTransaction(transaction);
+      modalLog.onOpen();
+    } catch (err: any) {
+      toast({
+        description: err.response.data.toString(),
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setLoadingLogStatus(false);
+    }
+  }
+
 
   async function exportList() {
     setLoading(true);
@@ -858,10 +901,11 @@ export default function (props: WithAdminPageProps) {
                                   cursor={'pointer'}
                                   width={'20px'}
                                   src={'/icons/icon-log-status.svg'}
-                                  onClick={(event) => {
-                                    window.location.href = `/main/saldo/transfer/${trx.id}/log-status?partner_reff=${trx.partner_reff}`;
+                                  onClick={() => {
+                                    showLogStatus(trx);
+                                    setCallbackUrl("");
                                   }}
-                                />
+                                                />
                               </Tooltip>
                             </Flex>
                           );
@@ -1168,4 +1212,90 @@ export default function (props: WithAdminPageProps) {
       </Modal>
     );
   }
+
+  function modalLogStatus(transaction: SendMoneyTransaction) {
+      return (
+        <Modal
+          isOpen={modalLog.isOpen}
+          onClose={modalLog.onClose}
+          isCentered
+          size="3xl"
+        >
+          <ModalOverlay />
+          <ModalContent>
+            <Flex pt={10} pb={5}>
+              <Text my={"auto"} fontWeight={"bold"} fontSize={"3xl"}>
+                Log Status
+              </Text>
+              <Text my={"auto"} fontWeight={"bold"} fontSize={"m"} ml={4}>
+                {transaction.partner_reff}
+              </Text>
+  
+            </Flex>
+            <ModalCloseButton />
+            <ModalBody pb={6}>
+              <XTable
+                loading={loading}
+                data={{
+                  header: [
+                    {
+                      label: 'From',
+                      key: 'from',
+                      renderValue(log: CoreLog) {
+                        return transaction?.pg_name?.toLocaleUpperCase()
+                          "-";
+                      },
+                    },
+                    {
+                      label: 'Date Created',
+                      key: 'id',
+                      renderValue(log: CoreLog) {
+                        return log?.created_at;
+                      },
+                    },
+                    {
+                      label: 'Description',
+                      key: 'response_data',
+                      renderValue(log: CoreLog) {
+                        return log?.response_data;
+                      },
+                    },
+                    {
+                      label: 'URL',
+                      key: 'url',
+                      renderValue(log: CoreLog) {
+                        return log?.url;
+                      },
+                    },
+                    {
+                      label: 'Status',
+                      key: 'status',
+                      renderValue(log: CoreLog) {
+                        if (log?.status === 'success') {
+                          return <Badge colorScheme="green">SUCCESS</Badge>;
+                        } else {
+                          return <Badge colorScheme="red">{(log?.status ?? 'UNKNOWN').toUpperCase()}</Badge>;
+                        }
+                      },
+                    },
+                  ],
+                  data: core_log.data,
+                }}
+              />
+            </ModalBody>
+            <ModalFooter>
+              <Button
+                onClick={modalLog.onClose}
+                color={"white"}
+                bgColor={"#0085E4"}
+                mr={3}
+              >
+                Close
+              </Button>
+  
+            </ModalFooter>
+          </ModalContent>
+        </Modal>
+      );
+    }
 }
