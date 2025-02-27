@@ -1468,7 +1468,7 @@ export default function (props: WithAdminPageProps) {
             <Text my={"auto"} fontWeight={"bold"} fontSize={"m"} ml={4}>
               {transaction.partner_reff}
             </Text>
-            
+
           </Flex>
           <ModalCloseButton />
           <ModalBody pb={6}>
@@ -1481,8 +1481,8 @@ export default function (props: WithAdminPageProps) {
                     key: 'from',
                     renderValue(log: CoreLog) {
                       return transaction?.pg_name?.toLocaleUpperCase() ||
-                      transaction?.type?.assign_payment_method?.pg?.name?.toLocaleUpperCase() ||
-                      "-";
+                        transaction?.type?.assign_payment_method?.pg?.name?.toLocaleUpperCase() ||
+                        "-";
                     },
                   },
                   {
@@ -1511,9 +1511,9 @@ export default function (props: WithAdminPageProps) {
                     key: 'status',
                     renderValue(log: CoreLog) {
                       if (log?.status === 'success') {
-                      return <Badge colorScheme="green">SUCCESS</Badge>;
+                        return <Badge colorScheme="green">SUCCESS</Badge>;
                       } else {
-                      return <Badge colorScheme="red">FAILED</Badge>;
+                        return <Badge colorScheme="red">{(log?.status ?? 'UNKNOWN').toUpperCase()}</Badge>;
                       }
                     },
                   },
