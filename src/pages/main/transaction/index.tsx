@@ -1456,12 +1456,6 @@ export default function (props: WithAdminPageProps) {
         <ModalOverlay />
         <ModalContent>
           <Flex pt={10} pb={5}>
-            {/* <Image
-              src={"/icons/money-remove.svg"}
-              mr={4}
-              width={"80px"}
-              pl={6}
-            ></Image> */}
             <Text my={"auto"} fontWeight={"bold"} fontSize={"3xl"}>
               Log Status
             </Text>
