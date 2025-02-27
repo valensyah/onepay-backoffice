@@ -40,6 +40,7 @@ import {
 } from "@chakra-ui/react";
 import axios from "axios";
 import { Transaction as Trx } from "data-design/src/entity/Transaction.entity";
+import { CoreLog } from 'data-design/src/entity/CoreLog.entity';
 import moment from "moment";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -90,6 +91,8 @@ export default function (props: WithAdminPageProps) {
     useState<boolean>(false);
   const [loading_fraud_status, setLoadingFraudStatus] =
     useState<boolean>(false);
+  const [loading_log_status, setLoadingLogStatus] =
+    useState<boolean>(false);
   const [queryMerchant, setQueryMerchant] = useState<string>("");
   const [callback_url, setCallbackUrl] = useState<string>("");
   const [fraud_description, setFraudTransaction] = useState<string>("");
@@ -100,10 +103,17 @@ export default function (props: WithAdminPageProps) {
     data: [],
   });
   const [transaction, setTransaction] = useState<Transaction>({} as any);
+  const [core_log, setCoreLog] = useState<
+    IPagination<CoreLog>
+  >({
+    total: 0,
+    data: [],
+  });
 
   const modalResend = useDisclosure();
   const modalUpdate = useDisclosure();
   const modalFraud = useDisclosure();
+  const modalLog = useDisclosure();
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
   const [pg, setPg] = useState<string>("");
@@ -395,6 +405,35 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+  async function showLogStatus(transaction: Transaction) {
+    setLoadingLogStatus(true);
+    try {
+      const params = {
+        limit,
+        offset: page * limit,
+        merchant_id: transaction.merchant.id,
+      };
+
+      const response = await axios.get('/core-log', { params });
+      setCoreLog(response.data);
+      if (response.data.data.length === 0) {
+        toast({
+          description: 'Data tidak ditemukan atau tidak ada transaksi',
+          ...defaultErrorToastProps,
+        });
+      }
+      setTransaction(transaction);
+      modalLog.onOpen();
+    } catch (err: any) {
+      toast({
+        description: err.response.data.toString(),
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setLoadingLogStatus(false);
+    }
+  }
+
   async function getListMerchant() {
     try {
       const response = await axios.get("/merchant", {
@@ -554,6 +593,7 @@ export default function (props: WithAdminPageProps) {
           {modalResendWebhook(transaction)}
           {modalUpdateStatus(transaction)}
           {modalFraudReport(transaction)}
+          {modalLogStatus(transaction)}
         </Portal>
         {/* <Box bgColor={'white'} borderRadius={10}>
           <Flex gap={'18px'}>
@@ -809,9 +849,8 @@ export default function (props: WithAdminPageProps) {
                         } else if (trx.data_ovo.length > 0) {
                           return "OVO";
                         } else if (trx.data_virtual_account.length > 0) {
-                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
-                            trx.data_virtual_account[0].virtual_account_number
-                          }`;
+                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${trx.data_virtual_account[0].virtual_account_number
+                            }`;
                         } else {
                           // Handle the case where the properties are undefined
                           return "Data not available";
@@ -847,7 +886,7 @@ export default function (props: WithAdminPageProps) {
                       renderValue(trx: Transaction) {
                         return currencyFormatter.format(
                           Number(trx.fee_final) +
-                            Number(trx.aditional_fee_final),
+                          Number(trx.aditional_fee_final),
                         );
                       },
                     },
@@ -1058,21 +1097,27 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Detail Transaction</Text>
                   </Link>
                 </Flex>
-                <Flex align={"center"} position={"relative"} cursor={"pointer"}>
-                  <Link
+                <Flex align={"center"} position={"relative"} cursor={"pointer"}
+                  onClick={() => {
+                    showLogStatus(trx);
+                    setCallbackUrl("");
+                  }}
+
+                >
+                  {/* <Link
                     href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}
-                  >
-                    <Box position={"absolute"} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={"20px"}
-                        h={"20px"}
-                        objectFit={"contain"}
-                        src={"/icons/icon-log-status.svg"}
-                      />
-                    </Box>
-                    <Text ml={8}>Log Status</Text>
-                  </Link>
+                  > */}
+                  <Box position={"absolute"} zIndex={99}>
+                    <Image
+                      ml={1}
+                      w={"20px"}
+                      h={"20px"}
+                      objectFit={"contain"}
+                      src={"/icons/icon-log-status.svg"}
+                    />
+                  </Box>
+                  <Text ml={8}>Log Status</Text>
+                  {/* </Link> */}
                 </Flex>
                 <Flex
                   align={"center"}
@@ -1166,7 +1211,7 @@ export default function (props: WithAdminPageProps) {
             </PopoverBody>
           </PopoverContent>
         </Portal>
-      </Popover>
+      </Popover >
     );
   }
 
@@ -1394,6 +1439,99 @@ export default function (props: WithAdminPageProps) {
             >
               Fraud
             </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+    );
+  }
+
+  function modalLogStatus(transaction: Transaction) {
+    return (
+      <Modal
+        isOpen={modalLog.isOpen}
+        onClose={modalLog.onClose}
+        isCentered
+        size="3xl"
+      >
+        <ModalOverlay />
+        <ModalContent>
+          <Flex pt={10} pb={5}>
+            {/* <Image
+              src={"/icons/money-remove.svg"}
+              mr={4}
+              width={"80px"}
+              pl={6}
+            ></Image> */}
+            <Text my={"auto"} fontWeight={"bold"} fontSize={"3xl"}>
+              Log Status
+            </Text>
+            <Text my={"auto"} fontWeight={"bold"} fontSize={"m"} ml={4}>
+              {transaction.partner_reff}
+            </Text>
+            
+          </Flex>
+          <ModalCloseButton />
+          <ModalBody pb={6}>
+            <XTable
+              loading={loading}
+              data={{
+                header: [
+                  {
+                    label: 'From',
+                    key: 'from',
+                    renderValue(log: CoreLog) {
+                      return transaction?.pg_name?.toLocaleUpperCase() ||
+                      transaction?.type?.assign_payment_method?.pg?.name?.toLocaleUpperCase() ||
+                      "-";
+                    },
+                  },
+                  {
+                    label: 'Date Created',
+                    key: 'id',
+                    renderValue(log: CoreLog) {
+                      return log?.created_at;
+                    },
+                  },
+                  {
+                    label: 'Description',
+                    key: 'response_data',
+                    renderValue(log: CoreLog) {
+                      return log?.response_data;
+                    },
+                  },
+                  {
+                    label: 'URL',
+                    key: 'url',
+                    renderValue(log: CoreLog) {
+                      return log?.url;
+                    },
+                  },
+                  {
+                    label: 'Status',
+                    key: 'status',
+                    renderValue(log: CoreLog) {
+                      if (log?.status === 'success') {
+                      return <Badge colorScheme="green">SUCCESS</Badge>;
+                      } else {
+                      return <Badge colorScheme="red">FAILED</Badge>;
+                      }
+                    },
+                  },
+                ],
+                data: core_log.data,
+              }}
+            />
+          </ModalBody>
+          <ModalFooter>
+            <Button
+              onClick={modalLog.onClose}
+              color={"white"}
+              bgColor={"#0085E4"}
+              mr={3}
+            >
+              Close
+            </Button>
+
           </ModalFooter>
         </ModalContent>
       </Modal>
