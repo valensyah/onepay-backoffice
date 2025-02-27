@@ -37,10 +37,10 @@ export const getServerSideProps = generateGetServerSideProps("Void & Refund");
 
 export namespace VoidRefundData {
   export interface SummaryVoidRefund {
-    void_today: number;
-    void_total: number;
-    refund_today: number;
-    refund_total: number;
+    void_total_sendmoney: number;
+    void_total_transaction: number;
+    refund_total_sendmoney: number;
+    refund_total_transaction: number;
   }
 }
 
@@ -55,10 +55,10 @@ export default function (props: WithAdminPageProps) {
     data: [],
   });
   const [summary, setSummary] = useState<VoidRefundData.SummaryVoidRefund>({
-    void_today: 0,
-    void_total: 0,
-    refund_today: 0,
-    refund_total: 0,
+    void_total_sendmoney: 0,
+    void_total_transaction: 0,
+    refund_total_sendmoney: 0,
+    refund_total_transaction: 0,
   });
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
@@ -168,16 +168,16 @@ export default function (props: WithAdminPageProps) {
           <SummaryCard
             title="Void"
             description="Cancelling a transaction before process payment"
-            transactionCount={summary.void_today}
-            sendMoneyCount={summary.void_total}
+            transactionCount={summary.void_total_transaction}
+            sendMoneyCount={summary.void_total_sendmoney}
             bgColor="#FFE5E5"
             type="void"
           />
           <SummaryCard
             title="Refund"
             description="Refunding funds after a completed transaction"
-            transactionCount={summary.refund_today}
-            sendMoneyCount={summary.refund_total}
+            transactionCount={summary.refund_total_transaction}
+            sendMoneyCount={summary.refund_total_transaction}
             bgColor="#E5F6FF"
             type="refund"
           />
