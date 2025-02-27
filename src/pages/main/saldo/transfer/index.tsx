@@ -1257,9 +1257,17 @@ export default function (props: WithAdminPageProps) {
                       label: 'Description',
                       key: 'response_data',
                       renderValue(log: CoreLog) {
-                        return log?.response_data;
+                        if (!log?.response_data) return '';
+                    
+                        const responseData = JSON.parse(log.response_data);
+                        
+                        return Object.entries(responseData).map(([key, value]) => (
+                          <div key={key}>
+                            <strong>{key.charAt(0).toUpperCase() + key.slice(1)}:</strong> {String(value)}
+                          </div>
+                        ));
                       },
-                    },
+                    },        
                     {
                       label: 'URL',
                       key: 'url',
