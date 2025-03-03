@@ -278,7 +278,7 @@ export default function (props: WithAdminPageProps) {
             start_date: moment(range_date[0]).format("YYYY-MM-DD"),
             end_date: moment(range_date[1]).format("YYYY-MM-DD"),
             id: q,
-            merchant_name: queryMerchant,
+            merchant_id: queryMerchant,
             status: queryStatus,
           },
         });
