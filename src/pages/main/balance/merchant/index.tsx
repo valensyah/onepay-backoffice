@@ -312,28 +312,8 @@ export default function (props: WithAdminPageProps) {
       setResProcessRefund(res.data.data);
       modalRefundSuccessReview.onOpen();
     } catch (err: any) {
-      console.log(err.response.data);
-
-      let errorMessage = "An unexpected error occurred";
-
-      // Check if the response has the expected structure
-      if (
-        err.response?.data?.data &&
-        Array.isArray(err.response.data.data) &&
-        err.response.data.data.length > 0
-      ) {
-        // Join multiple error messages if there are several
-        errorMessage = err.response.data.data.join(", ");
-      } else if (typeof err.response?.data === "string") {
-        // If data is a string, use it directly
-        errorMessage = err.response.data;
-      } else if (err.message) {
-        // Fallback to error message if available
-        errorMessage = err.message;
-      }
-
       toast({
-        description: errorMessage,
+        description: err.response.data.toString(),
         ...defaultErrorToastProps,
       });
     } finally {
@@ -703,8 +683,8 @@ export default function (props: WithAdminPageProps) {
           <ModalFooter>
             <Button
               onClick={() => {
-                modalRefund.onClose();
                 resetRefundData();
+                modalRefund.onClose();
               }}
               mr={3}
               bgColor={"white"}
