@@ -659,49 +659,51 @@ export default function (props: WithAdminPageProps) {
         </Box> */}
         <ShadowContainer p={0}>
           <Flex direction={"column"} w={"100%"} gap={"12px"}>
-            <Flex p={"12px"} align={"center"} gap={"10px"}>
-              <TableSearchFilter
-                query={q}
-                onQueryChange={handleQueryChange}
-                onDatesChange={setRangeDate}
-                placeholder="Search "
-                dates={range_date}
-                disabledDateFilter={true}
-                enableTooltip={true}
-                tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
-              />
-              <TableSearchFilter
-                query={queryMerchant}
-                onQueryChange={setQueryMerchant}
-                onDatesChange={setRangeDate}
-                dates={range_date}
-                enabledDropdownFilter={true}
-                placeholder={"Merchant"}
-                options={optionsMerchant}
-                disabledDateFilter={true}
-                clearValue={queryMerchant === ""}
-              />
-              <TableSearchFilter
-                query={queryStatus}
-                onQueryChange={setQueryStatus}
-                onDatesChange={setRangeDate}
-                dates={range_date}
-                enabledDropdownFilter={true}
-                placeholder={"Status"}
-                options={optionsStatus}
-                clearValue={queryStatus === ""}
-              />
-              <TableSearchFilter
-                query={pg}
-                onQueryChange={handlePgId}
-                onDatesChange={setRangeDate}
-                dates={range_date}
-                enabledDropdownFilter={true}
-                placeholder={"Search by PG"}
-                options={pgList}
-                disabledDateFilter={true}
-                clearValue={pg === ""}
-              />
+            <Flex p={"12px"} justify={"space-between"}>
+              <Flex gap={"10px"}  flexWrap={"wrap"} align={"center"}>
+                <TableSearchFilter
+                  query={q}
+                  onQueryChange={handleQueryChange}
+                  onDatesChange={setRangeDate}
+                  placeholder="Search "
+                  dates={range_date}
+                  disabledDateFilter={true}
+                  enableTooltip={true}
+                  tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
+                />
+                <TableSearchFilter
+                  query={queryMerchant}
+                  onQueryChange={setQueryMerchant}
+                  onDatesChange={setRangeDate}
+                  dates={range_date}
+                  enabledDropdownFilter={true}
+                  placeholder={"Merchant"}
+                  options={optionsMerchant}
+                  disabledDateFilter={true}
+                  clearValue={queryMerchant === ""}
+                />
+                <TableSearchFilter
+                  query={queryStatus}
+                  onQueryChange={setQueryStatus}
+                  onDatesChange={setRangeDate}
+                  dates={range_date}
+                  enabledDropdownFilter={true}
+                  placeholder={"Status"}
+                  options={optionsStatus}
+                  clearValue={queryStatus === ""}
+                />
+                <TableSearchFilter
+                  query={pg}
+                  onQueryChange={handlePgId}
+                  onDatesChange={setRangeDate}
+                  dates={range_date}
+                  enabledDropdownFilter={true}
+                  placeholder={"Search by PG"}
+                  options={pgList}
+                  disabledDateFilter={true}
+                  clearValue={pg === ""}
+                />
+              </Flex>
               <AButton
                 isLoading={loading}
                 onClick={exportList}
@@ -1499,16 +1501,16 @@ export default function (props: WithAdminPageProps) {
                     key: 'response_data',
                     renderValue(log: CoreLog) {
                       if (!log?.response_data) return '';
-                  
+
                       const responseData = JSON.parse(log.response_data);
-                      
+
                       return Object.entries(responseData).map(([key, value]) => (
                         <div key={key}>
                           <strong>{key.charAt(0).toUpperCase() + key.slice(1)}:</strong> {String(value)}
                         </div>
                       ));
                     },
-                  },                  
+                  },
                   {
                     label: 'URL',
                     key: 'url',
