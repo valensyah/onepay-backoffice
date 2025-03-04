@@ -280,6 +280,7 @@ export default function (props: WithAdminPageProps) {
             id: q,
             merchant_id: queryMerchant,
             status: queryStatus,
+            pg_name: pg,
           },
         });
 
