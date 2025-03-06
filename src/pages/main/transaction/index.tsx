@@ -40,7 +40,7 @@ import {
 } from "@chakra-ui/react";
 import axios from "axios";
 import { Transaction as Trx } from "data-design/src/entity/Transaction.entity";
-import { CoreLog } from 'data-design/src/entity/CoreLog.entity';
+import { CoreLog } from "data-design/src/entity/CoreLog.entity";
 import moment from "moment";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -91,8 +91,7 @@ export default function (props: WithAdminPageProps) {
     useState<boolean>(false);
   const [loading_fraud_status, setLoadingFraudStatus] =
     useState<boolean>(false);
-  const [loading_log_status, setLoadingLogStatus] =
-    useState<boolean>(false);
+  const [loading_log_status, setLoadingLogStatus] = useState<boolean>(false);
   const [queryMerchant, setQueryMerchant] = useState<string>("");
   const [callback_url, setCallbackUrl] = useState<string>("");
   const [fraud_description, setFraudTransaction] = useState<string>("");
@@ -103,9 +102,7 @@ export default function (props: WithAdminPageProps) {
     data: [],
   });
   const [transaction, setTransaction] = useState<Transaction>({} as any);
-  const [core_log, setCoreLog] = useState<
-    IPagination<CoreLog>
-  >({
+  const [core_log, setCoreLog] = useState<IPagination<CoreLog>>({
     total: 0,
     data: [],
   });
@@ -143,6 +140,14 @@ export default function (props: WithAdminPageProps) {
     {
       label: "FAILED",
       value: "FAILED",
+    },
+    {
+      label: "VOIDED",
+      value: "VOIDED",
+    },
+    {
+      label: "REFUNDED",
+      value: "REFUNDED",
     },
   ]);
   const [optionsMerchant, setOptionsMerchant] = useState<
@@ -415,7 +420,7 @@ export default function (props: WithAdminPageProps) {
         merchant_id: transaction.merchant.id,
       };
 
-      const response = await axios.get('/core-log', { params });
+      const response = await axios.get("/core-log", { params });
       const logItems = response.data;
 
       // Filter logItems to only include items where response_data contains "partner_reff"
@@ -427,7 +432,7 @@ export default function (props: WithAdminPageProps) {
 
       if (filteredLogItems.length === 0) {
         toast({
-          description: 'Data tidak ditemukan atau tidak ada transaksi',
+          description: "Data tidak ditemukan atau tidak ada transaksi",
           ...defaultErrorToastProps,
         });
       }
@@ -661,7 +666,7 @@ export default function (props: WithAdminPageProps) {
         <ShadowContainer p={0}>
           <Flex direction={"column"} w={"100%"} gap={"12px"}>
             <Flex p={"12px"} justify={"space-between"}>
-              <Flex gap={"10px"}  flexWrap={"wrap"} align={"center"}>
+              <Flex gap={"10px"} flexWrap={"wrap"} align={"center"}>
                 <TableSearchFilter
                   query={q}
                   onQueryChange={handleQueryChange}
@@ -860,8 +865,9 @@ export default function (props: WithAdminPageProps) {
                         } else if (trx.data_ovo.length > 0) {
                           return "OVO";
                         } else if (trx.data_virtual_account.length > 0) {
-                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${trx.data_virtual_account[0].virtual_account_number
-                            }`;
+                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
+                            trx.data_virtual_account[0].virtual_account_number
+                          }`;
                         } else {
                           // Handle the case where the properties are undefined
                           return "Data not available";
@@ -897,7 +903,7 @@ export default function (props: WithAdminPageProps) {
                       renderValue(trx: Transaction) {
                         return currencyFormatter.format(
                           Number(trx.fee_final) +
-                          Number(trx.aditional_fee_final),
+                            Number(trx.aditional_fee_final),
                         );
                       },
                     },
@@ -1108,12 +1114,14 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Detail Transaction</Text>
                   </Link>
                 </Flex>
-                <Flex align={"center"} position={"relative"} cursor={"pointer"}
+                <Flex
+                  align={"center"}
+                  position={"relative"}
+                  cursor={"pointer"}
                   onClick={() => {
                     showLogStatus(trx);
                     setCallbackUrl("");
                   }}
-
                 >
                   {/* <Link
                     href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}
@@ -1222,7 +1230,7 @@ export default function (props: WithAdminPageProps) {
             </PopoverBody>
           </PopoverContent>
         </Portal>
-      </Popover >
+      </Popover>
     );
   }
 
@@ -1473,7 +1481,6 @@ export default function (props: WithAdminPageProps) {
             <Text my={"auto"} fontWeight={"bold"} fontSize={"m"} ml={4}>
               {transaction.partner_reff}
             </Text>
-
           </Flex>
           <ModalCloseButton />
           <ModalBody pb={6}>
@@ -1482,51 +1489,62 @@ export default function (props: WithAdminPageProps) {
               data={{
                 header: [
                   {
-                    label: 'From',
-                    key: 'from',
+                    label: "From",
+                    key: "from",
                     renderValue(log: CoreLog) {
-                      return transaction?.pg_name?.toLocaleUpperCase() ||
+                      return (
+                        transaction?.pg_name?.toLocaleUpperCase() ||
                         transaction?.type?.assign_payment_method?.pg?.name?.toLocaleUpperCase() ||
-                        "-";
+                        "-"
+                      );
                     },
                   },
                   {
-                    label: 'Date Created',
-                    key: 'id',
+                    label: "Date Created",
+                    key: "id",
                     renderValue(log: CoreLog) {
                       return log?.created_at;
                     },
                   },
                   {
-                    label: 'Description',
-                    key: 'response_data',
+                    label: "Description",
+                    key: "response_data",
                     renderValue(log: CoreLog) {
-                      if (!log?.response_data) return '';
+                      if (!log?.response_data) return "";
 
                       const responseData = JSON.parse(log.response_data);
 
-                      return Object.entries(responseData).map(([key, value]) => (
-                        <div key={key}>
-                          <strong>{key.charAt(0).toUpperCase() + key.slice(1)}:</strong> {String(value)}
-                        </div>
-                      ));
+                      return Object.entries(responseData).map(
+                        ([key, value]) => (
+                          <div key={key}>
+                            <strong>
+                              {key.charAt(0).toUpperCase() + key.slice(1)}:
+                            </strong>{" "}
+                            {String(value)}
+                          </div>
+                        ),
+                      );
                     },
                   },
                   {
-                    label: 'URL',
-                    key: 'url',
+                    label: "URL",
+                    key: "url",
                     renderValue(log: CoreLog) {
                       return log?.url;
                     },
                   },
                   {
-                    label: 'Status',
-                    key: 'status',
+                    label: "Status",
+                    key: "status",
                     renderValue(log: CoreLog) {
-                      if (log?.status === 'success') {
+                      if (log?.status === "success") {
                         return <Badge colorScheme="green">SUCCESS</Badge>;
                       } else {
-                        return <Badge colorScheme="red">{(log?.status ?? 'UNKNOWN').toUpperCase()}</Badge>;
+                        return (
+                          <Badge colorScheme="red">
+                            {(log?.status ?? "UNKNOWN").toUpperCase()}
+                          </Badge>
+                        );
                       }
                     },
                   },
@@ -1544,7 +1562,6 @@ export default function (props: WithAdminPageProps) {
             >
               Close
             </Button>
-
           </ModalFooter>
         </ModalContent>
       </Modal>
