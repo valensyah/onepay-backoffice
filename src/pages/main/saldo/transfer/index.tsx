@@ -266,7 +266,7 @@ export default function (props: WithAdminPageProps) {
         });
       }
       modalExport?.open();
-      const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 2;
+      const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 1000;
       const totalFile = Math.ceil(list_transaction.total / limitData);
 
       const take = parseInt(limitData);
