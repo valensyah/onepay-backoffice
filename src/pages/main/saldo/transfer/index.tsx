@@ -1250,24 +1250,26 @@ export default function (props: WithAdminPageProps) {
                       label: 'Date Created',
                       key: 'id',
                       renderValue(log: CoreLog) {
-                        return log?.created_at;
+                        return moment(log.created_at).format("DD MMMM YYYY, HH:mm");
                       },
                     },
                     {
-                      label: 'Description',
-                      key: 'response_data',
+                      label: "Description",
+                      key: "response_data",
                       renderValue(log: CoreLog) {
-                        if (!log?.response_data) return '';
-                    
+                        if (!log?.response_data) return "";
+  
                         const responseData = JSON.parse(log.response_data);
-                        
-                        return Object.entries(responseData).map(([key, value]) => (
-                          <div key={key}>
-                            <strong>{key.charAt(0).toUpperCase() + key.slice(1)}:</strong> {String(value)}
-                          </div>
-                        ));
+  
+                        return Object.entries(responseData)
+                          .filter(([key]) => key === "response_desc")
+                          .map(([key, value]) => (
+                            <div key={key}>
+                              {String(value)}
+                            </div>
+                          ));
                       },
-                    },        
+                    },   
                     {
                       label: 'URL',
                       key: 'url',
