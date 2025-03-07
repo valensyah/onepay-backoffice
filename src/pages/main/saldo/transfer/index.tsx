@@ -788,7 +788,7 @@ export default function (props: WithAdminPageProps) {
                       key: 'pg',
                       renderValue(trx: SendMoneyTransaction) {
                         return (
-                          trx?.pg_name || trx?.pra_disburse?.assign_payment_method?.pg?.pg_code || '-'
+                          trx?.pg_name || trx?.pra_disburse?.assign_payment_method?.pg?.name
                         );
                       },
                     },
