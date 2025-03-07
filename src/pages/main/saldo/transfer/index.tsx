@@ -1294,14 +1294,14 @@ export default function (props: WithAdminPageProps) {
               />
             </ModalBody>
             <ModalFooter>
-              <Button
-                onClick={modalLog.onClose}
-                color={"white"}
-                bgColor={"#0085E4"}
-                mr={3}
-              >
-                Close
-              </Button>
+            <Button
+              onClick={modalLog.onClose}
+              color={"white"}
+              bgColor={"grey"}
+              mx={"auto"}
+            >
+              Close
+            </Button>
   
             </ModalFooter>
           </ModalContent>

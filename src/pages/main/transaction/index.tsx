@@ -1553,8 +1553,8 @@ export default function (props: WithAdminPageProps) {
             <Button
               onClick={modalLog.onClose}
               color={"white"}
-              bgColor={"#0085E4"}
-              mr={3}
+              bgColor={"grey"}
+              mx={"auto"}
             >
               Close
             </Button>
