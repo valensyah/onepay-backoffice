@@ -1,5 +1,3 @@
-import { ActivityLog } from "data-design/src/entity/ActivityLog.entity";
-
 import { TemplateAuth } from "@/template-auth";
 import { Flex, Text, useToast } from "@chakra-ui/react";
 import { PageStep } from "@/components/page-step/PageStep";
@@ -8,41 +6,50 @@ import { TableSearchFilter } from "@/components/table-search-filter/TableSearchF
 import { generateGetServerSideProps, WithAdminPageProps } from "../../../../cookies.util";
 import { useEffect, useState } from "react";
 import {
-    IPagination,
+  AdminLogData,
     defaultErrorToastProps,
-    defaultSuccessToastProps,
-    openExcelBuffer,
   } from "@/util";
-import { FiDownload } from "react-icons/fi"
-
+import { FiDownload } from "react-icons/fi";
 import moment from "moment";
 import axios from "axios";
 import { XTable } from "@/components/table/XTable";
 import { AButton } from "@/components/button/AButton";
 import { Pagination } from "@/components/pagination/Pagination";
 import TimeSearchFilter from "@/components/table-search-filter/TimeSearchFilter";
+import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
 
 export const getServerSideProps =
   generateGetServerSideProps("Activities Log");
 
-interface UserData extends ActivityLog{
-    method?: string;
-    description?: string;
-    path?: string;
-    total: number;
-};
-interface UserLog {
+interface Admin {
+  id: number;
+  role: string;
+  name: string;
+  email: string;
+}
+
+interface User extends AdminLogData {
+  id: number;
+  name: string;
+  role: string;
+  request_method: string;
+  description?: string;
+  created_at: string;
+}
+
+interface AdminLogResponse {
   total: number;
-  data: UserData;
-};
+  data: User[]; 
+}
+
 interface Options {
   label: string;
   value: string;
-};
+}
 interface Time {
   hour: string;
   minute: string;
-};
+}
 
 const optionsRole: Options[] = [
   {
@@ -71,125 +78,36 @@ const optionsMethod: Options[] = [
     label: "DELETE",
     value: "DELETE",
   },
-  {
-    label: "GET",
-    value: "GET",
-  },
-  {
-    label: "POST",
-    value: "POST",
-  },
-  {
-    label: "PUT",
-    value: "PUT",
-  },
-  {
-    label: "DELETE",
-    value: "DELETE",
-  },
-  {
-    label: "GET",
-    value: "GET",
-  },
-  {
-    label: "POST",
-    value: "POST",
-  },
-  {
-    label: "PUT",
-    value: "PUT",
-  },
-  {
-    label: "DELETE",
-    value: "DELETE",
-  },
-  {
-    label: "GET",
-    value: "GET",
-  },
-  {
-    label: "POST",
-    value: "POST",
-  },
-  {
-    label: "PUT",
-    value: "PUT",
-  },
-  {
-    label: "DELETE",
-    value: "DELETE",
-  },
-  {
-    label: "GET",
-    value: "GET",
-  },
-  {
-    label: "POST",
-    value: "POST",
-  },
-  {
-    label: "PUT",
-    value: "PUT",
-  },
-  {
-    label: "DELETE",
-    value: "DELETE",
-  },
-  {
-    label: "GET",
-    value: "GET",
-  },
-  {
-    label: "POST",
-    value: "POST",
-  },
-  {
-    label: "PUT",
-    value: "PUT",
-  },
-  {
-    label: "DELETE",
-    value: "DELETE",
-  },
 ];
 
-export default function (props: WithAdminPageProps) {
+export default function ActivitiesLog(props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
-  const [list_user, setListUser] = useState<
-      IPagination<UserLog>
-    >({
-      total: 0,
-      data: [],
-  });
-  console.log('list_user', list_user);
-  const [userLog, setUserLog] = useState<UserLog>({} as any);
+  const [userLog, setUserLog] = useState<UserLog>({ total: 0, data: [] });
   const [role, setRole] = useState<string>("");
   const [method, setMethod] = useState<string>("");
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
+  const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
+  const [progressExport, setProgressExport] = useState<number>(0);
   const total_page = Math.ceil(userLog.total / limit);
   const toast = useToast();
 
-  // query   
   const [q, setQ] = useState<string>("");
   const [queryRole, setQueryRole] = useState<string>("");
   const [queryMethod, setQueryMethod] = useState<string>("");
   const [range_date, setRangeDate] = useState<Date[]>([
     moment().startOf("month").toDate(),
     moment().endOf("month").toDate(),
-  ])
+  ]);
   const [current_time, setCurrentTime] = useState<Time>({
     hour: "00",
     minute: "00",
   });
 
-  // handler   
   const handleQueryChange = (newQuery: string) => {
     setQ(newQuery.trim());
   };
-
-
 
   async function getListUserActivity() {
     setLoading(true);
@@ -206,18 +124,20 @@ export default function (props: WithAdminPageProps) {
     }
 
     try {
-      const response = await axios.get("/transaction", {
+      const response = await axios.get("/admin-log", {
         params: {
           limit,
           offset: page * limit,
           start_date: moment(range_date[0]).format("YYYY-MM-DD"),
           end_date: moment(range_date[1]).format("YYYY-MM-DD"),
+          role: queryRole,
+          method: queryMethod,
         },
       });
 
       setUserLog(response.data);
 
-      if (response.data.data.length === 0) {
+      if (response.data.total === 0) {
         toast({
           description: "Data tidak ditemukan atau tidak ada transaksi",
           ...defaultErrorToastProps,
@@ -232,7 +152,7 @@ export default function (props: WithAdminPageProps) {
       setLoading(false);
       setIsLoadedDataInit(true);
     }
-  };
+  }
   
   useEffect(() => {
     getListUserActivity();
@@ -240,21 +160,21 @@ export default function (props: WithAdminPageProps) {
 
   return (
     <TemplateAuth admin={props.admin}>
-    <Flex direction={"column"} gap={"20px"}>
-    <PageStep
-        items={[
-        {
-            label: "Activities Log",
-        },
-        ]}
-    />
-    <Flex justify={"space-between"}>
-        <Text fontSize={"1.9em"} fontWeight={900} color={'#555770'}>
-        Activities Log
-        </Text>
-    </Flex>
-        <ShadowContainer p={'12px'}>
-        <Flex direction={"column"} w={"100%"} gap={"12px"}>
+      <Flex direction={"column"} gap={"20px"}>
+        <PageStep
+          items={[
+            {
+              label: "Activities Log",
+            },
+          ]}
+        />
+        <Flex justify={"space-between"}>
+          <Text fontSize={"1.9em"} fontWeight={900} color={"#555770"}>
+            Activities Log
+          </Text>
+        </Flex>
+        <ShadowContainer p={"12px"}>
+          <Flex direction={"column"} w={"100%"} gap={"12px"}>
             <Flex p={"12px"} align={"center"} gap={"10px"} flexWrap={"wrap"}>
               <TableSearchFilter
                 query={q}
@@ -287,10 +207,12 @@ export default function (props: WithAdminPageProps) {
                 options={optionsMethod}
                 clearValue={queryMethod === ""}
               />
-              <TimeSearchFilter currentTime={current_time} onTimeChange={setCurrentTime}/>
+              <TimeSearchFilter
+                currentTime={current_time}
+                onTimeChange={setCurrentTime}
+              />
               <AButton
                 isLoading={loading}
-                // onClick={exportList}
                 bgColor={"white"}
                 color={"#2394E5"}
                 borderWidth={"1px"}
@@ -306,47 +228,52 @@ export default function (props: WithAdminPageProps) {
               direction={"column"}
               gap={"12px"}
             >
-                            <XTable
+              <XTable
                 loading={loading}
                 data={{
                   header: [
                     {
-                      label: "ID",
-                      key: "id",
-                      renderValue: (trx: Transaction) => trx.id,
+                      label: "Ref ID",
+                      key: "ref",
+                      renderValue: (user: User) => user.id,
                     },
                     {
-                      label: "Identifier ID",
-                      key: "identifier_id",
-                      renderValue: (trx: Transaction) => trx.identifier_id,
+                      label: "Name",
+                      key: "name",
+                      renderValue: (user: User) => user.admin?.name ?? "IT Support",
                     },
                     {
                       label: "Role",
                       key: "role",
-                      renderValue: (trx: Transaction) => trx.role,  
+                      renderValue: (user: User) => user.admin?.role.name ?? "-",
                     },
                     {
-                      label: "Method",
+                      label: "IP",
+                      key: "ip",
+                      renderValue: (user: User) => user.ip,
+                    },
+                    {
+                      label: "Request Method",
                       key: "method",
-                      renderValue: (trx: Transaction) => trx.method,
+                      renderValue: (user: User) => user.request_method,
                     },
                     {
-                      label: "Status",
-                      key: "status",
-                      renderValue: (trx: Transaction) => trx.status,
+                      label: "Description",
+                      key: "description",
+                      renderValue: (user: User) => user.action_category,
                     },
                     {
-                      label: "Amount",
-                      key: "amount",
-                      renderValue: (trx: Transaction) => trx.amount,  
+                      label: "Path",
+                      key: "path",
+                      renderValue: (user: User) => user.request_url,
                     },
                     {
-                      label: "Created At",
-                      key: "created_at",
-                      renderValue: (trx: Transaction) => trx.created_at,  
+                      label: "Date Created",
+                      key: "date_created",
+                      renderValue: (user: User) => user.created_at,
                     },
                   ],
-                  data: list_user.data,
+                  data: userLog.data,
                 }}
               />
               <Flex p={"12px 18px"}>
@@ -354,14 +281,19 @@ export default function (props: WithAdminPageProps) {
                   page={page}
                   numberOfPages={total_page}
                   limit={limit}
-                  onLimitChange={setLimit}
-                  onPageChange={setPage}
+                  onLimitChange={(newLimit) => {
+                    setLimit(newLimit);
+                    setPage(0);
+                  }}
+                  onPageChange={(newPage) => {
+                    setPage(newPage);
+                  }}
                 />
               </Flex>
             </Flex>
           </Flex>
         </ShadowContainer>
-    </Flex>
+      </Flex>
     </TemplateAuth>
-  )
+  );
 }
