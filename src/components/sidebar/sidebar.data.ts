@@ -1,69 +1,69 @@
 import { MainSidebarGroup } from "./Sidebar";
 
 export interface SidebarData {
-  label: string
-  href?: string
-  logo?: string
-  logoActive?: string
-  code?: string
-  children?: SidebarData[]
-  badge?: string
+  label: string;
+  href?: string;
+  logo?: string;
+  logoActive?: string;
+  code?: string;
+  children?: SidebarData[];
+  badge?: string;
 }
 
 export const NEW_SIDEBAR_DATA: SidebarData[] = [
   {
-    label: 'Dashboard',
-    href: '/main',
-    logo: '/icons/icon-gray-dashboard.svg',
-    logoActive: '/icons/icon-red-dashboard.svg',
-    code: 'dashboard',
+    label: "Dashboard",
+    href: "/main",
+    logo: "/icons/icon-gray-dashboard.svg",
+    logoActive: "/icons/icon-red-dashboard.svg",
+    code: "dashboard",
   },
   {
-    label: 'KYC',
-    href: '/main/kyc',
-    logo: '/icons/icon-gray-kyc.svg',
-    logoActive: '/icons/icon-red-kyc.svg',
-    code: 'kyc',
+    label: "KYC",
+    href: "/main/kyc",
+    logo: "/icons/icon-gray-kyc.svg",
+    logoActive: "/icons/icon-red-kyc.svg",
+    code: "kyc",
   },
   {
-    label: 'Merchant',
-    logo: '/icons/icon-gray-merchant.svg',
-    logoActive: '/icons/icon-red-merchant.svg',
+    label: "Merchant",
+    logo: "/icons/icon-gray-merchant.svg",
+    logoActive: "/icons/icon-red-merchant.svg",
     children: [
       {
-        label: 'Basic Merchant',
-        href: '/main/merchant-sandbox',
-        logo: '/icons/icon-gray-merchant.svg',
-        logoActive: '/icons/icon-red-merchant.svg',
-        code: 'merchant-basic',
+        label: "Basic Merchant",
+        href: "/main/merchant-sandbox",
+        logo: "/icons/icon-gray-merchant.svg",
+        logoActive: "/icons/icon-red-merchant.svg",
+        code: "merchant-basic",
       },
       {
-        label: 'Verified Merchant',
-        href: '/main/merchant-production',
-        logo: '/icons/icon-gray-merchant.svg',
-        logoActive: '/icons/icon-red-merchant.svg',
-        code: 'merchant-verified',
+        label: "Verified Merchant",
+        href: "/main/merchant-production",
+        logo: "/icons/icon-gray-merchant.svg",
+        logoActive: "/icons/icon-red-merchant.svg",
+        code: "merchant-verified",
       },
     ],
   },
   {
-    label: 'Transaction',
-    href: '/main/transaction',
-    logo: '/icons/icon-gray-transaction.svg',
-    logoActive: '/icons/icon-red-transaction.svg',
-    code: 'transaction',
+    label: "Transaction",
+    href: "/main/transaction",
+    logo: "/icons/icon-gray-transaction.svg",
+    logoActive: "/icons/icon-red-transaction.svg",
+    code: "transaction",
   },
   {
-    label: 'Balance',
-    href: '/main/balance',
-    logo: '/icons/balance.svg',
-    logoActive: '/icons/balance-red.svg',
-    code: 'saldo',
+    label: "Balance",
+    href: "/main/balance",
+    logo: "/icons/balance.svg",
+    logoActive: "/icons/balance-red.svg",
+    code: "saldo",
     children: [
       {
-        label: 'Merchants',
-        href: '/main/balance/merchant',
-        code: 'saldo',
+        label: "Merchants",
+        href: "/main/balance/merchant",
+        code: "saldo",
       },
       // {
       //   label: 'History',
@@ -73,25 +73,25 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     ],
   },
   {
-    label: 'Profit',
-    href: '/main/profit',
-    logo: '/icons/status-up.svg',
-    logoActive: '/icons/status-up.svg',
-    code: 'profit',
+    label: "Profit",
+    href: "/main/profit",
+    logo: "/icons/status-up.svg",
+    logoActive: "/icons/status-up.svg",
+    code: "profit",
     children: [
       {
-        label: 'Merchant Profit',
-        href: '/main/profit/merchant',
-        code: 'profit',
+        label: "Merchant Profit",
+        href: "/main/profit/merchant",
+        code: "profit",
       },
     ],
   },
   {
-    label: 'Send Money',
-    href: '/main/saldo',
-    logo: '/icons/wallet.svg',
-    logoActive: '/icons/wallet-red.svg',
-    code: 'saldo',
+    label: "Send Money",
+    href: "/main/saldo",
+    logo: "/icons/wallet.svg",
+    logoActive: "/icons/wallet-red.svg",
+    code: "saldo",
     children: [
       // {
       //   label: 'History Topup',
@@ -99,9 +99,9 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
       //   code: 'saldo',
       // },
       {
-        label: 'History Transfer',
-        href: '/main/saldo/transfer',
-        code: 'saldo',
+        label: "History Transfer",
+        href: "/main/saldo/transfer",
+        code: "saldo",
       },
     ],
   }, //{
@@ -157,42 +157,49 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
   //   code: 'fee-management',
   // },
   {
-    label: 'Multi Biller',
-    href: '/main/multi-biller',
-    logo: '/icons/arrow-swap.svg',
-    logoActive: '/icons/icon-red-multi-biller.svg',
-    code: 'multi-biller',
+    label: "Multi Biller",
+    href: "/main/multi-biller",
+    logo: "/icons/arrow-swap.svg",
+    logoActive: "/icons/icon-red-multi-biller.svg",
+    code: "multi-biller",
     children: [
       {
-        label: 'Master Channel',
-        href: '/main/multi-biller-channel',
-        code: 'multi-biller',
+        label: "Master Channel",
+        href: "/main/multi-biller-channel",
+        code: "multi-biller",
       },
       {
-        label: 'Master PG',
-        href: '/main/multi-biller-pg',
-        code: 'multi-biller',
+        label: "Master PG",
+        href: "/main/multi-biller-pg",
+        code: "multi-biller",
       },
       {
-        label: 'Setup Biller',
-        href: '/main/multi-biller-setup',
-        code: 'multi-biller',
+        label: "Setup Biller",
+        href: "/main/multi-biller-setup",
+        code: "multi-biller",
       },
     ],
   },
   {
-    label: 'Watchlist',
-    href: '/main/watchlist-fraud',
-    logo: '/icons/watchlist.svg',
-    logoActive: '/icons/watchlist-red.svg',
-    code: 'watchlist',
+    label: "Void & Refund",
+    href: "/main/void-refund",
+    logo: "/icons/icon-menu-refund.svg",
+    logoActive: "/icons/icon-menu-refund.svg",
+    code: "void-refund",
   },
   {
-    label: 'Settlement',
-    href: '/main/settlement',
-    logo: '/icons/icon-gray-settlement.svg',
-    logoActive: '/icons/icon-red-settlement.svg',
-    code: 'settlement-final',
+    label: "Watchlist",
+    href: "/main/watchlist-fraud",
+    logo: "/icons/watchlist.svg",
+    logoActive: "/icons/watchlist-red.svg",
+    code: "watchlist",
+  },
+  {
+    label: "Settlement",
+    href: "/main/settlement",
+    logo: "/icons/icon-gray-settlement.svg",
+    logoActive: "/icons/icon-red-settlement.svg",
+    code: "settlement-final",
   },
   {
     //   label: 'Watchlist',
@@ -200,53 +207,53 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     //   logo: '/icons/watchlist.svg',
     //   logoActive: '/icons/watchlist.svg',
     // }, {
-    label: 'Setting',
-    logo: '/icons/icon-gray-setting.svg',
-    logoActive: '/icons/icon-red-setting.svg',
+    label: "Setting",
+    logo: "/icons/icon-gray-setting.svg",
+    logoActive: "/icons/icon-red-setting.svg",
     children: [
       {
-        label: 'Group Management',
-        href: '/main/group-role',
-        code: 'group',
+        label: "Group Management",
+        href: "/main/group-role",
+        code: "group",
       },
       {
-        label: 'Partner Management',
-        href: '/main/partner',
-        code: 'partner',
+        label: "Partner Management",
+        href: "/main/partner",
+        code: "partner",
       },
       {
-        label: 'Role Management',
-        href: '/main/role',
-        code: 'role',
+        label: "Role Management",
+        href: "/main/role",
+        code: "role",
       },
       {
-        label: 'User Management',
-        href: '/main/admin',
-        code: 'user',
+        label: "User Management",
+        href: "/main/admin",
+        code: "user",
       },
       {
-        label: 'Activities Log',
-        href: '/main/admin-log',
-        code: 'activities',
+        label: "Activities Log",
+        href: "/main/admin-log",
+        code: "activities",
       },
       {
-        label: 'Constants',
-        href: '/main/constants',
-        code: 'constants',
+        label: "Constants",
+        href: "/main/constants",
+        code: "constants",
       },
       {
-        label: 'Account Binding',
-        href: '/main/account-binding',
-        code: 'account-binding',
+        label: "Account Binding",
+        href: "/main/account-binding",
+        code: "account-binding",
       },
       {
         //   label: 'FDS',
         //   href: '/main/fds',
         //   code: 'admin'
         // }, {
-        label: 'TnC & Privacy Policy',
-        href: '/main/tnc',
-        code: 'tnc',
+        label: "TnC & Privacy Policy",
+        href: "/main/tnc",
+        code: "tnc",
       },
     ],
   },

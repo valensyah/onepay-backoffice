@@ -88,6 +88,7 @@ export interface XFormItemDropdown extends XFormBase {
   type: 'dropdown';
   options?: OptionData[];
   isClearable?: boolean;
+  onMenuScrollToBottom?(): void;
 }
 
 export interface XFormItemRadioTick extends XFormBase {

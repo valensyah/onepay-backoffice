@@ -40,7 +40,7 @@ import {
 } from "@chakra-ui/react";
 import axios from "axios";
 import { Transaction as Trx } from "data-design/src/entity/Transaction.entity";
-import { FraudStatus } from "data-design/src/entity/Transaction.entity";
+import { CoreLog } from "data-design/src/entity/CoreLog.entity";
 import moment from "moment";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -54,6 +54,7 @@ import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
 import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
+import { VoidRefundType } from "../../../../data-design/src/entity/VoidRefund.entity";
 
 export const getServerSideProps =
   generateGetServerSideProps("Daftar Transaksi");
@@ -90,6 +91,7 @@ export default function (props: WithAdminPageProps) {
     useState<boolean>(false);
   const [loading_fraud_status, setLoadingFraudStatus] =
     useState<boolean>(false);
+  const [loading_log_status, setLoadingLogStatus] = useState<boolean>(false);
   const [queryMerchant, setQueryMerchant] = useState<string>("");
   const [callback_url, setCallbackUrl] = useState<string>("");
   const [fraud_description, setFraudTransaction] = useState<string>("");
@@ -100,18 +102,23 @@ export default function (props: WithAdminPageProps) {
     data: [],
   });
   const [transaction, setTransaction] = useState<Transaction>({} as any);
+  const [core_log, setCoreLog] = useState<IPagination<CoreLog>>({
+    total: 0,
+    data: [],
+  });
 
   const modalResend = useDisclosure();
   const modalUpdate = useDisclosure();
   const modalFraud = useDisclosure();
+  const modalLog = useDisclosure();
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
-  const [pg, setPg] = useState<string>('');
+  const [pg, setPg] = useState<string>("");
   const [pgList, setPGList] = useState<any>([]);
 
   const handlePgId = (newQuery: string) => {
     setPg(newQuery);
-  }
+  };
 
   const [optionsStatus] = useState<OptionData[]>([
     {
@@ -134,6 +141,14 @@ export default function (props: WithAdminPageProps) {
       label: "FAILED",
       value: "FAILED",
     },
+    {
+      label: "VOIDED",
+      value: "VOIDED",
+    },
+    {
+      label: "REFUNDED",
+      value: "REFUNDED",
+    },
   ]);
   const [optionsMerchant, setOptionsMerchant] = useState<
     { label: string; value: string }[]
@@ -151,7 +166,7 @@ export default function (props: WithAdminPageProps) {
     volume_failed: { ...DEFAULT_DETAIL_SUMMARY },
   };
   const [summary, setSummary] = useState<TransactionData.SummaryTransaction>(
-    DEFAULT_SUMMARY_TRANSACTION
+    DEFAULT_SUMMARY_TRANSACTION,
   );
 
   const [page, setPage] = useState<number>(0);
@@ -200,7 +215,7 @@ export default function (props: WithAdminPageProps) {
           id: q,
           merchant_name: queryMerchant,
           status: queryStatus,
-          pg_name: pg
+          pg_name: pg,
         },
       });
 
@@ -268,8 +283,9 @@ export default function (props: WithAdminPageProps) {
             start_date: moment(range_date[0]).format("YYYY-MM-DD"),
             end_date: moment(range_date[1]).format("YYYY-MM-DD"),
             id: q,
-            merchant_name: queryMerchant,
+            merchant_id: queryMerchant,
             status: queryStatus,
+            pg_name: pg,
           },
         });
 
@@ -290,14 +306,14 @@ export default function (props: WithAdminPageProps) {
       setTimeout(() => {
         saveAs(
           content,
-          `Transaction List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`
+          `Transaction List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`,
         );
       }, 1000);
     } catch (err: any) {
       let errorDescription = "";
       if (err.response.data instanceof ArrayBuffer) {
         const decodedString = new TextDecoder().decode(
-          new Uint8Array(err.response.data)
+          new Uint8Array(err.response.data),
         );
         errorDescription = decodedString;
       } else {
@@ -395,6 +411,43 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+  async function showLogStatus(transaction: Transaction) {
+    setLoadingLogStatus(true);
+    try {
+      const params = {
+        limit,
+        offset: page * limit,
+        merchant_id: transaction.merchant.id,
+      };
+
+      const response = await axios.get("/core-log", { params });
+      const logItems = response.data;
+
+      // Filter logItems to only include items where response_data contains "partner_reff"
+      const filteredLogItems = logItems.data.filter((log: CoreLog) => {
+        return log.response_data.includes("partner_reff");
+      });
+
+      setCoreLog({ ...logItems, data: filteredLogItems });
+
+      if (filteredLogItems.length === 0) {
+        toast({
+          description: "Data tidak ditemukan atau tidak ada transaksi",
+          ...defaultErrorToastProps,
+        });
+      }
+      setTransaction(transaction);
+      modalLog.onOpen();
+    } catch (err: any) {
+      toast({
+        description: err.response.data.toString(),
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setLoadingLogStatus(false);
+    }
+  }
+
   async function getListMerchant() {
     try {
       const response = await axios.get("/merchant", {
@@ -444,19 +497,19 @@ export default function (props: WithAdminPageProps) {
 
   async function getListPG() {
     try {
-      const response = await axios.get('/master-pg');
-      const options = response.data.map((item: { id: 0, name: '' }) => {
-        return { label: item.name, value: item.name }
-      })
+      const response = await axios.get("/master-pg");
+      const options = response.data.map((item: { id: 0; name: "" }) => {
+        return { label: item.name, value: item.name };
+      });
       setPGList(options);
       if (response.data.length === 0) {
         toast({
-          description: 'Data list PG tidak ditemukan atau tidak ada transaksi',
+          description: "Data list PG tidak ditemukan atau tidak ada transaksi",
           ...defaultErrorToastProps,
         });
       }
     } catch (err: any) {
-      console.log(err)
+      console.log(err);
       toast({
         description: err.response.data.toString(),
         ...defaultErrorToastProps,
@@ -465,7 +518,7 @@ export default function (props: WithAdminPageProps) {
   }
 
   useEffect(() => {
-    getListPG()
+    getListPG();
     getListMerchant();
     getListTransaction();
   }, []);
@@ -554,6 +607,7 @@ export default function (props: WithAdminPageProps) {
           {modalResendWebhook(transaction)}
           {modalUpdateStatus(transaction)}
           {modalFraudReport(transaction)}
+          {modalLogStatus(transaction)}
         </Portal>
         {/* <Box bgColor={'white'} borderRadius={10}>
           <Flex gap={'18px'}>
@@ -611,49 +665,51 @@ export default function (props: WithAdminPageProps) {
         </Box> */}
         <ShadowContainer p={0}>
           <Flex direction={"column"} w={"100%"} gap={"12px"}>
-            <Flex p={"12px"} align={"center"} gap={"10px"}>
-              <TableSearchFilter
-                query={q}
-                onQueryChange={handleQueryChange}
-                onDatesChange={setRangeDate}
-                placeholder="Search "
-                dates={range_date}
-                disabledDateFilter={true}
-                enableTooltip={true}
-                tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
-              />
-              <TableSearchFilter
-                query={queryMerchant}
-                onQueryChange={setQueryMerchant}
-                onDatesChange={setRangeDate}
-                dates={range_date}
-                enabledDropdownFilter={true}
-                placeholder={"Merchant"}
-                options={optionsMerchant}
-                disabledDateFilter={true}
-                clearValue={queryMerchant === ""}
-              />
-              <TableSearchFilter
-                query={queryStatus}
-                onQueryChange={setQueryStatus}
-                onDatesChange={setRangeDate}
-                dates={range_date}
-                enabledDropdownFilter={true}
-                placeholder={"Status"}
-                options={optionsStatus}
-                clearValue={queryStatus === ""}
-              />
-              <TableSearchFilter
-                query={pg}
-                onQueryChange={handlePgId}
-                onDatesChange={setRangeDate}
-                dates={range_date}
-                enabledDropdownFilter={true}
-                placeholder={'Search by PG'}
-                options={pgList}
-                disabledDateFilter={true}
-                clearValue={pg === ''}
-              />
+            <Flex p={"12px"} justify={"space-between"}>
+              <Flex gap={"10px"} flexWrap={"wrap"} align={"center"}>
+                <TableSearchFilter
+                  query={q}
+                  onQueryChange={handleQueryChange}
+                  onDatesChange={setRangeDate}
+                  placeholder="Search "
+                  dates={range_date}
+                  disabledDateFilter={true}
+                  enableTooltip={true}
+                  tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
+                />
+                <TableSearchFilter
+                  query={queryMerchant}
+                  onQueryChange={setQueryMerchant}
+                  onDatesChange={setRangeDate}
+                  dates={range_date}
+                  enabledDropdownFilter={true}
+                  placeholder={"Merchant"}
+                  options={optionsMerchant}
+                  disabledDateFilter={true}
+                  clearValue={queryMerchant === ""}
+                />
+                <TableSearchFilter
+                  query={queryStatus}
+                  onQueryChange={setQueryStatus}
+                  onDatesChange={setRangeDate}
+                  dates={range_date}
+                  enabledDropdownFilter={true}
+                  placeholder={"Status"}
+                  options={optionsStatus}
+                  clearValue={queryStatus === ""}
+                />
+                <TableSearchFilter
+                  query={pg}
+                  onQueryChange={handlePgId}
+                  onDatesChange={setRangeDate}
+                  dates={range_date}
+                  enabledDropdownFilter={true}
+                  placeholder={"Search by PG"}
+                  options={pgList}
+                  disabledDateFilter={true}
+                  clearValue={pg === ""}
+                />
+              </Flex>
               <AButton
                 isLoading={loading}
                 onClick={exportList}
@@ -809,9 +865,8 @@ export default function (props: WithAdminPageProps) {
                         } else if (trx.data_ovo.length > 0) {
                           return "OVO";
                         } else if (trx.data_virtual_account.length > 0) {
-                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
-                            trx.data_virtual_account[0].virtual_account_number
-                          }`;
+                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${trx.data_virtual_account[0].virtual_account_number
+                            }`;
                         } else {
                           // Handle the case where the properties are undefined
                           return "Data not available";
@@ -837,7 +892,7 @@ export default function (props: WithAdminPageProps) {
                       key: "aditional_fee",
                       renderValue(trx: Transaction) {
                         return currencyFormatter.format(
-                          trx.aditional_fee_final
+                          trx.aditional_fee_final,
                         );
                       },
                     },
@@ -847,7 +902,7 @@ export default function (props: WithAdminPageProps) {
                       renderValue(trx: Transaction) {
                         return currencyFormatter.format(
                           Number(trx.fee_final) +
-                            Number(trx.aditional_fee_final)
+                          Number(trx.aditional_fee_final),
                         );
                       },
                     },
@@ -863,7 +918,7 @@ export default function (props: WithAdminPageProps) {
                       key: "created_at",
                       renderValue(trx: Transaction) {
                         return moment(trx.created_at).format(
-                          "YYYY-MM-DD HH:mm"
+                          "YYYY-MM-DD HH:mm",
                         );
                       },
                     },
@@ -878,11 +933,15 @@ export default function (props: WithAdminPageProps) {
                             case "SETTLED":
                               return <Badge colorScheme="green">SETTLED</Badge>;
                             case "PAID":
-                              return <Badge colorScheme="green">PAID</Badge>;
+                              return <Badge colorScheme="blue">PAID</Badge>;
                             case "UNPAID":
                               return <Badge>UNPAID</Badge>;
                             case "FAILED":
                               return <Badge colorScheme="red">FAILED</Badge>;
+                            case "VOID":
+                              return <Badge colorScheme="purple">VOID</Badge>;
+                            case "REFUND":
+                              return <Badge colorScheme="cyan">REFUND</Badge>;
                             default:
                               return <Badge>UNKNOWN</Badge>;
                           }
@@ -891,22 +950,22 @@ export default function (props: WithAdminPageProps) {
                         const getStatus = (data: any) => {
                           if (
                             moment.utc(moment()).isAfter(trx.expiry_date) &&
-                            trx.success !== true &&
+                            !trx.success &&
                             data[0].status === "WAITING_FOR_PAYMENT"
                           ) {
                             return "EXPIRED";
                           } else if (
-                            trx.success === true &&
+                            trx.success &&
                             data[0].status === "SETTLED"
                           ) {
                             return "SETTLED";
                           } else if (
-                            trx.success === false &&
+                            !trx.success &&
                             data[0].status === "PAID"
                           ) {
                             return "PAID";
                           } else if (
-                            trx.success === false &&
+                            !trx.success &&
                             data[0].status === "FAILED"
                           ) {
                             return "FAILED";
@@ -915,15 +974,34 @@ export default function (props: WithAdminPageProps) {
                           }
                         };
 
+                        // Check for void_refund first (highest priority)
+                        if (trx.void_refund && trx.void_refund.length > 0) {
+                          // Directly determine status from void_refund type
+                          if (trx.void_refund[0].type === "VOID") {
+                            return getStatusStyle("VOID");
+                          } else if (trx.void_refund[0].type === "REFUND") {
+                            return getStatusStyle("REFUND");
+                          }
+                        }
+
+                        // Then check other data types
                         let status = "";
-                        if (trx.data_qris.length > 0) {
+                        if (trx.data_qris && trx.data_qris.length > 0) {
                           status = getStatus(trx.data_qris);
-                        } else if (trx.data_ewallet.length > 0) {
+                        } else if (
+                          trx.data_ewallet &&
+                          trx.data_ewallet.length > 0
+                        ) {
                           status = getStatus(trx.data_ewallet);
-                        } else if (trx.data_virtual_account.length > 0) {
+                        } else if (
+                          trx.data_virtual_account &&
+                          trx.data_virtual_account.length > 0
+                        ) {
                           status = getStatus(trx.data_virtual_account);
-                        } else if (trx.data_ovo.length > 0) {
+                        } else if (trx.data_ovo && trx.data_ovo.length > 0) {
                           status = getStatus(trx.data_ovo);
+                        } else {
+                          status = "UNKNOWN";
                         }
 
                         return getStatusStyle(status);
@@ -947,22 +1025,22 @@ export default function (props: WithAdminPageProps) {
                         const getStatus = (data: any) => {
                           if (
                             moment.utc(moment()).isAfter(trx.expiry_date) &&
-                            trx.success !== true &&
+                            !trx.success &&
                             data[0].status === "WAITING_FOR_PAYMENT"
                           ) {
                             return "EXPIRED";
                           } else if (
-                            trx.success === true &&
+                            trx.success &&
                             data[0].status === "SETTLED"
                           ) {
                             return "SETTLED";
                           } else if (
-                            trx.success === false &&
+                            !trx.success &&
                             data[0].status === "PAID"
                           ) {
                             return "PAID";
                           } else if (
-                            trx.success === false &&
+                            !trx.success &&
                             data[0].status === "FAILED"
                           ) {
                             return "FAILED";
@@ -1035,19 +1113,29 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Detail Transaction</Text>
                   </Link>
                 </Flex>
-                <Flex align={"center"} position={"relative"} cursor={"pointer"}>
-                  <Link href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}>
-                    <Box position={"absolute"} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={"20px"}
-                        h={"20px"}
-                        objectFit={"contain"}
-                        src={"/icons/icon-log-status.svg"}
-                      />
-                    </Box>
-                    <Text ml={8}>Log Status</Text>
-                  </Link>
+                <Flex
+                  align={"center"}
+                  position={"relative"}
+                  cursor={"pointer"}
+                  onClick={() => {
+                    showLogStatus(trx);
+                    setCallbackUrl("");
+                  }}
+                >
+                  {/* <Link
+                    href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}
+                  > */}
+                  <Box position={"absolute"} zIndex={99}>
+                    <Image
+                      ml={1}
+                      w={"20px"}
+                      h={"20px"}
+                      objectFit={"contain"}
+                      src={"/icons/icon-log-status.svg"}
+                    />
+                  </Box>
+                  <Text ml={8}>Log Status</Text>
+                  {/* </Link> */}
                 </Flex>
                 <Flex
                   align={"center"}
@@ -1368,6 +1456,107 @@ export default function (props: WithAdminPageProps) {
               }}
             >
               Fraud
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+    );
+  }
+
+  function modalLogStatus(transaction: Transaction) {
+    return (
+      <Modal
+        isOpen={modalLog.isOpen}
+        onClose={modalLog.onClose}
+        isCentered
+        size="3xl"
+      >
+        <ModalOverlay />
+        <ModalContent>
+          <Flex pt={10} pb={5}>
+            <Text my={"auto"} fontWeight={"bold"} fontSize={"3xl"} pl={5}>
+              Log Status
+            </Text>
+            <Text my={"auto"} fontWeight={"bold"} fontSize={"m"} ml={4}>
+              {transaction.partner_reff}
+            </Text>
+          </Flex>
+          <ModalCloseButton />
+          <ModalBody pb={6}>
+            <XTable
+              loading={loading}
+              data={{
+                header: [
+                  {
+                    label: "From",
+                    key: "from",
+                    renderValue(log: CoreLog) {
+                      return (
+                        transaction?.pg_name?.toLocaleUpperCase() ||
+                        transaction?.type?.assign_payment_method?.pg?.name?.toLocaleUpperCase() ||
+                        "-"
+                      );
+                    },
+                  },
+                  {
+                    label: "Date Created",
+                    key: "id",
+                    renderValue(log: CoreLog) {
+                        return moment(log.created_at).format("DD MMMM YYYY, HH:mm");
+                    },
+                  },
+                  {
+                    label: "Description",
+                    key: "response_data",
+                    renderValue(log: CoreLog) {
+                      if (!log?.response_data) return "";
+
+                      const responseData = JSON.parse(log.response_data);
+
+                      return Object.entries(responseData)
+                        .filter(([key]) => key === "response_desc")
+                        .map(([key, value]) => (
+                          <div key={key}>
+                            {String(value)}
+                          </div>
+                        ));
+                    },
+                  },
+                  {
+                    label: "URL",
+                    key: "url",
+                    renderValue(log: CoreLog) {
+                      return log?.url;
+                    },
+                  },
+                  {
+                    label: "Status",
+                    key: "status",
+                    renderValue(log: CoreLog) {
+                      if (log?.status === "success") {
+                        return <Badge colorScheme="green">SUCCESS</Badge>;
+                      } else {
+                        return (
+                          <Badge colorScheme="red">
+                            {(log?.status ?? "UNKNOWN").toUpperCase()}
+                          </Badge>
+                        );
+                      }
+                    },
+                  },
+                ],
+                data: core_log.data,
+              }}
+            />
+          </ModalBody>
+          <ModalFooter>
+            <Button
+              onClick={modalLog.onClose}
+              color={"white"}
+              bgColor={"grey"}
+              mx={"auto"}
+            >
+              Close
             </Button>
           </ModalFooter>
         </ModalContent>
