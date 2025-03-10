@@ -67,7 +67,7 @@ export default function (props: WithAdminPageProps) {
   const { type } = router.query;
   const [loading_download, setLoadingDownload] = useState<boolean>(false);
   const [loading_log_status, setLoadingLogStatus] =
-  useState<boolean>(false);
+    useState<boolean>(false);
 
   const [callback_url, setCallbackUrl] = useState<string>('');
   const [description_fraud, setDescriptionFraud] = useState<string>('');
@@ -75,11 +75,11 @@ export default function (props: WithAdminPageProps) {
     {} as any,
   );
   const [core_log, setCoreLog] = useState<
-  IPagination<CoreLog>
->({
-  total: 0,
-  data: [],
-});
+    IPagination<CoreLog>
+  >({
+    total: 0,
+    data: [],
+  });
 
   const [loading_update_status, setLoadingUpdateStatus] =
     useState<boolean>(false);
@@ -834,7 +834,7 @@ export default function (props: WithAdminPageProps) {
                       label: 'Action',
                       key: 'action',
                       renderValue(trx: SendMoneyTransaction) {
-                        if(trx.status === 'FAILED' && trx.fraud_status === 'NORMAL'){
+                        if (trx.status === 'FAILED' && trx.fraud_status === 'NORMAL') {
                           return (
                             <Flex
                               direction={'row'}
@@ -905,7 +905,7 @@ export default function (props: WithAdminPageProps) {
                                     showLogStatus(trx);
                                     setCallbackUrl("");
                                   }}
-                                                />
+                                />
                               </Tooltip>
                             </Flex>
                           );
@@ -1142,7 +1142,7 @@ export default function (props: WithAdminPageProps) {
     );
   }
 
-  function modalUpdateFraud(transaction: SendMoneyTransaction){
+  function modalUpdateFraud(transaction: SendMoneyTransaction) {
     console.log(transaction);
     return (
       <Modal
@@ -1166,7 +1166,7 @@ export default function (props: WithAdminPageProps) {
           <ModalCloseButton />
           <ModalBody pb={6}>
             <Text fontSize={'sm'} mb={5}>
-              Has the recent transaction with reference number { transaction.partner_reff } been detected as suspicious activity?
+              Has the recent transaction with reference number {transaction.partner_reff} been detected as suspicious activity?
             </Text>
             <FormControl>
               <XForm
@@ -1214,53 +1214,55 @@ export default function (props: WithAdminPageProps) {
   }
 
   function modalLogStatus(transaction: SendMoneyTransaction) {
-      return (
-        <Modal
-          isOpen={modalLog.isOpen}
-          onClose={modalLog.onClose}
-          isCentered
-          size="3xl"
-        >
-          <ModalOverlay />
-          <ModalContent>
-            <Flex pt={10} pb={5}>
-              <Text my={"auto"} fontWeight={"bold"} fontSize={"3xl"}>
-                Log Status
-              </Text>
-              <Text my={"auto"} fontSize={"m"} ml={4}>
-                {transaction.partner_reff}
-              </Text>
-  
-            </Flex>
-            <ModalCloseButton />
-            <ModalBody pb={6}>
-              <XTable
-                loading={loading}
-                data={{
-                  header: [
-                    {
-                      label: 'From',
-                      key: 'from',
-                      renderValue(log: CoreLog) {
-                        return transaction?.pg_name?.toLocaleUpperCase()
-                          "-";
-                      },
+    return (
+      <Modal
+        isOpen={modalLog.isOpen}
+        onClose={modalLog.onClose}
+        isCentered
+        size="3xl"
+      >
+        <ModalOverlay />
+        <ModalContent>
+          <Flex pt={10} pb={5}>
+            <Text my={"auto"} fontWeight={"bold"} fontSize={"3xl"}>
+              Log Status
+            </Text>
+            <Text my={"auto"} fontSize={"m"} ml={4}>
+              {transaction.partner_reff}
+            </Text>
+
+          </Flex>
+          <ModalCloseButton />
+          <ModalBody pb={6}>
+            <XTable
+              loading={loading}
+              data={{
+                header: [
+                  {
+                    label: 'From',
+                    key: 'from',
+                    renderValue(log: CoreLog) {
+                      return transaction?.pg_name?.toLocaleUpperCase()
+                      "-";
                     },
-                    {
-                      label: 'Date Created',
-                      key: 'id',
-                      renderValue(log: CoreLog) {
-                        return moment(log.created_at).format("DD MMMM YYYY, HH:mm");
-                      },
+                  },
+                  {
+                    label: 'Date Created',
+                    key: 'id',
+                    renderValue(log: CoreLog) {
+                      return moment(log.created_at).format("DD MMMM YYYY, HH:mm");
                     },
-                    {
-                      label: "Description",
-                      key: "response_data",
-                      renderValue(log: CoreLog) {
-                        if (!log?.response_data) return "";
-  
-                        const responseData = JSON.parse(log.response_data);
-  
+                  },
+                  {
+                    label: "Description",
+                    key: "response_data",
+                    renderValue(log: CoreLog) {
+                      if (!log?.response_data) return "";
+
+                      const responseData = JSON.parse(log.response_data);
+                      if (responseData.data?.reason) {
+                        return responseData.data.reason;
+                      } else {
                         return Object.entries(responseData)
                           .filter(([key]) => key === "response_desc")
                           .map(([key, value]) => (
@@ -1268,32 +1270,34 @@ export default function (props: WithAdminPageProps) {
                               {String(value)}
                             </div>
                           ));
-                      },
-                    },   
-                    {
-                      label: 'URL',
-                      key: 'url',
-                      renderValue(log: CoreLog) {
-                        return log?.url;
-                      },
+                      }
+
                     },
-                    {
-                      label: 'Status',
-                      key: 'status',
-                      renderValue(log: CoreLog) {
-                        if (log?.status === 'success') {
-                          return <Badge colorScheme="green">SUCCESS</Badge>;
-                        } else {
-                          return <Badge colorScheme="red">{(log?.status ?? 'UNKNOWN').toUpperCase()}</Badge>;
-                        }
-                      },
+                  },
+                  {
+                    label: 'URL',
+                    key: 'url',
+                    renderValue(log: CoreLog) {
+                      return log?.url;
                     },
-                  ],
-                  data: core_log.data,
-                }}
-              />
-            </ModalBody>
-            <ModalFooter>
+                  },
+                  {
+                    label: 'Status',
+                    key: 'status',
+                    renderValue(log: CoreLog) {
+                      if (log?.status === 'success') {
+                        return <Badge colorScheme="green">SUCCESS</Badge>;
+                      } else {
+                        return <Badge colorScheme="red">{(log?.status ?? 'UNKNOWN').toUpperCase()}</Badge>;
+                      }
+                    },
+                  },
+                ],
+                data: core_log.data,
+              }}
+            />
+          </ModalBody>
+          <ModalFooter>
             <Button
               onClick={modalLog.onClose}
               color={"white"}
@@ -1302,10 +1306,10 @@ export default function (props: WithAdminPageProps) {
             >
               Close
             </Button>
-  
-            </ModalFooter>
-          </ModalContent>
-        </Modal>
-      );
-    }
+
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+    );
+  }
 }

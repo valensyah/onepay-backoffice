@@ -1512,14 +1512,17 @@ export default function (props: WithAdminPageProps) {
                       if (!log?.response_data) return "";
 
                       const responseData = JSON.parse(log.response_data);
-
-                      return Object.entries(responseData)
-                        .filter(([key]) => key === "response_desc")
-                        .map(([key, value]) => (
-                          <div key={key}>
-                            {String(value)}
-                          </div>
-                        ));
+                      if (responseData.data?.reason) {
+                        return responseData.data.reason;
+                      } else {
+                        return Object.entries(responseData)
+                          .filter(([key]) => key === "response_desc")
+                          .map(([key, value]) => (
+                            <div key={key}>
+                              {String(value)}
+                            </div>
+                          ));
+                      }
                     },
                   },
                   {
