@@ -1477,7 +1477,7 @@ export default function (props: WithAdminPageProps) {
             <Text my={"auto"} fontWeight={"bold"} fontSize={"3xl"} pl={5}>
               Log Status
             </Text>
-            <Text my={"auto"} fontWeight={"bold"} fontSize={"m"} ml={4}>
+            <Text my={"auto"} fontSize={"m"} ml={4}>
               {transaction.partner_reff}
             </Text>
           </Flex>
