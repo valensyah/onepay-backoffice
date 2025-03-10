@@ -865,9 +865,8 @@ export default function (props: WithAdminPageProps) {
                         } else if (trx.data_ovo.length > 0) {
                           return "OVO";
                         } else if (trx.data_virtual_account.length > 0) {
-                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
-                            trx.data_virtual_account[0].virtual_account_number
-                          }`;
+                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${trx.data_virtual_account[0].virtual_account_number
+                            }`;
                         } else {
                           // Handle the case where the properties are undefined
                           return "Data not available";
@@ -903,7 +902,7 @@ export default function (props: WithAdminPageProps) {
                       renderValue(trx: Transaction) {
                         return currencyFormatter.format(
                           Number(trx.fee_final) +
-                            Number(trx.aditional_fee_final),
+                          Number(trx.aditional_fee_final),
                         );
                       },
                     },
@@ -1475,7 +1474,7 @@ export default function (props: WithAdminPageProps) {
         <ModalOverlay />
         <ModalContent>
           <Flex pt={10} pb={5}>
-            <Text my={"auto"} fontWeight={"bold"} fontSize={"3xl"}>
+            <Text my={"auto"} fontWeight={"bold"} fontSize={"3xl"} pl={5}>
               Log Status
             </Text>
             <Text my={"auto"} fontWeight={"bold"} fontSize={"m"} ml={4}>
@@ -1503,7 +1502,7 @@ export default function (props: WithAdminPageProps) {
                     label: "Date Created",
                     key: "id",
                     renderValue(log: CoreLog) {
-                      return log?.created_at;
+                        return moment(log.created_at).format("DD MMMM YYYY, HH:mm");
                     },
                   },
                   {
@@ -1514,16 +1513,13 @@ export default function (props: WithAdminPageProps) {
 
                       const responseData = JSON.parse(log.response_data);
 
-                      return Object.entries(responseData).map(
-                        ([key, value]) => (
+                      return Object.entries(responseData)
+                        .filter(([key]) => key === "response_desc")
+                        .map(([key, value]) => (
                           <div key={key}>
-                            <strong>
-                              {key.charAt(0).toUpperCase() + key.slice(1)}:
-                            </strong>{" "}
                             {String(value)}
                           </div>
-                        ),
-                      );
+                        ));
                     },
                   },
                   {
@@ -1557,8 +1553,8 @@ export default function (props: WithAdminPageProps) {
             <Button
               onClick={modalLog.onClose}
               color={"white"}
-              bgColor={"#0085E4"}
-              mr={3}
+              bgColor={"grey"}
+              mx={"auto"}
             >
               Close
             </Button>
