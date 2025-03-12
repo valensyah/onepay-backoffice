@@ -17,6 +17,8 @@ import { AButton } from "@/components/button/AButton";
 import { Pagination } from "@/components/pagination/Pagination";
 import TimeSearchFilter from "@/components/table-search-filter/TimeSearchFilter";
 import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
+import JSZip from "jszip";
+import { saveAs } from "file-saver";
 
 export const getServerSideProps =
   generateGetServerSideProps("Activities Log");
@@ -84,8 +86,6 @@ export default function ActivitiesLog(props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [userLog, setUserLog] = useState<UserLog>({ total: 0, data: [] });
-  const [role, setRole] = useState<string>("");
-  const [method, setMethod] = useState<string>("");
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
@@ -130,8 +130,9 @@ export default function ActivitiesLog(props: WithAdminPageProps) {
           offset: page * limit,
           start_date: moment(range_date[0]).format("YYYY-MM-DD"),
           end_date: moment(range_date[1]).format("YYYY-MM-DD"),
-          role: queryRole,
-          method: queryMethod,
+          role_name: queryRole,
+          request_method: queryMethod,
+          time: `${current_time.hour}:${current_time.minute}:00`,
         },
       });
 
@@ -153,10 +154,101 @@ export default function ActivitiesLog(props: WithAdminPageProps) {
       setIsLoadedDataInit(true);
     }
   }
-  
+
+  async function exportList() {
+    setLoading(true);
+
+    if (!range_date[0] || !range_date[1]) {
+      return;
+    }
+
+    if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
+      toast({
+        description: "Date cannot be over than 3 months",
+        ...defaultErrorToastProps,
+      });
+      return;
+    }
+
+    try {
+      const totalData = userLog.total ?? 0;
+
+      if (totalData === 0) {
+        console.log(process.env.LIMIT_EXPORT_DATA ?? 25000);
+        toast({
+          description: "No transactions found for export.",
+          ...defaultErrorToastProps,
+        });
+        return;
+      }
+
+      modalExport?.open();
+      const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 25000;
+      const totalFile = Math.ceil(totalData / limitData);
+
+      const take = parseInt(limitData);
+      let skip = 0;
+
+      const bufferList = [];
+
+      for (let i = 1; i <= totalFile; i++) {
+        const data = await axios.get("/admin-log/export", {
+          params: {
+            limit: take,
+            offset: skip,
+            role_name: queryRole,
+            request_method: queryMethod,
+            time: `${current_time.hour}:${current_time.minute}`,
+          },
+        });
+
+        bufferList.push(data.data.buffer);
+        skip = skip + take;
+        setProgressExport((i / totalFile) * 100);
+      }
+
+      const zip = new JSZip();
+
+      let i = 1;
+      bufferList.forEach((file: any) => {
+        zip.file(`Activites Log Part ${i}.xlsx`, file.data);
+        i = i + 1;
+      });
+
+      const content = await zip.generateAsync({ type: "blob" });
+      setTimeout(() => {
+        saveAs(
+          content,
+          `Activites Log List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`
+        );
+      }, 1000);
+    } catch (err: any) {
+      let errorDescription = "";
+      if (err.response.data instanceof ArrayBuffer) {
+        const decodedString = new TextDecoder().decode(
+          new Uint8Array(err.response.data)
+        );
+        errorDescription = decodedString;
+      } else {
+        errorDescription = err.response.data.toString();
+      }
+      toast({
+        description: errorDescription,
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setTimeout(() => {
+        setLoading(false);
+        setProgressExport(0);
+        modalExport?.close();
+      }, 1000);
+    }
+  }
+
   useEffect(() => {
     getListUserActivity();
-  }, [role, method, page, limit, range_date, current_time]);
+    setPage(0);
+  }, [queryRole, queryMethod, range_date, current_time]);
 
   return (
     <TemplateAuth admin={props.admin}>
@@ -213,6 +305,7 @@ export default function ActivitiesLog(props: WithAdminPageProps) {
               />
               <AButton
                 isLoading={loading}
+                onClick={exportList}
                 bgColor={"white"}
                 color={"#2394E5"}
                 borderWidth={"1px"}
@@ -284,9 +377,11 @@ export default function ActivitiesLog(props: WithAdminPageProps) {
                   onLimitChange={(newLimit) => {
                     setLimit(newLimit);
                     setPage(0);
+                    getListUserActivity();
                   }}
                   onPageChange={(newPage) => {
                     setPage(newPage);
+                    getListUserActivity();
                   }}
                 />
               </Flex>
