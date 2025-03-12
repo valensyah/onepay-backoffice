@@ -181,6 +181,13 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     ],
   },
   {
+    label: "Activities Log",
+    href: "/main/activity-log",
+    logo: "/icons/icon-gray-log.svg",
+    logoActive: "/icons/icon-log-active.svg",
+    code: "activities-log",
+  },
+  {
     label: "Void & Refund",
     href: "/main/void-refund",
     logo: "/icons/icon-menu-refund.svg",
