@@ -284,6 +284,7 @@ export default function (props: WithAdminPageProps) {
             merchant_name: querymerchantName,
             status: queryStatus,
             bank_name: queryBank,
+            pg_name: pg
           },
         });
 
