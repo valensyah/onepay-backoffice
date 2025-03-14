@@ -223,7 +223,9 @@ export default function (props: WithAdminPageProps) {
       };
 
       const response = await axios.get('/core-log', { params });
-      setCoreLog(response.data);
+      const logItems = response.data;
+
+      setCoreLog(logItems);
       if (response.data.data.length === 0) {
         toast({
           description: 'Data tidak ditemukan atau tidak ada transaksi',
@@ -1291,6 +1293,12 @@ export default function (props: WithAdminPageProps) {
                     renderValue(log: CoreLog) {
                       if (log?.status === 'success') {
                         return <Badge colorScheme="green">SUCCESS</Badge>;
+                      } else if (log?.status === 'pending') {
+                        return <Badge colorScheme="yellow">PENDING</Badge>;
+                      } else if (log?.status === 'failed') {
+                        return <Badge colorScheme="red">FAILED</Badge>;
+                      }  else if (log?.status === 'error') {
+                        return <Badge colorScheme="red">ERROR</Badge>;
                       } else {
                         return <Badge colorScheme="red">{(log?.status ?? 'UNKNOWN').toUpperCase()}</Badge>;
                       }

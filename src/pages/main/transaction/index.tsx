@@ -426,13 +426,15 @@ export default function (props: WithAdminPageProps) {
       const logItems = response.data;
 
       // Filter logItems to only include items where response_data contains "partner_reff"
-      const filteredLogItems = logItems.data.filter((log: CoreLog) => {
-        return log.response_data.includes("partner_reff");
-      });
+      // const filteredLogItems = logItems.data.filter((log: CoreLog) => {
+      //   return log.response_data.includes("partner_reff");
+      // });
 
-      setCoreLog({ ...logItems, data: filteredLogItems });
+      // setCoreLog({ ...logItems, data: filteredLogItems });
 
-      if (filteredLogItems.length === 0) {
+      setCoreLog(logItems);
+      
+      if (logItems.length === 0) {
         toast({
           description: "Data tidak ditemukan atau tidak ada transaksi",
           ...defaultErrorToastProps,
@@ -935,7 +937,7 @@ export default function (props: WithAdminPageProps) {
                             case "SETTLED":
                               return <Badge colorScheme="green">SETTLED</Badge>;
                             case "PAID":
-                              return <Badge colorScheme="blue">PAID</Badge>;
+                              return <Badge colorScheme="green">PAID</Badge>;
                             case "UNPAID":
                               return <Badge>UNPAID</Badge>;
                             case "FAILED":
@@ -1540,14 +1542,16 @@ export default function (props: WithAdminPageProps) {
                     label: "Status",
                     key: "status",
                     renderValue(log: CoreLog) {
-                      if (log?.status === "success") {
+                      if (log?.status === 'success') {
                         return <Badge colorScheme="green">SUCCESS</Badge>;
+                      } else if (log?.status === 'pending') {
+                        return <Badge colorScheme="yellow">PENDING</Badge>;
+                      } else if (log?.status === 'failed') {
+                        return <Badge colorScheme="red">FAILED</Badge>;
+                      }  else if (log?.status === 'error') {
+                        return <Badge colorScheme="red">ERROR</Badge>;
                       } else {
-                        return (
-                          <Badge colorScheme="red">
-                            {(log?.status ?? "UNKNOWN").toUpperCase()}
-                          </Badge>
-                        );
+                        return <Badge colorScheme="red">{(log?.status ?? 'UNKNOWN').toUpperCase()}</Badge>;
                       }
                     },
                   },
