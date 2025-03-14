@@ -413,13 +413,15 @@ export default function (props: WithAdminPageProps) {
 
   async function showLogStatus(transaction: Transaction) {
     setLoadingLogStatus(true);
+    console.log("Here");
+
     try {
       const params = {
         limit,
         offset: page * limit,
         merchant_id: transaction.merchant.id,
+        q: transaction.partner_reff,
       };
-
       const response = await axios.get("/core-log", { params });
       const logItems = response.data;
 
@@ -1514,6 +1516,8 @@ export default function (props: WithAdminPageProps) {
                       const responseData = JSON.parse(log.response_data);
                       if (responseData.data?.reason) {
                         return responseData.data.reason;
+                      } else if (responseData.data?.message) {
+                        return responseData.data.message;
                       } else {
                         return Object.entries(responseData)
                           .filter(([key]) => key === "response_desc")
