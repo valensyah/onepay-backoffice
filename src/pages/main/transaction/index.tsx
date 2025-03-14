@@ -431,7 +431,7 @@ export default function (props: WithAdminPageProps) {
       // });
 
       // setCoreLog({ ...logItems, data: filteredLogItems });
-      
+
       setCoreLog(logItems);
       
       if (logItems.length === 0) {
@@ -937,7 +937,7 @@ export default function (props: WithAdminPageProps) {
                             case "SETTLED":
                               return <Badge colorScheme="green">SETTLED</Badge>;
                             case "PAID":
-                              return <Badge colorScheme="blue">PAID</Badge>;
+                              return <Badge colorScheme="green">PAID</Badge>;
                             case "UNPAID":
                               return <Badge>UNPAID</Badge>;
                             case "FAILED":
