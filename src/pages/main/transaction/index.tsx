@@ -1495,11 +1495,28 @@ export default function (props: WithAdminPageProps) {
                     label: "From",
                     key: "from",
                     renderValue(log: CoreLog) {
-                      return (
-                        transaction?.pg_name?.toLocaleUpperCase() ||
-                        transaction?.type?.assign_payment_method?.pg?.name?.toLocaleUpperCase() ||
-                        "-"
-                      );
+                      // log.url = "https://sit-pay.paylabs.co.id/payment/v2.1/va/create",
+                      // jika url terdapat oyindonesia, maka return OY
+                      // jika url terdapat paylabs, maka return PAYLABS
+                      // jika url terdapat onebrick, maka return ONEBRICK
+                      // jika url terdapat 1-pay, maka return ONEPAY
+                      if (log.url.includes("oyindonesia")) {
+                        return "OY";
+                      } else if (log.url.includes("paylabs")) {
+                        return "PAYLABS";
+                      } else if (log.url.includes("onebrick")) {
+                        return "ONEBRICK";
+                      } else if (log.url.includes("1-pay")) {
+                        return "ONEPAY";
+                      } else {
+                        return "UNKNOWN";
+                      }
+
+                      // return (
+                      //   transaction?.pg_name?.toLocaleUpperCase() ||
+                      //   transaction?.type?.assign_payment_method?.pg?.name?.toLocaleUpperCase() ||
+                      //   "-"
+                      // );
                     },
                   },
                   {
@@ -1515,23 +1532,71 @@ export default function (props: WithAdminPageProps) {
                     renderValue(log: CoreLog) {
                       if (!log?.response_data) return "";
 
-                      const responseData = JSON.parse(log.response_data);
-                      return (
-                        <div>
-                          {Object.entries(responseData).map(([key, value]) => (
-                            <div key={key}>
-                              <strong>{key}:</strong> {String(value)}
-                            </div>
-                          ))}
-                        </div>
-                      );
+                      if (log.url.includes("oyindonesia")) {
+                        const responseData = JSON.parse(log.response_data);
+                        return (
+                          <div>
+                            {Object.entries(responseData).map(([key, value]) => (
+                              <div key={key}>
+                                <strong>{key}:</strong> {String(value)}
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      } else if (log.url.includes("paylabs")) {
+                        const responseData = JSON.parse(log.response_data);
+                        return (
+                          <div>
+                            {Object.entries(responseData).map(([key, value]) => (
+                              <div key={key}>
+                                <strong>{key}:</strong> {String(value)}
+                              </div>
+                            ))}
+                          </div>
+                        );
+
+                      } else if (log.url.includes("onebrick")) {
+                        const responseData = JSON.parse(log.response_data);
+                        return (
+                          <div>
+                            {Object.entries(responseData).map(([key, value]) => (
+                              <div key={key}>
+                                <strong>{key}:</strong> {String(value)}
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      } else if (log.url.includes("1-pay")) {
+                        const requestBody = JSON.parse(log.request_body);
+                        return (
+                          <div>
+                            {Object.entries(requestBody).map(([key, value]) => (
+                              <div key={key}>
+                                <strong>{key}:</strong> {String(value)}
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      } else {
+                        const responseData = JSON.parse(log.response_data);
+                        return (
+                          <div>
+                            {Object.entries(responseData).map(([key, value]) => (
+                              <div key={key}>
+                                <strong>{key}:</strong> {String(value)}
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      }
+
 
                       // if (responseData.data?.reason) {
                       //   return responseData.data.reason;
                       // } else if (responseData.data?.message) {
                       //   return responseData.data.message;
                       // } else {
-                      //   return Object.entries(responseData)
+                      //   return Object.ent</div>ries(responseData)
                       //     .filter(([key]) => key === "response_desc")
                       //     .map(([key, value]) => (
                       //       <div key={key}>
