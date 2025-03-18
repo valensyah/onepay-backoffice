@@ -1516,9 +1516,29 @@ export default function (props: WithAdminPageProps) {
                       return moment(log.created_at).format("DD MMMM YYYY, HH:mm");
                     },
                   },
-                  {
-                    label: "Request Body",
-                    key: "request_body",
+              {
+                label: "Method",
+                key: "method",
+                renderValue(log: CoreLog) {
+                  switch (log.method?.toUpperCase()) {
+                    case 'GET':
+                      return <Badge colorScheme="blue">{log.method}</Badge>;
+                    case 'POST':
+                      return <Badge colorScheme="green">{log.method}</Badge>; 
+                    case 'PUT':
+                      return <Badge colorScheme="orange">{log.method}</Badge>;
+                    case 'DELETE':
+                      return <Badge colorScheme="red">{log.method}</Badge>;
+                    case 'PATCH':
+                      return <Badge colorScheme="purple">{log.method}</Badge>;
+                    default:
+                      return <Badge>{log.method || 'UNKNOWN'}</Badge>;
+                  }
+                },
+                },
+                {
+                  label: "Request Body", 
+                  key: "request_body",
                     renderValue(log: CoreLog) {
                       if (!log?.request_body) return "-";
                       
