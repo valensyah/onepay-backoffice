@@ -37,6 +37,7 @@ import {
   Link,
   Box,
   PopoverTrigger,
+  Code,
 } from "@chakra-ui/react";
 import axios from "axios";
 import { Transaction as Trx } from "data-design/src/entity/Transaction.entity";
@@ -55,6 +56,7 @@ import { saveAs } from "file-saver";
 import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
 import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
 import { VoidRefundType } from "../../../../data-design/src/entity/VoidRefund.entity";
+import { ChakraJsonDisplay } from "@/components/json/json-formatter";
 
 export const getServerSideProps =
   generateGetServerSideProps("Daftar Transaksi");
@@ -1472,7 +1474,7 @@ export default function (props: WithAdminPageProps) {
       <Modal
         isOpen={modalLog.isOpen}
         onClose={modalLog.onClose}
-        size="3xl"
+        size="5xl" // Increased modal size to fit the additional column
       >
         <ModalOverlay />
         <ModalContent>
@@ -1516,76 +1518,81 @@ export default function (props: WithAdminPageProps) {
                   },
                   {
                     label: "Request Body",
+                    key: "request_body",
+                    renderValue(log: CoreLog) {
+                      if (!log?.request_body) return "-";
+                      
+                      try {
+                        const data = JSON.parse(log.request_body || "{}");
+                        return (
+                          <ChakraJsonDisplay data={data} />
+                        );
+                      } catch (error) {
+                        return (
+                          <Box color="red.500" p={2} fontSize="sm">
+                            <Text fontWeight="bold">Error parsing JSON</Text>
+                            <Code
+                              colorScheme="gray"
+                              p={2}
+                              mt={1}
+                              borderRadius="md"
+                              whiteSpace="pre-wrap"
+                              display="block"
+                              maxH="150px"
+                              overflowY="auto"
+                              width="100%"
+                              fontSize="xs"
+                            >
+                              {log.request_body}
+                            </Code>
+                          </Box>
+                        );
+                      }
+                    },
+                  },
+                  {
+                    label: "Response Body",
                     key: "response_data",
                     renderValue(log: CoreLog) {
-                      if (!log?.response_data) return "";
-                  
-                      // Helper function to pretty print values
-                      const formatValue = (value: any): string | JSX.Element => {
-                        if (value === null) return "null";
-                        if (value === undefined) return "undefined";
-                        
-                        // For objects and arrays, use pretty JSON formatting
-                        if (typeof value === 'object') {
-                          try {
-                            // Format with 2-space indentation for readability
-                            return (
-                              <pre style={{ 
-                                margin: 0, 
-                                whiteSpace: 'pre-wrap', 
-                                wordBreak: 'break-word',
-                                fontFamily: 'monospace',
-                                fontSize: '0.85em',
-                                backgroundColor: '#f5f5f5',
-                                padding: '4px 8px',
-                                borderRadius: '4px'
-                              }}>
-                                {JSON.stringify(value, null, 2)}
-                              </pre>
-                            );
-                          } catch (e) {
-                            return String(value);
-                          }
-                        }
-                        
-                        // For simple values, just convert to string
-                        return String(value);
-                      };
-                  
+                      if (!log?.response_data) return "-";
+                      
                       try {
                         let data;
                         
-                        // Parse the JSON data
-                        if (log.url.includes("1-pay")) {
-                          data = JSON.parse(log.request_body || "{}");
+                        // Parse and format JSON data based on source
+                        if (log.url.includes("onebrick")) {
+                          const rawData = JSON.parse(log.response_data || "{}");
+                          // Structure the data for better readability
+                          data = {
+                            status: rawData.status,
+                            data: rawData.data
+                          };
                         } else {
                           data = JSON.parse(log.response_data || "{}");
                         }
                         
                         return (
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                            {Object.entries(data).map(([key, value]) => (
-                              <div key={key} style={{ marginBottom: '4px' }}>
-                                <strong style={{ 
-                                  display: 'inline-block', 
-                                  minWidth: '100px',
-                                  color: '#555',
-                                  marginRight: '8px'
-                                }}>
-                                  {key}:
-                                </strong> 
-                                {formatValue(value)}
-                              </div>
-                            ))}
-                          </div>
+                          <ChakraJsonDisplay data={data} />
                         );
                       } catch (error) {
-                        // If JSON parsing fails, display the raw content
                         return (
-                          <div style={{ color: 'red' }}>
-                            Error parsing JSON: {String(error)}
-                            <pre>{log.response_data || log.request_body}</pre>
-                          </div>
+                          <Box color="red.500" p={2} fontSize="sm">
+                            <Text fontWeight="bold">Error parsing JSON</Text>
+                            <Code
+                              colorScheme="gray"
+                              p={2}
+                              mt={1}
+                              borderRadius="md"
+                              whiteSpace="pre-wrap"
+                              display="block"
+                              maxH="150px"
+                              overflowY="auto"
+                              width="100%"
+                              fontSize="xs"
+                            >
+                              {log.response_data}
+                            </Code>
+                          </Box>
                         );
                       }
                     },
@@ -1594,7 +1601,13 @@ export default function (props: WithAdminPageProps) {
                     label: "URL",
                     key: "url",
                     renderValue(log: CoreLog) {
-                      return log?.url;
+                      return (
+                        <Box maxW="250px" overflow="hidden" textOverflow="ellipsis">
+                          <Tooltip label={log?.url || ""}>
+                            <Text>{log?.url || ""}</Text>
+                          </Tooltip>
+                        </Box>
+                      );
                     },
                   },
                   {
@@ -1630,7 +1643,7 @@ export default function (props: WithAdminPageProps) {
             </Button>
           </ModalFooter>
         </ModalContent>
-      </Modal >
+      </Modal>
     );
   }
 }

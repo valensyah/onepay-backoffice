@@ -1,0 +1,98 @@
+import { AccordionButton, AccordionIcon, AccordionItem, AccordionPanel, Box, Flex, Text, Button, Code, Accordion } from "@chakra-ui/react";
+import { useState } from "react";
+
+export const ChakraJsonDisplay = ({ data }: { data: Record<string, any> }) => {
+    const [isExpanded, setIsExpanded] = useState(false);
+    
+    // Format the JSON string with indentation
+    const formattedJson = JSON.stringify(data, null, 2);
+    
+    // Function to render nested objects and arrays with expandable sections
+    const renderJsonObject = (obj: object, depth = 0) => {
+      return (
+        <Box ml={depth * 4}>
+          {Object.entries(obj).map(([key, value], index) => {
+            const isObject = value !== null && typeof value === 'object';
+            
+            return (
+              <Box key={`${key}-${index}`} mb={1}>
+                <Flex>
+                  <Text color="purple.600" fontWeight="bold">
+                    {key}:
+                  </Text>
+                  {isObject ? (
+                    <AccordionItem border="none" width="100%">
+                      <AccordionButton 
+                        p={0} 
+                        pl={2} 
+                        justifyContent="flex-start" 
+                        _hover={{ bg: "transparent" }}
+                      >
+                        <AccordionIcon color="gray.500" />
+                        <Text color="gray.600" fontSize="sm">
+                          {Array.isArray(value) ? `Array(${value.length})` : 'Object'}
+                        </Text>
+                      </AccordionButton>
+                      <AccordionPanel p={0} pl={4}>
+                        {renderJsonObject(value, depth + 1)}
+                      </AccordionPanel>
+                    </AccordionItem>
+                  ) : (
+                    <Text ml={2} color={typeof value === 'number' ? 'blue.600' : 
+                         typeof value === 'boolean' ? 'orange.600' : 'green.600'}>
+                      {typeof value === 'string' ? `"${value}"` : String(value)}
+                    </Text>
+                  )}
+                </Flex>
+              </Box>
+            );
+          })}
+        </Box>
+      );
+    };
+  
+    return (
+      <Box
+        maxH="300px"
+        overflowY="auto"
+        p={2}
+        bg="gray.50"
+        borderRadius="md"
+        fontSize="sm"
+        fontFamily="mono"
+      >
+        <Accordion allowMultiple defaultIndex={[0]}>
+          {renderJsonObject(data)}
+        </Accordion>
+        
+        {/* Toggle for simple view */}
+        <Button 
+          size="xs" 
+          mt={2}
+          colorScheme="blue" 
+          variant="outline"
+          onClick={() => setIsExpanded(!isExpanded)}
+        >
+          {isExpanded ? 'Collapse' : 'View Raw JSON'}
+        </Button>
+        
+        {/* Raw JSON view when expanded */}
+        {isExpanded && (
+          <Code
+            colorScheme="gray"
+            p={2}
+            mt={2}
+            borderRadius="md"
+            whiteSpace="pre-wrap"
+            display="block"
+            maxH="200px"
+            overflowY="auto"
+            width="100%"
+            fontSize="xs"
+          >
+            {formattedJson}
+          </Code>
+        )}
+      </Box>
+    );
+  };
