@@ -1472,7 +1472,6 @@ export default function (props: WithAdminPageProps) {
       <Modal
         isOpen={modalLog.isOpen}
         onClose={modalLog.onClose}
-        isCentered
         size="3xl"
       >
         <ModalOverlay />
@@ -1495,11 +1494,6 @@ export default function (props: WithAdminPageProps) {
                     label: "From",
                     key: "from",
                     renderValue(log: CoreLog) {
-                      // log.url = "https://sit-pay.paylabs.co.id/payment/v2.1/va/create",
-                      // jika url terdapat oyindonesia, maka return OY
-                      // jika url terdapat paylabs, maka return PAYLABS
-                      // jika url terdapat onebrick, maka return ONEBRICK
-                      // jika url terdapat 1-pay, maka return ONEPAY
                       if (log.url.includes("oyindonesia")) {
                         return "OY";
                       } else if (log.url.includes("paylabs")) {
@@ -1511,12 +1505,6 @@ export default function (props: WithAdminPageProps) {
                       } else {
                         return "UNKNOWN";
                       }
-
-                      // return (
-                      //   transaction?.pg_name?.toLocaleUpperCase() ||
-                      //   transaction?.type?.assign_payment_method?.pg?.name?.toLocaleUpperCase() ||
-                      //   "-"
-                      // );
                     },
                   },
                   {
@@ -1531,79 +1519,75 @@ export default function (props: WithAdminPageProps) {
                     key: "response_data",
                     renderValue(log: CoreLog) {
                       if (!log?.response_data) return "";
-
-                      if (log.url.includes("oyindonesia")) {
-                        const responseData = JSON.parse(log.response_data);
+                  
+                      // Helper function to pretty print values
+                      const formatValue = (value: any): string | JSX.Element => {
+                        if (value === null) return "null";
+                        if (value === undefined) return "undefined";
+                        
+                        // For objects and arrays, use pretty JSON formatting
+                        if (typeof value === 'object') {
+                          try {
+                            // Format with 2-space indentation for readability
+                            return (
+                              <pre style={{ 
+                                margin: 0, 
+                                whiteSpace: 'pre-wrap', 
+                                wordBreak: 'break-word',
+                                fontFamily: 'monospace',
+                                fontSize: '0.85em',
+                                backgroundColor: '#f5f5f5',
+                                padding: '4px 8px',
+                                borderRadius: '4px'
+                              }}>
+                                {JSON.stringify(value, null, 2)}
+                              </pre>
+                            );
+                          } catch (e) {
+                            return String(value);
+                          }
+                        }
+                        
+                        // For simple values, just convert to string
+                        return String(value);
+                      };
+                  
+                      try {
+                        let data;
+                        
+                        // Parse the JSON data
+                        if (log.url.includes("1-pay")) {
+                          data = JSON.parse(log.request_body || "{}");
+                        } else {
+                          data = JSON.parse(log.response_data || "{}");
+                        }
+                        
                         return (
-                          <div>
-                            {Object.entries(responseData).map(([key, value]) => (
-                              <div key={key}>
-                                <strong>{key}:</strong> {String(value)}
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            {Object.entries(data).map(([key, value]) => (
+                              <div key={key} style={{ marginBottom: '4px' }}>
+                                <strong style={{ 
+                                  display: 'inline-block', 
+                                  minWidth: '100px',
+                                  color: '#555',
+                                  marginRight: '8px'
+                                }}>
+                                  {key}:
+                                </strong> 
+                                {formatValue(value)}
                               </div>
                             ))}
                           </div>
                         );
-                      } else if (log.url.includes("paylabs")) {
-                        const responseData = JSON.parse(log.response_data);
+                      } catch (error) {
+                        // If JSON parsing fails, display the raw content
                         return (
-                          <div>
-                            {Object.entries(responseData).map(([key, value]) => (
-                              <div key={key}>
-                                <strong>{key}:</strong> {String(value)}
-                              </div>
-                            ))}
-                          </div>
-                        );
-
-                      } else if (log.url.includes("onebrick")) {
-                        const responseData = JSON.parse(log.response_data);
-                        return (
-                          <div>
-                            {Object.entries(responseData).map(([key, value]) => (
-                              <div key={key}>
-                                <strong>{key}:</strong> {String(value)}
-                              </div>
-                            ))}
-                          </div>
-                        );
-                      } else if (log.url.includes("1-pay")) {
-                        const requestBody = JSON.parse(log.request_body);
-                        return (
-                          <div>
-                            {Object.entries(requestBody).map(([key, value]) => (
-                              <div key={key}>
-                                <strong>{key}:</strong> {String(value)}
-                              </div>
-                            ))}
-                          </div>
-                        );
-                      } else {
-                        const responseData = JSON.parse(log.response_data);
-                        return (
-                          <div>
-                            {Object.entries(responseData).map(([key, value]) => (
-                              <div key={key}>
-                                <strong>{key}:</strong> {String(value)}
-                              </div>
-                            ))}
+                          <div style={{ color: 'red' }}>
+                            Error parsing JSON: {String(error)}
+                            <pre>{log.response_data || log.request_body}</pre>
                           </div>
                         );
                       }
-
-
-                      // if (responseData.data?.reason) {
-                      //   return responseData.data.reason;
-                      // } else if (responseData.data?.message) {
-                      //   return responseData.data.message;
-                      // } else {
-                      //   return Object.ent</div>ries(responseData)
-                      //     .filter(([key]) => key === "response_desc")
-                      //     .map(([key, value]) => (
-                      //       <div key={key}>
-                      //         {String(value)}
-                      //       </div>
-                      //     ));
-                      // }
                     },
                   },
                   {
