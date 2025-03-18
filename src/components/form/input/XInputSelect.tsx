@@ -4,6 +4,7 @@ import { Box } from '@chakra-ui/react';
 
 interface XInputSelectProps extends XFormItemDropdown {
   clearValue?: boolean;
+  onMenuScrollToBottom?: () => void;
 }
 
 export function XInputSelect(props: XInputSelectProps) {
@@ -26,6 +27,7 @@ export function XInputSelect(props: XInputSelectProps) {
         isDisabled={props.disabled}
         isOptionDisabled={(option) => option === selectedOption || option.is_disable === true}
         options={list_option}
+        onMenuScrollToBottom={props.onMenuScrollToBottom}
         isClearable={props.isClearable ?? true}
         chakraStyles={{
           container(x) {

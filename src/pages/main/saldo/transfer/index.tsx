@@ -32,6 +32,7 @@ import {
 } from '@chakra-ui/react';
 import axios from 'axios';
 import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
+import { CoreLog } from 'data-design/src/entity/CoreLog.entity';
 import moment from 'moment';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -65,11 +66,21 @@ export default function (props: WithAdminPageProps) {
   const router = useRouter();
   const { type } = router.query;
   const [loading_download, setLoadingDownload] = useState<boolean>(false);
+  const [loading_log_status, setLoadingLogStatus] =
+    useState<boolean>(false);
+
   const [callback_url, setCallbackUrl] = useState<string>('');
   const [description_fraud, setDescriptionFraud] = useState<string>('');
   const [transaction, setTransaction] = useState<SendMoneyTransaction>(
     {} as any,
   );
+  const [core_log, setCoreLog] = useState<
+    IPagination<CoreLog>
+  >({
+    total: 0,
+    data: [],
+  });
+
   const [loading_update_status, setLoadingUpdateStatus] =
     useState<boolean>(false);
   const [loading_resend_webhook, setLoadingResendWebhook] =
@@ -80,6 +91,7 @@ export default function (props: WithAdminPageProps) {
   const modalResend = useDisclosure();
   const modalUpdate = useDisclosure();
   const modalFraud = useDisclosure();
+  const modalLog = useDisclosure();
 
   const [loading, setLoading] = useState<boolean>(false);
   const [list_transaction, setListTransaction] = useState<
@@ -199,6 +211,40 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+
+  async function showLogStatus(transaction: SendMoneyTransaction) {
+    setLoadingLogStatus(true);
+    try {
+      const params = {
+        limit,
+        offset: page * limit,
+        merchant_id: transaction.merchant.id,
+        q: transaction.partner_reff,
+      };
+
+      const response = await axios.get('/core-log', { params });
+      const logItems = response.data;
+
+      setCoreLog(logItems);
+      if (response.data.data.length === 0) {
+        toast({
+          description: 'Data tidak ditemukan atau tidak ada transaksi',
+          ...defaultErrorToastProps,
+        });
+      }
+      setTransaction(transaction);
+      modalLog.onOpen();
+    } catch (err: any) {
+      toast({
+        description: err.response.data.toString(),
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setLoadingLogStatus(false);
+    }
+  }
+
+
   async function exportList() {
     setLoading(true);
 
@@ -223,7 +269,7 @@ export default function (props: WithAdminPageProps) {
         });
       }
       modalExport?.open();
-      const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 2;
+      const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 1000;
       const totalFile = Math.ceil(list_transaction.total / limitData);
 
       const take = parseInt(limitData);
@@ -241,6 +287,7 @@ export default function (props: WithAdminPageProps) {
             merchant_name: querymerchantName,
             status: queryStatus,
             bank_name: queryBank,
+            pg_name: pg
           },
         });
 
@@ -791,7 +838,7 @@ export default function (props: WithAdminPageProps) {
                       label: 'Action',
                       key: 'action',
                       renderValue(trx: SendMoneyTransaction) {
-                        if(trx.status === 'FAILED' && trx.fraud_status === 'NORMAL'){
+                        if (trx.status === 'FAILED' && trx.fraud_status === 'NORMAL') {
                           return (
                             <Flex
                               direction={'row'}
@@ -846,6 +893,21 @@ export default function (props: WithAdminPageProps) {
                                     setTransaction(trx);
                                     setDescriptionFraud('');
                                     modalFraud.onOpen();
+                                  }}
+                                />
+                              </Tooltip>
+                              <Tooltip
+                                hasArrow
+                                label="Log Status"
+                                bg="red.600"
+                              >
+                                <Image
+                                  cursor={'pointer'}
+                                  width={'20px'}
+                                  src={'/icons/icon-log-status.svg'}
+                                  onClick={() => {
+                                    showLogStatus(trx);
+                                    setCallbackUrl("");
                                   }}
                                 />
                               </Tooltip>
@@ -1084,7 +1146,7 @@ export default function (props: WithAdminPageProps) {
     );
   }
 
-  function modalUpdateFraud(transaction: SendMoneyTransaction){
+  function modalUpdateFraud(transaction: SendMoneyTransaction) {
     console.log(transaction);
     return (
       <Modal
@@ -1108,7 +1170,7 @@ export default function (props: WithAdminPageProps) {
           <ModalCloseButton />
           <ModalBody pb={6}>
             <Text fontSize={'sm'} mb={5}>
-              Has the recent transaction with reference number { transaction.partner_reff } been detected as suspicious activity?
+              Has the recent transaction with reference number {transaction.partner_reff} been detected as suspicious activity?
             </Text>
             <FormControl>
               <XForm
@@ -1149,6 +1211,125 @@ export default function (props: WithAdminPageProps) {
             >
               Fraud
             </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+    );
+  }
+
+  function modalLogStatus(transaction: SendMoneyTransaction) {
+    return (
+      <Modal
+        isOpen={modalLog.isOpen}
+        onClose={modalLog.onClose}
+        isCentered
+        size="3xl"
+      >
+        <ModalOverlay />
+        <ModalContent>
+          <Flex pt={10} pb={5}>
+            <Text my={"auto"} fontWeight={"bold"} fontSize={"3xl"}>
+              Log Status
+            </Text>
+            <Text my={"auto"} fontSize={"m"} ml={4}>
+              {transaction.partner_reff}
+            </Text>
+
+          </Flex>
+          <ModalCloseButton />
+          <ModalBody pb={6}>
+            <XTable
+              loading={loading}
+              data={{
+                header: [
+                  {
+                    label: 'From',
+                    key: 'from',
+                    renderValue(log: CoreLog) {
+                      return transaction?.pg_name?.toLocaleUpperCase()
+                      "-";
+                    },
+                  },
+                  {
+                    label: 'Date Created',
+                    key: 'id',
+                    renderValue(log: CoreLog) {
+                      return moment(log.created_at).format("DD MMMM YYYY, HH:mm");
+                    },
+                  },
+                  {
+                    label: "Request Body",
+                    key: "response_data",
+                    renderValue(log: CoreLog) {
+                      if (!log?.response_data) return "";
+
+                      const responseData = JSON.parse(log.response_data);
+                      return (
+                        <div>
+                          {Object.entries(responseData).map(([key, value]) => (
+                            <div key={key}>
+                              <strong>{key}:</strong> {String(value)}
+                            </div>
+                          ))}
+                        </div>
+                      );
+
+                      // const responseData = JSON.parse(log.response_data);
+                      // if (responseData.data?.reason) {
+                      //   return responseData.data.reason;
+                      // }  else if (responseData.data?.message) {
+                      //   return responseData.data.message;
+                      // } else {
+                      //   return Object.entries(responseData)
+                      //     .filter(([key]) => key === "response_desc")
+                      //     .map(([key, value]) => (
+                      //       <div key={key}>
+                      //         {String(value)}
+                      //       </div>
+                      //     ));
+                      // }
+
+                    },
+                  },
+                  {
+                    label: 'URL',
+                    key: 'url',
+                    renderValue(log: CoreLog) {
+                      return log?.url;
+                    },
+                  },
+                  {
+                    label: 'Status',
+                    key: 'status',
+                    renderValue(log: CoreLog) {
+                      if (log?.status === 'success') {
+                        return <Badge colorScheme="green">SUCCESS</Badge>;
+                      } else if (log?.status === 'pending') {
+                        return <Badge colorScheme="yellow">PENDING</Badge>;
+                      } else if (log?.status === 'failed') {
+                        return <Badge colorScheme="red">FAILED</Badge>;
+                      }  else if (log?.status === 'error') {
+                        return <Badge colorScheme="red">ERROR</Badge>;
+                      } else {
+                        return <Badge colorScheme="red">{(log?.status ?? 'UNKNOWN').toUpperCase()}</Badge>;
+                      }
+                    },
+                  },
+                ],
+                data: core_log.data,
+              }}
+            />
+          </ModalBody>
+          <ModalFooter>
+            <Button
+              onClick={modalLog.onClose}
+              color={"white"}
+              bgColor={"grey"}
+              mx={"auto"}
+            >
+              Close
+            </Button>
+
           </ModalFooter>
         </ModalContent>
       </Modal>
