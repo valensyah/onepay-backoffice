@@ -1258,25 +1258,36 @@ export default function (props: WithAdminPageProps) {
                     },
                   },
                   {
-                    label: "Description",
+                    label: "Request Body",
                     key: "response_data",
                     renderValue(log: CoreLog) {
                       if (!log?.response_data) return "";
 
                       const responseData = JSON.parse(log.response_data);
-                      if (responseData.data?.reason) {
-                        return responseData.data.reason;
-                      }  else if (responseData.data?.message) {
-                        return responseData.data.message;
-                      } else {
-                        return Object.entries(responseData)
-                          .filter(([key]) => key === "response_desc")
-                          .map(([key, value]) => (
+                      return (
+                        <div>
+                          {Object.entries(responseData).map(([key, value]) => (
                             <div key={key}>
-                              {String(value)}
+                              <strong>{key}:</strong> {String(value)}
                             </div>
-                          ));
-                      }
+                          ))}
+                        </div>
+                      );
+
+                      // const responseData = JSON.parse(log.response_data);
+                      // if (responseData.data?.reason) {
+                      //   return responseData.data.reason;
+                      // }  else if (responseData.data?.message) {
+                      //   return responseData.data.message;
+                      // } else {
+                      //   return Object.entries(responseData)
+                      //     .filter(([key]) => key === "response_desc")
+                      //     .map(([key, value]) => (
+                      //       <div key={key}>
+                      //         {String(value)}
+                      //       </div>
+                      //     ));
+                      // }
 
                     },
                   },
