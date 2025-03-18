@@ -1493,7 +1493,7 @@ export default function (props: WithAdminPageProps) {
               data={{
                 header: [
                   {
-                    label: "From",
+                    label: "To",
                     key: "from",
                     renderValue(log: CoreLog) {
                       if (log.url.includes("oyindonesia")) {
@@ -1505,7 +1505,7 @@ export default function (props: WithAdminPageProps) {
                       } else if (log.url.includes("1-pay")) {
                         return "ONEPAY";
                       } else {
-                        return "UNKNOWN";
+                        return "MERCHANT";
                       }
                     },
                   },
