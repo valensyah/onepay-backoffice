@@ -214,9 +214,16 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     //   logo: '/icons/watchlist.svg',
     //   logoActive: '/icons/watchlist.svg',
     // }, {
-    label: "Setting",
-    logo: "/icons/icon-gray-setting.svg",
-    logoActive: "/icons/icon-red-setting.svg",
+    label: 'Activities Log',
+    href: '/main/activities-log',
+    logo: '/icons/icon-chart-activities-log.svg',
+    logoActive: '/icons/icon-chart-activities-log.svg',
+    code: 'activities-log',
+  }, 
+  { 
+    label: 'Setting',
+    logo: '/icons/icon-gray-setting.svg',
+    logoActive: '/icons/icon-red-setting.svg',
     children: [
       {
         label: "Group Management",
