@@ -204,7 +204,7 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     href: '/main/activities-log',
     logo: '/icons/icon-chart-activities-log.svg',
     logoActive: '/icons/icon-chart-activities-log.svg',
-    // code: 'activities-log',
+    code: 'activities-log',
   }, 
   { 
     label: 'Setting',
