@@ -133,6 +133,7 @@ export default function ActivitiesLog(props: WithAdminPageProps) {
           role_name: queryRole,
           request_method: queryMethod,
           time: `${current_time.hour}:${current_time.minute}:00`,
+          search: q,
         },
       });
 
@@ -199,6 +200,7 @@ export default function ActivitiesLog(props: WithAdminPageProps) {
             role_name: queryRole,
             request_method: queryMethod,
             time: `${current_time.hour}:${current_time.minute}`,
+            search: q,
           },
         });
 
@@ -248,7 +250,7 @@ export default function ActivitiesLog(props: WithAdminPageProps) {
   useEffect(() => {
     getListUserActivity();
     setPage(0);
-  }, [queryRole, queryMethod, range_date, current_time]);
+  }, [q, queryRole, queryMethod, range_date, current_time]);
 
   return (
     <TemplateAuth admin={props.admin}>
