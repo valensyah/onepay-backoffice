@@ -217,8 +217,6 @@ export default function (props: WithAdminPageProps) {
     setLoadingLogStatus(true);
     try {
       const params = {
-        limit,
-        offset: page * limit,
         merchant_id: transaction.merchant.id,
         q: transaction.partner_reff,
       };

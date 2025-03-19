@@ -419,20 +419,11 @@ export default function (props: WithAdminPageProps) {
 
     try {
       const params = {
-        limit,
-        offset: page * limit,
         merchant_id: transaction.merchant.id,
         q: transaction.partner_reff,
       };
       const response = await axios.get("/core-log", { params });
       const logItems = response.data;
-
-      // Filter logItems to only include items where response_data contains "partner_reff"
-      // const filteredLogItems = logItems.data.filter((log: CoreLog) => {
-      //   return log.response_data.includes("partner_reff");
-      // });
-
-      // setCoreLog({ ...logItems, data: filteredLogItems });
 
       setCoreLog(logItems);
 
