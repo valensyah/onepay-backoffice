@@ -1,14 +1,8 @@
-import { TemplateAuth } from "@/template-auth";
 import { Flex, Text, useToast } from "@chakra-ui/react";
-import { PageStep } from "@/components/page-step/PageStep";
 import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
 import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
-import {
-  generateGetServerSideProps,
-  WithAdminPageProps,
-} from "../../../cookies.util";
 import { useEffect, useState } from "react";
-import { AdminLogData, defaultErrorToastProps } from "@/util";
+import { defaultErrorToastProps } from "@/util";
 import { FiDownload } from "react-icons/fi";
 import moment from "moment";
 import axios from "axios";
@@ -16,19 +10,11 @@ import { XTable } from "@/components/table/XTable";
 import { AButton } from "@/components/button/AButton";
 import { Pagination } from "@/components/pagination/Pagination";
 import TimeSearchFilter from "@/components/table-search-filter/TimeSearchFilter";
-import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
+import { OnModalReady } from "@/components/modal/ModalInfo";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import { AdminLog } from "data-design/src/entity/AdminLog.entity";
-
-export const getServerSideProps = generateGetServerSideProps("Activities Log");
-
-interface Admin {
-  id: number;
-  role: string;
-  name: string;
-  email: string;
-}
+import { WithAdminPageProps } from "../../../../cookies.util";
 
 interface AdminLogResponse {
   total: number;
@@ -73,6 +59,7 @@ const optionsMethod: Options[] = [
   },
 ];
 
+// Changed to accept props and removed the getServerSideProps
 export default function ActivitiesLog(props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
@@ -249,146 +236,128 @@ export default function ActivitiesLog(props: WithAdminPageProps) {
   }, [queryRole, queryMethod, range_date, current_time]);
 
   return (
-    <TemplateAuth admin={props.admin}>
-      <Flex direction={"column"} gap={"20px"}>
-        <PageStep
-          items={[
-            {
-              label: "Activities Log",
-            },
-          ]}
+    <Flex direction={"column"} w={"100%"} gap={"12px"}>
+      <Flex p={"12px"} align={"center"} gap={"10px"} flexWrap={"wrap"}>
+        <TableSearchFilter
+          query={q}
+          onQueryChange={handleQueryChange}
+          onDatesChange={setRangeDate}
+          placeholder="Search "
+          dates={range_date}
+          disabledDateFilter={true}
+          enableTooltip={true}
+          tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
         />
-        <Flex justify={"space-between"}>
-          <Text fontSize={"1.9em"} fontWeight={900} color={"#555770"}>
-            Activities Log
-          </Text>
-        </Flex>
-        <ShadowContainer p={"12px"}>
-          <Flex direction={"column"} w={"100%"} gap={"12px"}>
-            <Flex p={"12px"} align={"center"} gap={"10px"} flexWrap={"wrap"}>
-              <TableSearchFilter
-                query={q}
-                onQueryChange={handleQueryChange}
-                onDatesChange={setRangeDate}
-                placeholder="Search "
-                dates={range_date}
-                disabledDateFilter={true}
-                enableTooltip={true}
-                tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
-              />
-              <TableSearchFilter
-                query={queryRole}
-                onQueryChange={setQueryRole}
-                onDatesChange={setRangeDate}
-                dates={range_date}
-                enabledDropdownFilter={true}
-                placeholder={"Role"}
-                options={optionsRole}
-                disabledDateFilter={true}
-                clearValue={queryRole === ""}
-              />
-              <TableSearchFilter
-                query={queryMethod}
-                onQueryChange={setQueryMethod}
-                onDatesChange={setRangeDate}
-                dates={range_date}
-                enabledDropdownFilter={true}
-                placeholder={"Method"}
-                options={optionsMethod}
-                clearValue={queryMethod === ""}
-              />
-              <TimeSearchFilter
-                currentTime={current_time}
-                onTimeChange={setCurrentTime}
-              />
-              <AButton
-                isLoading={loading}
-                onClick={exportList}
-                bgColor={"white"}
-                color={"#2394E5"}
-                borderWidth={"1px"}
-                borderColor={"#2394E5"}
-                leftIcon={<FiDownload />}
-              >
-                Export
-              </AButton>
-            </Flex>
-            <Flex
-              borderRadius={"12px"}
-              bg={"#FFF"}
-              direction={"column"}
-              gap={"12px"}
-            >
-              <XTable
-                loading={loading}
-                data={{
-                  header: [
-                    {
-                      label: "Ref ID",
-                      key: "ref",
-                      renderValue: (user: AdminLog) => user.id,
-                    },
-                    {
-                      label: "Name",
-                      key: "name",
-                      renderValue: (user: AdminLog) =>
-                        user.admin?.name ?? "IT Support",
-                    },
-                    {
-                      label: "Role",
-                      key: "role",
-                      renderValue: (user: AdminLog) =>
-                        user.admin?.role.name ?? "-",
-                    },
-                    {
-                      label: "IP",
-                      key: "ip",
-                      renderValue: (user: AdminLog) => user.ip,
-                    },
-                    {
-                      label: "Request Method",
-                      key: "method",
-                      renderValue: (user: AdminLog) => user.request_method,
-                    },
-                    {
-                      label: "Description",
-                      key: "description",
-                      renderValue: (user: AdminLog) => user.action_category,
-                    },
-                    {
-                      label: "Path",
-                      key: "path",
-                      renderValue: (user: AdminLog) => user.request_url,
-                    },
-                    {
-                      label: "Date Created",
-                      key: "date_created",
-                      renderValue: (user: AdminLog) => user.created_at,
-                    },
-                  ],
-                  data: userLog.data,
-                }}
-              />
-              <Flex p={"12px 18px"}>
-                <Pagination
-                  page={page}
-                  numberOfPages={total_page}
-                  limit={limit}
-                  onLimitChange={(newLimit) => {
-                    setLimit(newLimit);
-                    setPage(0);
-                    getListUserActivity();
-                  }}
-                  onPageChange={(newPage) => {
-                    setPage(newPage);
-                    getListUserActivity();
-                  }}
-                />
-              </Flex>
-            </Flex>
-          </Flex>
-        </ShadowContainer>
+        <TableSearchFilter
+          query={queryRole}
+          onQueryChange={setQueryRole}
+          onDatesChange={setRangeDate}
+          dates={range_date}
+          enabledDropdownFilter={true}
+          placeholder={"Role"}
+          options={optionsRole}
+          disabledDateFilter={true}
+          clearValue={queryRole === ""}
+        />
+        <TableSearchFilter
+          query={queryMethod}
+          onQueryChange={setQueryMethod}
+          onDatesChange={setRangeDate}
+          dates={range_date}
+          enabledDropdownFilter={true}
+          placeholder={"Method"}
+          options={optionsMethod}
+          clearValue={queryMethod === ""}
+        />
+        <TimeSearchFilter
+          currentTime={current_time}
+          onTimeChange={setCurrentTime}
+        />
+        <AButton
+          isLoading={loading}
+          onClick={exportList}
+          bgColor={"white"}
+          color={"#2394E5"}
+          borderWidth={"1px"}
+          borderColor={"#2394E5"}
+          leftIcon={<FiDownload />}
+        >
+          Export
+        </AButton>
       </Flex>
-    </TemplateAuth>
+      <Flex
+        borderRadius={"12px"}
+        bg={"#FFF"}
+        direction={"column"}
+        gap={"12px"}
+      >
+        <XTable
+          loading={loading}
+          data={{
+            header: [
+              {
+                label: "Ref ID",
+                key: "ref",
+                renderValue: (user: AdminLog) => user.id,
+              },
+              {
+                label: "Name",
+                key: "name",
+                renderValue: (user: AdminLog) =>
+                  user.admin?.name ?? "IT Support",
+              },
+              {
+                label: "Role",
+                key: "role",
+                renderValue: (user: AdminLog) =>
+                  user.admin?.role.name ?? "-",
+              },
+              {
+                label: "IP",
+                key: "ip",
+                renderValue: (user: AdminLog) => user.ip,
+              },
+              {
+                label: "Request Method",
+                key: "method",
+                renderValue: (user: AdminLog) => user.request_method,
+              },
+              {
+                label: "Description",
+                key: "description",
+                renderValue: (user: AdminLog) => user.action_category,
+              },
+              {
+                label: "Path",
+                key: "path",
+                renderValue: (user: AdminLog) => user.request_url,
+              },
+              {
+                label: "Date Created",
+                key: "date_created",
+                renderValue: (user: AdminLog) => user.created_at,
+              },
+            ],
+            data: userLog.data,
+          }}
+        />
+        <Flex p={"12px 18px"}>
+          <Pagination
+            page={page}
+            numberOfPages={total_page}
+            limit={limit}
+            onLimitChange={(newLimit) => {
+              setLimit(newLimit);
+              setPage(0);
+              getListUserActivity();
+            }}
+            onPageChange={(newPage) => {
+              setPage(newPage);
+              getListUserActivity();
+            }}
+          />
+        </Flex>
+      </Flex>
+    </Flex>
   );
 }
