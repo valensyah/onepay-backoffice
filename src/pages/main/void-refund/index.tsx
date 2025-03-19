@@ -228,6 +228,7 @@ export default function (props: WithAdminPageProps) {
                 color={"#2394E5"}
                 borderWidth={"1px"}
                 borderColor={"#2394E5"}
+                disabled={list_transaction.data.length === 0}
               >
                 Export
               </AButton>
