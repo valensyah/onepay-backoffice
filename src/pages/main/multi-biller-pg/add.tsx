@@ -134,18 +134,6 @@ export default function (props: WithAdminPageProps) {
       setIsSubmitted(false);
       return;
     }
-    else if (!multibill.max_daily_amount) {
-      toast({
-        description: 'Daily Transaction Limit cannot be empty',
-        status: 'error',
-        position: 'top',
-        duration: 1000,
-        isClosable: true,
-      });
-      setLoading(false);
-      setIsSubmitted(false);
-      return;
-    }
     if (data.length === 0) {
       toast({
         description: 'Detail Data PG cannot be empty',
@@ -271,7 +259,7 @@ export default function (props: WithAdminPageProps) {
               },
               {
                 label: 'Daily Transaction Limit (IDR)',
-                isRequired: true,
+                isRequired: false,
                 warning: 'fill the form will limit the cumulative total amount of transactions for all merchants to the specified threshold.',
                 key: 'max_daily_amount',
                 placeholder: 'EG: 2.000.000.000.000',
