@@ -86,101 +86,177 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
     (sortedDataAvailablePR?.length ?? 0) > 10
   );
 
+  const [pgPagination, setPgPagination] = useState({
+    limit: 20,
+    offset: 0,
+    hasMore: true,
+    total: 0
+  });
+
+  const [trxPagination, setTrxPagination] = useState({
+    limit: 20,
+    offset: 0,
+    hasMore: true,
+    total: 0
+  });
+
   const fetchMoreData = () => {
-    let data = sortedDataAvailablePR ?? []; // Provide a default empty array if data is undefined
+    let data = sortedDataAvailablePR ?? [];
     if (items.length >= data.length) {
-      setHasMore(false); // No more data to load
+      // Check if we need to fetch more data from API
+      if (trxPagination.hasMore) {
+        getListTrx(true);
+      } else {
+        setHasMore(false);
+      }
       return;
     }
     setItems((prevItems: any) => [...prevItems, ...data.slice(prevItems.length, prevItems.length + 10)]);
   };
 
-  async function getListBillerPG() {
+  async function getListBillerPG(loadMore = false) {
     try {
+      if (!loadMore) {
+        setLoadingSearch(true);
+      }
+      
+      const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
+      
       const response = await axios.get('/assign-payment-method-pg', {
         params: {
-          limit: 1000,
-          offset: 0,
+          limit: pgPagination.limit,
+          offset: newOffset,
         },
       });
-
-      const pg_list: any = response.data;
-      setOptionsDataPaymentGateway(
-        Array.from(
-          new Set(
-            pg_list.data.map((pg: MasterPG) => ({
-              label: pg.name,
-              value: pg.id,
-            })),
+  
+      const pg_list = response.data;
+      const total = pg_list.total || 0;
+      
+      // Check if we've reached the end based on total count
+      const hasMore = newOffset + pg_list.data.length < total;
+      
+      if (loadMore) {
+        // Append to existing options
+        setOptionsDataPaymentGateway(prevOptions => {
+          const newPGs = pg_list.data.map((pg: MasterPG) => ({
+            label: pg.name,
+            value: pg.id,
+          }));
+          
+          // Combine and deduplicate
+          const combinedOptions = [...prevOptions, ...newPGs];
+          return Array.from(
+            new Map(combinedOptions.map(item => [item.value, item])).values()
+          );
+        });
+      } else {
+        // Replace existing options
+        setOptionsDataPaymentGateway(
+          Array.from(
+            new Set(
+              pg_list.data.map((pg: MasterPG) => ({
+                label: pg.name,
+                value: pg.id,
+              })),
+            ),
           ),
-        ),
-      );
+        );
+      }
+      
+      // Update pagination state with total
+      setPgPagination({
+        ...pgPagination,
+        offset: newOffset,
+        hasMore,
+        total
+      });
     } catch (err: any) {
       toast({
-        description: err.response.data.toString(),
+        description: err.response?.data?.toString() || 'An error occurred',
         ...defaultErrorToastProps,
       });
+    } finally {
+      if (!loadMore) {
+        setLoadingSearch(false);
+      }
     }
   }
 
-  async function handleFilterChange() {
-    setLoadingSearch(true);
-    if (debouncedSearch || pg) {
-      const list = list_available_pr || [];
-      const lowerCaseSearchValue = debouncedSearch.toLowerCase();
-
-      let filteredItems = list;
-
-      if (debouncedSearch) {
-        filteredItems = filteredItems.filter(item =>
-          item.channel.name.toLowerCase().includes(lowerCaseSearchValue)
-        );
-      }
-
-      if (pg) {
-        filteredItems = filteredItems.filter(item =>
-          item.pg.id === pg
-        );
-      }
-
-      const sortedItems = sortDataGroup(filteredItems);
-      setSortedDataAvailablePR(sortedItems);
-      setItems(sortedItems.slice(0, 10));
-      setHasMore(sortedItems.length > 10);
-    } else {
-      const sortedInitialItems = sortDataGroup(list_available_pr_init);
-      setItems(sortedInitialItems.slice(0, 10));
-      setHasMore(sortedInitialItems.length > 10);
+  async function getListTrx(loadMore = false) {
+    if (!loadMore) {
+      setLoading(true);
     }
-  }
-
-  async function getListTrx() {
-    setLoading(true);
+    
     try {
+      const newOffset = loadMore ? trxPagination.offset + trxPagination.limit : 0;
       const response = await axios.get('/assign-payment-method', {
         params: {
-          limit: 999,
-          offset: 0,
-          type: 'TRANSACTION'
+          limit: trxPagination.limit,
+          offset: newOffset,
+          type: 'TRANSACTION',
+          q: debouncedSearch,
+          pg_id: pg,
         }
-      })
-      const response_data = response.data.data
-      // console.log(response_data)
-      setListAvailablePRInit(response_data);
-      setListAvailablePR(response_data);
-
-      const sortedDataAvailablePR = sortDataGroup(response_data);
-      setSortedDataAvailablePR(sortedDataAvailablePR)
-
-      setItems(sortedDataAvailablePR.slice(0, 10))
-      setHasMore((sortedDataAvailablePR?.length ?? 0) > 10)
+      });
+      
+      const responseData = response.data;
+      const total = responseData.total || 0;
+      const response_data = responseData.data;
+      
+      // Check if we've reached the end based on total count
+      const hasMore = newOffset + response_data.length < total;
+      
+      if (loadMore) {
+        // Append to existing data
+        setListAvailablePR(prevList => {
+          const combinedList = [...prevList, ...response_data];
+          return combinedList;
+        });
+        
+        // Update sorted data
+        setSortedDataAvailablePR(prevSorted => {
+          const newSortedData = sortDataGroup([...prevSorted, ...response_data]);
+          setItems(prevItems => [...prevItems, ...newSortedData.slice(prevItems.length, prevItems.length + 10)]);
+          return newSortedData;
+        });
+      } else {
+        // Replace existing data
+        setListAvailablePRInit(response_data);
+        setListAvailablePR(response_data);
+        
+        const sortedData = sortDataGroup(response_data);
+        setSortedDataAvailablePR(sortedData);
+        setItems(sortedData.slice(0, 10));
+        setHasMore(sortedData.length > 10);
+      }
+      
+      // Update pagination state with total
+      setTrxPagination({
+        ...trxPagination,
+        offset: newOffset,
+        hasMore,
+        total
+      });
+      
+      console.log("Total items:", total, "Has more:", hasMore);
     } catch (err: any) {
-      alert(err.response.data.toString());
+      toast({
+        description: err.response?.data?.toString() || 'An error occurred',
+        ...defaultErrorToastProps,
+      });
     } finally {
-      setLoading(false);
+      if (!loadMore) {
+        setLoading(false);
+      }
     }
   }
 
+  // Function to load more payment gateways
+  function loadMorePG() {
+    if (pgPagination.hasMore) {
+      getListBillerPG(true);
+    }
+  }
 
   useEffect(() => {
     getListTrx();
@@ -188,7 +264,7 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
   }, []);
 
   useEffect(() => {
-    handleFilterChange();
+    getListTrx();
     setTimeout(() => {
       setLoadingSearch(false)
     }, 500);
@@ -218,7 +294,8 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
               placeholder:'Select PG...',
               isClearable: true,
               options: optionsDataPaymentGateway,
-              onChange: setPg
+              onChange: setPg,
+              onMenuScrollToBottom: loadMorePG
             },
           ]} />
         </Flex>

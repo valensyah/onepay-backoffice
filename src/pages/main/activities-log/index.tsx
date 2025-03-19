@@ -3,12 +3,12 @@ import { Flex, Text, useToast } from "@chakra-ui/react";
 import { PageStep } from "@/components/page-step/PageStep";
 import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
 import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
-import { generateGetServerSideProps, WithAdminPageProps } from "../../../../cookies.util";
-import { useEffect, useState } from "react";
 import {
-  AdminLogData,
-    defaultErrorToastProps,
-  } from "@/util";
+  generateGetServerSideProps,
+  WithAdminPageProps,
+} from "../../../../cookies.util";
+import { useEffect, useState } from "react";
+import { AdminLogData, defaultErrorToastProps } from "@/util";
 import { FiDownload } from "react-icons/fi";
 import moment from "moment";
 import axios from "axios";
@@ -19,9 +19,9 @@ import TimeSearchFilter from "@/components/table-search-filter/TimeSearchFilter"
 import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
+import { AdminLog } from "data-design/src/entity/AdminLog.entity";
 
-export const getServerSideProps =
-  generateGetServerSideProps("Activities Log");
+export const getServerSideProps = generateGetServerSideProps("Activities Log");
 
 interface Admin {
   id: number;
@@ -30,18 +30,9 @@ interface Admin {
   email: string;
 }
 
-interface User extends AdminLogData {
-  id: number;
-  name: string;
-  role: string;
-  request_method: string;
-  description?: string;
-  created_at: string;
-}
-
 interface AdminLogResponse {
   total: number;
-  data: User[]; 
+  data: AdminLog[];
 }
 
 interface Options {
@@ -85,7 +76,10 @@ const optionsMethod: Options[] = [
 export default function ActivitiesLog(props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
-  const [userLog, setUserLog] = useState<UserLog>({ total: 0, data: [] });
+  const [userLog, setUserLog] = useState<AdminLogResponse>({
+    total: 0,
+    data: [],
+  });
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
@@ -127,6 +121,7 @@ export default function ActivitiesLog(props: WithAdminPageProps) {
       const response = await axios.get("/admin-log", {
         params: {
           limit,
+          search: q,
           offset: page * limit,
           start_date: moment(range_date[0]).format("YYYY-MM-DD"),
           end_date: moment(range_date[1]).format("YYYY-MM-DD"),
@@ -196,7 +191,10 @@ export default function ActivitiesLog(props: WithAdminPageProps) {
         const data = await axios.get("/admin-log/export", {
           params: {
             limit: take,
+            search: q,
             offset: skip,
+            start_date: moment(range_date[0]).format("YYYY-MM-DD"),
+            end_date: moment(range_date[1]).format("YYYY-MM-DD"),
             role_name: queryRole,
             request_method: queryMethod,
             time: `${current_time.hour}:${current_time.minute}`,
@@ -330,42 +328,44 @@ export default function ActivitiesLog(props: WithAdminPageProps) {
                     {
                       label: "Ref ID",
                       key: "ref",
-                      renderValue: (user: User) => user.id,
+                      renderValue: (user: AdminLog) => user.id,
                     },
                     {
                       label: "Name",
                       key: "name",
-                      renderValue: (user: User) => user.admin?.name ?? "IT Support",
+                      renderValue: (user: AdminLog) =>
+                        user.admin?.name ?? "IT Support",
                     },
                     {
                       label: "Role",
                       key: "role",
-                      renderValue: (user: User) => user.admin?.role.name ?? "-",
+                      renderValue: (user: AdminLog) =>
+                        user.admin?.role.name ?? "-",
                     },
                     {
                       label: "IP",
                       key: "ip",
-                      renderValue: (user: User) => user.ip,
+                      renderValue: (user: AdminLog) => user.ip,
                     },
                     {
                       label: "Request Method",
                       key: "method",
-                      renderValue: (user: User) => user.request_method,
+                      renderValue: (user: AdminLog) => user.request_method,
                     },
                     {
                       label: "Description",
                       key: "description",
-                      renderValue: (user: User) => user.action_category,
+                      renderValue: (user: AdminLog) => user.action_category,
                     },
                     {
                       label: "Path",
                       key: "path",
-                      renderValue: (user: User) => user.request_url,
+                      renderValue: (user: AdminLog) => user.request_url,
                     },
                     {
                       label: "Date Created",
                       key: "date_created",
-                      renderValue: (user: User) => user.created_at,
+                      renderValue: (user: AdminLog) => user.created_at,
                     },
                   ],
                   data: userLog.data,
