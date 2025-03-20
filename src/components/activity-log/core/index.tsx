@@ -40,7 +40,7 @@ import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { OnModalReady } from '@/components/modal/ModalInfo';
 
-export function ActivityCore (props: any) {
+export default function ActivityCore (props: any) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const router = useRouter();
   // const { type } = router.query;
