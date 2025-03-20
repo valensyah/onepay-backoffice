@@ -1562,7 +1562,7 @@ export default function (props: WithAdminPageProps) {
                     },
                   },
                   {
-                    label: "Response Body",
+                    label: "Response Data",
                     key: "response_data",
                     renderValue(log: CoreLog) {
                       if (!log?.response_data) return "-";
@@ -1583,7 +1583,7 @@ export default function (props: WithAdminPageProps) {
                         }
                         
                         return (
-                          <ChakraJsonDisplay data={data} />
+                          <ChakraJsonDisplay data={data} isLimit maxChars={50}/>
                         );
                       } catch (error) {
                         return (
