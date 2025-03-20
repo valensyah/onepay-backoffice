@@ -208,18 +208,6 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     logoActive: "/icons/icon-red-settlement.svg",
     code: "settlement-final",
   },
-  {
-    //   label: 'Watchlist',
-    //   href: '/main/watchlist',
-    //   logo: '/icons/watchlist.svg',
-    //   logoActive: '/icons/watchlist.svg',
-    // }, {
-    label: 'Activities Log',
-    href: '/main/activities-log',
-    logo: '/icons/icon-chart-activities-log.svg',
-    logoActive: '/icons/icon-chart-activities-log.svg',
-    code: 'activities-log',
-  }, 
   { 
     label: 'Setting',
     logo: '/icons/icon-gray-setting.svg',
@@ -247,7 +235,7 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
       },
       {
         label: "Activities Log",
-        href: "/main/admin-log",
+        href: "/main/activities-log",
         code: "activities",
       },
       {

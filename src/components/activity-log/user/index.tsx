@@ -1,8 +1,6 @@
-import { Flex, Text, useToast } from "@chakra-ui/react";
+import { Box, Code, Flex, Text, useToast } from "@chakra-ui/react";
 import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
-import {
-  generateGetServerSideProps,
-} from "../../../../cookies.util";
+import { generateGetServerSideProps } from "../../../../cookies.util";
 import { useEffect, useState } from "react";
 import { defaultErrorToastProps } from "@/util";
 import { FiDownload } from "react-icons/fi";
@@ -16,15 +14,22 @@ import { OnModalReady } from "@/components/modal/ModalInfo";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import { AdminLog } from "data-design/src/entity/AdminLog.entity";
+import TimeRangeSearchFilter from "@/components/table-search-filter/TimeSearchRangeFilter";
+import { ChakraJsonDisplay } from "@/components/json/json-formatter";
 
 export const getServerSideProps = generateGetServerSideProps("Activities Log");
 
-interface Admin {
-  id: number;
-  role: string;
-  name: string;
-  email: string;
+interface TimeRange {
+  start: {
+    hour: string;
+    minute: string;
+  };
+  end: {
+    hour: string;
+    minute: string;
+  };
 }
+
 interface AdminLogResponse {
   total: number;
   data: AdminLog[];
@@ -38,20 +43,10 @@ interface Time {
   minute: string;
 }
 enum ActivitesTabType {
-  ACTIVITIES_USER = 'ACTIVITIES_USER',
-  ACTIVITIES_CORE = 'ACTIVITIES_CORE',
+  ACTIVITIES_USER = "ACTIVITIES_USER",
+  ACTIVITIES_CORE = "ACTIVITIES_CORE",
 }
 
-const optionsRole: Options[] = [
-  {
-    label: "Admin",
-    value: "Admin",
-  },
-  {
-    label: "ITSupport",
-    value: "ITSupport",
-  },
-];
 const optionsMethod: Options[] = [
   {
     label: "GET",
@@ -89,17 +84,56 @@ export default function ActivityUser() {
   const [queryRole, setQueryRole] = useState<string>("");
   const [queryMethod, setQueryMethod] = useState<string>("");
   const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf("month").toDate(),
-    moment().endOf("month").toDate(),
+    moment().startOf("day").toDate(),
+    moment().endOf("day").toDate(),
   ]);
-  const [current_time, setCurrentTime] = useState<Time>({
-    hour: "00",
-    minute: "00",
+  const [timeRange, setTimeRange] = useState<TimeRange>({
+    start: { hour: "00", minute: "00" },
+    end: { hour: "23", minute: "59" },
   });
+  const [timeFilterEnabled, setTimeFilterEnabled] = useState<boolean>(false);
+  const [optionsRole, setOptionsRole] = useState<Options[]>([]);
 
   const handleQueryChange = (newQuery: string) => {
     setQ(newQuery.trim());
   };
+
+  const buildRequestParams = () => {
+    const params: any = {
+      limit,
+      search: q,
+      offset: page * limit,
+      start_date: moment(range_date[0]).format("YYYY-MM-DD"),
+      end_date: moment(range_date[1]).format("YYYY-MM-DD"),
+      role_name: queryRole,
+      request_method: queryMethod,
+    };
+
+    if (timeFilterEnabled) {
+      params.start_time = `${timeRange.start.hour}:${timeRange.start.minute}`;
+      params.end_time = `${timeRange.end.hour}:${timeRange.end.minute}`;
+    }
+
+    return params;
+  };
+
+  async function getRoleList() {
+    try {
+      const response = await axios.get("/role");
+      const data = response.data.data;
+      const optionsRole = data.map((role: any) => ({
+        label: role.name,
+        value: role.name,
+      }));
+      setOptionsRole(optionsRole);
+      return optionsRole;
+    } catch (err: any) {
+      toast({
+        description: err.response.data.toString(),
+        ...defaultErrorToastProps,
+      });
+    }
+  }
 
   async function getListUserActivity() {
     setLoading(true);
@@ -117,16 +151,7 @@ export default function ActivityUser() {
 
     try {
       const response = await axios.get("/admin-log", {
-        params: {
-          limit,
-          search: q,
-          offset: page * limit,
-          start_date: moment(range_date[0]).format("YYYY-MM-DD"),
-          end_date: moment(range_date[1]).format("YYYY-MM-DD"),
-          role_name: queryRole,
-          request_method: queryMethod,
-          time: `${current_time.hour}:${current_time.minute}:00`,
-        },
+        params: buildRequestParams(),
       });
 
       setUserLog(response.data);
@@ -186,16 +211,8 @@ export default function ActivityUser() {
 
       for (let i = 1; i <= totalFile; i++) {
         const data = await axios.get("/admin-log/export", {
-          params: {
-            limit: take,
-            search: q,
-            offset: skip,
-            start_date: moment(range_date[0]).format("YYYY-MM-DD"),
-            end_date: moment(range_date[1]).format("YYYY-MM-DD"),
-            role_name: queryRole,
-            request_method: queryMethod,
-            time: `${current_time.hour}:${current_time.minute}`,
-          },
+          params: buildRequestParams(),
+          responseType: "arraybuffer",
         });
 
         bufferList.push(data.data.buffer);
@@ -241,10 +258,46 @@ export default function ActivityUser() {
     }
   }
 
+  const handleStartTimeChange = (time: { hour: string; minute: string }) => {
+    setTimeRange((prev) => ({
+      ...prev,
+      start: time,
+    }));
+    setTimeFilterEnabled(true);
+  };
+
+  const handleEndTimeChange = (time: { hour: string; minute: string }) => {
+    setTimeRange((prev) => ({
+      ...prev,
+      end: time,
+    }));
+    setTimeFilterEnabled(true);
+  };
+
+  const resetTimeFilter = () => {
+    setTimeRange({
+      start: { hour: "00", minute: "00" },
+      end: { hour: "23", minute: "59" },
+    });
+    setTimeFilterEnabled(false);
+  };
+
+  useEffect(() => {
+    getListUserActivity();
+    getRoleList();
+    setPage(0);
+  }, [q, queryRole, queryMethod, range_date, timeRange, timeFilterEnabled]);
+
   useEffect(() => {
     getListUserActivity();
     setPage(0);
-  }, [q, queryRole, queryMethod, range_date, current_time]);
+  }, [q, queryRole, queryMethod, range_date]);
+
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      getListUserActivity();
+    }
+  }, [page, limit, range_date]);
 
   return (
     <>
@@ -280,9 +333,13 @@ export default function ActivityUser() {
           options={optionsMethod}
           clearValue={queryMethod === ""}
         />
-        <TimeSearchFilter
-          currentTime={current_time}
-          onTimeChange={setCurrentTime}
+        <TimeRangeSearchFilter
+          startTime={timeRange.start}
+          endTime={timeRange.end}
+          onStartTimeChange={handleStartTimeChange}
+          onEndTimeChange={handleEndTimeChange}
+          onReset={resetTimeFilter}
+          enabled={timeFilterEnabled}
         />
         <AButton
           isLoading={loading}
@@ -296,12 +353,7 @@ export default function ActivityUser() {
           Export
         </AButton>
       </Flex>
-      <Flex
-        borderRadius={"12px"}
-        bg={"#FFF"}
-        direction={"column"}
-        gap={"12px"}
-      >
+      <Flex borderRadius={"12px"} bg={"#FFF"} direction={"column"} gap={"12px"}>
         <XTable
           loading={loading}
           data={{
@@ -320,8 +372,7 @@ export default function ActivityUser() {
               {
                 label: "Role",
                 key: "role",
-                renderValue: (user: AdminLog) =>
-                  user.admin?.role.name ?? "-",
+                renderValue: (user: AdminLog) => user.admin?.role.name ?? "-",
               },
               {
                 label: "IP",
@@ -329,9 +380,89 @@ export default function ActivityUser() {
                 renderValue: (user: AdminLog) => user.ip,
               },
               {
+                label: "Device",
+                key: "device",
+                renderValue: (user: AdminLog) => user.device,
+              },
+              {
+                label: "Browser",
+                key: "browser",
+                renderValue: (user: AdminLog) => user.browser,
+              },
+              {
                 label: "Request Method",
                 key: "method",
                 renderValue: (user: AdminLog) => user.request_method,
+              },
+              {
+                label: "DTO",
+                key: "DTO",
+                renderValue: (user: AdminLog) => {
+                  if (!user?.log) return "-";
+
+                  try {
+                    const data = JSON.parse(user.log || "{}");
+                    return (
+                      <ChakraJsonDisplay data={data} isLimit maxChars={50} />
+                    );
+                  } catch (error) {
+                    return (
+                      <Box color="red.500" p={2} fontSize="sm">
+                        <Text fontWeight="bold">Error parsing JSON</Text>
+                        <Code
+                          colorScheme="gray"
+                          p={2}
+                          mt={1}
+                          borderRadius="md"
+                          whiteSpace="pre-wrap"
+                          display="block"
+                          maxH="50px"
+                          maxW="100px"
+                          overflowY="auto"
+                          width="100%"
+                          fontSize="xs"
+                        >
+                          {user.request_body}
+                        </Code>
+                      </Box>
+                    );
+                  }
+                },
+              },
+              {
+                label: "Response Data",
+                key: "response_data",
+                renderValue: (user: AdminLog) => {
+                  if (!user?.response_body) return "-";
+
+                  try {
+                    const data = JSON.parse(user.response_body || "{}");
+                    return (
+                      <ChakraJsonDisplay data={data} isLimit maxChars={50} />
+                    );
+                  } catch (error) {
+                    return (
+                      <Box color="red.500" p={2} fontSize="sm">
+                        <Text fontWeight="bold">Error parsing JSON</Text>
+                        <Code
+                          colorScheme="gray"
+                          p={2}
+                          mt={1}
+                          borderRadius="md"
+                          whiteSpace="pre-wrap"
+                          display="block"
+                          maxH="50px"
+                          maxW="100px"
+                          overflowY="auto"
+                          width="100%"
+                          fontSize="xs"
+                        >
+                          {user.request_body}
+                        </Code>
+                      </Box>
+                    );
+                  }
+                },
               },
               {
                 label: "Description",
@@ -339,14 +470,10 @@ export default function ActivityUser() {
                 renderValue: (user: AdminLog) => user.action_category,
               },
               {
-                label: "Path",
-                key: "path",
-                renderValue: (user: AdminLog) => user.request_url,
-              },
-              {
                 label: "Date Created",
                 key: "date_created",
-                renderValue: (user: AdminLog) => user.created_at,
+                renderValue: (user: AdminLog) =>
+                  moment(user.created_at).format("DD-MM-YYYY HH:mm:ss"),
               },
             ],
             data: userLog.data,
