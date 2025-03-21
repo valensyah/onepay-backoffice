@@ -332,13 +332,7 @@ export default function (props: WithAdminPageProps) {
               <XTable
                 loading={loading}
                 data={{
-                  onRowClick(row: Transaction) {
-                    if (typeTrans === "TRANSACTION") {
-                      router.push(`/main/transaction/${row.id}`);
-                    } else {
-                      router.push(`/main/saldo/transfer/${row.id}`);
-                    }
-                  },
+                  onRowClick(row: Transaction) {},
                   header: [
                     {
                       label: "No",
