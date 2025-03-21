@@ -8,7 +8,7 @@ import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
 import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
 import { XTable } from "@/components/table/XTable";
 import { TemplateAuth } from "@/template-auth";
-import { IPagination, openExcelBuffer } from "@/util";
+import { defaultErrorToastProps, IPagination, openExcelBuffer } from "@/util";
 import {
   Badge,
   Box,
@@ -32,6 +32,10 @@ import {
 } from "../../../../cookies.util";
 import { Transaction } from "data-design/src/entity/Transaction.entity";
 import { SummaryCard } from "@/components/summary-card/SummaryCard";
+import saveAs from "file-saver";
+import JSZip from "jszip";
+import { OnModalReady } from "@/components/modal/ModalInfo";
+import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
 
 export const getServerSideProps = generateGetServerSideProps("Void & Refund");
 
@@ -70,6 +74,8 @@ export default function (props: WithAdminPageProps) {
     moment().endOf("month").toDate(),
   ]);
   const total_page = Math.ceil(list_transaction.total / limit);
+  const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
+  const [progressExport, setProgressExport] = useState<number>(0);
 
   const listTypeTrans = [
     { label: "TRANSACTION", value: "TRANSACTION" },
@@ -126,6 +132,98 @@ export default function (props: WithAdminPageProps) {
       });
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function exportList() {
+    setLoading(true);
+
+    if (!range_date[0] || !range_date[1]) {
+      return;
+    }
+
+    if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
+      toast({
+        description: "Date cannot be over than 3 months",
+        ...defaultErrorToastProps,
+      });
+      return;
+    }
+
+    try {
+      const totalData = list_transaction.total ?? 0;
+
+      if (totalData === 0) {
+        console.log(process.env.LIMIT_EXPORT_DATA ?? 25000);
+        toast({
+          description: "No transactions found for export.",
+          ...defaultErrorToastProps,
+        });
+        return;
+      }
+
+      modalExport?.open();
+      const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 25000;
+      const totalFile = Math.ceil(totalData / limitData);
+
+      const take = parseInt(limitData);
+      let skip = 0;
+
+      const bufferList = [];
+
+      for (let i = 1; i <= totalFile; i++) {
+        const data = await axios.get("/void-refund/export", {
+          params: {
+            limit,
+            offset: page * limit,
+            start_date: range_date[0],
+            end_date: range_date[1],
+            search: q,
+            type: type,
+            according_to: typeTrans,
+          },
+        });
+
+        bufferList.push(data.data.buffer);
+        skip = skip + take;
+        setProgressExport((i / totalFile) * 100);
+      }
+
+      const zip = new JSZip();
+
+      let i = 1;
+      bufferList.forEach((file: any) => {
+        zip.file(`Void Refund List Part ${i}.xlsx`, file.data);
+        i = i + 1;
+      });
+
+      const content = await zip.generateAsync({ type: "blob" });
+      setTimeout(() => {
+        saveAs(
+          content,
+          `Void Refund List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`,
+        );
+      }, 1000);
+    } catch (err: any) {
+      let errorDescription = "";
+      if (err.response.data instanceof ArrayBuffer) {
+        const decodedString = new TextDecoder().decode(
+          new Uint8Array(err.response.data),
+        );
+        errorDescription = decodedString;
+      } else {
+        errorDescription = err.response.data.toString();
+      }
+      toast({
+        description: errorDescription,
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setTimeout(() => {
+        setLoading(false);
+        setProgressExport(0);
+        modalExport?.close();
+      }, 1000);
     }
   }
 
@@ -215,20 +313,12 @@ export default function (props: WithAdminPageProps) {
               />
               <AButton
                 isLoading={loading}
-                onClick={() => {
-                  openExcelBuffer(
-                    `/void-refund/export?start_date=${moment(
-                      range_date[0],
-                    ).format("YYYY-MM-DD")}&end_date=${moment(
-                      range_date[1],
-                    ).format("YYYY-MM-DD")}&search=${q}&type=${type}`,
-                  );
-                }}
+                onClick={() => exportList()}
                 bgColor={"white"}
                 color={"#2394E5"}
                 borderWidth={"1px"}
                 borderColor={"#2394E5"}
-                disabled={list_transaction.data.length === 0}
+                // disabled={list_transaction.data.length === 0}
               >
                 Export
               </AButton>
@@ -239,154 +329,139 @@ export default function (props: WithAdminPageProps) {
               direction={"column"}
               gap={"12px"}
             >
-              {!typeTrans ? (
-                <Flex
-                  p="12px 18px"
-                  justify="center"
-                  align="center"
-                  minH="200px"
-                  flexDirection="column"
-                  gap={2}
-                >
-                  <Text color="gray.500" fontSize="lg">
-                    Please select transaction type first
-                  </Text>
-                  <Text color="gray.400" fontSize="sm">
-                    Choose between TRANSACTION or TRANSFER
-                  </Text>
-                </Flex>
-              ) : (
-                <>
-                  <XTable
-                    loading={loading}
-                    data={{
-                      onRowClick(row: Transaction) {
-                        if (typeTrans === "TRANSACTION") {
-                          router.push(`/main/transaction/${row.id}`);
-                        } else {
-                          router.push(`/main/saldo/transfer/${row.id}`);
-                        }
+              <XTable
+                loading={loading}
+                data={{
+                  onRowClick(row: Transaction) {},
+                  header: [
+                    {
+                      label: "No",
+                      key: "id",
+                    },
+                    {
+                      label: "Identifier ID",
+                      key: "identifier_id",
+                      renderValue(transaction: Transaction) {
+                        return transaction.identifier_id;
                       },
-                      header: [
-                        {
-                          label: "No",
-                          key: "id",
-                        },
-                        {
-                          label: "Date Created",
-                          key: "created_at",
-                          renderValue(transaction: Transaction) {
-                            return transaction.created_at;
-                          },
-                        },
-                        {
-                          label: "Void/Refund Date",
-                          key: "void_refund",
-                          renderValue(transaction: Transaction) {
-                            return transaction.void_refund[0]?.created_at;
-                          },
-                        },
-                        {
-                          label: "Merchant Name",
-                          key: "merchant_name",
-                          renderValue(transaction: Transaction) {
-                            return transaction.merchant.name;
-                          },
-                        },
-                        {
-                          label: "Type",
-                          key: "type",
-                          renderValue() {
-                            return typeTrans;
-                          },
-                        },
-                        {
-                          label: "VOID/REFUND",
-                          key: "void_refund",
-                          renderValue(transaction: Transaction) {
-                            const getStatusStyle = (status: VoidRefundType) => {
-                              switch (status) {
-                                case "VOID":
-                                  return (
-                                    <Badge colorScheme={"red"}>VOID</Badge>
-                                  );
-                                case "REFUND":
-                                  return (
-                                    <Badge colorScheme={"purple"}>REFUND</Badge>
-                                  );
-                                default:
-                                  return (
-                                    <Badge colorScheme={"gray"}>UNKNOWN</Badge>
-                                  );
-                              }
-                            };
-                            return getStatusStyle(
-                              transaction.void_refund[0]?.type,
-                            );
-                          },
-                        },
-                        {
-                          label: "Amount",
-                          key: "amount",
-                          renderValue(transaction: Transaction) {
-                            return currencyFormatter.format(transaction.amount);
-                          },
-                        },
-                        {
-                          label: "Fee",
-                          key: "fee",
-                          renderValue(transaction: Transaction) {
-                            return currencyFormatter.format(
-                              transaction.fee_final,
-                            );
-                          },
-                        },
-                        {
-                          label: "Additional Fee",
-                          key: "additional_fee",
-                          renderValue(transaction: Transaction) {
-                            return currencyFormatter.format(
-                              transaction.aditional_fee_final,
-                            );
-                          },
-                        },
-                        {
-                          label: "Net Amount",
-                          key: "net_amount",
-                          renderValue(transaction: Transaction) {
-                            return currencyFormatter.format(
-                              transaction.amount -
-                                transaction.fee_final -
-                                transaction.aditional_fee_final,
-                            );
-                          },
-                        },
-                        {
-                          label: "Notes",
-                          key: "notes",
-                          renderValue(transaction: Transaction) {
-                            return transaction.void_refund[0]?.notes;
-                          },
-                        },
-                      ],
-                      data: list_transaction.data,
-                    }}
-                  />
-                  <Flex p={"12px 18px"}>
-                    <Pagination
-                      page={page}
-                      numberOfPages={total_page}
-                      limit={limit}
-                      onLimitChange={setLimit}
-                      onPageChange={setPage}
-                    />
-                  </Flex>
-                </>
-              )}
+                    },
+                    {
+                      label: "Partner Reff",
+                      key: "partner_reff",
+                      renderValue(transaction: Transaction) {
+                        return transaction.partner_reff;
+                      },
+                    },
+                    {
+                      label: "Void/Refund Date",
+                      key: "void_refund",
+                      renderValue(transaction: Transaction) {
+                        return transaction.void_refund[0]?.created_at;
+                      },
+                    },
+                    {
+                      label: "Merchant Name",
+                      key: "merchant_name",
+                      renderValue(transaction: Transaction) {
+                        return transaction.merchant.name;
+                      },
+                    },
+                    {
+                      label: "Type",
+                      key: "type",
+                      renderValue() {
+                        return typeTrans;
+                      },
+                    },
+                    {
+                      label: "VOID/REFUND",
+                      key: "void_refund",
+                      renderValue(transaction: Transaction) {
+                        const getStatusStyle = (status: VoidRefundType) => {
+                          switch (status) {
+                            case "VOID":
+                              return (
+                                <Badge colorScheme={"red"}>VOID</Badge>
+                              );
+                            case "REFUND":
+                              return (
+                                <Badge colorScheme={"purple"}>REFUND</Badge>
+                              );
+                            default:
+                              return (
+                                <Badge colorScheme={"gray"}>UNKNOWN</Badge>
+                              );
+                          }
+                        };
+                        return getStatusStyle(
+                          transaction.void_refund[0]?.type,
+                        );
+                      },
+                    },
+                    {
+                      label: "Amount",
+                      key: "amount",
+                      renderValue(transaction: Transaction) {
+                        return currencyFormatter.format(transaction.amount);
+                      },
+                    },
+                    {
+                      label: "Fee",
+                      key: "fee",
+                      renderValue(transaction: Transaction) {
+                        return currencyFormatter.format(
+                          transaction.fee_final,
+                        );
+                      },
+                    },
+                    {
+                      label: "Additional Fee",
+                      key: "additional_fee",
+                      renderValue(transaction: Transaction) {
+                        return currencyFormatter.format(
+                          transaction.aditional_fee_final,
+                        );
+                      },
+                    },
+                    {
+                      label: "Net Amount",
+                      key: "net_amount",
+                      renderValue(transaction: Transaction) {
+                        return currencyFormatter.format(
+                          transaction.amount -
+                            transaction.fee_final -
+                            transaction.aditional_fee_final,
+                        );
+                      },
+                    },
+                    {
+                      label: "Notes",
+                      key: "notes",
+                      renderValue(transaction: Transaction) {
+                        return transaction.void_refund[0]?.notes;
+                      },
+                    },
+                  ],
+                  data: list_transaction.data,
+                }}
+              />
+              <Flex p={"12px 18px"}>
+                <Pagination
+                  page={page}
+                  numberOfPages={total_page}
+                  limit={limit}
+                  onLimitChange={setLimit}
+                  onPageChange={setPage}
+                />
+              </Flex>
             </Flex>
           </Flex>
         </ShadowContainer>
       </Flex>
+      <ModalExportLoading
+        setOnModalReady={setModalExport}
+        progressExport={progressExport}
+      />
     </TemplateAuth>
   );
 }
