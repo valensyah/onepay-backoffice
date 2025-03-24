@@ -181,6 +181,13 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     ],
   },
   {
+    label: "Activities Log",
+    href: "/main/activity-log",
+    logo: "/icons/icon-gray-log.svg",
+    logoActive: "/icons/icon-log-active.svg",
+    code: "activities-log",
+  },
+  {
     label: "Void & Refund",
     href: "/main/void-refund",
     logo: "/icons/icon-menu-refund.svg",
@@ -201,15 +208,10 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     logoActive: "/icons/icon-red-settlement.svg",
     code: "settlement-final",
   },
-  {
-    //   label: 'Watchlist',
-    //   href: '/main/watchlist',
-    //   logo: '/icons/watchlist.svg',
-    //   logoActive: '/icons/watchlist.svg',
-    // }, {
-    label: "Setting",
-    logo: "/icons/icon-gray-setting.svg",
-    logoActive: "/icons/icon-red-setting.svg",
+  { 
+    label: 'Setting',
+    logo: '/icons/icon-gray-setting.svg',
+    logoActive: '/icons/icon-red-setting.svg',
     children: [
       {
         label: "Group Management",
@@ -233,7 +235,7 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
       },
       {
         label: "Activities Log",
-        href: "/main/admin-log",
+        href: "/main/activities-log",
         code: "activities",
       },
       {

@@ -37,6 +37,7 @@ import {
   Link,
   Box,
   PopoverTrigger,
+  Code,
 } from "@chakra-ui/react";
 import axios from "axios";
 import { Transaction as Trx } from "data-design/src/entity/Transaction.entity";
@@ -55,6 +56,7 @@ import { saveAs } from "file-saver";
 import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
 import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
 import { VoidRefundType } from "../../../../data-design/src/entity/VoidRefund.entity";
+import { ChakraJsonDisplay } from "@/components/json/json-formatter";
 
 export const getServerSideProps =
   generateGetServerSideProps("Daftar Transaksi");
@@ -413,24 +415,19 @@ export default function (props: WithAdminPageProps) {
 
   async function showLogStatus(transaction: Transaction) {
     setLoadingLogStatus(true);
+    console.log("Here");
+
     try {
       const params = {
-        limit,
-        offset: page * limit,
         merchant_id: transaction.merchant.id,
+        q: transaction.partner_reff,
       };
-
       const response = await axios.get("/core-log", { params });
       const logItems = response.data;
 
-      // Filter logItems to only include items where response_data contains "partner_reff"
-      const filteredLogItems = logItems.data.filter((log: CoreLog) => {
-        return log.response_data.includes("partner_reff");
-      });
+      setCoreLog(logItems);
 
-      setCoreLog({ ...logItems, data: filteredLogItems });
-
-      if (filteredLogItems.length === 0) {
+      if (logItems.length === 0) {
         toast({
           description: "Data tidak ditemukan atau tidak ada transaksi",
           ...defaultErrorToastProps,
@@ -933,7 +930,7 @@ export default function (props: WithAdminPageProps) {
                             case "SETTLED":
                               return <Badge colorScheme="green">SETTLED</Badge>;
                             case "PAID":
-                              return <Badge colorScheme="blue">PAID</Badge>;
+                              return <Badge colorScheme="green">PAID</Badge>;
                             case "UNPAID":
                               return <Badge>UNPAID</Badge>;
                             case "FAILED":
@@ -1468,8 +1465,7 @@ export default function (props: WithAdminPageProps) {
       <Modal
         isOpen={modalLog.isOpen}
         onClose={modalLog.onClose}
-        isCentered
-        size="3xl"
+        size="5xl" // Increased modal size to fit the additional column
       >
         <ModalOverlay />
         <ModalContent>
@@ -1477,7 +1473,7 @@ export default function (props: WithAdminPageProps) {
             <Text my={"auto"} fontWeight={"bold"} fontSize={"3xl"} pl={5}>
               Log Status
             </Text>
-            <Text my={"auto"} fontWeight={"bold"} fontSize={"m"} ml={4}>
+            <Text my={"auto"} fontSize={"m"} ml={4}>
               {transaction.partner_reff}
             </Text>
           </Flex>
@@ -1488,59 +1484,157 @@ export default function (props: WithAdminPageProps) {
               data={{
                 header: [
                   {
-                    label: "From",
+                    label: "To",
                     key: "from",
                     renderValue(log: CoreLog) {
-                      return (
-                        transaction?.pg_name?.toLocaleUpperCase() ||
-                        transaction?.type?.assign_payment_method?.pg?.name?.toLocaleUpperCase() ||
-                        "-"
-                      );
+                      if (log.url.includes("oyindonesia")) {
+                        return "OY";
+                      } else if (log.url.includes("paylabs")) {
+                        return "PAYLABS";
+                      } else if (log.url.includes("onebrick")) {
+                        return "ONEBRICK";
+                      } else if (log.url.includes("1-pay")) {
+                        return "ONEPAY";
+                      } else {
+                        return "MERCHANT";
+                      }
                     },
                   },
                   {
                     label: "Date Created",
                     key: "id",
                     renderValue(log: CoreLog) {
-                        return moment(log.created_at).format("DD MMMM YYYY, HH:mm");
+                      return moment(log.created_at).format("DD MMMM YYYY, HH:mm");
+                    },
+                  },
+              {
+                label: "Method",
+                key: "method",
+                renderValue(log: CoreLog) {
+                  switch (log.method?.toUpperCase()) {
+                    case 'GET':
+                      return <Badge colorScheme="blue">{log.method}</Badge>;
+                    case 'POST':
+                      return <Badge colorScheme="green">{log.method}</Badge>; 
+                    case 'PUT':
+                      return <Badge colorScheme="orange">{log.method}</Badge>;
+                    case 'DELETE':
+                      return <Badge colorScheme="red">{log.method}</Badge>;
+                    case 'PATCH':
+                      return <Badge colorScheme="purple">{log.method}</Badge>;
+                    default:
+                      return <Badge>{log.method || 'UNKNOWN'}</Badge>;
+                  }
+                },
+                },
+                {
+                  label: "Request Body", 
+                  key: "request_body",
+                    renderValue(log: CoreLog) {
+                      if (!log?.request_body) return "-";
+                      
+                      try {
+                        const data = JSON.parse(log.request_body || "{}");
+                        return (
+                          <ChakraJsonDisplay data={data} />
+                        );
+                      } catch (error) {
+                        return (
+                          <Box color="red.500" p={2} fontSize="sm">
+                            <Text fontWeight="bold">Error parsing JSON</Text>
+                            <Code
+                              colorScheme="gray"
+                              p={2}
+                              mt={1}
+                              borderRadius="md"
+                              whiteSpace="pre-wrap"
+                              display="block"
+                              maxH="150px"
+                              overflowY="auto"
+                              width="100%"
+                              fontSize="xs"
+                            >
+                              {log.request_body}
+                            </Code>
+                          </Box>
+                        );
+                      }
                     },
                   },
                   {
-                    label: "Description",
+                    label: "Response Data",
                     key: "response_data",
                     renderValue(log: CoreLog) {
-                      if (!log?.response_data) return "";
-
-                      const responseData = JSON.parse(log.response_data);
-
-                      return Object.entries(responseData)
-                        .filter(([key]) => key === "response_desc")
-                        .map(([key, value]) => (
-                          <div key={key}>
-                            {String(value)}
-                          </div>
-                        ));
+                      if (!log?.response_data) return "-";
+                      
+                      try {
+                        let data;
+                        
+                        // Parse and format JSON data based on source
+                        if (log.url.includes("onebrick")) {
+                          const rawData = JSON.parse(log.response_data || "{}");
+                          // Structure the data for better readability
+                          data = {
+                            status: rawData.status,
+                            data: rawData.data
+                          };
+                        } else {
+                          data = JSON.parse(log.response_data || "{}");
+                        }
+                        
+                        return (
+                          <ChakraJsonDisplay data={data} isLimit maxChars={50}/>
+                        );
+                      } catch (error) {
+                        return (
+                          <Box color="red.500" p={2} fontSize="sm">
+                            <Text fontWeight="bold">Error parsing JSON</Text>
+                            <Code
+                              colorScheme="gray"
+                              p={2}
+                              mt={1}
+                              borderRadius="md"
+                              whiteSpace="pre-wrap"
+                              display="block"
+                              maxH="150px"
+                              overflowY="auto"
+                              width="100%"
+                              fontSize="xs"
+                            >
+                              {log.response_data}
+                            </Code>
+                          </Box>
+                        );
+                      }
                     },
                   },
                   {
                     label: "URL",
                     key: "url",
                     renderValue(log: CoreLog) {
-                      return log?.url;
+                      return (
+                        <Box maxW="250px" overflow="hidden" textOverflow="ellipsis">
+                          <Tooltip label={log?.url || ""}>
+                            <Text>{log?.url || ""}</Text>
+                          </Tooltip>
+                        </Box>
+                      );
                     },
                   },
                   {
                     label: "Status",
                     key: "status",
                     renderValue(log: CoreLog) {
-                      if (log?.status === "success") {
+                      if (log?.status === 'success') {
                         return <Badge colorScheme="green">SUCCESS</Badge>;
+                      } else if (log?.status === 'pending') {
+                        return <Badge colorScheme="yellow">PENDING</Badge>;
+                      } else if (log?.status === 'failed') {
+                        return <Badge colorScheme="red">FAILED</Badge>;
+                      } else if (log?.status === 'error') {
+                        return <Badge colorScheme="red">ERROR</Badge>;
                       } else {
-                        return (
-                          <Badge colorScheme="red">
-                            {(log?.status ?? "UNKNOWN").toUpperCase()}
-                          </Badge>
-                        );
+                        return <Badge colorScheme="red">{(log?.status ?? 'UNKNOWN').toUpperCase()}</Badge>;
                       }
                     },
                   },
