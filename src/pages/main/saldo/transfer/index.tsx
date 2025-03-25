@@ -857,7 +857,7 @@ export default function (props: WithAdminPageProps) {
                     {
                       label: "Action",
                       key: "action",
-                      renderValue(trx: Transaction) {
+                      renderValue(trx: SendMoneyTransaction) {
                         return action(trx);
                       },
                     },
@@ -885,50 +885,198 @@ export default function (props: WithAdminPageProps) {
     </TemplateAuth>
   );
 
-  function action(trx: Transaction, getStatus?: any) {
-    let paymentData;
-    if (trx.data_qris?.length > 0) {
-      paymentData = trx.data_qris;
-    } else if (trx.data_ewallet?.length > 0) {
-      paymentData = trx.data_ewallet;
-    } else if (trx.data_virtual_account?.length > 0) {
-      paymentData = trx.data_virtual_account;
-    } else if (trx.data_ovo?.length > 0) {
-      paymentData = trx.data_ovo;
-    }
+  function action(trx: SendMoneyTransaction, getStatus?: any) {
 
-    const currentStatus = paymentData ? getStatus(paymentData) : "UNKNOWN";
-    return (
-      <Popover variant={"responsive"}>
-        <PopoverTrigger>
-          <Text ml={1} cursor={"pointer"} onClick={(e) => e.stopPropagation()}>
-            ...
-          </Text>
-        </PopoverTrigger>
-        <Portal>
-          <PopoverContent maxWidth="200px" maxHeight="300px">
-            <PopoverBody>
-              <Flex direction={"column"} gap={3} mr={2}>
-                <Flex align={"center"} position={"relative"} cursor={"pointer"}>
-                  <Link href={`/main/saldo/transfer/${trx.id}`}>
-                    <Box position={"absolute"} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={"20px"}
-                        h={"20px"}
-                        objectFit={"contain"}
-                        src={"/icons/eye.svg"}
-                      />
-                    </Box>
-                    <Text ml={8}>Detail Transaction</Text>
-                  </Link>
+    if (trx.status === "FAILED" && trx.fraud_status === "NORMAL") {
+      return (
+        <Popover variant={"responsive"}>
+          <PopoverTrigger>
+            <Text ml={1} cursor={"pointer"} onClick={(e) => e.stopPropagation()}>
+              ...
+            </Text>
+          </PopoverTrigger>
+          <Portal>
+            <PopoverContent maxWidth="200px" maxHeight="300px">
+              <PopoverBody>
+                <Flex direction={"column"} gap={3} mr={2}>
+
+                  {detailTransactionButton(trx)}
+                  {resendWebhookButton(trx)}
+                  {updateStatusButton(trx)}
+                  {updateFraudButton(trx)}
+                  {logStatusButton(trx)}
+
                 </Flex>
+              </PopoverBody>
+            </PopoverContent>
+          </Portal>
+        </Popover>
+      );
+    } else if (trx.status === "ON_PROCESS" || trx.status === "SUCCESS") {
+      return (
+        <Popover variant={"responsive"}>
+          <PopoverTrigger>
+            <Text ml={1} cursor={"pointer"} onClick={(e) => e.stopPropagation()}>
+              ...
+            </Text>
+          </PopoverTrigger>
+          <Portal>
+            <PopoverContent maxWidth="200px" maxHeight="300px">
+              <PopoverBody>
+                <Flex direction={"column"} gap={3} mr={2}>
 
-              </Flex>
-            </PopoverBody>
-          </PopoverContent>
-        </Portal>
-      </Popover>
+                  {detailTransactionButton(trx)}
+                  {resendWebhookButton(trx)}
+                  {updateStatusButton(trx)}
+                  {logStatusButton(trx)}
+
+                </Flex>
+              </PopoverBody>
+            </PopoverContent>
+          </Portal>
+        </Popover>
+      );
+    } else {
+      return (
+        <Popover variant={"responsive"}>
+          <PopoverTrigger>
+            <Text ml={1} cursor={"pointer"} onClick={(e) => e.stopPropagation()}>
+              ...
+            </Text>
+          </PopoverTrigger>
+          <Portal>
+            <PopoverContent maxWidth="200px" maxHeight="300px">
+              <PopoverBody>
+                <Flex direction={"column"} gap={3} mr={2}>
+
+                  {detailTransactionButton(trx)}
+                  {resendWebhookButton(trx)}
+                  {logStatusButton(trx)}
+
+                </Flex>
+              </PopoverBody>
+            </PopoverContent>
+          </Portal>
+        </Popover>
+      );
+    }
+  }
+
+  function detailTransactionButton(trx: SendMoneyTransaction) {
+    return (
+      <Flex align={"center"} position={"relative"} cursor={"pointer"} >
+        <Link href={`/main/saldo/transfer/${trx.id}`}>
+          <Box position={"absolute"} zIndex={99}>
+            <Image
+              ml={1}
+              w={"20px"}
+              h={"20px"}
+              objectFit={"contain"}
+              src={"/icons/eye.svg"}
+            />
+          </Box>
+          <Text ml={8}>Detail Transaction</Text>
+        </Link>
+      </Flex >
+    );
+  }
+
+  function updateStatusButton(trx: SendMoneyTransaction) {
+    return (
+      <Flex align={"center"} position={"relative"} cursor={"pointer"}>
+        <Link
+          onClick={(event) => {
+            event.stopPropagation();
+            setCallbackUrl("");
+            modalUpdate.onOpen();
+          }}>
+          <Box position={"absolute"} zIndex={99}>
+            <Image
+              ml={1}
+              w={"20px"}
+              h={"20px"}
+              objectFit={"contain"}
+              src={"/icons/update-status-transaction.svg"}
+            />
+          </Box>
+          <Text ml={8}>Update Status</Text>
+        </Link>
+      </Flex>
+    );
+  }
+
+  function updateFraudButton(trx: SendMoneyTransaction) {
+    return (
+      <Flex align={"center"} position={"relative"} cursor={"pointer"}>
+        <Link
+          onClick={(event) => {
+            event.stopPropagation();
+            setTransaction(trx);
+            setDescriptionFraud("");
+            modalFraud.onOpen();
+          }}>
+          <Box position={"absolute"} zIndex={99}>
+            <Image
+              ml={1}
+              w={"20px"}
+              h={"20px"}
+              objectFit={"contain"}
+              src={"/icons/update-status-fraud.svg"}
+            />
+          </Box>
+          <Text ml={8}>Update Fraud</Text>
+        </Link>
+      </Flex>
+    );
+  }
+
+  function resendWebhookButton(trx: SendMoneyTransaction) {
+    return (
+      <Flex align={"center"} position={"relative"} cursor={"pointer"}>
+        <Link
+          onClick={(event) => {
+            event.stopPropagation();
+            setTransaction(trx);
+            setCallbackUrl("");
+            modalUpdate.onOpen();
+          }}>
+          <Box position={"absolute"} zIndex={99}>
+            <Image
+              ml={1}
+              w={"20px"}
+              h={"20px"}
+              objectFit={"contain"}
+              src={"/icons/resend-status-transaction.svg"}
+            />
+          </Box>
+          <Text ml={8}>Resend Webhook</Text>
+        </Link>
+      </Flex>
+    );
+  }
+
+  function logStatusButton(trx: SendMoneyTransaction) {
+    return (
+      <Flex align={"center"} position={"relative"} cursor={"pointer"}>
+        <Link
+          onClick={(event) => {
+            event.stopPropagation();
+            showLogStatus(trx);
+            setCallbackUrl("");
+            modalLog.onOpen();
+          }}>
+          <Box position={"absolute"} zIndex={99}>
+            <Image
+              ml={1}
+              w={"20px"}
+              h={"20px"}
+              objectFit={"contain"}
+              src={"/icons/icon-log-status.svg"}
+            />
+          </Box>
+          <Text ml={8}>Log Status</Text>
+        </Link>
+      </Flex>
     );
   }
 
