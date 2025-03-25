@@ -24,13 +24,18 @@ import {
   ModalContent,
   ModalFooter,
   ModalOverlay,
-  Portal,
   Tag,
   Text,
   Tooltip,
   useDisclosure,
   useToast,
-  Code
+  Code,
+  Popover,
+  PopoverTrigger,
+  PopoverBody,
+  Portal,
+  PopoverContent,
+  Link
 } from "@chakra-ui/react";
 import axios from "axios";
 import { SendMoneyTransaction as Trx } from "data-design/src/entity/SendMoneyTransaction.entity";
@@ -64,7 +69,7 @@ export namespace SendMoneyTransactionData {
   }
 }
 
-interface SendMoneyTransaction extends Trx {}
+interface SendMoneyTransaction extends Trx { }
 
 export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
@@ -657,9 +662,9 @@ export default function (props: WithAdminPageProps) {
               <XTable
                 loading={loading}
                 data={{
-                  onRowClick(row: SendMoneyTransaction) {
-                    window.location.href = `/main/saldo/transfer/${row.id}`;
-                  },
+                  // onRowClick(row: SendMoneyTransaction) {
+                  //   window.location.href = `/main/saldo/transfer/${row.id}`;
+                  // },
                   header: [
                     {
                       label: "Created at",
@@ -747,7 +752,7 @@ export default function (props: WithAdminPageProps) {
                       renderValue(trx: SendMoneyTransaction) {
                         return currencyFormatter.format(
                           Number(trx.fee_final) +
-                            Number(trx.aditional_fee_final)
+                          Number(trx.aditional_fee_final)
                         );
                       },
                     },
@@ -853,152 +858,9 @@ export default function (props: WithAdminPageProps) {
                       label: "Action",
                       key: "action",
                       renderValue(trx: SendMoneyTransaction) {
-                        if (
-                          trx.status === "FAILED" &&
-                          trx.fraud_status === "NORMAL"
-                        ) {
-                          return (
-                            <Flex
-                              direction={"row"} 
-                              align={"center"}
-                              gap={"8px"} // Slightly increased gap for visual separation
-                              justify={"flex-start"}
-                              minWidth={"130px"} // Ensure enough space for all icons
-                              position="relative" // For proper containment
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <Tooltip hasArrow label="Resend Webhook" bg="red.600">
-                                <Image
-                                  cursor={"pointer"}
-                                  width={"22px"} 
-                                  height={"22px"}
-                                  src={"/icons/resend-status-transaction.svg"}
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    setTransaction(trx);
-                                    setCallbackUrl("");
-                                    modalResend.onOpen();
-                                  }}
-                                />
-                              </Tooltip>
-                              <Tooltip hasArrow label="Update Status" bg="red.600">
-                                <Image
-                                  cursor={"pointer"}
-                                  width={"22px"}
-                                  height={"22px"}
-                                  src={"/icons/update-status-transaction.svg"}
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    setTransaction(trx);
-                                    setCallbackUrl("");
-                                    modalUpdate.onOpen();
-                                  }}
-                                />
-                              </Tooltip>
-                              <Tooltip hasArrow label="Update Fraud" bg="red.600">
-                                <Image
-                                  cursor={"pointer"}
-                                  width={"22px"}
-                                  height={"22px"}
-                                  src={"/icons/update-status-fraud.svg"}
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    setTransaction(trx);
-                                    setDescriptionFraud("");
-                                    modalFraud.onOpen();
-                                  }}
-                                />
-                              </Tooltip>
-                              <Tooltip hasArrow label="Log Status" bg="red.600">
-                                <Image
-                                  cursor={"pointer"}
-                                  width={"22px"}
-                                  height={"22px"}
-                                  src={"/icons/icon-log-status.svg"}
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    showLogStatus(trx);
-                                    setCallbackUrl("");
-                                    modalLog.onOpen();
-                                  }}
-                                />
-                              </Tooltip>
-                            </Flex>
-                          );
-                        } else if (
-                          trx.status === "ON_PROCESS" ||
-                          trx.status === "SUCCESS"
-                        ) {
-                          return (
-                            <Flex
-                              direction={"row"} 
-                              align={"center"}
-                              gap={"8px"}
-                              justify={"flex-start"}
-                              minWidth={"60px"} // Enough width for two icons
-                              position="relative"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <Tooltip hasArrow label="Resend Webhook" bg="red.600">
-                                <Image
-                                  cursor={"pointer"}
-                                  width={"22px"}
-                                  height={"22px"}
-                                  src={"/icons/resend-status-transaction.svg"}
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    setTransaction(trx);
-                                    setCallbackUrl("");
-                                    modalResend.onOpen();
-                                  }}
-                                />
-                              </Tooltip>
-                              <Tooltip hasArrow label="Update Status" bg="red.600">
-                                <Image
-                                  cursor={"pointer"}
-                                  width={"22px"}
-                                  height={"22px"}
-                                  src={"/icons/update-status-transaction.svg"}
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    setTransaction(trx);
-                                    setCallbackUrl("");
-                                    modalUpdate.onOpen();
-                                  }}
-                                />
-                              </Tooltip>
-                            </Flex>
-                          );
-                        } else {
-                          return (
-                            <Flex
-                              direction={"row"}
-                              align={"center"}
-                              gap={"8px"}
-                              justify={"flex-start"}
-                              minWidth={"30px"} // Enough for one icon
-                              position="relative"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <Tooltip hasArrow label="Resend Webhook" bg="red.600">
-                                <Image
-                                  cursor={"pointer"}
-                                  width={"22px"}
-                                  height={"22px"}
-                                  src={"/icons/resend-status-transaction.svg"}
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    setTransaction(trx);
-                                    setCallbackUrl("");
-                                    modalResend.onOpen();
-                                  }}
-                                />
-                              </Tooltip>
-                            </Flex>
-                          );
-                        }
+                        return action(trx);
                       },
-                    }
+                    },
                   ],
                   data: list_transaction.data,
                 }}
@@ -1022,6 +884,201 @@ export default function (props: WithAdminPageProps) {
       />
     </TemplateAuth>
   );
+
+  function action(trx: SendMoneyTransaction, getStatus?: any) {
+
+    if (trx.status === "FAILED" && trx.fraud_status === "NORMAL") {
+      return (
+        <Popover variant={"responsive"}>
+          <PopoverTrigger>
+            <Text ml={1} cursor={"pointer"} onClick={(e) => e.stopPropagation()}>
+              ...
+            </Text>
+          </PopoverTrigger>
+          <Portal>
+            <PopoverContent maxWidth="200px" maxHeight="300px">
+              <PopoverBody>
+                <Flex direction={"column"} gap={3} mr={2}>
+
+                  {detailTransactionButton(trx)}
+                  {resendWebhookButton(trx)}
+                  {updateStatusButton(trx)}
+                  {updateFraudButton(trx)}
+                  {logStatusButton(trx)}
+
+                </Flex>
+              </PopoverBody>
+            </PopoverContent>
+          </Portal>
+        </Popover>
+      );
+    } else if (trx.status === "ON_PROCESS" || trx.status === "SUCCESS") {
+      return (
+        <Popover variant={"responsive"}>
+          <PopoverTrigger>
+            <Text ml={1} cursor={"pointer"} onClick={(e) => e.stopPropagation()}>
+              ...
+            </Text>
+          </PopoverTrigger>
+          <Portal>
+            <PopoverContent maxWidth="200px" maxHeight="300px">
+              <PopoverBody>
+                <Flex direction={"column"} gap={3} mr={2}>
+
+                  {detailTransactionButton(trx)}
+                  {resendWebhookButton(trx)}
+                  {updateStatusButton(trx)}
+                  {logStatusButton(trx)}
+
+                </Flex>
+              </PopoverBody>
+            </PopoverContent>
+          </Portal>
+        </Popover>
+      );
+    } else {
+      return (
+        <Popover variant={"responsive"}>
+          <PopoverTrigger>
+            <Text ml={1} cursor={"pointer"} onClick={(e) => e.stopPropagation()}>
+              ...
+            </Text>
+          </PopoverTrigger>
+          <Portal>
+            <PopoverContent maxWidth="200px" maxHeight="300px">
+              <PopoverBody>
+                <Flex direction={"column"} gap={3} mr={2}>
+
+                  {detailTransactionButton(trx)}
+                  {resendWebhookButton(trx)}
+                  {logStatusButton(trx)}
+
+                </Flex>
+              </PopoverBody>
+            </PopoverContent>
+          </Portal>
+        </Popover>
+      );
+    }
+  }
+
+  function detailTransactionButton(trx: SendMoneyTransaction) {
+    return (
+      <Flex align={"center"} position={"relative"} cursor={"pointer"} >
+        <Link href={`/main/saldo/transfer/${trx.id}`}>
+          <Box position={"absolute"} zIndex={99}>
+            <Image
+              ml={1}
+              w={"20px"}
+              h={"20px"}
+              objectFit={"contain"}
+              src={"/icons/eye.svg"}
+            />
+          </Box>
+          <Text ml={8}>Detail Transaction</Text>
+        </Link>
+      </Flex >
+    );
+  }
+
+  function updateStatusButton(trx: SendMoneyTransaction) {
+    return (
+      <Flex align={"center"} position={"relative"} cursor={"pointer"}>
+        <Link
+          onClick={(event) => {
+            event.stopPropagation();
+            setCallbackUrl("");
+            modalUpdate.onOpen();
+          }}>
+          <Box position={"absolute"} zIndex={99}>
+            <Image
+              ml={1}
+              w={"20px"}
+              h={"20px"}
+              objectFit={"contain"}
+              src={"/icons/update-status-transaction.svg"}
+            />
+          </Box>
+          <Text ml={8}>Update Status</Text>
+        </Link>
+      </Flex>
+    );
+  }
+
+  function updateFraudButton(trx: SendMoneyTransaction) {
+    return (
+      <Flex align={"center"} position={"relative"} cursor={"pointer"}>
+        <Link
+          onClick={(event) => {
+            event.stopPropagation();
+            setTransaction(trx);
+            setDescriptionFraud("");
+            modalFraud.onOpen();
+          }}>
+          <Box position={"absolute"} zIndex={99}>
+            <Image
+              ml={1}
+              w={"20px"}
+              h={"20px"}
+              objectFit={"contain"}
+              src={"/icons/update-status-fraud.svg"}
+            />
+          </Box>
+          <Text ml={8}>Update Fraud</Text>
+        </Link>
+      </Flex>
+    );
+  }
+
+  function resendWebhookButton(trx: SendMoneyTransaction) {
+    return (
+      <Flex align={"center"} position={"relative"} cursor={"pointer"}>
+        <Link
+          onClick={(event) => {
+            event.stopPropagation();
+            setTransaction(trx);
+            setCallbackUrl("");
+            modalUpdate.onOpen();
+          }}>
+          <Box position={"absolute"} zIndex={99}>
+            <Image
+              ml={1}
+              w={"20px"}
+              h={"20px"}
+              objectFit={"contain"}
+              src={"/icons/resend-status-transaction.svg"}
+            />
+          </Box>
+          <Text ml={8}>Resend Webhook</Text>
+        </Link>
+      </Flex>
+    );
+  }
+
+  function logStatusButton(trx: SendMoneyTransaction) {
+    return (
+      <Flex align={"center"} position={"relative"} cursor={"pointer"}>
+        <Link
+          onClick={(event) => {
+            event.stopPropagation();
+            showLogStatus(trx);
+            setCallbackUrl("");
+            modalLog.onOpen();
+          }}>
+          <Box position={"absolute"} zIndex={99}>
+            <Image
+              ml={1}
+              w={"20px"}
+              h={"20px"}
+              objectFit={"contain"}
+              src={"/icons/icon-log-status.svg"}
+            />
+          </Box>
+          <Text ml={8}>Log Status</Text>
+        </Link>
+      </Flex>
+    );
+  }
 
   function modalResendWebhook(transaction: SendMoneyTransaction) {
     return (
@@ -1272,32 +1329,32 @@ export default function (props: WithAdminPageProps) {
                       return moment(log.created_at).format("DD MMMM YYYY, HH:mm");
                     },
                   },
-              {
-                label: "Method",
-                key: "method",
-                renderValue(log: CoreLog) {
-                  switch (log.method?.toUpperCase()) {
-                    case 'GET':
-                      return <Badge colorScheme="blue">{log.method}</Badge>;
-                    case 'POST':
-                      return <Badge colorScheme="green">{log.method}</Badge>; 
-                    case 'PUT':
-                      return <Badge colorScheme="orange">{log.method}</Badge>;
-                    case 'DELETE':
-                      return <Badge colorScheme="red">{log.method}</Badge>;
-                    case 'PATCH':
-                      return <Badge colorScheme="purple">{log.method}</Badge>;
-                    default:
-                      return <Badge>{log.method || 'UNKNOWN'}</Badge>;
-                  }
-                },
-                },
-                {
-                  label: "Request Body", 
-                  key: "request_body",
+                  {
+                    label: "Method",
+                    key: "method",
+                    renderValue(log: CoreLog) {
+                      switch (log.method?.toUpperCase()) {
+                        case 'GET':
+                          return <Badge colorScheme="blue">{log.method}</Badge>;
+                        case 'POST':
+                          return <Badge colorScheme="green">{log.method}</Badge>;
+                        case 'PUT':
+                          return <Badge colorScheme="orange">{log.method}</Badge>;
+                        case 'DELETE':
+                          return <Badge colorScheme="red">{log.method}</Badge>;
+                        case 'PATCH':
+                          return <Badge colorScheme="purple">{log.method}</Badge>;
+                        default:
+                          return <Badge>{log.method || 'UNKNOWN'}</Badge>;
+                      }
+                    },
+                  },
+                  {
+                    label: "Request Body",
+                    key: "request_body",
                     renderValue(log: CoreLog) {
                       if (!log?.request_body) return "-";
-                      
+
                       try {
                         const data = JSON.parse(log.request_body || "{}");
                         return (
@@ -1331,10 +1388,10 @@ export default function (props: WithAdminPageProps) {
                     key: "response_data",
                     renderValue(log: CoreLog) {
                       if (!log?.response_data) return "-";
-                      
+
                       try {
                         let data;
-                        
+
                         // Parse and format JSON data based on source
                         if (log.url.includes("onebrick")) {
                           const rawData = JSON.parse(log.response_data || "{}");
@@ -1346,7 +1403,7 @@ export default function (props: WithAdminPageProps) {
                         } else {
                           data = JSON.parse(log.response_data || "{}");
                         }
-                        
+
                         return (
                           <ChakraJsonDisplay data={data} />
                         );
