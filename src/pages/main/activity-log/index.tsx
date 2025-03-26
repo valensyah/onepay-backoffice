@@ -46,6 +46,7 @@ import { saveAs } from 'file-saver';
 import { OnModalReady } from '@/components/modal/ModalInfo';
 import { TabGeneral } from '@/components/tab-general/TabGeneral';
 import { ActivityCore } from '@/components/activity-log/core';
+import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
 // import { XForm } from '@/components/form/XForm';
 // import { Type } from 'data-design/src/entity/AssignPaymentMethod.entity';
 // import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
@@ -237,6 +238,11 @@ export default function (props: WithAdminPageProps) {
 
   async function exportList() {
     setLoading(true);
+    let url = '';
+
+    if (active_tab === 'core') {
+      url = 'core-log/export';
+    }
 
     if (!range_date[0] || !range_date[1]) {
       return;
@@ -251,35 +257,37 @@ export default function (props: WithAdminPageProps) {
     }
 
     try {
+      const totalData = list_transaction.pagination.total ?? 0;
 
-      if (list_transaction.total === 0) {
+      if (totalData === 0) {
         toast({
           description: 'No transactions found for export.',
           ...defaultErrorToastProps,
         });
       }
+
       modalExport?.open();
       const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 2;
-      const totalFile = Math.ceil(list_transaction.total / limitData);
+      const totalFile = Math.ceil(totalData / limitData);
 
       const take = parseInt(limitData);
       let skip = 0;
 
       const bufferList = [];
-
       for (let i = 1; i <= totalFile; i++) {
-        const data = await axios.get('/send-money/export', {
+        const data = await axios.get(url, {
           params: {
-            offset: skip,
             limit: take,
+            offset: skip,
+            q,
+            merchant_id: querymerchantId,
+            method,
+            status_code: queryStatusCode,
+            status: queryStats,
             start_date: moment(range_date[0]).format('YYYY-MM-DD'),
             end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-            merchant_name: querymerchantId,
-            status: queryStatus,
-            bank_name: queryBank,
           },
         });
-
         bufferList.push(data.data.buffer);
         skip += take;
         setProgressExport((i / totalFile) * 100);
@@ -289,13 +297,13 @@ export default function (props: WithAdminPageProps) {
 
       let i = 1;
       bufferList.forEach((file: any) => {
-        zip.file(`Transfer List Part ${i}.xlsx`, file.data);
+        zip.file(`Core Log Part ${i}.xlsx`, file.data);
         i = i + 1;
       });
 
       const content = await zip.generateAsync({ type: 'blob' });
       setTimeout(() => {
-        saveAs(content, `Transfer List ${moment().format('DD-MM-YYYY HH-mm-ss')}.zip`,);
+        saveAs(content, `Core Log ${moment().format('DD-MM-YYYY HH-mm-ss')}.zip`,);
       }, 1000);
     } catch (err: any) {
       let errorDescription = '';
@@ -507,7 +515,7 @@ export default function (props: WithAdminPageProps) {
                 )}
                 <AButton
                   isLoading={loading}
-                  onClick={exportList}
+                  onClick={() => exportList()}
                   bgColor={'white'}
                   color={'#2394E5'}
                   borderWidth={'1px'}
@@ -558,6 +566,10 @@ export default function (props: WithAdminPageProps) {
           </Flex>
         </ShadowContainer>
       </Flex>
+      <ModalExportLoading
+        setOnModalReady={setModalExport}
+        progressExport={progressExport}
+      />
     </TemplateAuth>
   );
 }
