@@ -1,4 +1,4 @@
 [submodule "data-design"]
     path = data-design
-    url = git@github.com:1-pay/data-design.git
+    url = https://github.com/1-pay/data-design.git
     branch = main

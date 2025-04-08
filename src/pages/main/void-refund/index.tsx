@@ -356,7 +356,7 @@ export default function (props: WithAdminPageProps) {
                       label: "Void/Refund Date",
                       key: "void_refund",
                       renderValue(transaction: Transaction) {
-                        return transaction.void_refund[0]?.created_at;
+                        return moment(transaction.void_refund[0]?.created_at).format("DD-MM-YYYY HH:mm");
                       },
                     },
                     {
@@ -369,8 +369,8 @@ export default function (props: WithAdminPageProps) {
                     {
                       label: "Type",
                       key: "type",
-                      renderValue() {
-                        return typeTrans;
+                      renderValue(transaction: Transaction) {
+                        return transaction.type
                       },
                     },
                     {
