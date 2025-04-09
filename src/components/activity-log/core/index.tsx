@@ -171,7 +171,7 @@ export default function ActivityCore() {
         }
         modalExport?.open();
         const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 1000;
-        const totalFile = Math.ceil(list_transaction.total / limitData);
+        const totalFile = Math.ceil(list_transaction.pagination.total / limitData);
   
         const take = parseInt(limitData);
         let skip = 0;
