@@ -1038,7 +1038,7 @@ export default function (props: WithAdminPageProps) {
             event.stopPropagation();
             setTransaction(trx);
             setCallbackUrl("");
-            modalUpdate.onOpen();
+            modalResend.onOpen();
           }}>
           <Box position={"absolute"} zIndex={99}>
             <Image
