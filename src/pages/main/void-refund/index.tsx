@@ -121,7 +121,19 @@ export default function (props: WithAdminPageProps) {
   async function init() {
     setLoading(true);
     try {
-      setSummary((await axios.get("/summary/void-refund")).data);
+      setSummary(
+        (
+          await axios.get("/summary/void-refund", {
+            params: {
+              start_date: range_date[0],
+              end_date: range_date[1],
+              search: q,
+              type: type,
+              according_to: typeTrans,
+            },
+          })
+        ).data
+      );
     } catch (err: any) {
       toast({
         description: err.toString(),
@@ -230,6 +242,10 @@ export default function (props: WithAdminPageProps) {
   useEffect(() => {
     init();
   }, []);
+  
+  useEffect(() => {
+    init();
+  }, [type, typeTrans]);
 
   useEffect(() => {
     getListVoidRefund();
@@ -238,6 +254,7 @@ export default function (props: WithAdminPageProps) {
   useEffect(() => {
     setPage(0);
     getListVoidRefund();
+    init();
   }, [q]);
 
   useEffect(() => {
@@ -245,6 +262,7 @@ export default function (props: WithAdminPageProps) {
       return;
     }
     getListVoidRefund();
+    init();
   }, [range_date]);
 
   return (
@@ -356,7 +374,7 @@ export default function (props: WithAdminPageProps) {
                       label: "Void/Refund Date",
                       key: "void_refund",
                       renderValue(transaction: Transaction) {
-                        return moment(transaction.void_refund[0]?.created_at).format("DD-MM-YYYY HH:mm");
+                        return transaction.void_refund[0]?.created_at;
                       },
                     },
                     {
@@ -370,7 +388,7 @@ export default function (props: WithAdminPageProps) {
                       label: "Type",
                       key: "type",
                       renderValue(transaction: Transaction) {
-                        return transaction.type
+                        return transaction.void_refund[0].transaction ? "TRANSACTION" : "TRANSFER";
                       },
                     },
                     {
