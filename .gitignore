@@ -34,7 +34,7 @@ yarn-error.log*
 # vercel
 .vercel
 
-data-design
+/data-design
 package-lock.json
 .gitmodules
 
