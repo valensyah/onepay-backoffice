@@ -65,6 +65,11 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
         href: "/main/balance/merchant",
         code: "saldo",
       },
+      {
+        label: "PG",
+        href: "/main/balance/pg",
+        code: "saldo",
+      },
       // {
       //   label: 'History',
       //   href: '/main/balance/history',
@@ -208,10 +213,10 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     logoActive: "/icons/icon-red-settlement.svg",
     code: "settlement-final",
   },
-  { 
-    label: 'Setting',
-    logo: '/icons/icon-gray-setting.svg',
-    logoActive: '/icons/icon-red-setting.svg',
+  {
+    label: "Setting",
+    logo: "/icons/icon-gray-setting.svg",
+    logoActive: "/icons/icon-red-setting.svg",
     children: [
       {
         label: "Group Management",
