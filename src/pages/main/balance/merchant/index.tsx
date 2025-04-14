@@ -518,6 +518,24 @@ export default function (props: WithAdminPageProps) {
                   align={"center"}
                   position={"relative"}
                   cursor={"pointer"}
+                >
+                  <Link href={`/main/balance/merchant/cashback/${mtop.merchant.id}`}>
+                    <Box position={"absolute"} zIndex={99}>
+                      <Image
+                        ml={1}
+                        w={"20px"}
+                        h={"20px"}
+                        objectFit={"contain"}
+                        src={"/icons/cashback-icon.svg"}
+                      />
+                    </Box>
+                    <Text ml={8}>Cashback</Text>
+                  </Link>
+                </Flex>
+                <Flex
+                  align={"center"}
+                  position={"relative"}
+                  cursor={"pointer"}
                   onClick={() => {
                     console.log(mtop.id);
                   }}
