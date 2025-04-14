@@ -35,7 +35,7 @@ import {
   PopoverBody,
   Portal,
   PopoverContent,
-  Link
+  Link,
 } from "@chakra-ui/react";
 import axios from "axios";
 import { SendMoneyTransaction as Trx } from "data-design/src/entity/SendMoneyTransaction.entity";
@@ -59,7 +59,7 @@ import { Transaction } from "data-design/src/entity/Transaction.entity";
 import { ChakraJsonDisplay } from "@/components/json/json-formatter";
 
 export const getServerSideProps = generateGetServerSideProps(
-  "Daftar Transaksi Transfer"
+  "Daftar Transaksi Transfer",
 );
 
 export namespace SendMoneyTransactionData {
@@ -69,7 +69,7 @@ export namespace SendMoneyTransactionData {
   }
 }
 
-interface SendMoneyTransaction extends Trx { }
+interface SendMoneyTransaction extends Trx {}
 
 export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
@@ -81,7 +81,7 @@ export default function (props: WithAdminPageProps) {
   const [callback_url, setCallbackUrl] = useState<string>("");
   const [description_fraud, setDescriptionFraud] = useState<string>("");
   const [transaction, setTransaction] = useState<SendMoneyTransaction>(
-    {} as any
+    {} as any,
   );
   const [core_log, setCoreLog] = useState<IPagination<CoreLog>>({
     total: 0,
@@ -124,7 +124,6 @@ export default function (props: WithAdminPageProps) {
   const [queryBank, setQueryBank] = useState<string>("");
   const [queryStatus, setQueryStatus] = useState<string>("");
   const [querymerchantName, setQueryMerchantName] = useState<string>("");
-  const [queryPg, setQueryPg] = useState<string>("");
   const [optionsBank, setOptionsBank] = useState<
     { label: string; value: string }[]
   >([]);
@@ -310,14 +309,14 @@ export default function (props: WithAdminPageProps) {
       setTimeout(() => {
         saveAs(
           content,
-          `Transfer List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`
+          `Transfer List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`,
         );
       }, 1000);
     } catch (err: any) {
       let errorDescription = "";
       if (err.response.data instanceof ArrayBuffer) {
         const decodedString = new TextDecoder().decode(
-          new Uint8Array(err.response.data)
+          new Uint8Array(err.response.data),
         );
         errorDescription = decodedString;
       } else {
@@ -355,9 +354,9 @@ export default function (props: WithAdminPageProps) {
             merchants.data.map((merchant: Merchant) => ({
               label: merchant.name,
               value: merchant.name,
-            }))
-          )
-        )
+            })),
+          ),
+        ),
       );
     } catch (err: any) {
       toast({
@@ -517,10 +516,10 @@ export default function (props: WithAdminPageProps) {
         new Set(
           list_transaction.data.map(
             (trx: SendMoneyTransaction) =>
-              trx.pra_disburse?.assign_payment_method.channel.name
-          )
-        )
-      ).map((bank_name) => ({ label: bank_name, value: bank_name }))
+              trx.pra_disburse?.assign_payment_method.channel.name,
+          ),
+        ),
+      ).map((bank_name) => ({ label: bank_name, value: bank_name })),
     );
   }, [list_transaction]);
 
@@ -671,7 +670,7 @@ export default function (props: WithAdminPageProps) {
                       key: "transaction_date",
                       renderValue(trx: SendMoneyTransaction) {
                         return moment(trx.created_at).format(
-                          "DD/MM/YYYY HH:mm"
+                          "DD/MM/YYYY HH:mm",
                         );
                       },
                     },
@@ -742,7 +741,7 @@ export default function (props: WithAdminPageProps) {
                       key: "additional_fee",
                       renderValue(trx: SendMoneyTransaction) {
                         return currencyFormatter.format(
-                          trx.aditional_fee_final
+                          trx.aditional_fee_final,
                         );
                       },
                     },
@@ -752,7 +751,7 @@ export default function (props: WithAdminPageProps) {
                       renderValue(trx: SendMoneyTransaction) {
                         return currencyFormatter.format(
                           Number(trx.fee_final) +
-                          Number(trx.aditional_fee_final)
+                            Number(trx.aditional_fee_final),
                         );
                       },
                     },
@@ -886,12 +885,15 @@ export default function (props: WithAdminPageProps) {
   );
 
   function action(trx: SendMoneyTransaction, getStatus?: any) {
-
     if (trx.status === "FAILED" && trx.fraud_status === "NORMAL") {
       return (
         <Popover variant={"responsive"}>
           <PopoverTrigger>
-            <Text ml={1} cursor={"pointer"} onClick={(e) => e.stopPropagation()}>
+            <Text
+              ml={1}
+              cursor={"pointer"}
+              onClick={(e) => e.stopPropagation()}
+            >
               ...
             </Text>
           </PopoverTrigger>
@@ -899,13 +901,11 @@ export default function (props: WithAdminPageProps) {
             <PopoverContent maxWidth="200px" maxHeight="300px">
               <PopoverBody>
                 <Flex direction={"column"} gap={3} mr={2}>
-
                   {detailTransactionButton(trx)}
                   {resendWebhookButton(trx)}
                   {updateStatusButton(trx)}
                   {updateFraudButton(trx)}
                   {logStatusButton(trx)}
-
                 </Flex>
               </PopoverBody>
             </PopoverContent>
@@ -916,7 +916,11 @@ export default function (props: WithAdminPageProps) {
       return (
         <Popover variant={"responsive"}>
           <PopoverTrigger>
-            <Text ml={1} cursor={"pointer"} onClick={(e) => e.stopPropagation()}>
+            <Text
+              ml={1}
+              cursor={"pointer"}
+              onClick={(e) => e.stopPropagation()}
+            >
               ...
             </Text>
           </PopoverTrigger>
@@ -924,12 +928,10 @@ export default function (props: WithAdminPageProps) {
             <PopoverContent maxWidth="200px" maxHeight="300px">
               <PopoverBody>
                 <Flex direction={"column"} gap={3} mr={2}>
-
                   {detailTransactionButton(trx)}
                   {resendWebhookButton(trx)}
                   {updateStatusButton(trx)}
                   {logStatusButton(trx)}
-
                 </Flex>
               </PopoverBody>
             </PopoverContent>
@@ -940,7 +942,11 @@ export default function (props: WithAdminPageProps) {
       return (
         <Popover variant={"responsive"}>
           <PopoverTrigger>
-            <Text ml={1} cursor={"pointer"} onClick={(e) => e.stopPropagation()}>
+            <Text
+              ml={1}
+              cursor={"pointer"}
+              onClick={(e) => e.stopPropagation()}
+            >
               ...
             </Text>
           </PopoverTrigger>
@@ -948,11 +954,9 @@ export default function (props: WithAdminPageProps) {
             <PopoverContent maxWidth="200px" maxHeight="300px">
               <PopoverBody>
                 <Flex direction={"column"} gap={3} mr={2}>
-
                   {detailTransactionButton(trx)}
                   {resendWebhookButton(trx)}
                   {logStatusButton(trx)}
-
                 </Flex>
               </PopoverBody>
             </PopoverContent>
@@ -964,7 +968,7 @@ export default function (props: WithAdminPageProps) {
 
   function detailTransactionButton(trx: SendMoneyTransaction) {
     return (
-      <Flex align={"center"} position={"relative"} cursor={"pointer"} >
+      <Flex align={"center"} position={"relative"} cursor={"pointer"}>
         <Link href={`/main/saldo/transfer/${trx.id}`}>
           <Box position={"absolute"} zIndex={99}>
             <Image
@@ -977,7 +981,7 @@ export default function (props: WithAdminPageProps) {
           </Box>
           <Text ml={8}>Detail Transaction</Text>
         </Link>
-      </Flex >
+      </Flex>
     );
   }
 
@@ -987,9 +991,11 @@ export default function (props: WithAdminPageProps) {
         <Link
           onClick={(event) => {
             event.stopPropagation();
+            setTransaction(trx);
             setCallbackUrl("");
             modalUpdate.onOpen();
-          }}>
+          }}
+        >
           <Box position={"absolute"} zIndex={99}>
             <Image
               ml={1}
@@ -1014,7 +1020,8 @@ export default function (props: WithAdminPageProps) {
             setTransaction(trx);
             setDescriptionFraud("");
             modalFraud.onOpen();
-          }}>
+          }}
+        >
           <Box position={"absolute"} zIndex={99}>
             <Image
               ml={1}
@@ -1039,7 +1046,8 @@ export default function (props: WithAdminPageProps) {
             setTransaction(trx);
             setCallbackUrl("");
             modalResend.onOpen();
-          }}>
+          }}
+        >
           <Box position={"absolute"} zIndex={99}>
             <Image
               ml={1}
@@ -1064,7 +1072,8 @@ export default function (props: WithAdminPageProps) {
             showLogStatus(trx);
             setCallbackUrl("");
             modalLog.onOpen();
-          }}>
+          }}
+        >
           <Box position={"absolute"} zIndex={99}>
             <Image
               ml={1}
@@ -1326,7 +1335,9 @@ export default function (props: WithAdminPageProps) {
                     label: "Date Created",
                     key: "id",
                     renderValue(log: CoreLog) {
-                      return moment(log.created_at).format("DD MMMM YYYY, HH:mm");
+                      return moment(log.created_at).format(
+                        "DD MMMM YYYY, HH:mm",
+                      );
                     },
                   },
                   {
@@ -1334,18 +1345,24 @@ export default function (props: WithAdminPageProps) {
                     key: "method",
                     renderValue(log: CoreLog) {
                       switch (log.method?.toUpperCase()) {
-                        case 'GET':
+                        case "GET":
                           return <Badge colorScheme="blue">{log.method}</Badge>;
-                        case 'POST':
-                          return <Badge colorScheme="green">{log.method}</Badge>;
-                        case 'PUT':
-                          return <Badge colorScheme="orange">{log.method}</Badge>;
-                        case 'DELETE':
+                        case "POST":
+                          return (
+                            <Badge colorScheme="green">{log.method}</Badge>
+                          );
+                        case "PUT":
+                          return (
+                            <Badge colorScheme="orange">{log.method}</Badge>
+                          );
+                        case "DELETE":
                           return <Badge colorScheme="red">{log.method}</Badge>;
-                        case 'PATCH':
-                          return <Badge colorScheme="purple">{log.method}</Badge>;
+                        case "PATCH":
+                          return (
+                            <Badge colorScheme="purple">{log.method}</Badge>
+                          );
                         default:
-                          return <Badge>{log.method || 'UNKNOWN'}</Badge>;
+                          return <Badge>{log.method || "UNKNOWN"}</Badge>;
                       }
                     },
                   },
@@ -1357,9 +1374,7 @@ export default function (props: WithAdminPageProps) {
 
                       try {
                         const data = JSON.parse(log.request_body || "{}");
-                        return (
-                          <ChakraJsonDisplay data={data} />
-                        );
+                        return <ChakraJsonDisplay data={data} />;
                       } catch (error) {
                         return (
                           <Box color="red.500" p={2} fontSize="sm">
@@ -1398,15 +1413,13 @@ export default function (props: WithAdminPageProps) {
                           // Structure the data for better readability
                           data = {
                             status: rawData.status,
-                            data: rawData.data
+                            data: rawData.data,
                           };
                         } else {
                           data = JSON.parse(log.response_data || "{}");
                         }
 
-                        return (
-                          <ChakraJsonDisplay data={data} />
-                        );
+                        return <ChakraJsonDisplay data={data} />;
                       } catch (error) {
                         return (
                           <Box color="red.500" p={2} fontSize="sm">
@@ -1435,7 +1448,11 @@ export default function (props: WithAdminPageProps) {
                     key: "url",
                     renderValue(log: CoreLog) {
                       return (
-                        <Box maxW="250px" overflow="hidden" textOverflow="ellipsis">
+                        <Box
+                          maxW="250px"
+                          overflow="hidden"
+                          textOverflow="ellipsis"
+                        >
                           <Tooltip label={log?.url || ""}>
                             <Text>{log?.url || ""}</Text>
                           </Tooltip>
@@ -1447,16 +1464,20 @@ export default function (props: WithAdminPageProps) {
                     label: "Status",
                     key: "status",
                     renderValue(log: CoreLog) {
-                      if (log?.status === 'success') {
+                      if (log?.status === "success") {
                         return <Badge colorScheme="green">SUCCESS</Badge>;
-                      } else if (log?.status === 'pending') {
+                      } else if (log?.status === "pending") {
                         return <Badge colorScheme="yellow">PENDING</Badge>;
-                      } else if (log?.status === 'failed') {
+                      } else if (log?.status === "failed") {
                         return <Badge colorScheme="red">FAILED</Badge>;
-                      } else if (log?.status === 'error') {
+                      } else if (log?.status === "error") {
                         return <Badge colorScheme="red">ERROR</Badge>;
                       } else {
-                        return <Badge colorScheme="red">{(log?.status ?? 'UNKNOWN').toUpperCase()}</Badge>;
+                        return (
+                          <Badge colorScheme="red">
+                            {(log?.status ?? "UNKNOWN").toUpperCase()}
+                          </Badge>
+                        );
                       }
                     },
                   },
