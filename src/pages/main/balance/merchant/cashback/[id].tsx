@@ -3,12 +3,23 @@ import { PageStep } from "@/components/page-step/PageStep";
 import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
 import { TemplateAuth } from "@/template-auth";
 import { defaultErrorToastProps } from "@/util";
-import { Box, createIcon, Flex, IconButton, Input, Text, useToast } from "@chakra-ui/react";
+import {
+  Box,
+  createIcon,
+  Flex,
+  IconButton,
+  Input,
+  Text,
+  useToast,
+} from "@chakra-ui/react";
 import axios, { AxiosError } from "axios";
 import { Merchant } from "data-design/src/entity/Merchant.entity";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import { generateGetServerSideProps, WithAdminPageProps } from "../../../../../../cookies.util";
+import {
+  generateGetServerSideProps,
+  WithAdminPageProps,
+} from "../../../../../../cookies.util";
 import { currencyFormatter } from "@/components/input-number";
 import { Back } from "@/components/back/Back";
 
@@ -18,11 +29,23 @@ const BackIcon = createIcon({
   displayName: "BackIcon",
   viewBox: "0 0 38 38",
   path: (
-    <svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M22.168 30.0833L11.1429 19.0583L22.168 8.03327" stroke="#252525" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <svg
+      width="38"
+      height="38"
+      viewBox="0 0 38 38"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M22.168 30.0833L11.1429 19.0583L22.168 8.03327"
+        stroke="#252525"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
     </svg>
   ),
-})
+});
 
 export default function CashbackPage(props: WithAdminPageProps) {
   const router = useRouter();
@@ -52,14 +75,13 @@ export default function CashbackPage(props: WithAdminPageProps) {
 
   async function getMerchantAvailableBalance() {
     try {
-      const response = await axios.get('/finance/merchant-balance-transfer', {
+      const response = await axios.get("/finance/merchant-balance-transfer", {
         params: {
-          merchant_id: id
+          merchant_id: id,
         },
       });
       setAvailableBalance(response.data.balance);
-    }
-    catch (err: any) {
+    } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
         title: "Error",
@@ -80,7 +102,7 @@ export default function CashbackPage(props: WithAdminPageProps) {
 
     setLoading(true);
     try {
-      await axios.post("/cashback", {
+      const response = await axios.post("/cashback", {
         merchant_id: id,
         amount: Number(amount.replace(/[^0-9]/g, "")),
         fee: Number(fee.replace(/[^0-9]/g, "")),
@@ -88,10 +110,11 @@ export default function CashbackPage(props: WithAdminPageProps) {
 
       toast({
         title: "Success",
-        description: "Cashback successfully transferred",
+        description: response.data.message,
         status: "success",
         duration: 5000,
         isClosable: true,
+        position: "top",
       });
 
       router.push("/main/balance/merchant");
@@ -102,7 +125,8 @@ export default function CashbackPage(props: WithAdminPageProps) {
             toast({
               ...defaultErrorToastProps,
               title: "Error",
-              description: err.response?.data?.message || err.response?.data?.toString(),
+              description:
+                err.response?.data?.message || err.response?.data?.toString(),
             });
           } else {
             toast({
@@ -143,8 +167,13 @@ export default function CashbackPage(props: WithAdminPageProps) {
           ]}
         />
 
-        <Flex direction={'row'}>
-          <IconButton icon={<BackIcon />} aria-label="Back" variant="link" onClick={() => router.back()} />
+        <Flex direction={"row"}>
+          <IconButton
+            icon={<BackIcon />}
+            aria-label="Back"
+            variant="link"
+            onClick={() => router.back()}
+          />
           <Text fontSize="1.9em" fontWeight={900}>
             Cashback
           </Text>
@@ -152,24 +181,39 @@ export default function CashbackPage(props: WithAdminPageProps) {
 
         <ShadowContainer>
           <Flex direction="column" gap="24px" w={"full"}>
-            <Flex direction={'row'} justifyContent={'space-between'} p={'24px 16px'}>
+            <Flex
+              direction={"row"}
+              justifyContent={"space-between"}
+              p={"24px 16px"}
+            >
               <Flex direction="column" gap="4px">
-                <Text color="gray.500" fontSize="sm">Merchant</Text>
-                <Text fontSize="md" fontWeight="500">{dataMerchant?.name}</Text>
+                <Text color="gray.500" fontSize="sm">
+                  Merchant
+                </Text>
+                <Text fontSize="md" fontWeight="500">
+                  {dataMerchant?.name}
+                </Text>
               </Flex>
 
               <Flex direction="column" gap="4px">
-                <Text color="gray.500" fontSize="sm">Current Balance</Text>
+                <Text color="gray.500" fontSize="sm">
+                  Current Balance
+                </Text>
                 <Text fontSize="md" fontWeight="500">
                   {currencyFormatter.format(availableBalance)}
                 </Text>
               </Flex>
             </Flex>
 
-            <Flex direction={'column'} gap="24px" p={'24px 16px'}>
+            <Flex direction={"column"} gap="24px" p={"24px 16px"}>
               <Flex dir="row" gap="20px">
                 <Flex direction="column" gap="2" flex={1}>
-                  <Text mb="2" fontWeight="500">Amount (IDR)<Text as="span" color="red">*</Text></Text>
+                  <Text mb="2" fontWeight="500">
+                    Amount (IDR)
+                    <Text as="span" color="red">
+                      *
+                    </Text>
+                  </Text>
                   <Input
                     placeholder="EG: 20.000.000"
                     value={amount}
@@ -179,7 +223,12 @@ export default function CashbackPage(props: WithAdminPageProps) {
                 </Flex>
 
                 <Flex direction="column" gap="2" flex={1}>
-                  <Text mb="2" fontWeight="500">Fee (IDR)<Text as="span" color="red">*</Text></Text>
+                  <Text mb="2" fontWeight="500">
+                    Fee (IDR)
+                    <Text as="span" color="red">
+                      *
+                    </Text>
+                  </Text>
                   <Input
                     placeholder="EG: 0"
                     value={fee}
