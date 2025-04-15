@@ -1,5 +1,7 @@
 
+import { AButton } from '@/components/button/AButton';
 import { ChakraJsonDisplay } from '@/components/json/json-formatter';
+import { OnModalReady } from '@/components/modal/ModalInfo';
 import { Pagination } from '@/components/pagination/Pagination';
 import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { XTable } from '@/components/table/XTable';
@@ -17,6 +19,8 @@ import {
   useToast,
 } from '@chakra-ui/react';
 import axios from 'axios';
+import saveAs from 'file-saver';
+import JSZip from 'jszip';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 
@@ -38,6 +42,8 @@ export default function ActivityCore() {
   const [method, setMethod] = useState<string>('');
   const [queryStatusCode, setQueryStatusCode] = useState<any>();
   const [queryStats, setQueryStats] = useState<string>('');
+  const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
+    const [progressExport, setProgressExport] = useState<number>(0);
   
   const [methodList] = useState<any>([
     { label: "GET", value: "GET" },
@@ -141,6 +147,95 @@ export default function ActivityCore() {
     }
   }
 
+  async function exportList() {
+      setLoading(true);
+  
+      if (!range_date[0] || !range_date[1]) {
+        return;
+      }
+  
+      if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
+        toast({
+          description: "Date cannot be over than 3 months",
+          ...defaultErrorToastProps,
+        });
+        return;
+      }
+  
+      try {
+        if (list_transaction.total === 0) {
+          toast({
+            description: "No transactions found for export.",
+            ...defaultErrorToastProps,
+          });
+        }
+        modalExport?.open();
+        const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 1000;
+        const totalFile = Math.ceil(list_transaction.pagination.total / limitData);
+  
+        const take = parseInt(limitData);
+        let skip = 0;
+  
+        const bufferList = [];
+  
+        for (let i = 1; i <= totalFile; i++) {
+          const data = await axios.get("/core-log/export", {
+            params: {
+              limit,
+              offset: page * limit,
+              q,
+              merchant_id: querymerchantId,
+              method,
+              status_code: queryStatusCode,
+              status: queryStats,
+              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            },
+          });
+  
+          bufferList.push(data.data.buffer);
+          skip += take;
+          setProgressExport((i / totalFile) * 100);
+        }
+  
+        const zip = new JSZip();
+  
+        let i = 1;
+        bufferList.forEach((file: any) => {
+          zip.file(`Transfer List Part ${i}.xlsx`, file.data);
+          i = i + 1;
+        });
+  
+        const content = await zip.generateAsync({ type: "blob" });
+        setTimeout(() => {
+          saveAs(
+            content,
+            `Transfer List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`
+          );
+        }, 1000);
+      } catch (err: any) {
+        let errorDescription = "";
+        if (err.response.data instanceof ArrayBuffer) {
+          const decodedString = new TextDecoder().decode(
+            new Uint8Array(err.response.data)
+          );
+          errorDescription = decodedString;
+        } else {
+          errorDescription = err.response.data.toString();
+        }
+        toast({
+          description: errorDescription,
+          ...defaultErrorToastProps,
+        });
+      } finally {
+        setTimeout(() => {
+          setLoading(false);
+          setProgressExport(0);
+          modalExport?.close();
+        }, 1000);
+      }
+    }
+
   useEffect(() => {
     getListMerchant();
     getListActivityLog();
@@ -220,6 +315,16 @@ export default function ActivityCore() {
           options={statsList}
           clearValue={queryStats === ''}
         />
+        <AButton
+          isLoading={loading}
+          onClick={exportList}
+          bgColor={"white"}
+          color={"#2394E5"}
+          borderWidth={"1px"}
+          borderColor={"#2394E5"}
+        >
+          Export
+        </AButton>
       </Flex>
       
       <Flex

@@ -1,39 +1,40 @@
-import { AButton } from '@/components/button/AButton';
-import { currencyFormatter } from '@/components/input-number';
-import { PageStep } from '@/components/page-step/PageStep';
-import { Pagination } from '@/components/pagination/Pagination';
-import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
-import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
-import { XTable } from '@/components/table/XTable';
-import { TemplateAuth } from '@/template-auth';
-import { defaultErrorToastProps, IPagination } from '@/util';
-import { Badge, Flex, Text, useToast } from '@chakra-ui/react';
-import axios from 'axios';
-import moment from 'moment';
-import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { AButton } from "@/components/button/AButton";
+import { currencyFormatter } from "@/components/input-number";
+import { PageStep } from "@/components/page-step/PageStep";
+import { Pagination } from "@/components/pagination/Pagination";
+import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
+import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
+import { XTable } from "@/components/table/XTable";
+import { TemplateAuth } from "@/template-auth";
+import { defaultErrorToastProps, IPagination } from "@/util";
+import { Badge, Flex, Text, useToast } from "@chakra-ui/react";
+import axios from "axios";
+import moment from "moment";
+import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
 import {
   generateGetServerSideProps,
   WithAdminPageProps,
-} from '../../../../../cookies.util';
-import { HistoryBalance } from 'data-design/src/entity/HistoryBalance.entity';
-import { OptionData } from '@/components/form/interface';
-import { Merchant } from 'data-design/src/entity/Merchant.entity';
-import JSZip from 'jszip';
-import saveAs from 'file-saver';
+} from "../../../../../cookies.util";
+import { HistoryBalance } from "data-design/src/entity/HistoryBalance.entity";
+import { OptionData } from "@/components/form/interface";
+import { Merchant } from "data-design/src/entity/Merchant.entity";
+import JSZip from "jszip";
+import saveAs from "file-saver";
 import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
-import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
+import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
 
-export const getServerSideProps =
-  generateGetServerSideProps('History Merchant Balance');
+export const getServerSideProps = generateGetServerSideProps(
+  "History Merchant Balance",
+);
 
 export default function (props: WithAdminPageProps) {
-  const [isLoadedDataInit, setIsLoadedDataInit] = useState(false)
+  const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const router = useRouter();
   const { id } = router.query;
   const [loading_download, setLoadingDownload] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
-  const [dataMerchant, setDataMerchant] = useState<Merchant>()
+  const [dataMerchant, setDataMerchant] = useState<Merchant>();
   const [available_balance, setAvailableBalance] = useState<
     IPagination<HistoryBalance>
   >({
@@ -42,31 +43,30 @@ export default function (props: WithAdminPageProps) {
   });
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
-  const [queryType, setQueryType] = useState<string>('');
-  const [query, setQuery] = useState<string>('');
+  const [queryType, setQueryType] = useState<string>("");
+  const [query, setQuery] = useState<string>("");
   // const [optionsType, setOptionType] = useState<
   //   { label: string; value: string }[]
   // >([]);
 
-
   const [typeOption] = useState<OptionData[]>([
     {
-      label: 'CASH_IN',
-      value: 'CASH_IN',
+      label: "CASH_IN",
+      value: "CASH_IN",
     },
     {
-      label: 'CASH_OUT',
-      value: 'CASH_OUT',
+      label: "CASH_OUT",
+      value: "CASH_OUT",
     },
     {
-      label: 'REFUND',
-      value: 'REFUND',
+      label: "REFUND",
+      value: "REFUND",
     },
   ]);
 
   const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf('month').toDate(),
-    moment().endOf('month').toDate(),
+    moment().startOf("month").toDate(),
+    moment().endOf("month").toDate(),
   ]);
 
   const total_page = Math.ceil(available_balance.total / limit);
@@ -78,7 +78,7 @@ export default function (props: WithAdminPageProps) {
   async function getDataMerchant() {
     setLoading(true);
     const params = {
-      menu: 'BALANCE_HISTORY',
+      menu: "BALANCE_HISTORY",
     };
 
     try {
@@ -89,7 +89,7 @@ export default function (props: WithAdminPageProps) {
     } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
-        title: 'Error Get Data',
+        title: "Error Get Data",
         description: err.response.data.toString(),
       });
     } finally {
@@ -104,9 +104,9 @@ export default function (props: WithAdminPageProps) {
       return;
     }
 
-    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
+    if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
       toast({
-        description: 'Date cannot be over than 3 months',
+        description: "Date cannot be over than 3 months",
         ...defaultErrorToastProps,
       });
       return;
@@ -118,31 +118,31 @@ export default function (props: WithAdminPageProps) {
       limit,
       offset: page * limit,
       merchant_id: id,
-      start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-      end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+      start_date: moment(range_date[0]).format("YYYY-MM-DD"),
+      end_date: moment(range_date[1]).format("YYYY-MM-DD"),
     };
 
     try {
-      const response = await axios.get('/balance/history', {
+      const response = await axios.get("/balance/history", {
         params,
       });
       if (response.data.data.length === 0) {
         toast({
           ...defaultErrorToastProps,
-          title: 'Error',
-          description: 'Balance History Kosong untuk Merchant ini',
+          title: "Error",
+          description: "Balance History Kosong untuk Merchant ini",
         });
       }
       setAvailableBalance(response.data);
     } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
-        title: 'Error Get Data',
+        title: "Error Get Data",
         description: err.response.data.toString(),
       });
     } finally {
       setLoading(false);
-      setIsLoadedDataInit(true)
+      setIsLoadedDataInit(true);
     }
   }
 
@@ -153,9 +153,9 @@ export default function (props: WithAdminPageProps) {
       return;
     }
 
-    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
+    if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
       toast({
-        description: 'Date cannot be over than 3 months',
+        description: "Date cannot be over than 3 months",
         ...defaultErrorToastProps,
       });
       return;
@@ -164,12 +164,12 @@ export default function (props: WithAdminPageProps) {
     try {
       if (available_balance.total === 0) {
         toast({
-          description: 'No transactions found for export.',
+          description: "No transactions found for export.",
           ...defaultErrorToastProps,
         });
       }
 
-      modalExport?.open()
+      modalExport?.open();
       const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 2;
       const totalFile = Math.ceil(available_balance.total / limitData);
 
@@ -179,35 +179,43 @@ export default function (props: WithAdminPageProps) {
       const bufferList = [];
 
       for (let i = 1; i <= totalFile; i++) {
-        const data = await axios.get('/balance/history/export', {
+        const data = await axios.get("/balance/history/export", {
           params: {
             source: queryType,
             reff: query,
-            limit : take,
+            limit: take,
             offset: skip,
             merchant_id: id,
-            start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-            end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            start_date: moment(range_date[0]).format("YYYY-MM-DD"),
+            end_date: moment(range_date[1]).format("YYYY-MM-DD"),
           },
         });
         bufferList.push(data.data.buffer);
         skip = skip + take;
-        setProgressExport((i / totalFile) *100);
+        setProgressExport((i / totalFile) * 100);
       }
       const zip = new JSZip();
 
       let i = 1;
       bufferList.forEach((file: any) => {
-          zip.file(`History Balance ${dataMerchant?.name} List Part ${i}.xlsx`, file.data);
-          i = i +  1;
+        zip.file(
+          `History Balance ${dataMerchant?.name} List Part ${i}.xlsx`,
+          file.data,
+        );
+        i = i + 1;
       });
 
-      const content = await zip.generateAsync({ type: 'blob' });
+      const content = await zip.generateAsync({ type: "blob" });
       setTimeout(() => {
-        saveAs(content, `History Balance ${dataMerchant?.name} List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`);
+        saveAs(
+          content,
+          `History Balance ${dataMerchant?.name} List ${moment().format(
+            "DD-MM-YYYY HH-mm-ss",
+          )}.zip`,
+        );
       }, 1000);
     } catch (err: any) {
-      let errorDescription = '';
+      let errorDescription = "";
       if (err.response.data instanceof ArrayBuffer) {
         const decodedString = new TextDecoder().decode(
           new Uint8Array(err.response.data),
@@ -223,14 +231,14 @@ export default function (props: WithAdminPageProps) {
     } finally {
       setTimeout(() => {
         setLoading(false);
-        setProgressExport(0)
-        modalExport?.close()
+        setProgressExport(0);
+        modalExport?.close();
       }, 1000);
     }
   }
 
   useEffect(() => {
-    getDataMerchant()
+    getDataMerchant();
     getMerchantAvailableBalance();
   }, []);
 
@@ -242,7 +250,6 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     if (isLoadedDataInit) {
-
       if (range_date.length < 2) {
         return;
       }
@@ -251,11 +258,11 @@ export default function (props: WithAdminPageProps) {
       const end_date = moment(range_date[1]);
       end_date.set({ h: 23, m: 59, s: 59 });
 
-      const diff_day = end_date.diff(start_date, 'days');
+      const diff_day = end_date.diff(start_date, "days");
 
       if (diff_day >= 90) {
         toast({
-          description: 'Date cannot over than 3 month',
+          description: "Date cannot over than 3 month",
           ...defaultErrorToastProps,
         });
         setPage(0);
@@ -269,16 +276,16 @@ export default function (props: WithAdminPageProps) {
 
   return (
     <TemplateAuth admin={props.admin}>
-      <Flex direction={'column'} gap={'20px'}>
+      <Flex direction={"column"} gap={"20px"}>
         <PageStep
           items={[
             {
-              label: 'Balance',
-              href: '/main/',
+              label: "Balance",
+              href: "/main/",
             },
             {
-              label: 'History',
-              href: '/main/balance/merchant',
+              label: "History",
+              href: "/main/balance/merchant",
             },
             {
               label: `${dataMerchant?.name}`,
@@ -286,22 +293,22 @@ export default function (props: WithAdminPageProps) {
             },
           ]}
         />
-        <Flex justify={'space-between'}>
-          <Text fontSize={'1.9em'} fontWeight={900}>
+        <Flex justify={"space-between"}>
+          <Text fontSize={"1.9em"} fontWeight={900}>
             History Merchant Balance
           </Text>
         </Flex>
         <ShadowContainer p={0}>
-          <Flex direction={'column'} w={'100%'} gap={'12px'}>
-            <Flex p={'12px'} justify={'space-between'} align={'center'}>
-              <Flex direction={'column'} gap={'16px'}>
-                <Flex direction={'row'} gap={'12px'}>
+          <Flex direction={"column"} w={"100%"} gap={"12px"}>
+            <Flex p={"12px"} justify={"space-between"} align={"center"}>
+              <Flex direction={"column"} gap={"16px"}>
+                <Flex direction={"row"} gap={"12px"}>
                   <TableSearchFilter
                     query={query}
                     onQueryChange={setQuery}
                     onDatesChange={setRangeDate}
                     dates={range_date}
-                    placeholder={'Search ID, Reff'}
+                    placeholder={"Search ID, Reff"}
                     disabledDateFilter={true}
                   />
                   <TableSearchFilter
@@ -310,118 +317,116 @@ export default function (props: WithAdminPageProps) {
                     onDatesChange={setRangeDate}
                     dates={range_date}
                     enabledDropdownFilter={true}
-                    placeholder={'Type'}
+                    placeholder={"Type"}
                     options={typeOption}
-                    clearValue={queryType === ''}
+                    clearValue={queryType === ""}
                   />
                 </Flex>
               </Flex>
-              <Flex gap={'12px'}>
+              <Flex gap={"12px"}>
                 <AButton
                   isLoading={loading}
                   onClick={exportList}
-                  bgColor={'white'}
-                  color={'#E70000'}
-                  borderWidth={'1px'}
-                  borderColor={'#E70000'}
+                  bgColor={"white"}
+                  color={"#E70000"}
+                  borderWidth={"1px"}
+                  borderColor={"#E70000"}
                 >
                   Export
                 </AButton>
               </Flex>
             </Flex>
             <Flex
-              borderRadius={'12px'}
-              bg={'#FFF'}
-              direction={'column'}
-              gap={'12px'}
+              borderRadius={"12px"}
+              bg={"#FFF"}
+              direction={"column"}
+              gap={"12px"}
             >
               <XTable
                 loading={loading}
                 data={{
                   header: [
                     {
-                      label: 'Identifier Id',
-                      key: 'id',
+                      label: "Identifier Id",
+                      key: "id",
                       renderValue(bhst: HistoryBalance) {
-                        return bhst?.identifier_id ? bhst?.identifier_id : '-';
+                        return bhst?.identifier_id ? bhst?.identifier_id : "-";
                       },
                     },
                     {
-                      label: 'Merchant Reff',
-                      key: 'merchant_reff',
+                      label: "Merchant Reff",
+                      key: "merchant_reff",
                       renderValue(bhst: HistoryBalance) {
-                        return bhst?.merchant_reff ? bhst?.merchant_reff : '-';
+                        return bhst?.merchant_reff ? bhst?.merchant_reff : "-";
                       },
                     },
                     {
-                      label: 'Transaction Time',
-                      key: 'time',
+                      label: "Transaction Time",
+                      key: "time",
                       renderValue(bhst: HistoryBalance) {
                         return moment(bhst?.created_at).format(
-                          'DD/MM/YYYY HH:mm',
+                          "DD/MM/YYYY HH:mm",
                         );
                       },
                     },
                     {
-                      label: 'Type',
-                      key: 'type',
+                      label: "Type",
+                      key: "type",
                       renderValue: (bhst: HistoryBalance) => {
-                        // Import the Badge component from the correct library
-                        // For example, if you're using Chakra UI, you would do:
-                        // import { Badge } from "@chakra-ui/react";
-
-                        let colorScheme = 'green';
-                        if (bhst?.source === 'CASH_OUT') {
-                          colorScheme = 'red';
-                        } else if (bhst?.source === 'REFUND') {
-                          colorScheme = 'grey';
+                        let colorScheme = "green";
+                        if (bhst?.source === "CASH_OUT") {
+                          colorScheme = "red";
+                        } else if (bhst?.source === "REFUND") {
+                          colorScheme = "grey";
+                        } else if (bhst?.source === "CASHBACK") {
+                          colorScheme = "purple";
                         }
 
                         return (
                           <Badge colorScheme={colorScheme}>
-                            {bhst?.source ? bhst.source : 'CASH_IN'}
+                            {bhst?.source ? bhst.source : "CASH_IN"}
                           </Badge>
                         );
                       },
                     },
                     {
-                      label: 'Current Balance',
-                      key: 'current_balance',
+                      label: "Current Balance",
+                      key: "current_balance",
                       renderValue(bhst: HistoryBalance) {
                         return currencyFormatter.format(bhst?.current_balance);
                       },
                     },
                     {
-                      label: 'Balance In/Out',
-                      key: 'balance_in_out',
+                      label: "Balance In/Out",
+                      key: "balance_in_out",
                       renderValue(bhst: HistoryBalance) {
-                        let colorScheme = 'green';
-                        let sign = '+';
-                        if (bhst?.source === 'CASH_OUT') {
-                          colorScheme = 'red';
-                          sign = '-';
-                        } else if (bhst?.source === 'REFUND') {
-                          colorScheme = 'grey';
-                          sign = '⏎';
+                        let colorScheme = "green";
+                        let sign = "+";
+                        if (bhst?.source === "CASH_OUT") {
+                          colorScheme = "red";
+                          sign = "-";
+                        } else if (bhst?.source === "REFUND") {
+                          colorScheme = "grey";
+                          sign = "⏎";
                         }
 
                         return (
                           <Text color={colorScheme}>
-                            {sign}{' '}
+                            {sign}{" "}
                             {currencyFormatter.format(bhst?.amount_final)}
                           </Text>
                         );
                       },
                     },
                     {
-                      label: 'Balance Last Update',
-                      key: 'balance_last_update',
+                      label: "Balance Last Update",
+                      key: "balance_last_update",
                       renderValue(bhst: HistoryBalance) {
                         const balanceLastUpdate = Number(bhst?.last_balance);
 
-                        if (bhst?.source === 'CASH_IN') {
+                        if (bhst?.source === "CASH_IN") {
                           balanceLastUpdate;
-                        } else if (bhst?.source === 'CASH_OUT') {
+                        } else if (bhst?.source === "CASH_OUT") {
                           balanceLastUpdate;
                         }
 
@@ -429,17 +434,17 @@ export default function (props: WithAdminPageProps) {
                       },
                     },
                     {
-                      label: 'Partner Reff',
-                      key: 'action',
+                      label: "Partner Reff",
+                      key: "action",
                       renderValue(bhst: HistoryBalance) {
-                        return bhst?.partner_reff ? bhst?.partner_reff : '-';
+                        return bhst?.partner_reff ? bhst?.partner_reff : "-";
                       },
                     },
                   ],
                   data: available_balance.data,
                 }}
               />
-              <Flex p={'12px 18px'}>
+              <Flex p={"12px 18px"}>
                 <Pagination
                   page={page}
                   numberOfPages={total_page}
