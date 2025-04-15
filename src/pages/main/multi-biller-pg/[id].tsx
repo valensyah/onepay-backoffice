@@ -44,7 +44,7 @@ export namespace AdminCreateDTO {
     pg_name: string;
     pg_code: string;
     pg_status: string;
-    max_daily_amount: string;
+    max_daily_amount?: string;
     credential_pg: object;
   }
 }
@@ -206,18 +206,7 @@ export default function (props: WithAdminPageProps) {
       setLoading(false);
       setIsSubmitted(false); // Re-enable button if there are errors
       return;
-    } else if (!multibill.max_daily_amount) {
-      toast({
-        description: "Limit Amount of Daily cannot be empty",
-        status: "error",
-        position: "top",
-        duration: 1000,
-        isClosable: true,
-      });
-      setLoading(false);
-      setIsSubmitted(false);
-      return;
-    }
+    } 
     try {
       await axios.put(`/multi-biller/pg/${id}`, payload);
       toast({
@@ -341,7 +330,7 @@ export default function (props: WithAdminPageProps) {
               },
               {
                 label: "Limit Amount of Daily",
-                isRequired: true,
+                isRequired: false,
                 warning:
                   "fill the form will limit the cumulative total amount of transactions for all merchants to the specified threshold.",
                 key: "max_daily_amount",

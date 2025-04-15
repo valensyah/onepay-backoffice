@@ -46,7 +46,7 @@ export default function (props: WithAdminPageProps) {
     try {
       const response = await axios.get('/summary/dashboard', {
         params: {
-          start_date: moment(range_date[0]).startOf('month').format('YYYY-MM-DD'),
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
           end_date: moment(range_date[1]).format('YYYY-MM-DD'),
           pg_daily_limit_date: moment(selectedPgTresholdDate).format('YYYY-MM-DD')
         }

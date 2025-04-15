@@ -272,7 +272,8 @@ export function XTable<T>(props: XTableProps<T>) {
                           </Td>
                         ))
                       ) : (
-                        <Td
+                          <Td
+                          verticalAlign={'top'}
                           borderColor={'#F5F5F5'}
                           key={`row-col-${i}-${j}`}>
                           { header.renderValue ? header.renderValue(row) : (row as any)[header.key] }

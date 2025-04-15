@@ -7,7 +7,7 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import {
   generateGetServerSideProps,
-} from '../../../../../cookies.util';
+} from '../../../../../../cookies.util';
 import { useToast, Text } from '@chakra-ui/react';
 import moment from 'moment';
 import { TemplateAuth } from '@/template-auth';
