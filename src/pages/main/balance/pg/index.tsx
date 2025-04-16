@@ -60,7 +60,6 @@ export default function (props: WithAdminPageProps) {
   const [range_date, setRangeDate] = useState<Date[]>([moment().startOf("month").toDate(), moment().endOf("month").toDate()]);
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
-  console.log("1111");
   const total_page = Math.ceil(availablePgs.data.length / limit);
   const toast = useToast();
 
