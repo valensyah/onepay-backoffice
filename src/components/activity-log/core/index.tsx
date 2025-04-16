@@ -43,8 +43,8 @@ export default function ActivityCore() {
   const [queryStatusCode, setQueryStatusCode] = useState<any>();
   const [queryStats, setQueryStats] = useState<string>('');
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
-    const [progressExport, setProgressExport] = useState<number>(0);
-  
+  const [progressExport, setProgressExport] = useState<number>(0);
+
   const [methodList] = useState<any>([
     { label: "GET", value: "GET" },
     { label: "POST", value: "POST" },
@@ -52,13 +52,13 @@ export default function ActivityCore() {
     { label: "DELETE", value: "DELETE" },
     { label: "OPTION", value: "OPTION" },
   ]);
-  
+
   const [statusCode] = useState<any>([
     { label: 200, value: 200 },
     { label: 404, value: 404 },
     { label: 500, value: 500 },
   ]);
-  
+
   const [statsList] = useState<any>([
     { label: "Success", value: "success" },
     { label: "Error", value: "error" },
@@ -67,16 +67,16 @@ export default function ActivityCore() {
   const handleQueryChange = (newQuery: string) => {
     setQ(newQuery.trim());
   };
-  
+
   const [optionsMerchant, setOptionsMerchant] = useState<
     { label: string; value: string }[]
   >([]);
-  
+
   const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf('day').toDate(),
+    moment().startOf('month').toDate(),
     moment().endOf('day').toDate(),
   ]);
-  
+
   const total_page = Math.ceil((list_transaction.pagination?.total || 0) / limit);
   const toast = useToast();
 
@@ -149,11 +149,11 @@ export default function ActivityCore() {
 
   // async function exportList() {
   //     setLoading(true);
-  
+
   //     if (!range_date[0] || !range_date[1]) {
   //       return;
   //     }
-  
+
   //     if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
   //       toast({
   //         description: "Date cannot be over than 3 months",
@@ -161,7 +161,7 @@ export default function ActivityCore() {
   //       });
   //       return;
   //     }
-  
+
   //     try {
   //       if (list_transaction.total === 0) {
   //         toast({
@@ -172,12 +172,12 @@ export default function ActivityCore() {
   //       modalExport?.open();
   //       const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 1000;
   //       const totalFile = Math.ceil(list_transaction.pagination.total / limitData);
-  
+
   //       const take = parseInt(limitData);
   //       let skip = 0;
-  
+
   //       const bufferList = [];
-  
+
   //       for (let i = 1; i <= totalFile; i++) {
   //         const data = await axios.get("/core-log/export", {
   //           params: {
@@ -192,20 +192,20 @@ export default function ActivityCore() {
   //             end_date: moment(range_date[1]).format('YYYY-MM-DD'),
   //           },
   //         });
-  
+
   //         bufferList.push(data.data.buffer);
   //         skip += take;
   //         setProgressExport((i / totalFile) * 100);
   //       }
-  
+
   //       const zip = new JSZip();
-  
+
   //       let i = 1;
   //       bufferList.forEach((file: any) => {
   //         zip.file(`Transfer List Part ${i}.xlsx`, file.data);
   //         i = i + 1;
   //       });
-  
+
   //       const content = await zip.generateAsync({ type: "blob" });
   //       setTimeout(() => {
   //         saveAs(
@@ -236,23 +236,32 @@ export default function ActivityCore() {
   //     }
   //   }
 
-  // useEffect(() => {
-  //   getListMerchant();
-  //   getListActivityLog();
-  // }, []);
+  useEffect(() => {
+    getListMerchant();
+    getListActivityLog();
+  }, []);
 
-  
+
   async function exportList() {
     setLoading(true);
 
     try {
       const data = await axios.get('/core-log-export', {
         params: {
+          limit,
+          offset: page * limit,
+          q,
+          merchant_id: querymerchantId,
+          method,
+          status_code: queryStatusCode,
+          status: queryStats,
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
         },
         responseType: 'arraybuffer'
       })
-      openExcelBuffer(data.data, `Core Activity Export ${moment().toISOString()}` )
-    } catch(err: any) {
+      openExcelBuffer(data.data, `Core Activity Export ${moment().toISOString()}`)
+    } catch (err: any) {
       alert(err.toString())
     } finally {
       setLoading(false)
@@ -344,7 +353,7 @@ export default function ActivityCore() {
           Export
         </AButton>
       </Flex>
-      
+
       <Flex
         borderRadius={'12px'}
         bg={'#FFF'}
@@ -415,7 +424,7 @@ export default function ActivityCore() {
                 key: "request_header",
                 renderValue(trx: any) {
                   if (!trx?.request_header) return "-";
-                  
+
                   try {
                     const data = JSON.parse(trx.request_header || "{}");
                     return (
@@ -450,7 +459,7 @@ export default function ActivityCore() {
                 key: "request_body",
                 renderValue(trx: any) {
                   if (!trx?.request_body) return "-";
-                  
+
                   try {
                     const data = JSON.parse(trx.request_body || "{}");
                     return (
@@ -485,11 +494,11 @@ export default function ActivityCore() {
                 key: "response_data",
                 renderValue(trx: any) {
                   if (!trx?.response_data) return "-";
-                  
+
                   try {
                     const data = JSON.parse(trx.response_data || "{}");
                     return (
-                      <ChakraJsonDisplay data={data} isLimit maxChars={50}/>
+                      <ChakraJsonDisplay data={data} isLimit maxChars={50} />
                     );
                   } catch (error) {
                     return (
