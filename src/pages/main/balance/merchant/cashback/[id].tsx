@@ -167,24 +167,27 @@ export default function CashbackPage(props: WithAdminPageProps) {
           ]}
         />
 
-        <Flex direction={"row"}>
+        <Flex direction={"row"} alignItems="center">
           <IconButton
-            icon={<BackIcon />}
+            icon={<BackIcon boxSize="32px" />}
             aria-label="Back"
-            variant="link"
+            p={0}
+            m={0}
             onClick={() => router.back()}
           />
-          <Text fontSize="1.9em" fontWeight={900}>
+          <Text fontSize="32px" fontWeight={800}>
             Cashback
           </Text>
         </Flex>
 
-        <ShadowContainer>
-          <Flex direction="column" gap="24px" w={"full"}>
+
+        <Flex direction="column" gap="24px">
+          <ShadowContainer>
             <Flex
               direction={"row"}
               justifyContent={"space-between"}
               p={"24px 16px"}
+              w={"full"}
             >
               <Flex direction="column" gap="4px">
                 <Text color="gray.500" fontSize="sm">
@@ -204,8 +207,10 @@ export default function CashbackPage(props: WithAdminPageProps) {
                 </Text>
               </Flex>
             </Flex>
+          </ShadowContainer>
+          <ShadowContainer>
 
-            <Flex direction={"column"} gap="24px" p={"24px 16px"}>
+            <Flex direction={"column"} gap="24px" p={"24px 16px"} w={"full"}>
               <Flex dir="row" gap="20px">
                 <Flex direction="column" gap="2" flex={1}>
                   <Text mb="2" fontWeight="500">
@@ -247,8 +252,9 @@ export default function CashbackPage(props: WithAdminPageProps) {
                 </AButton>
               </Box>
             </Flex>
-          </Flex>
-        </ShadowContainer>
+
+          </ShadowContainer>
+        </Flex>
       </Flex>
     </TemplateAuth>
   );
