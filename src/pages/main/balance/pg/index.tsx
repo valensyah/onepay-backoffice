@@ -9,7 +9,6 @@ import { TemplateAuth } from "@/template-auth";
 import { defaultErrorToastProps, openExcelBuffer } from "@/util";
 import axios from "axios";
 import { Flex, Text, useToast, Link, Badge } from "@chakra-ui/react";
-import { SendMoneyTransaction as Trx } from "data-design/src/entity/SendMoneyTransaction.entity";
 import moment from "moment";
 import { useCallback, useEffect, useState } from "react";
 import { generateGetServerSideProps, WithAdminPageProps } from "../../../../../cookies.util";
@@ -18,17 +17,9 @@ import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
 import { OnModalReady } from "@/components/modal/ModalInfo";
 import JSZip from "jszip";
 import saveAs from "file-saver";
+import FieldInfo from "@/components/field-info/FieldInfo";
 
 export const getServerSideProps = generateGetServerSideProps("Daftar Multi Biller Channel");
-
-export namespace SendMoneyTransactionData {
-  export interface SummaryTransfer {
-    total: number;
-    volume: number;
-  }
-}
-
-interface SendMoneyTransaction extends Trx {}
 
 interface Options {
   label: string;
@@ -69,7 +60,7 @@ export default function (props: WithAdminPageProps) {
   const [range_date, setRangeDate] = useState<Date[]>([moment().startOf("month").toDate(), moment().endOf("month").toDate()]);
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
-
+  console.log("1111");
   const total_page = Math.ceil(availablePgs.data.length / limit);
   const toast = useToast();
 
@@ -216,6 +207,7 @@ export default function (props: WithAdminPageProps) {
             PG Balance
           </Text>
         </Flex>
+        <FieldInfo text="Total Available and Pending Balance Volume. This balance information is retrieved from each biller or payment gateway API" />
         <ShadowContainer p={5}>
           <Flex
             direction={"row"}
