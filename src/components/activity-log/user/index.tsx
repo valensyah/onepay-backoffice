@@ -175,110 +175,106 @@ export default function ActivityUser() {
     }
   }
 
-  // async function exportList() {
-  //   setLoading(true);
-
-  //   if (!range_date[0] || !range_date[1]) {
-  //     return;
-  //   }
-
-  //   if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
-  //     toast({
-  //       description: "Date cannot be over than 3 months",
-  //       ...defaultErrorToastProps,
-  //     });
-  //     return;
-  //   }
-
-  //   try {
-  //     const totalData = userLog.total ?? 0;
-
-  //     if (totalData === 0) {
-  //       console.log(process.env.LIMIT_EXPORT_DATA ?? 25000);
-  //       toast({
-  //         description: "No transactions found for export.",
-  //         ...defaultErrorToastProps,
-  //       });
-  //       return;
-  //     }
-
-  //     modalExport?.open();
-  //     const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 25000;
-  //     const totalFile = Math.ceil(totalData / limitData);
-
-  //     const take = parseInt(limitData);
-  //     let skip = 0;
-
-  //     const bufferList = [];
-
-  //     for (let i = 1; i <= totalFile; i++) {
-  //       const data = await axios.get("/admin-log-export", {
-  //         params: buildRequestParams(),
-  //         responseType: "arraybuffer",
-  //       });
-
-  //       bufferList.push(data.data.buffer);
-  //       skip = skip + take;
-  //       setProgressExport((i / totalFile) * 100);
-  //     }
-
-  //     const zip = new JSZip();
-
-  //     let i = 1;
-  //     bufferList.forEach((file: any) => {
-  //       zip.file(`Activites Log Part ${i}.xlsx`, file.data);
-  //       i = i + 1;
-  //     });
-
-  //     const content = await zip.generateAsync({ type: "blob" });
-  //     setTimeout(() => {
-  //       saveAs(
-  //         content,
-  //         `Activites Log List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`
-  //       );
-  //     }, 1000);
-  //   } catch (err: any) {
-  //     let errorDescription = "";
-  //     if (err.response?.data instanceof ArrayBuffer) {
-  //       const decodedString = new TextDecoder().decode(
-  //         new Uint8Array(err.response.data)
-  //       );
-  //       errorDescription = decodedString;
-  //     } else if (err.response?.data) {
-  //       errorDescription = err.response.data.toString();
-  //     } else {
-  //       errorDescription = err.message || "An unexpected error occurred.";
-  //     }
-  //     toast({
-  //       description: errorDescription,
-  //       ...defaultErrorToastProps,
-  //     });
-  //   } finally {
-  //     setTimeout(() => {
-  //       setLoading(false);
-  //       setProgressExport(0);
-  //       modalExport?.close();
-  //     }, 1000);
-  //   }
-  // }
-
   async function exportList() {
     setLoading(true);
 
+    if (!range_date[0] || !range_date[1]) {
+      return;
+    }
+
+    if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
+      toast({
+        description: "Date cannot be over than 3 months",
+        ...defaultErrorToastProps,
+      });
+      return;
+    }
+
     try {
-      const data = await axios.get('/admin-log-export', {
-        params: {
-        },
-        responseType: 'arraybuffer'
-      })
-      openExcelBuffer(data.data, `User Activity Export ${moment().toISOString()}` )
-    } catch(err: any) {
-      alert(err.toString())
+      const totalData = userLog.total ?? 0;
+
+      console.log("totalData", totalData);
+
+      if (totalData === 0) {
+        console.log(process.env.LIMIT_EXPORT_DATA ?? 25000);
+        toast({
+          description: "No transactions found for export.",
+          ...defaultErrorToastProps,
+        });
+        return;
+      }
+
+      modalExport?.open();
+      const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 25000;
+      const totalFile = Math.ceil(totalData / limitData);
+
+      console.log("totalFile", totalFile);
+
+      const take = parseInt(limitData);
+      let skip = 0;
+
+      const bufferList = [];
+
+      for (let i = 1; i <= totalFile; i++) {
+        const response = await axios.get("/admin-log-export", {
+          params: {
+            limit: take,
+            search: q,
+            offset: skip,
+            start_date: moment(range_date[0]).format("YYYY-MM-DD"),
+            end_date: moment(range_date[1]).format("YYYY-MM-DD"),
+            role_name: queryRole,
+            request_method: queryMethod,
+      
+          },
+          // responseType: "arraybuffer",
+        });
+
+        bufferList.push(response.data.buffer);
+        skip = skip + take;
+        setProgressExport((i / totalFile) * 100);
+      }
+
+      const zip = new JSZip();
+
+      let i = 1;
+      bufferList.forEach((file: any) => {
+        zip.file(`Activites Log Part ${i}.xlsx`, file.data);
+        i = i + 1;
+      });
+
+      const content = await zip.generateAsync({ type: "blob" });
+      setTimeout(() => {
+        saveAs(
+          content,
+          `Activites Log List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`
+        );
+      }, 1000);
+
+    } catch (err: any) {
+      let errorDescription = '';
+      if (err.response?.data instanceof ArrayBuffer) {
+        const decodedString = new TextDecoder().decode(
+          new Uint8Array(err.response.data),
+        );
+        errorDescription = decodedString;
+      } else {
+        errorDescription = err.response.data.toString();
+        // errorDescription = err.message;
+        // errorDescription = "Ada error"
+      }
+      toast({
+        description: errorDescription,
+        ...defaultErrorToastProps,
+      });
     } finally {
-      setLoading(false)
+      setTimeout(() => {
+        setLoading(false);
+        setProgressExport(0);
+        modalExport?.close();
+      }, 1000);
     }
   }
-
 
   const handleStartTimeChange = (time: { hour: string; minute: string }) => {
     setTimeRange((prev) => ({
@@ -310,10 +306,10 @@ export default function ActivityUser() {
     setPage(0);
   }, [q, queryRole, queryMethod, range_date, timeRange, timeFilterEnabled]);
 
-  useEffect(() => {
-    getListUserActivity();
-    setPage(0);
-  }, [q, queryRole, queryMethod, range_date]);
+  // useEffect(() => {
+  //   getListUserActivity();
+  //   setPage(0);
+  // }, [q, queryRole, queryMethod, range_date]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
