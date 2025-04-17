@@ -147,126 +147,99 @@ export default function ActivityCore() {
     }
   }
 
-  // async function exportList() {
-  //     setLoading(true);
-
-  //     if (!range_date[0] || !range_date[1]) {
-  //       return;
-  //     }
-
-  //     if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
-  //       toast({
-  //         description: "Date cannot be over than 3 months",
-  //         ...defaultErrorToastProps,
-  //       });
-  //       return;
-  //     }
-
-  //     try {
-  //       if (list_transaction.total === 0) {
-  //         toast({
-  //           description: "No transactions found for export.",
-  //           ...defaultErrorToastProps,
-  //         });
-  //       }
-  //       modalExport?.open();
-  //       const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 1000;
-  //       const totalFile = Math.ceil(list_transaction.pagination.total / limitData);
-
-  //       const take = parseInt(limitData);
-  //       let skip = 0;
-
-  //       const bufferList = [];
-
-  //       for (let i = 1; i <= totalFile; i++) {
-  //         const data = await axios.get("/core-log/export", {
-  //           params: {
-  //             limit,
-  //             offset: page * limit,
-  //             q,
-  //             merchant_id: querymerchantId,
-  //             method,
-  //             status_code: queryStatusCode,
-  //             status: queryStats,
-  //             start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-  //             end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-  //           },
-  //         });
-
-  //         bufferList.push(data.data.buffer);
-  //         skip += take;
-  //         setProgressExport((i / totalFile) * 100);
-  //       }
-
-  //       const zip = new JSZip();
-
-  //       let i = 1;
-  //       bufferList.forEach((file: any) => {
-  //         zip.file(`Transfer List Part ${i}.xlsx`, file.data);
-  //         i = i + 1;
-  //       });
-
-  //       const content = await zip.generateAsync({ type: "blob" });
-  //       setTimeout(() => {
-  //         saveAs(
-  //           content,
-  //           `Transfer List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`
-  //         );
-  //       }, 1000);
-  //     } catch (err: any) {
-  //       let errorDescription = "";
-  //       if (err.response.data instanceof ArrayBuffer) {
-  //         const decodedString = new TextDecoder().decode(
-  //           new Uint8Array(err.response.data)
-  //         );
-  //         errorDescription = decodedString;
-  //       } else {
-  //         errorDescription = err.response.data.toString();
-  //       }
-  //       toast({
-  //         description: errorDescription,
-  //         ...defaultErrorToastProps,
-  //       });
-  //     } finally {
-  //       setTimeout(() => {
-  //         setLoading(false);
-  //         setProgressExport(0);
-  //         modalExport?.close();
-  //       }, 1000);
-  //     }
-  //   }
+  async function exportList() {
+      setLoading(true);
+  
+      if (!range_date[0] || !range_date[1]) {
+        return;
+      }
+  
+      if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
+        toast({
+          description: "Date cannot be over than 3 months",
+          ...defaultErrorToastProps,
+        });
+        return;
+      }
+  
+      try {
+        if (list_transaction.total === 0) {
+          toast({
+            description: "No transactions found for export.",
+            ...defaultErrorToastProps,
+          });
+        }
+        modalExport?.open();
+        const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 1000;
+        const totalFile = Math.ceil(list_transaction.pagination.total / limitData);
+  
+        const take = parseInt(limitData);
+        let skip = 0;
+  
+        const bufferList = [];
+  
+        for (let i = 1; i <= totalFile; i++) {
+          const data = await axios.get("/core-log-export", {
+            params: {
+              limit,
+              offset: page * limit,
+              q,
+              merchant_id: querymerchantId,
+              method,
+              status_code: queryStatusCode,
+              status: queryStats,
+              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            },
+          });
+  
+          bufferList.push(data.data.buffer);
+          skip += take;
+          setProgressExport((i / totalFile) * 100);
+        }
+  
+        const zip = new JSZip();
+  
+        let i = 1;
+        bufferList.forEach((file: any) => {
+          zip.file(`Core Log List Part ${i}.xlsx`, file.data);
+          i = i + 1;
+        });
+  
+        const content = await zip.generateAsync({ type: "blob" });
+        setTimeout(() => {
+          saveAs(
+            content,
+            `CoreLog List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`
+          );
+        }, 1000);
+      } catch (err: any) {
+        let errorDescription = "";
+        if (err.response.data instanceof ArrayBuffer) {
+          const decodedString = new TextDecoder().decode(
+            new Uint8Array(err.response.data)
+          );
+          errorDescription = decodedString;
+        } else {
+          errorDescription = err.response.data.toString();
+        }
+        toast({
+          description: errorDescription,
+          ...defaultErrorToastProps,
+        });
+      } finally {
+        setTimeout(() => {
+          setLoading(false);
+          setProgressExport(0);
+          modalExport?.close();
+        }, 1000);
+      }
+    }
 
   useEffect(() => {
     getListMerchant();
     getListActivityLog();
   }, []);
-
-
-  async function exportList() {
-    setLoading(true);
-
-    try {
-      const data = await axios.get('/core-log-export', {
-        params: {
-          limit,
-          offset: page * limit,
-          q,
-          merchant_id: querymerchantId,
-          method,
-          status_code: queryStatusCode,
-          status: queryStats,
-          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-        },
-        responseType: 'arraybuffer'
-      })
-      openExcelBuffer(data.data, `Core Activity Export ${moment().toISOString()}`)
-    } catch (err: any) {
-      alert(err.toString())
-    } finally {
-      setLoading(false)
-    }
-  }
 
   useEffect(() => {
     if (isLoadedDataInit) {
