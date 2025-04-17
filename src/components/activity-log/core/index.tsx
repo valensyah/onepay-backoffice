@@ -43,8 +43,8 @@ export default function ActivityCore() {
   const [queryStatusCode, setQueryStatusCode] = useState<any>();
   const [queryStats, setQueryStats] = useState<string>('');
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
-    const [progressExport, setProgressExport] = useState<number>(0);
-  
+  const [progressExport, setProgressExport] = useState<number>(0);
+
   const [methodList] = useState<any>([
     { label: "GET", value: "GET" },
     { label: "POST", value: "POST" },
@@ -52,13 +52,13 @@ export default function ActivityCore() {
     { label: "DELETE", value: "DELETE" },
     { label: "OPTION", value: "OPTION" },
   ]);
-  
+
   const [statusCode] = useState<any>([
     { label: 200, value: 200 },
     { label: 404, value: 404 },
     { label: 500, value: 500 },
   ]);
-  
+
   const [statsList] = useState<any>([
     { label: "Success", value: "success" },
     { label: "Error", value: "error" },
@@ -67,16 +67,16 @@ export default function ActivityCore() {
   const handleQueryChange = (newQuery: string) => {
     setQ(newQuery.trim());
   };
-  
+
   const [optionsMerchant, setOptionsMerchant] = useState<
     { label: string; value: string }[]
   >([]);
-  
+
   const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf('day').toDate(),
+    moment().startOf('month').toDate(),
     moment().endOf('day').toDate(),
   ]);
-  
+
   const total_page = Math.ceil((list_transaction.pagination?.total || 0) / limit);
   const toast = useToast();
 
@@ -241,8 +241,6 @@ export default function ActivityCore() {
     getListActivityLog();
   }, []);
 
-
-
   useEffect(() => {
     if (isLoadedDataInit) {
       getListActivityLog();
@@ -328,7 +326,7 @@ export default function ActivityCore() {
           Export
         </AButton>
       </Flex>
-      
+
       <Flex
         borderRadius={'12px'}
         bg={'#FFF'}
@@ -399,7 +397,7 @@ export default function ActivityCore() {
                 key: "request_header",
                 renderValue(trx: any) {
                   if (!trx?.request_header) return "-";
-                  
+
                   try {
                     const data = JSON.parse(trx.request_header || "{}");
                     return (
@@ -434,7 +432,7 @@ export default function ActivityCore() {
                 key: "request_body",
                 renderValue(trx: any) {
                   if (!trx?.request_body) return "-";
-                  
+
                   try {
                     const data = JSON.parse(trx.request_body || "{}");
                     return (
@@ -469,11 +467,11 @@ export default function ActivityCore() {
                 key: "response_data",
                 renderValue(trx: any) {
                   if (!trx?.response_data) return "-";
-                  
+
                   try {
                     const data = JSON.parse(trx.response_data || "{}");
                     return (
-                      <ChakraJsonDisplay data={data} isLimit maxChars={50}/>
+                      <ChakraJsonDisplay data={data} isLimit maxChars={50} />
                     );
                   } catch (error) {
                     return (
