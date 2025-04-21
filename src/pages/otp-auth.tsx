@@ -251,7 +251,7 @@ export default function OTPAuthPage(props: any) {
               color={'white'}
               bg={'#2394E5'}
               _hover={{
-                bg: '#AA0000',
+                bg: '#1373df',
               }}
               borderRadius={'8px'}
             >
