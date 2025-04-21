@@ -56,6 +56,7 @@ export default function CashbackPage(props: WithAdminPageProps) {
   const [amount, setAmount] = useState<string>("");
   const [fee, setFee] = useState<string>("");
   const [availableBalance, setAvailableBalance] = useState<number>(0);
+  console.log(amount);
 
   async function getDataMerchant() {
     setLoading(true);
@@ -222,7 +223,10 @@ export default function CashbackPage(props: WithAdminPageProps) {
                   <Input
                     placeholder="EG: 20.000.000"
                     value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
+                    onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                      const value = event.target.value.replace(/[^0-9]/g, "")
+                      setAmount(value)
+                    }}
                     size="lg"
                   />
                 </Flex>
@@ -237,7 +241,10 @@ export default function CashbackPage(props: WithAdminPageProps) {
                   <Input
                     placeholder="EG: 0"
                     value={fee}
-                    onChange={(e) => setFee(e.target.value)}
+                    onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                      const value = event.target.value.replace(/[^0-9]/g, "")
+                      setFee(value)
+                    }}
                     size="lg"
                   />
                 </Flex>
