@@ -249,7 +249,7 @@ export default function OTPAuthPage(props: any) {
               w={'50%'}
               onClick={resendMail}
               color={'white'}
-              bg={'#2394E5'}
+              bg={'#0161A5'}
               _hover={{
                 bg: '#1373df',
               }}
