@@ -78,11 +78,7 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     init();
-  }, []);
-
-  useEffect(() => {
-    init();
-  }, [range_date, selectedPgTresholdDate]); // Remove selectedPgTreshold from dependencies
+  }, [range_date, selectedPgTresholdDate]); // Gabungkan kedua useEffect
 
   return (
     <TemplateAuth
