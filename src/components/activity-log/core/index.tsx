@@ -365,9 +365,9 @@ export default function ActivityCore() {
                 label: 'Status',
                 key: 'status',
                 renderValue(trx: any) {
-                  return trx.status_code === 200 ? (
+                  return trx.status_code >= 200 && trx.status_code < 300 ? (
                     <Badge colorScheme="green">{trx.status}</Badge>
-                  ) : trx.status_code === 400 || trx.status_code === 401 || trx.status_code === 403 || trx.status_code === 404 || trx.status_code === 405 || trx.status_code === 500 || trx.status_code === 502 || trx.status_code === 503 || trx.status_code === 504 ? (
+                  ) : trx.status_code >= 400 && trx.status_code < 505 ? (
                     <Badge colorScheme="red">{trx.status}</Badge>
                   ) : (
                     <Badge colorScheme="green">-</Badge>
