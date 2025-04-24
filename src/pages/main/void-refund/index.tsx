@@ -52,10 +52,8 @@ export default function (props: WithAdminPageProps) {
   const router = useRouter();
   const toast = useToast();
   const [loading, setLoading] = useState<boolean>(false);
-  const [list_transaction, setListVoidRefund] = useState<
-    IPagination<Transaction>
-  >({
-    total: 0,
+  const [list_transaction, setListVoidRefund] = useState<any>({
+    pagination: {},
     data: [],
   });
   const [summary, setSummary] = useState<VoidRefundData.SummaryVoidRefund>({
@@ -73,7 +71,7 @@ export default function (props: WithAdminPageProps) {
     moment().startOf("month").toDate(),
     moment().endOf("month").toDate(),
   ]);
-  const total_page = Math.ceil(list_transaction.total / limit);
+  const total_page = Math.ceil(list_transaction.pagination.total / limit);
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
 
@@ -245,7 +243,7 @@ export default function (props: WithAdminPageProps) {
   
   useEffect(() => {
     init();
-  }, [type, typeTrans]);
+  }, [type, typeTrans, q]);
 
   useEffect(() => {
     getListVoidRefund();
@@ -254,15 +252,14 @@ export default function (props: WithAdminPageProps) {
   useEffect(() => {
     setPage(0);
     getListVoidRefund();
-    init();
   }, [q]);
 
   useEffect(() => {
     if (range_date.length < 2) {
       return;
     }
-    getListVoidRefund();
     init();
+    getListVoidRefund();
   }, [range_date]);
 
   return (
@@ -293,7 +290,7 @@ export default function (props: WithAdminPageProps) {
             title="Refund"
             description="Refunding funds after a completed transaction"
             transactionCount={summary.refund_total_transaction}
-            sendMoneyCount={summary.refund_total_transaction}
+            sendMoneyCount={summary.refund_total_sendmoney}
             bgColor="#E5F6FF"
             type="refund"
           />
@@ -360,7 +357,7 @@ export default function (props: WithAdminPageProps) {
                       label: "Identifier ID",
                       key: "identifier_id",
                       renderValue(transaction: Transaction) {
-                        return transaction.identifier_id;
+                        return transaction.identifier_id ? transaction.identifier_id : '-';
                       },
                     },
                     {

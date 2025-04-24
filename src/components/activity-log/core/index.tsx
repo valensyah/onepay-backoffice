@@ -55,8 +55,18 @@ export default function ActivityCore() {
 
   const [statusCode] = useState<any>([
     { label: 200, value: 200 },
+    { label: 201, value: 201 },
+    { label: 202, value: 202 },
+    { label: 400, value: 400 },
+    { label: 401, value: 401 },
+    { label: 403, value: 403 },
     { label: 404, value: 404 },
+    { label: 408, value: 408 },
+    { label: 409, value: 409 },
     { label: 500, value: 500 },
+    { label: 502, value: 502 },
+    { label: 503, value: 503 },
+    { label: 504, value: 504 },
   ]);
 
   const [statsList] = useState<any>([
@@ -355,9 +365,9 @@ export default function ActivityCore() {
                 label: 'Status',
                 key: 'status',
                 renderValue(trx: any) {
-                  return trx.status_code === 200 ? (
+                  return trx.status_code >= 200 && trx.status_code < 300 ? (
                     <Badge colorScheme="green">{trx.status}</Badge>
-                  ) : trx.status_code === 400 || trx.status_code === 401 || trx.status_code === 403 || trx.status_code === 500 || trx.status_code === 502 ? (
+                  ) : trx.status_code >= 400 && trx.status_code < 505 ? (
                     <Badge colorScheme="red">{trx.status}</Badge>
                   ) : (
                     <Badge colorScheme="green">-</Badge>
