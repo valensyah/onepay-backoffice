@@ -50,7 +50,7 @@ export default function ActivityCore() {
     { label: "POST", value: "POST" },
     { label: "PUT", value: "PUT" },
     { label: "DELETE", value: "DELETE" },
-    { label: "OPTION", value: "OPTION" },
+    { label: "OPTIONS", value: "OPTIONS" },
   ]);
 
   const [statusCode] = useState<any>([
@@ -62,6 +62,7 @@ export default function ActivityCore() {
   const [statsList] = useState<any>([
     { label: "Success", value: "success" },
     { label: "Error", value: "error" },
+    { label: "Pending", value: "pending" },
   ]);
 
   const handleQueryChange = (newQuery: string) => {
