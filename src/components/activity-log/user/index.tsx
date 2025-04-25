@@ -319,7 +319,7 @@ export default function ActivityUser() {
           dates={range_date}
           disabledDateFilter={true}
           enableTooltip={true}
-          tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
+          tooltipText="Search by name, description, ip, device, browser"
         />
         <TableSearchFilter
           query={queryRole}
