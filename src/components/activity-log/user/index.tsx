@@ -1,7 +1,7 @@
 import { Box, Code, Flex, Text, useToast } from "@chakra-ui/react";
 import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
 import { generateGetServerSideProps } from "../../../../cookies.util";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { defaultErrorToastProps, openExcelBuffer } from "@/util";
 import { FiDownload } from "react-icons/fi";
 import moment from "moment";
@@ -10,10 +10,10 @@ import { XTable } from "@/components/table/XTable";
 import { AButton } from "@/components/button/AButton";
 import { Pagination } from "@/components/pagination/Pagination";
 import TimeSearchFilter from "@/components/table-search-filter/TimeSearchFilter";
-import { OnModalReady } from "@/components/modal/ModalInfo";
+import type { OnModalReady } from "@/components/modal/ModalInfo";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
-import { AdminLog } from "data-design/src/entity/AdminLog.entity";
+import type { AdminLog } from "data-design/src/entity/AdminLog.entity";
 import TimeRangeSearchFilter from "@/components/table-search-filter/TimeSearchRangeFilter";
 import { ChakraJsonDisplay } from "@/components/json/json-formatter";
 
@@ -98,26 +98,8 @@ export default function ActivityUser() {
     setQ(newQuery.trim());
   };
 
-  const buildRequestParams = () => {
-    const params: any = {
-      limit,
-      search: q,
-      offset: page * limit,
-      start_date: moment(range_date[0]).format("YYYY-MM-DD"),
-      end_date: moment(range_date[1]).format("YYYY-MM-DD"),
-      role_name: queryRole,
-      request_method: queryMethod,
-    };
 
-    if (timeFilterEnabled) {
-      params.start_time = `${timeRange.start.hour}:${timeRange.start.minute}`;
-      params.end_time = `${timeRange.end.hour}:${timeRange.end.minute}`;
-    }
-
-    return params;
-  };
-
-  async function getRoleList() {
+  const getRoleList = useCallback(async () => {
     try {
       const response = await axios.get("/role");
       const data = response.data.data;
@@ -135,10 +117,24 @@ export default function ActivityUser() {
         ...defaultErrorToastProps,
       });
     }
-  }
-
-  async function getListUserActivity() {
+  }, [toast])
+  
+  const getListUserActivity = useCallback(async () => {
     setLoading(true);
+    const params: any = {
+      limit,
+      search: q,
+      offset: page * limit,
+      start_date: moment(range_date[0]).format("YYYY-MM-DD"),
+      end_date: moment(range_date[1]).format("YYYY-MM-DD"),
+      role_name: queryRole,
+      request_method: queryMethod,
+    };
+
+    if (timeFilterEnabled) {
+      params.start_time = `${timeRange.start.hour}:${timeRange.start.minute}`;
+      params.end_time = `${timeRange.end.hour}:${timeRange.end.minute}`;
+    }
 
     if (!range_date[0] || !range_date[1]) {
       return;
@@ -153,7 +149,7 @@ export default function ActivityUser() {
 
     try {
       const response = await axios.get("/admin-log", {
-        params: buildRequestParams(),
+        params,
       });
 
       setUserLog(response.data);
@@ -171,9 +167,8 @@ export default function ActivityUser() {
       });
     } finally {
       setLoading(false);
-      setIsLoadedDataInit(true);
     }
-  }
+  }, [limit, page, q, range_date, queryRole, queryMethod, timeRange, timeFilterEnabled, toast]);
 
   async function exportList() {
     setLoading(true);
@@ -210,7 +205,7 @@ export default function ActivityUser() {
 
       console.log("totalFile", totalFile);
 
-      const take = parseInt(limitData);
+      const take = Number.parseInt(limitData);
       let skip = 0;
 
       const bufferList = [];
@@ -225,7 +220,7 @@ export default function ActivityUser() {
             end_date: moment(range_date[1]).format("YYYY-MM-DD"),
             role_name: queryRole,
             request_method: queryMethod,
-      
+
           },
           // responseType: "arraybuffer",
         });
@@ -238,10 +233,14 @@ export default function ActivityUser() {
       const zip = new JSZip();
 
       let i = 1;
-      bufferList.forEach((file: any) => {
+      interface BufferFile {
+        data: Uint8Array | ArrayBuffer;
+      }
+
+      for (const file of bufferList as BufferFile[]) {
         zip.file(`Activites Log Part ${i}.xlsx`, file.data);
         i = i + 1;
-      });
+      }
 
       const content = await zip.generateAsync({ type: "blob" });
       setTimeout(() => {
@@ -276,19 +275,19 @@ export default function ActivityUser() {
     }
   }
 
-  const handleStartTimeChange = (time: { hour: string; minute: string }) => {
-    setTimeRange((prev) => ({
-      ...prev,
-      start: time,
-    }));
-    setTimeFilterEnabled(true);
-  };
+  const handleApplyTimeRange = (startTime: Time, endTime: Time) => {
+    const startMinutes = parseInt(startTime.hour) * 60 + parseInt(startTime.minute);
+    const endMinutes = parseInt(endTime.hour) * 60 + parseInt(endTime.minute);
 
-  const handleEndTimeChange = (time: { hour: string; minute: string }) => {
-    setTimeRange((prev) => ({
-      ...prev,
-      end: time,
-    }));
+    if (startMinutes > endMinutes) {
+      toast({
+        description: "Start time cannot be greater than end time",
+        ...defaultErrorToastProps,
+      });
+      return;
+    }
+
+    setTimeRange({ start: startTime, end: endTime });
     setTimeFilterEnabled(true);
   };
 
@@ -301,21 +300,13 @@ export default function ActivityUser() {
   };
 
   useEffect(() => {
-    getListUserActivity();
-    getRoleList();
-    setPage(0);
-  }, [q, queryRole, queryMethod, range_date, timeRange, timeFilterEnabled]);
-
-  // useEffect(() => {
-  //   getListUserActivity();
-  //   setPage(0);
-  // }, [q, queryRole, queryMethod, range_date]);
-
-  useEffect(() => {
-    if (isLoadedDataInit) {
+    if (!isLoadedDataInit) {
+      getRoleList();
+      setIsLoadedDataInit(true);
+    } else {
       getListUserActivity();
     }
-  }, [page, limit, range_date]);
+  }, [getRoleList, isLoadedDataInit, getListUserActivity]);
 
   return (
     <>
@@ -354,8 +345,7 @@ export default function ActivityUser() {
         <TimeRangeSearchFilter
           startTime={timeRange.start}
           endTime={timeRange.end}
-          onStartTimeChange={handleStartTimeChange}
-          onEndTimeChange={handleEndTimeChange}
+          onApplyTimeRange={handleApplyTimeRange}
           onReset={resetTimeFilter}
           enabled={timeFilterEnabled}
         />
