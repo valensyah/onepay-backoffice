@@ -62,7 +62,6 @@ export default function ActivityCore() {
   const [statsList] = useState<any>([
     { label: "Success", value: "success" },
     { label: "Error", value: "error" },
-    { label: "Pending", value: "pending" },
   ]);
 
   const handleQueryChange = (newQuery: string) => {
@@ -74,7 +73,7 @@ export default function ActivityCore() {
   >([]);
 
   const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf('month').toDate(),
+    moment().startOf('day').toDate(),
     moment().endOf('day').toDate(),
   ]);
 
