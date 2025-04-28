@@ -50,7 +50,7 @@ export default function ActivityCore() {
     { label: "POST", value: "POST" },
     { label: "PUT", value: "PUT" },
     { label: "DELETE", value: "DELETE" },
-    { label: "OPTION", value: "OPTION" },
+    { label: "OPTIONS", value: "OPTIONS" },
   ]);
 
   const [statusCode] = useState<any>([
@@ -83,7 +83,7 @@ export default function ActivityCore() {
   >([]);
 
   const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf('month').toDate(),
+    moment().startOf('day').toDate(),
     moment().endOf('day').toDate(),
   ]);
 
