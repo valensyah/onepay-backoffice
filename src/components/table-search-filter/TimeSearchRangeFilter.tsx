@@ -25,8 +25,7 @@ import {
   interface TimeRangeSearchFilterProps {
     startTime: TimeObj;
     endTime: TimeObj;
-    onStartTimeChange: (time: TimeObj) => void;
-    onEndTimeChange: (time: TimeObj) => void;
+    onApplyTimeRange: (startTime: TimeObj, endTime: TimeObj) => void;
     onReset: () => void;
     enabled: boolean;
   }
@@ -34,10 +33,9 @@ import {
   const TimeRangeSearchFilter = ({
     startTime,
     endTime,
-    onStartTimeChange,
-    onEndTimeChange,
     onReset,
-    enabled
+    enabled,
+    onApplyTimeRange
   }: TimeRangeSearchFilterProps) => {
     const [localStartTime, setLocalStartTime] = useState<TimeObj>(startTime);
     const [localEndTime, setLocalEndTime] = useState<TimeObj>(endTime);
@@ -71,8 +69,7 @@ import {
   
     // Apply changes
     const applyTimeRange = () => {
-      onStartTimeChange(localStartTime);
-      onEndTimeChange(localEndTime);
+      onApplyTimeRange(localStartTime, localEndTime);
     };
   
     // Reset to init values when props change
