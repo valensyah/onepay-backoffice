@@ -6,7 +6,7 @@ import { Pagination } from '@/components/pagination/Pagination';
 import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { XTable } from '@/components/table/XTable';
 import merchant from '@/pages/main/balance/merchant';
-import { defaultErrorToastProps } from '@/util';
+import { defaultErrorToastProps, openExcelBuffer } from '@/util';
 import { CopyIcon } from '@chakra-ui/icons';
 import {
   Badge,
@@ -43,22 +43,32 @@ export default function ActivityCore() {
   const [queryStatusCode, setQueryStatusCode] = useState<any>();
   const [queryStats, setQueryStats] = useState<string>('');
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
-    const [progressExport, setProgressExport] = useState<number>(0);
-  
+  const [progressExport, setProgressExport] = useState<number>(0);
+
   const [methodList] = useState<any>([
     { label: "GET", value: "GET" },
     { label: "POST", value: "POST" },
     { label: "PUT", value: "PUT" },
     { label: "DELETE", value: "DELETE" },
-    { label: "OPTION", value: "OPTION" },
+    { label: "OPTIONS", value: "OPTIONS" },
   ]);
-  
+
   const [statusCode] = useState<any>([
     { label: 200, value: 200 },
+    { label: 201, value: 201 },
+    { label: 202, value: 202 },
+    { label: 400, value: 400 },
+    { label: 401, value: 401 },
+    { label: 403, value: 403 },
     { label: 404, value: 404 },
+    { label: 408, value: 408 },
+    { label: 409, value: 409 },
     { label: 500, value: 500 },
+    { label: 502, value: 502 },
+    { label: 503, value: 503 },
+    { label: 504, value: 504 },
   ]);
-  
+
   const [statsList] = useState<any>([
     { label: "Success", value: "success" },
     { label: "Error", value: "error" },
@@ -67,16 +77,16 @@ export default function ActivityCore() {
   const handleQueryChange = (newQuery: string) => {
     setQ(newQuery.trim());
   };
-  
+
   const [optionsMerchant, setOptionsMerchant] = useState<
     { label: string; value: string }[]
   >([]);
-  
+
   const [range_date, setRangeDate] = useState<Date[]>([
     moment().startOf('day').toDate(),
     moment().endOf('day').toDate(),
   ]);
-  
+
   const total_page = Math.ceil((list_transaction.pagination?.total || 0) / limit);
   const toast = useToast();
 
@@ -179,7 +189,7 @@ export default function ActivityCore() {
         const bufferList = [];
   
         for (let i = 1; i <= totalFile; i++) {
-          const data = await axios.get("/core-log/export", {
+          const data = await axios.get("/core-log-export", {
             params: {
               limit,
               offset: page * limit,
@@ -202,7 +212,7 @@ export default function ActivityCore() {
   
         let i = 1;
         bufferList.forEach((file: any) => {
-          zip.file(`Transfer List Part ${i}.xlsx`, file.data);
+          zip.file(`Core Log List Part ${i}.xlsx`, file.data);
           i = i + 1;
         });
   
@@ -210,7 +220,7 @@ export default function ActivityCore() {
         setTimeout(() => {
           saveAs(
             content,
-            `Transfer List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`
+            `CoreLog List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`
           );
         }, 1000);
       } catch (err: any) {
@@ -326,7 +336,7 @@ export default function ActivityCore() {
           Export
         </AButton>
       </Flex>
-      
+
       <Flex
         borderRadius={'12px'}
         bg={'#FFF'}
@@ -355,9 +365,9 @@ export default function ActivityCore() {
                 label: 'Status',
                 key: 'status',
                 renderValue(trx: any) {
-                  return trx.status_code === 200 ? (
+                  return trx.status_code >= 200 && trx.status_code < 300 ? (
                     <Badge colorScheme="green">{trx.status}</Badge>
-                  ) : trx.status_code === 400 || trx.status_code === 401 || trx.status_code === 403 || trx.status_code === 500 || trx.status_code === 502 ? (
+                  ) : trx.status_code >= 400 && trx.status_code < 505 ? (
                     <Badge colorScheme="red">{trx.status}</Badge>
                   ) : (
                     <Badge colorScheme="green">-</Badge>
@@ -397,7 +407,7 @@ export default function ActivityCore() {
                 key: "request_header",
                 renderValue(trx: any) {
                   if (!trx?.request_header) return "-";
-                  
+
                   try {
                     const data = JSON.parse(trx.request_header || "{}");
                     return (
@@ -432,7 +442,7 @@ export default function ActivityCore() {
                 key: "request_body",
                 renderValue(trx: any) {
                   if (!trx?.request_body) return "-";
-                  
+
                   try {
                     const data = JSON.parse(trx.request_body || "{}");
                     return (
@@ -467,11 +477,11 @@ export default function ActivityCore() {
                 key: "response_data",
                 renderValue(trx: any) {
                   if (!trx?.response_data) return "-";
-                  
+
                   try {
                     const data = JSON.parse(trx.response_data || "{}");
                     return (
-                      <ChakraJsonDisplay data={data} isLimit maxChars={50}/>
+                      <ChakraJsonDisplay data={data} isLimit maxChars={50} />
                     );
                   } catch (error) {
                     return (

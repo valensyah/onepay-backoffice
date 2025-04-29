@@ -1,8 +1,8 @@
 import { Box, Code, Flex, Text, useToast } from "@chakra-ui/react";
 import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
 import { generateGetServerSideProps } from "../../../../cookies.util";
-import { useEffect, useState } from "react";
-import { defaultErrorToastProps } from "@/util";
+import { useCallback, useEffect, useState } from "react";
+import { defaultErrorToastProps, openExcelBuffer } from "@/util";
 import { FiDownload } from "react-icons/fi";
 import moment from "moment";
 import axios from "axios";
@@ -10,10 +10,10 @@ import { XTable } from "@/components/table/XTable";
 import { AButton } from "@/components/button/AButton";
 import { Pagination } from "@/components/pagination/Pagination";
 import TimeSearchFilter from "@/components/table-search-filter/TimeSearchFilter";
-import { OnModalReady } from "@/components/modal/ModalInfo";
+import type { OnModalReady } from "@/components/modal/ModalInfo";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
-import { AdminLog } from "data-design/src/entity/AdminLog.entity";
+import type { AdminLog } from "data-design/src/entity/AdminLog.entity";
 import TimeRangeSearchFilter from "@/components/table-search-filter/TimeSearchRangeFilter";
 import { ChakraJsonDisplay } from "@/components/json/json-formatter";
 
@@ -98,7 +98,29 @@ export default function ActivityUser() {
     setQ(newQuery.trim());
   };
 
-  const buildRequestParams = () => {
+
+  const getRoleList = useCallback(async () => {
+    try {
+      const response = await axios.get("/role");
+      const data = response.data.data;
+      const optionsRole = data.map((role: any) => ({
+        label: role.name,
+        value: role.name,
+      }));
+      setOptionsRole(optionsRole);
+      return optionsRole;
+    } catch (err: any) {
+      const errorDescription =
+        err.response?.data?.toString() || err.message || "An unexpected error occurred.";
+      toast({
+        description: errorDescription,
+        ...defaultErrorToastProps,
+      });
+    }
+  }, [toast])
+  
+  const getListUserActivity = useCallback(async () => {
+    setLoading(true);
     const params: any = {
       limit,
       search: q,
@@ -114,30 +136,6 @@ export default function ActivityUser() {
       params.end_time = `${timeRange.end.hour}:${timeRange.end.minute}`;
     }
 
-    return params;
-  };
-
-  async function getRoleList() {
-    try {
-      const response = await axios.get("/role");
-      const data = response.data.data;
-      const optionsRole = data.map((role: any) => ({
-        label: role.name,
-        value: role.name,
-      }));
-      setOptionsRole(optionsRole);
-      return optionsRole;
-    } catch (err: any) {
-      toast({
-        description: err.response.data.toString(),
-        ...defaultErrorToastProps,
-      });
-    }
-  }
-
-  async function getListUserActivity() {
-    setLoading(true);
-
     if (!range_date[0] || !range_date[1]) {
       return;
     }
@@ -151,7 +149,7 @@ export default function ActivityUser() {
 
     try {
       const response = await axios.get("/admin-log", {
-        params: buildRequestParams(),
+        params,
       });
 
       setUserLog(response.data);
@@ -169,9 +167,8 @@ export default function ActivityUser() {
       });
     } finally {
       setLoading(false);
-      setIsLoadedDataInit(true);
     }
-  }
+  }, [limit, page, q, range_date, queryRole, queryMethod, timeRange, timeFilterEnabled, toast]);
 
   async function exportList() {
     setLoading(true);
@@ -191,6 +188,8 @@ export default function ActivityUser() {
     try {
       const totalData = userLog.total ?? 0;
 
+      console.log("totalData", totalData);
+
       if (totalData === 0) {
         console.log(process.env.LIMIT_EXPORT_DATA ?? 25000);
         toast({
@@ -204,18 +203,29 @@ export default function ActivityUser() {
       const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 25000;
       const totalFile = Math.ceil(totalData / limitData);
 
-      const take = parseInt(limitData);
+      console.log("totalFile", totalFile);
+
+      const take = Number.parseInt(limitData);
       let skip = 0;
 
       const bufferList = [];
 
       for (let i = 1; i <= totalFile; i++) {
-        const data = await axios.get("/admin-log/export", {
-          params: buildRequestParams(),
-          responseType: "arraybuffer",
+        const response = await axios.get("/admin-log-export", {
+          params: {
+            limit: take,
+            search: q,
+            offset: skip,
+            start_date: moment(range_date[0]).format("YYYY-MM-DD"),
+            end_date: moment(range_date[1]).format("YYYY-MM-DD"),
+            role_name: queryRole,
+            request_method: queryMethod,
+
+          },
+          // responseType: "arraybuffer",
         });
 
-        bufferList.push(data.data.buffer);
+        bufferList.push(response.data.buffer);
         skip = skip + take;
         setProgressExport((i / totalFile) * 100);
       }
@@ -223,10 +233,14 @@ export default function ActivityUser() {
       const zip = new JSZip();
 
       let i = 1;
-      bufferList.forEach((file: any) => {
+      interface BufferFile {
+        data: Uint8Array | ArrayBuffer;
+      }
+
+      for (const file of bufferList as BufferFile[]) {
         zip.file(`Activites Log Part ${i}.xlsx`, file.data);
         i = i + 1;
-      });
+      }
 
       const content = await zip.generateAsync({ type: "blob" });
       setTimeout(() => {
@@ -235,15 +249,18 @@ export default function ActivityUser() {
           `Activites Log List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`
         );
       }, 1000);
+
     } catch (err: any) {
-      let errorDescription = "";
-      if (err.response.data instanceof ArrayBuffer) {
+      let errorDescription = '';
+      if (err.response?.data instanceof ArrayBuffer) {
         const decodedString = new TextDecoder().decode(
-          new Uint8Array(err.response.data)
+          new Uint8Array(err.response.data),
         );
         errorDescription = decodedString;
       } else {
         errorDescription = err.response.data.toString();
+        // errorDescription = err.message;
+        // errorDescription = "Ada error"
       }
       toast({
         description: errorDescription,
@@ -258,19 +275,19 @@ export default function ActivityUser() {
     }
   }
 
-  const handleStartTimeChange = (time: { hour: string; minute: string }) => {
-    setTimeRange((prev) => ({
-      ...prev,
-      start: time,
-    }));
-    setTimeFilterEnabled(true);
-  };
+  const handleApplyTimeRange = (startTime: Time, endTime: Time) => {
+    const startMinutes = parseInt(startTime.hour) * 60 + parseInt(startTime.minute);
+    const endMinutes = parseInt(endTime.hour) * 60 + parseInt(endTime.minute);
 
-  const handleEndTimeChange = (time: { hour: string; minute: string }) => {
-    setTimeRange((prev) => ({
-      ...prev,
-      end: time,
-    }));
+    if (startMinutes > endMinutes) {
+      toast({
+        description: "Start time cannot be greater than end time",
+        ...defaultErrorToastProps,
+      });
+      return;
+    }
+
+    setTimeRange({ start: startTime, end: endTime });
     setTimeFilterEnabled(true);
   };
 
@@ -283,21 +300,13 @@ export default function ActivityUser() {
   };
 
   useEffect(() => {
-    getListUserActivity();
-    getRoleList();
-    setPage(0);
-  }, [q, queryRole, queryMethod, range_date, timeRange, timeFilterEnabled]);
-
-  useEffect(() => {
-    getListUserActivity();
-    setPage(0);
-  }, [q, queryRole, queryMethod, range_date]);
-
-  useEffect(() => {
-    if (isLoadedDataInit) {
+    if (!isLoadedDataInit) {
+      getRoleList();
+      setIsLoadedDataInit(true);
+    } else {
       getListUserActivity();
     }
-  }, [page, limit, range_date]);
+  }, [getRoleList, isLoadedDataInit, getListUserActivity]);
 
   return (
     <>
@@ -310,7 +319,7 @@ export default function ActivityUser() {
           dates={range_date}
           disabledDateFilter={true}
           enableTooltip={true}
-          tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
+          tooltipText="Search by name, description, ip, device, browser"
         />
         <TableSearchFilter
           query={queryRole}
@@ -336,8 +345,7 @@ export default function ActivityUser() {
         <TimeRangeSearchFilter
           startTime={timeRange.start}
           endTime={timeRange.end}
-          onStartTimeChange={handleStartTimeChange}
-          onEndTimeChange={handleEndTimeChange}
+          onApplyTimeRange={handleApplyTimeRange}
           onReset={resetTimeFilter}
           enabled={timeFilterEnabled}
         />
