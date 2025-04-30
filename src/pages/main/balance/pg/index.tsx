@@ -30,6 +30,7 @@ interface PGData {
   balance_data: {
     message: string;
     availableBalance: number;
+    totalAvailableBalance?: number;
     holdBalance: number;
   };
   name: string;
@@ -291,7 +292,7 @@ export default function (props: WithAdminPageProps) {
                       label: "Available Balance PG",
                       key: "available_balance_pg",
                       renderValue(item: PGData) {
-                        return item?.balance_data?.availableBalance ?? 0;
+                        return item?.balance_data?.availableBalance || item?.balance_data?.totalAvailableBalance || 0;
                       },
                     },
                     {
