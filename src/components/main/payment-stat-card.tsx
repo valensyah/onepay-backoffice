@@ -62,7 +62,7 @@ interface PaymentTypeSectionProps {
 
 const PaymentTypeSection = ({ data }: PaymentTypeSectionProps) => {
   // Transform payment type data for pie chart
-  const pieData = data.transaction_by_payment_type.map(item => ({
+  const pieData = data.transaction_by_payment_type &&data.transaction_by_payment_type.map(item => ({
     name: item.payment_method?.name || 'Unknown',
     value: Number(item.total),
   }));;
@@ -86,7 +86,7 @@ const PaymentTypeSection = ({ data }: PaymentTypeSectionProps) => {
               paddingAngle={2}
               dataKey="value"
             >
-              {pieData.map((entry, index) => (
+              {pieData && pieData.map((entry, index) => (
                 <Cell
                   key={`cell-${index}`}
                   fill={COLORS[index % COLORS.length]}
@@ -99,7 +99,7 @@ const PaymentTypeSection = ({ data }: PaymentTypeSectionProps) => {
       </Box>
 
       <Flex align={'center'} w={'100%'} mt={6} justifyContent={'center'} gap={'24px'}>
-        {pieData.map((item, index) => (
+        {pieData && pieData.map((item, index) => (
           <Flex key={index} direction={'column'} align={'center'}>
             <Box
               w="3"
