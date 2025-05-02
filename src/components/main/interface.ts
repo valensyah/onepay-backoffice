@@ -65,4 +65,8 @@ export namespace DashboardData {
     count_transfer: CountTransfer;
     pg_daily_limit_stats: PgDailyLimit[];
   }
+
+  export interface SummaryThreshold {
+    pg_daily_limit_stats: PgDailyLimit[];
+  }
 }
