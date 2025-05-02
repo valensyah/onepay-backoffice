@@ -85,22 +85,32 @@ export default function (props: WithAdminPageProps) {
     { label: "REFUND", value: "REFUND" },
   ];
 
+  function formatDateForAPI(date: any) {
+    const formattedDate = moment(date).format("YYYY-MM-DD");
+    return moment.tz(formattedDate, 'YYYY-MM-DD', 'Asia/Jakarta')
+      .startOf('day').toISOString();
+  }
+  
+  function formatEndDateForAPI(date: any) {
+    const formattedDate = moment(date).format("YYYY-MM-DD");
+    return moment.tz(formattedDate, 'YYYY-MM-DD', 'Asia/Jakarta')
+      .endOf('day').toISOString();
+  }
+
   async function getListVoidRefund() {
     setLoading(true);
     try {
       const startDate = moment(range_date[0]).format("YYYY-MM-DD");
       const endDate = moment(range_date[1]).format("YYYY-MM-DD");
-      
-      const start = moment.tz(startDate, 'YYYY-MM-DD', 'Asia/Jakarta').startOf('day').toDate();
-      const end = moment.tz(endDate, 'YYYY-MM-DD', 'Asia/Jakarta').endOf('day').toDate();
+    
       setListVoidRefund(
         (
           await axios.get("/void-refund", {
             params: {
               limit,
               offset: page * limit,
-              start_date: start,
-              end_date: end,
+              start_date: formatDateForAPI(startDate),
+              end_date: formatEndDateForAPI(endDate),
               search: q,
               type: type,
               according_to: typeTrans,
@@ -127,15 +137,12 @@ export default function (props: WithAdminPageProps) {
       const startDate = moment(range_date[0]).format("YYYY-MM-DD");
       const endDate = moment(range_date[1]).format("YYYY-MM-DD");
       
-      const start = moment.tz(startDate, 'YYYY-MM-DD', 'Asia/Jakarta').startOf('day');
-      const end = moment.tz(endDate, 'YYYY-MM-DD', 'Asia/Jakarta').endOf('day');
-      
       setSummary(
         (
           await axios.get("/summary/void-refund", {
             params: {
-              start_date: start,
-              end_date: end,
+              start_date: formatDateForAPI(startDate),
+              end_date: formatEndDateForAPI(endDate),
               search: q,
               type: type,
               according_to: typeTrans,
@@ -250,15 +257,12 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     init();
-  }, []);
-  
-  useEffect(() => {
-    init();
-  }, [type, typeTrans, q]);
+    setPage(0)  
+  }, [type, typeTrans, q, range_date]);
 
   useEffect(() => {
     getListVoidRefund();
-  }, [page, limit, type, typeTrans]);
+  }, [page, limit, q, type, typeTrans, range_date ]);
 
   useEffect(() => {
     setPage(0);
