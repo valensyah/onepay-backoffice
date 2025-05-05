@@ -8,13 +8,15 @@ import { XTable } from "@/components/table/XTable";
 import { TemplateAuth } from "@/template-auth";
 import { defaultErrorToastProps, openExcelBuffer } from "@/util";
 import axios from "axios";
-import { Flex, Text, useToast, Link, Badge } from "@chakra-ui/react";
+import { Flex, Text, useToast } from "@chakra-ui/react";
+import type { Link, Badge } from "@chakra-ui/react";
 import moment from "moment";
-import { useCallback, useEffect, useState } from "react";
-import { generateGetServerSideProps, WithAdminPageProps } from "../../../../../cookies.util";
+import { useCallback, useEffect, useState, useRef } from "react";
+import type { WithAdminPageProps } from "../../../../../cookies.util";
+import { generateGetServerSideProps } from "../../../../../cookies.util";
 import { BalanceCard } from "@/components/balance-card/BalanceCard";
 import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
-import { OnModalReady } from "@/components/modal/ModalInfo";
+import type { OnModalReady } from "@/components/modal/ModalInfo";
 import JSZip from "jszip";
 import saveAs from "file-saver";
 import FieldInfo from "@/components/field-info/FieldInfo";
@@ -49,6 +51,7 @@ interface PGData {
 interface BalancePG {
   data: PGData[];
   message: string;
+  total: number;
 }
 
 export default function (props: WithAdminPageProps) {
@@ -56,18 +59,23 @@ export default function (props: WithAdminPageProps) {
   const [loading, setLoading] = useState<boolean>(false);
   const [availablePgs, setAvailablePgs] = useState<BalancePG>({
     data: [],
+    total: 0,
     message: "",
   });
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
-  const [optionPg, setOptionPg] = useState<Options>({
-    label: "All PG",
-    value: "",
-  });
+  
+  // commnet this for now
+  // const [optionPg, setOptionPg] = useState<Options>({
+  //   label: "All PG",
+  //   value: "",
+  // });
+
+  const [pgName , setPgName] = useState<string>("");
   const [range_date, setRangeDate] = useState<Date[]>([moment().startOf("month").toDate(), moment().endOf("month").toDate()]);
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
-  const total_page = Math.ceil(availablePgs.data.length / limit);
+  const total_page = Math.ceil(availablePgs.total / limit);
   const toast = useToast();
 
   const totalAvailableBalance = availablePgs.data.reduce((acc, curr) => acc + (curr.balance_data?.availableBalance || 0), 0);
@@ -75,48 +83,58 @@ export default function (props: WithAdminPageProps) {
   const options = availablePgs.data.map((item: PGData) => ({ label: item.name, value: item.pg_code })) ?? [];
 
   const handleFilterChange = (el: string) => {
-    const data = availablePgs.data.find((item: PGData) => item.pg_code === el);
+    setPgName(el);
+    // const data = availablePgs.data.find((item: PGData) => item.pg_code === el);
 
-    if (data) {
-      setOptionPg({
-        label: data.name,
-        value: data.pg_code,
-      });
-      return;
-    }
+    // if (data) {
+    //   setOptionPg({
+    //     label: data.name,
+    //     value: data.pg_code,
+    //   });
+    //   return;
+    // }
 
-    setOptionPg({
-      label: "All PG",
-      value: "",
-    });
+    // setOptionPg({
+    //   label: "All PG",
+    //   value: "",
+    // });
   };
 
   const getMerchantAvailableBalance = useCallback(async () => {
     setLoading(true);
-
     const params = {
       limit,
       offset: page * limit,
-      pg_code: optionPg.value ?? undefined,
+      pg_name: pgName ?? undefined,
     };
 
     try {
-      const { data } = await axios.get("/balance/pg", { params });
-      const newData = data.data.data.length > 0 ? data.data.data.map((item: PGData, i: number) => ({ ...item, index: i })) : [];
-      setAvailablePgs({ data: newData, message: data.data.message });
-
-      if (data.data.data.length === 0) {
+      const { data: response_data } = await axios.get("/balance/pg", { params });
+      if (response_data.data.length === 0) {
         toast({
           description: "Data tidak ditemukan atau tidak ada PG",
           ...defaultErrorToastProps,
         });
       }
-    } catch (err: any) {
-      alert(err.response.data.toString());
+      const newData = response_data.data.map((item: PGData, index: number) => ({
+        ...item,
+        index: index + 1 + page * limit,
+      }));
+      setAvailablePgs({
+        data: newData ?? [],
+        total: response_data.total,
+        message: response_data.message,
+      });
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        alert(err.message);
+      } else {
+        alert('An unexpected error occurred');
+      }
     } finally {
       setLoading(false);
     }
-  }, [limit, page, optionPg, toast]);
+  }, [limit, page, pgName, toast]);
 
   const exportList = async () => {
     setLoading(true);
@@ -129,10 +147,10 @@ export default function (props: WithAdminPageProps) {
         });
       }
       modalExport?.open();
-      const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 2;
-      const totalFile = Math.ceil(availablePgs.data.length / limitData);
+      const limitData = process.env.LIMIT_EXPORT_DATA ?? "2";
+      const totalFile = Math.ceil(availablePgs.data.length / Number(limitData));
 
-      const take = parseInt(limitData);
+      const take = Number.parseInt(limitData, 10);
       let skip = 0;
 
       const bufferList = [];
@@ -153,22 +171,24 @@ export default function (props: WithAdminPageProps) {
       const zip = new JSZip();
 
       let i = 1;
-      bufferList.forEach((file: any) => {
+      for (const file of bufferList) {
         zip.file(`PG Balance List Part ${i}.xlsx`, file.data);
         i = i + 1;
-      });
+      }
 
       const content = await zip.generateAsync({ type: "blob" });
       setTimeout(() => {
         saveAs(content, `Merchant Balance List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`);
       }, 1000);
-    } catch (err: any) {
-      let errorDescription = "";
-      if (err.response.data instanceof ArrayBuffer) {
-        const decodedString = new TextDecoder().decode(new Uint8Array(err.response.data));
-        errorDescription = decodedString;
-      } else {
-        errorDescription = err.response.data.toString();
+    } catch (err: unknown) {
+      let errorDescription = "An unexpected error occurred";
+      if (err && typeof err === 'object' && 'response' in err) {
+        const response = err.response as { data: unknown };
+        if (response.data instanceof ArrayBuffer) {
+          errorDescription = new TextDecoder().decode(new Uint8Array(response.data));
+        } else if (response.data && typeof response.data.toString === 'function') {
+          errorDescription = response.data.toString();
+        }
       }
       toast({
         description: errorDescription,
@@ -185,7 +205,7 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     getMerchantAvailableBalance();
-  }, [getMerchantAvailableBalance, optionPg]);
+  }, [getMerchantAvailableBalance]);
 
   return (
     <TemplateAuth admin={props.admin}>
@@ -242,15 +262,14 @@ export default function (props: WithAdminPageProps) {
             justifyContent={"space-between"}
           >
             <TableSearchFilter
-              query={optionPg.label}
-              onQueryChange={handleFilterChange}
-              onDatesChange={setRangeDate}
+              query={pgName}
               dates={range_date}
-              enabledDropdownFilter={true}
+              enabledDropdownFilter={false}
               placeholder={"All PG"}
+              onQueryChange={handleFilterChange}
               options={options}
               disabledDateFilter={true}
-              clearValue={optionPg.value === ""}
+              clearValue={pgName === ""}
             />
             <AButton
               isLoading={loading}
@@ -298,14 +317,20 @@ export default function (props: WithAdminPageProps) {
                       label: "Available Balance PG",
                       key: "available_balance_pg",
                       renderValue(item: PGData) {
-                        return item?.balance_data?.availableBalance || item?.balance_data?.totalAvailableBalance || item?.balance_data?.accountInfos?.amount?.value || 0;
+                        return Intl.NumberFormat("id-ID", {
+                          style: "currency",
+                          currency: "IDR",
+                        }).format(item?.balance_data?.availableBalance || item?.balance_data?.totalAvailableBalance || item?.balance_data?.accountInfos?.amount?.value || 0);
                       },
                     },
                     {
                       label: "Pending Balance PG",
                       key: "pending_balance_pg",
                       renderValue(item: PGData) {
-                        return item?.balance_data?.holdBalance ?? 0;
+                        return Intl.NumberFormat("id-ID", {
+                          style: "currency",
+                          currency: "IDR",
+                        }).format(item?.balance_data?.holdBalance || 0);
                       },
                     },
                   ],
@@ -319,7 +344,6 @@ export default function (props: WithAdminPageProps) {
                   limit={limit}
                   onLimitChange={(newLimit) => {
                     setLimit(newLimit);
-                    setPage(0);
                   }}
                   onPageChange={(newPage) => {
                     setPage(newPage);
