@@ -160,7 +160,7 @@ export default function (props: WithAdminPageProps) {
           params: {
             limit: take,
             offset: skip,
-            pg_code: optionPg.value ?? undefined,
+            pg_name: pgName ?? undefined,
           },
         });
         bufferList.push(data.data.buffer);
