@@ -184,13 +184,6 @@ export default function (props: WithAdminPageProps) {
     return "";
   };
 
-  const handlePgChange = async (query: string) => {
-    setQueryPg(query);
-    const pgCode = await getPgCodeByName(query);
-    setPgCode(pgCode);
-    console.log("Selected PG:", query, pgCode);
-  };
-
   const generateSettlementProcess = async () => {
     setLoading(true);
     setModalSettlement({ ...modalSettlement, isOpen: true });
@@ -677,14 +670,11 @@ export default function (props: WithAdminPageProps) {
   }, [page, limit]);
 
   useEffect(() => {
-    // Reset datepicker
-    const today = new Date();
-    setRangeDate([today, today]); // Reset range_date to H-7 until yesterday
-    // if (isLoadedDataInit) {
-    //     setPage(0);
-    //     getListTransaction();
-    // }
-  }, [queryPg]);
+    if (!queryPg) {
+      const today = new Date();
+      setRangeDate([today, today]);
+    }
+  }, [queryPg])
 
   useEffect(() => {
     if (isLoadedDataInit) {
@@ -769,7 +759,7 @@ export default function (props: WithAdminPageProps) {
             <Flex p={"12px"} align={"center"} gap={"10px"}>
               <TableSearchFilter
                 query={queryPg}
-                onQueryChange={handlePgChange}
+                onQueryChange={setQueryPg}
                 onDatesChange={setRangeDate}
                 dates={range_date}
                 enabledDropdownFilter={true}
