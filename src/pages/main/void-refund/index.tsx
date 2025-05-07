@@ -23,7 +23,7 @@ import {
   VoidRefund,
   VoidRefundType,
 } from "data-design/src/entity/VoidRefund.entity";
-import moment from "moment";
+import moment from "moment-timezone";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import {
@@ -85,17 +85,32 @@ export default function (props: WithAdminPageProps) {
     { label: "REFUND", value: "REFUND" },
   ];
 
+  function formatDateForAPI(date: any) {
+    const formattedDate = moment(date).format("YYYY-MM-DD");
+    return moment.tz(formattedDate, 'YYYY-MM-DD', 'Asia/Jakarta')
+      .startOf('day').toISOString();
+  }
+  
+  function formatEndDateForAPI(date: any) {
+    const formattedDate = moment(date).format("YYYY-MM-DD");
+    return moment.tz(formattedDate, 'YYYY-MM-DD', 'Asia/Jakarta')
+      .endOf('day').toISOString();
+  }
+
   async function getListVoidRefund() {
     setLoading(true);
     try {
+      const startDate = moment(range_date[0]).format("YYYY-MM-DD");
+      const endDate = moment(range_date[1]).format("YYYY-MM-DD");
+    
       setListVoidRefund(
         (
           await axios.get("/void-refund", {
             params: {
               limit,
               offset: page * limit,
-              start_date: range_date[0],
-              end_date: range_date[1],
+              start_date: formatDateForAPI(startDate),
+              end_date: formatEndDateForAPI(endDate),
               search: q,
               type: type,
               according_to: typeTrans,
@@ -119,12 +134,15 @@ export default function (props: WithAdminPageProps) {
   async function init() {
     setLoading(true);
     try {
+      const startDate = moment(range_date[0]).format("YYYY-MM-DD");
+      const endDate = moment(range_date[1]).format("YYYY-MM-DD");
+      
       setSummary(
         (
           await axios.get("/summary/void-refund", {
             params: {
-              start_date: range_date[0],
-              end_date: range_date[1],
+              start_date: formatDateForAPI(startDate),
+              end_date: formatEndDateForAPI(endDate),
               search: q,
               type: type,
               according_to: typeTrans,
@@ -239,15 +257,12 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     init();
-  }, []);
-  
-  useEffect(() => {
-    init();
-  }, [type, typeTrans, q]);
+    setPage(0)  
+  }, [type, typeTrans, q, range_date]);
 
   useEffect(() => {
     getListVoidRefund();
-  }, [page, limit, type, typeTrans]);
+  }, [page, limit, q, type, typeTrans, range_date ]);
 
   useEffect(() => {
     setPage(0);
@@ -258,6 +273,7 @@ export default function (props: WithAdminPageProps) {
     if (range_date.length < 2) {
       return;
     }
+    
     init();
     getListVoidRefund();
   }, [range_date]);
@@ -347,51 +363,54 @@ export default function (props: WithAdminPageProps) {
               <XTable
                 loading={loading}
                 data={{
-                  onRowClick(row: Transaction) {},
+                  onRowClick(row: any) {},
                   header: [
                     {
                       label: "No",
                       key: "id",
+                      renderValue(transaction: any) {
+                        return transaction.id;
+                      },
                     },
                     {
                       label: "Identifier ID",
-                      key: "identifier_id",
-                      renderValue(transaction: Transaction) {
-                        return transaction.identifier_id ? transaction.identifier_id : '-';
+                      key: "transaction_identifier_id",
+                      renderValue(transaction: any) {
+                        return transaction.transaction_identifier_id ?? '-';
                       },
                     },
                     {
                       label: "Partner Reff",
                       key: "partner_reff",
-                      renderValue(transaction: Transaction) {
-                        return transaction.partner_reff;
+                      renderValue(transaction: any) {
+                        return transaction.ts_partner_reff ?? transaction.sm_partner_reff;
                       },
                     },
                     {
                       label: "Void/Refund Date",
-                      key: "void_refund",
-                      renderValue(transaction: Transaction) {
-                        return moment(transaction.void_refund[0]?.created_at).format("DD-MM-YYYY HH:mm");
+                      key: "created_at",
+                      renderValue(transaction: any) {
+                        return moment(transaction.created_at).format("DD-MM-YYYY HH:mm");
                       },
                     },
                     {
                       label: "Merchant Name",
                       key: "merchant_name",
-                      renderValue(transaction: Transaction) {
-                        return transaction.merchant.name;
+                      renderValue(transaction: any) {
+                        return transaction.ts_merchant_name ?? transaction.sm_merchant_name;
                       },
                     },
                     {
                       label: "Type",
                       key: "type",
-                      renderValue(transaction: Transaction) {
-                        return transaction.void_refund[0].transaction ? "TRANSACTION" : "TRANSFER";
+                      renderValue(transaction: any) {
+                        return transaction.transaction_id ? "TRANSACTION" : "TRANSFER";
                       },
                     },
                     {
                       label: "VOID/REFUND",
-                      key: "void_refund",
-                      renderValue(transaction: Transaction) {
+                      key: "type",
+                      renderValue(transaction: any) {
                         const getStatusStyle = (status: VoidRefundType) => {
                           switch (status) {
                             case "VOID":
@@ -409,51 +428,51 @@ export default function (props: WithAdminPageProps) {
                           }
                         };
                         return getStatusStyle(
-                          transaction.void_refund[0]?.type,
+                          transaction.type,
                         );
                       },
                     },
                     {
                       label: "Amount",
-                      key: "amount",
-                      renderValue(transaction: Transaction) {
-                        return currencyFormatter.format(transaction.amount);
+                      key: "transaction_amount",
+                      renderValue(transaction: any) {
+                        return currencyFormatter.format(transaction.transaction_amount);
                       },
                     },
                     {
                       label: "Fee",
                       key: "fee",
-                      renderValue(transaction: Transaction) {
+                      renderValue(transaction: any) {
                         return currencyFormatter.format(
-                          transaction.fee_final,
+                          transaction.transaction_fee_final,
                         );
                       },
                     },
                     {
                       label: "Additional Fee",
                       key: "additional_fee",
-                      renderValue(transaction: Transaction) {
+                      renderValue(transaction: any) {
                         return currencyFormatter.format(
-                          transaction.aditional_fee_final,
+                          transaction.transaction_aditional_fee_final,
                         );
                       },
                     },
                     {
                       label: "Net Amount",
                       key: "net_amount",
-                      renderValue(transaction: Transaction) {
+                      renderValue(transaction: any) {
                         return currencyFormatter.format(
-                          transaction.amount -
-                            transaction.fee_final -
-                            transaction.aditional_fee_final,
+                          transaction.transaction_amount -
+                            transaction.transaction_fee_final -
+                            transaction.transaction_aditional_fee_final,
                         );
                       },
                     },
                     {
                       label: "Notes",
                       key: "notes",
-                      renderValue(transaction: Transaction) {
-                        return transaction.void_refund[0]?.notes;
+                      renderValue(transaction: any) {
+                        return transaction.notes;
                       },
                     },
                   ],

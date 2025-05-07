@@ -4,15 +4,20 @@ import { XInputRangeDate } from '../form/input/XInputRangeDate';
 import { XInputText } from '../form/input/XInputText';
 import { XInputSelect } from '../form/input/XInputSelect';
 
+interface OptionItem {
+  label: string;
+  value: string;
+}
+
 interface TableSearchFilterProps {
-  dates: Date[];
-  onDatesChange(dates: Date[]): void;
-  query: string;
-  onQueryChange(query: string): void;
+  dates?: Date[];
+  onDatesChange?: (dates: Date[]) => void;
+  query?: string;
+  onQueryChange?: (query: string) => void;
   disabledDateFilter?: boolean;
   enabledDropdownFilter?: boolean;
   placeholder?: string;
-  options?: any[];
+  options?: OptionItem[];
   value?: string;
   clearValue?: boolean;
   enableTooltip?: boolean;
@@ -20,17 +25,16 @@ interface TableSearchFilterProps {
 }
 
 const TYPING_TIME_DELAY = 500;
-
 export function TableSearchFilter(props: TableSearchFilterProps) {
-  const [q, setQ] = useState<string>(props.query);
+  const [q, setQ] = useState<string>(props.query || '');
 
   useEffect(() => {
     const timeout_id = setTimeout(
-      () => props.onQueryChange(q),
+      () => props.onQueryChange?.(q),
       TYPING_TIME_DELAY,
     );
     return () => clearTimeout(timeout_id);
-  }, [q]);
+  }, [q, props.onQueryChange]);
 
   useEffect(() => {
     if (props.query === '') {
@@ -44,10 +48,10 @@ export function TableSearchFilter(props: TableSearchFilterProps) {
         <XInputSelect
           type={'dropdown'}
           key={''}
-          value={props.value ? props.value : ''}
+          value={props.value ?? ''}
           onChange={props.onQueryChange}
           placeholder={
-            props.placeholder ? props.placeholder : 'Select merchant'
+            props.placeholder ?? 'Select merchant'
           }
           style={{ width: '250px' }}
           options={props.options}
@@ -64,7 +68,7 @@ export function TableSearchFilter(props: TableSearchFilterProps) {
               src={'/icons/icon-search.svg'}
             />
           }
-          placeholder={props.placeholder ? props.placeholder : 'Search'}
+          placeholder={props.placeholder ?? 'Search'}
           key={''}
           value={q}
           onChange={setQ}
@@ -89,7 +93,7 @@ export function TableSearchFilter(props: TableSearchFilterProps) {
             />
           }
           type={'range-date'}
-          dates={props.dates}
+          dates={props.dates ?? []}
           onDateChange={props.onDatesChange}
           key={''}
           style={{
