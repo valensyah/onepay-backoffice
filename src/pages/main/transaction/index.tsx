@@ -117,7 +117,7 @@ export default function (props: WithAdminPageProps) {
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
   const [pg, setPg] = useState<string>("");
-  const [pgList, setPGList] = useState<any>([]);
+  const [pgList, setPGList] = useState<{ label: string; value: string }[]>([]);
 
   const handlePgId = (newQuery: string) => {
     setPg(newQuery);
