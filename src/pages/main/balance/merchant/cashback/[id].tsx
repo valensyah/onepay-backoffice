@@ -22,6 +22,9 @@ import {
 } from "../../../../../../cookies.util";
 import { currencyFormatter } from "@/components/input-number";
 import { Back } from "@/components/back/Back";
+import { XForm } from "@/components/form/XForm";
+import { ModalInfo } from "@/components/modal/ModalInfo";
+import { set } from "lodash";
 
 export const getServerSideProps = generateGetServerSideProps("Cashback");
 
@@ -56,7 +59,6 @@ export default function CashbackPage(props: WithAdminPageProps) {
   const [amount, setAmount] = useState<string>("");
   const [fee, setFee] = useState<string>("");
   const [availableBalance, setAvailableBalance] = useState<number>(0);
-  console.log(amount);
 
   async function getDataMerchant() {
     setLoading(true);
@@ -213,53 +215,57 @@ export default function CashbackPage(props: WithAdminPageProps) {
 
             <Flex direction={"column"} gap="24px" p={"24px 16px"} w={"full"}>
               <Flex dir="row" gap="20px">
-                <Flex direction="column" gap="2" flex={1}>
-                  <Text mb="2" fontWeight="500">
-                    Amount (IDR)
-                    <Text as="span" color="red">
-                      *
-                    </Text>
-                  </Text>
-                  <Input
-                    placeholder="EG: 20.000.000"
-                    value={amount}
-                    onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                      const value = event.target.value.replace(/[^0-9]/g, "")
-                      setAmount(value)
-                    }}
-                    size="lg"
-                  />
-                </Flex>
-
-                <Flex direction="column" gap="2" flex={1}>
-                  <Text mb="2" fontWeight="500">
-                    Fee (IDR)
-                    <Text as="span" color="red">
-                      *
-                    </Text>
-                  </Text>
-                  <Input
-                    placeholder="EG: 0"
-                    value={fee}
-                    onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                      const value = event.target.value.replace(/[^0-9]/g, "")
-                      setFee(value)
-                    }}
-                    size="lg"
-                  />
-                </Flex>
+                <XForm gap={'8px'} forms={[
+                  {
+                    label: 'Amount (IDR)',
+                    key: 'amount',
+                    placeholder: 'Amount',
+                    type: 'text',
+                    value: Number(amount.replace(/,/g, '')).toLocaleString(),
+                    onChange(amount: string) {
+                      const parsedamount = parseFloat(amount.replace(/,/g, ''));
+                      setAmount((parsedamount < 1 || isNaN(parsedamount)) ? "0" : parsedamount.toString());
+                    },
+                  },
+                ]}/>
+                 <XForm gap={'8px'} forms={[
+                  {
+                    label: 'Fee (IDR)',
+                    key: 'fee',
+                    placeholder: 'Fee',
+                    type: 'text',
+                    value: Number(fee.replace(/,/g, '')).toLocaleString(),
+                    onChange(fee: string) {
+                      const parsedFee = parseFloat(fee.replace(/,/g, ''));
+                      setFee((parsedFee < 1 || isNaN(parsedFee)) ? "0" : parsedFee.toString());
+                    },
+                  },
+                ]}/>
               </Flex>
-              <Box>
-                <AButton
-                  isLoading={loading}
-                  onClick={handleTransfer}
-                  width="120px"
-                >
-                  Transfer
-                </AButton>
-              </Box>
+              <ModalInfo
+                mdWidth={"500"}
+                trigger={
+                  <AButton
+                    isLoading={loading}
+                    width="120px"
+                  >
+                    Cashback
+                  </AButton>
+                }
+                title="Add Cashback"
+                titleColor={'#6E7191'}
+                isFooter={true}
+                footerContent="space-between"
+                footerWidth="full"
+                footerOkTitle="Confirm"
+                handleFooterOk={handleTransfer}
+                footerCancelTitle="Cancel"
+              >
+                <Flex direction="column" gap="12px">
+                  <Text>You are about to add a balance of <b>IDR {Number(amount.replace(/,/g, '')).toLocaleString()}</b> and fee of <b>IDR {Number(fee.replace(/,/g, '')).toLocaleString()}</b> to the merchant <b>{dataMerchant?.name}. Are you sure you want to proceed?</b></Text>
+                </Flex>
+              </ModalInfo>
             </Flex>
-
           </ShadowContainer>
         </Flex>
       </Flex>
