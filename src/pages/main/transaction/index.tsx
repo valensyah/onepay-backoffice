@@ -487,7 +487,7 @@ export default function (props: WithAdminPageProps) {
           new Set(
             options.data.map((masterpg: MasterPG) => ({
               label: masterpg.name,
-              value: masterpg.id,
+              value: masterpg.name,
             })),
           ),
         ),
