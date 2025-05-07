@@ -57,6 +57,7 @@ import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
 import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
 import { VoidRefundType } from "../../../../data-design/src/entity/VoidRefund.entity";
 import { ChakraJsonDisplay } from "@/components/json/json-formatter";
+import { MasterPG } from "data-design/src/entity/MasterPG.entity";
 
 export const getServerSideProps =
   generateGetServerSideProps("Daftar Transaksi");
@@ -477,28 +478,20 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
-  const TransactionGridItem = ({
-    text,
-    count,
-  }: {
-    text: string;
-    count: any;
-  }) => (
-    <GridItem>
-      {text} Transaction{" "}
-      <Text fontWeight="bold" as="span">
-        {count}
-      </Text>
-    </GridItem>
-  );
-
   async function getListPG() {
     try {
       const response = await axios.get("/master-pg");
-      const options = response.data.map((item: { id: 0; name: "" }) => {
-        return { label: item.name, value: item.name };
-      });
-      setPGList(options);
+      const options = response.data
+      setPGList(
+        Array.from(
+          new Set(
+            options.data.map((masterpg: MasterPG) => ({
+              label: masterpg.name,
+              value: masterpg.id,
+            })),
+          ),
+        ),
+      )
       if (response.data.length === 0) {
         toast({
           description: "Data list PG tidak ditemukan atau tidak ada transaksi",
