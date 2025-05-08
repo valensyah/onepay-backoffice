@@ -119,10 +119,6 @@ export default function (props: WithAdminPageProps) {
   const [pg, setPg] = useState<string>("");
   const [pgList, setPGList] = useState<{ label: string; value: string }[]>([]);
 
-  const handlePgId = (newQuery: string) => {
-    setPg(newQuery);
-  };
-
   const [optionsStatus] = useState<OptionData[]>([
     {
       label: "PAID & SETTLED",
@@ -481,7 +477,7 @@ export default function (props: WithAdminPageProps) {
   async function getListPG() {
     try {
       const response = await axios.get("/master-pg");
-      const options = response.data
+      const options = response
       setPGList(
         Array.from(
           new Set(
@@ -690,7 +686,7 @@ export default function (props: WithAdminPageProps) {
                 />
                 <TableSearchFilter
                   query={pg}
-                  onQueryChange={handlePgId}
+                  onQueryChange={setPg}
                   onDatesChange={setRangeDate}
                   dates={range_date}
                   enabledDropdownFilter={true}
