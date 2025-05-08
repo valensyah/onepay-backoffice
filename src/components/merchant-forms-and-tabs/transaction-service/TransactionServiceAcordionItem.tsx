@@ -21,6 +21,7 @@ interface TransactionServiceAcordionItemProps {
   loading?: boolean
   data: PaymentResourceAccess
   merchant_base_url?: string
+  onOpen: () => void
   onSubmit?(transferItem: TransactionServiceItemRequest): void
 }
 
@@ -529,6 +530,14 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
               Save Channel
             </AButton>
             <AButton
+              bgColor={'#E70000'}
+              color={'#FFFFFF'}
+              ml={"10px"}
+              onClick={() => props.onOpen()}
+            >
+              Switching PG
+            </AButton>
+            {/* <AButton
               bgColor={'#FFFFFF'}
               color={'#E70000'}
               ml={'10px'}
@@ -537,7 +546,7 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
               onClick={clear}
             >
               Cancel
-            </AButton>
+            </AButton> */}
           </Flex>
         </Flex>
       </AccordionPanel>

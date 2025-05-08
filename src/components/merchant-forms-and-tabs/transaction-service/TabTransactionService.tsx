@@ -3,6 +3,15 @@ import {
   Accordion,
   Flex,
   Text,
+  Modal,
+  ModalOverlay,
+  ModalContent,
+  ModalHeader,
+  ModalFooter,
+  ModalBody,
+  ModalCloseButton,
+  useDisclosure,
+  Divider
 } from "@chakra-ui/react";
 import { Merchant } from "data-design/src/entity/Merchant.entity";
 import { useRouter } from "next/router";
@@ -15,6 +24,8 @@ import axios from "axios";
 import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
 import { FeeSuccessModal } from "@/components/modal/kind/FeeSuccessModal";
 import { FeeYesNoModal } from "@/components/modal/kind/FeeYesNoModal";
+import { SwitchPGModal } from "@/components/modal/kind/SwitchPGModal";
+import { ConfirmSwitchPG } from "@/components/modal/kind/ConfirmSwitchPG";
 
 interface TabTransactionServiceProps {
   loading?: boolean
@@ -57,6 +68,10 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
   const [modal_success, setModalSuccess] = useState<OnModalReady>();
   const [dataSubmit, setDataSubmit] = useState<TransactionServiceItemRequest[]>([])
   const group_payment_resources = _.groupBy((props.merchant?.list_payment_resources_access ?? []), x => x.assign_payment_method.channel.group);
+  const { isOpen, onOpen, onClose } = useDisclosure();
+  const confirmPG = useDisclosure();
+  const [PG, setPG] = useState<{ pg_id: number, pg_name: string } | null>(null);
+  const [confirmation, setConfirmation] = useState<boolean>(false);
 
   async function submit(transferItem: TransactionServiceItemRequest) {
     setDataSubmit([transferItem]);
@@ -134,6 +149,7 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
                       merchant_base_url={props.merchant_base_url}
                       key={data.id}
                       onSubmit={submit}
+                      onOpen={onOpen}
                     />
                   ))
                 }
@@ -166,6 +182,74 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
               modal?.close();
             }} />
         </ModalInfo>
+
+        <Modal isOpen={isOpen} onClose={onClose} size={"xl"}>
+          <ModalOverlay />
+          <ModalContent>
+            <ModalHeader pl={"40px"} pt={"20px"}>
+              <Text fontWeight={"extrabold"} fontSize={"20px"}>Switching PG</Text>
+              <Text fontWeight={"light"} color={"#7E8587"}>You are allowed to switch to another payment gateway</Text>
+            </ModalHeader>
+            <Divider></Divider>
+            <ModalBody padding={"0px"}>
+              {
+                confirmation ? <ConfirmSwitchPG setPG={function (item: any): void {
+                throw new Error("Function not implemented.");
+              } }/> : <SwitchPGModal setPG={setPG} />
+              }
+            </ModalBody>
+            <Flex width={"full"} px={"40px"} pb={"40px"} pt={"40px"} direction={"row"} gap={"30px"}>
+              <AButton 
+                  color={"#7E8587"} 
+                  bg={"white"} 
+                  border={"1px"} 
+                  borderColor={"#7E8587"}
+                  fontWeight={"bold"}
+                  width={"full"}
+                  onClick={() => {
+                    if (confirmation) {
+                      setConfirmation(false);
+                      setPG(null);
+                      onClose();
+                      return
+                    }
+                    onClose()
+                  }}
+              > 
+                  Cancel
+              </AButton>
+              <AButton 
+                  color={"#F8FBFF"} 
+                  bg={"#2394E5"}
+                  fontWeight={"bold"}
+                  width={"full"}
+                  disabled={PG === null}
+                  onClick={() => {
+                    if (confirmation) {
+                      // setConfirmation(false)
+                      return
+                    }
+                    setConfirmation(true)
+                  }}
+              > 
+                  Switch
+              </AButton>
+            </Flex>
+          </ModalContent>
+        </Modal>
+
+        <Modal isOpen={confirmPG.isOpen} onClose={confirmPG.onClose} size={"xl"}>
+          <ModalOverlay />
+          <ModalContent>
+            <ModalHeader pl={"40px"} pt={"20px"}>
+              <Text fontWeight={"extrabold"} fontSize={"20px"}>Switching PG</Text>
+            </ModalHeader>
+            <Divider></Divider>
+            <ModalBody padding={"0px"}>
+              <SwitchPGModal setPG={setPG} />
+            </ModalBody>
+          </ModalContent>
+        </Modal>
     </Flex>
   );
 }
