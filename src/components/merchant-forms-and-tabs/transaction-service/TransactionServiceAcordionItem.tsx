@@ -23,6 +23,7 @@ interface TransactionServiceAcordionItemProps {
   merchant_base_url?: string
   onOpen: () => void
   onSubmit?(transferItem: TransactionServiceItemRequest): void
+  setItem: any
 }
 
 export function TransactionServiceAcordionItem(props: TransactionServiceAcordionItemProps) {
@@ -533,7 +534,10 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
               bgColor={'#E70000'}
               color={'#FFFFFF'}
               ml={"10px"}
-              onClick={() => props.onOpen()}
+              onClick={() => {
+                props.onOpen();
+                props.setItem(props.data);
+              }}
             >
               Switching PG
             </AButton>

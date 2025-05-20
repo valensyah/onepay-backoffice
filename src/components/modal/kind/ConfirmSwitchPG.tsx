@@ -3,18 +3,24 @@ import { AButton } from "@/components/button/AButton";
 import { XForm } from "@/components/form/XForm";
 import { Flex, Image, Text, Card, CardBody, Badge, border } from "@chakra-ui/react";
 import { Merchant } from "data-design/src/entity/Merchant.entity";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import axios from "axios";
+import { MasterPG } from "data-design/src/entity/MasterPG.entity";
+import { PaymentResourceAccess } from "data-design/src/entity/PaymentResourceAccess.entity";
 
-interface SalesApproveModalProps {
-  merchant?: Merchant
-  onConfirm?(): void
-  onCancel?(): void
-  setPG: (item: any) => void
-  loading?: boolean
+interface SwitchPG {
+  pg: MasterPG | null
+  currentPG?: String
+  item: PaymentResourceAccess | undefined
+  setDisable: (e: boolean) => void
+  setDataSwitch: (e: { pg_id: Number, merchant_id: number | undefined, is_bulk: Boolean }) => void
+  setFormData: (e: string) => void
 }
 
-export function ConfirmSwitchPG(props: SalesApproveModalProps) {
+export function ConfirmSwitchPG(props: SwitchPG) {
   const [selected, setSelected] = useState<number | null>(null);
+  const [formVal, setFormVal] = useState('');
+  
   return (
     <Flex
       px={"40px"}
@@ -38,7 +44,7 @@ export function ConfirmSwitchPG(props: SalesApproveModalProps) {
                         fontWeight={"semibold"}
                         fontSize={"17px"}
                     >
-                        BANK MANDIRI
+                        { props.item?.assign_payment_method.pg.name }
                     </Text>
                     <Text
                         fontWeight={"light"}
@@ -52,7 +58,7 @@ export function ConfirmSwitchPG(props: SalesApproveModalProps) {
                         fontWeight={"semibold"}
                         fontSize={"17px"}
                     >
-                        BRICK
+                        { props.pg?.name.toUpperCase() }
                     </Text>
                 </Flex>
             </CardBody>
@@ -66,13 +72,14 @@ export function ConfirmSwitchPG(props: SalesApproveModalProps) {
                 {
                 label: 'To confirm, Type “LINKQU” in the box below',
                 key: 'team_additional_fee',
-                placeholder: 'Type "BANK MANDIRI" ...',
-                type: 'number',
+                placeholder: `Type "${props.pg?.name.toUpperCase()}" ...`,
+                type: 'text',
                 isRequired: true,
-                value: '',
+                value: formVal,
                 onChange: (value: string) => {
-                    return
-                }
+                        props.setFormData(value);
+                        setFormVal(value);
+                    }
                 },
             ]}/>
             <Flex direction={"row"} gap={"4px"} mt={"4px"}>

@@ -18,7 +18,7 @@ import { useRouter } from "next/router";
 import _ from "lodash";
 import { TransactionServiceAcordionItem } from "./TransactionServiceAcordionItem";
 import { PaymentResourceAccess } from "data-design/src/entity/PaymentResourceAccess.entity";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FeeType } from "data-design/src/entity/fee-type.enum";
 import axios from "axios";
 import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
@@ -26,6 +26,7 @@ import { FeeSuccessModal } from "@/components/modal/kind/FeeSuccessModal";
 import { FeeYesNoModal } from "@/components/modal/kind/FeeYesNoModal";
 import { SwitchPGModal } from "@/components/modal/kind/SwitchPGModal";
 import { ConfirmSwitchPG } from "@/components/modal/kind/ConfirmSwitchPG";
+import { MasterPG } from "data-design/src/entity/MasterPG.entity";
 
 interface TabTransactionServiceProps {
   loading?: boolean
@@ -70,8 +71,12 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
   const group_payment_resources = _.groupBy((props.merchant?.list_payment_resources_access ?? []), x => x.assign_payment_method.channel.group);
   const { isOpen, onOpen, onClose } = useDisclosure();
   const confirmPG = useDisclosure();
-  const [PG, setPG] = useState<{ pg_id: number, pg_name: string } | null>(null);
+  const [PG, setPG] = useState<MasterPG | null>(null);
   const [confirmation, setConfirmation] = useState<boolean>(false);
+  const [item, setItem] = useState<PaymentResourceAccess>();
+  const [disable, setDisable] = useState(true);
+  const [dataSwitch, setDataSwitch] = useState<any>();
+  const [formData, setFormData] = useState<any>('');
 
   async function submit(transferItem: TransactionServiceItemRequest) {
     setDataSubmit([transferItem]);
@@ -94,6 +99,36 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
       setLoadingSubmit(false);
     }
   }
+
+  // const handleInputChange = (value: string) => {
+  //   setFormData(value)
+  // }
+
+  const switchPG = async () => {
+    try {
+      const data: {} = {...dataSwitch}
+      const result = axios.get('/payment-resources-access/switch-pg', { params: dataSwitch });
+      result.then(res => {
+        console.log(res)
+      })
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  useEffect(() => {
+    if (formData.toUpperCase() === PG?.name.toUpperCase()) {
+      console.log(formData)
+        setDisable(false);
+        setDataSwitch({ is_bulk: false, pg_id: PG?.id, merchant_id: props.merchant?.id, assign_payment_method_id: item?.assign_payment_method.id, bulk_data: [] })
+    }
+  }, [formData])
+
+  // useEffect(() => {
+  //   if (item) {
+  //     console.log(item.merchant);
+  //   }
+  // }, [item]);
 
   return (
     <Flex
@@ -150,6 +185,7 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
                       key={data.id}
                       onSubmit={submit}
                       onOpen={onOpen}
+                      setItem={setItem}
                     />
                   ))
                 }
@@ -193,9 +229,12 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
             <Divider></Divider>
             <ModalBody padding={"0px"}>
               {
-                confirmation ? <ConfirmSwitchPG setPG={function (item: any): void {
-                throw new Error("Function not implemented.");
-              } }/> : <SwitchPGModal setPG={setPG} />
+                confirmation ? <ConfirmSwitchPG 
+                  pg={PG} item={item} 
+                  setDisable={setDisable} 
+                  setDataSwitch={setDataSwitch} 
+                  setFormData={setFormData} 
+                /> : <SwitchPGModal setPG={setPG} />
               }
             </ModalBody>
             <Flex width={"full"} px={"40px"} pb={"40px"} pt={"40px"} direction={"row"} gap={"30px"}>
@@ -223,10 +262,10 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
                   bg={"#2394E5"}
                   fontWeight={"bold"}
                   width={"full"}
-                  disabled={PG === null}
+                  disabled={PG === null && disable}
                   onClick={() => {
                     if (confirmation) {
-                      // setConfirmation(false)
+                      switchPG();
                       return
                     }
                     setConfirmation(true)

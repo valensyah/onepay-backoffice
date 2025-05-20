@@ -2,7 +2,9 @@
 import { AButton } from "@/components/button/AButton";
 import { Flex, Image, Text, Card, CardBody, Badge, border } from "@chakra-ui/react";
 import { Merchant } from "data-design/src/entity/Merchant.entity";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import axios from "axios";
+import { MasterPG } from "data-design/src/entity/MasterPG.entity";
 
 interface SalesApproveModalProps {
   merchant?: Merchant
@@ -14,6 +16,23 @@ interface SalesApproveModalProps {
 
 export function SwitchPGModal(props: SalesApproveModalProps) {
   const [selected, setSelected] = useState<number | null>(null);
+  const [pgList, setPGList] = useState<Array<MasterPG>>([]);
+  
+    const getListPG = async () => {
+      try {
+          await axios.get('/master-pg')
+          .then(res => {
+              console.log(res.data)
+              setPGList(res.data)
+          })
+      } catch (error) {
+          console.log(error);
+      }
+    }
+  
+    useEffect(() => {
+      getListPG();
+    }, [])
   return (
     <Flex
       px={"40px"}
@@ -21,7 +40,7 @@ export function SwitchPGModal(props: SalesApproveModalProps) {
       direction={'column'}
     >
         {
-            Array(3).fill(3).map((item, i) => {
+            pgList.length > 0 && pgList.map((item, i) => {
                 return <Card 
                     key={i} 
                     padding={"0px"} 
@@ -33,7 +52,7 @@ export function SwitchPGModal(props: SalesApproveModalProps) {
                     _hover={{ border: "1px", borderColor: "#2394E5", color: "#2394E5" }}
                     onClick={() => {
                             setSelected((prev) => (prev === i ? null : i))
-                            props.setPG({ pg_id: i, pg_name: "BRICK" });
+                            props.setPG(item);
                         }
                     }
                 >
@@ -45,18 +64,18 @@ export function SwitchPGModal(props: SalesApproveModalProps) {
                                     fontSize={"17px"}
                                     mb={"4px"}
                                 >
-                                    BRICK +2%
+                                    { item.name }
                                 </Text>
                                 <Text
                                     fontWeight={"light"}
                                     color={"#555770"}
                                     fontSize={"12px"}
                                 >
-                                    BRICK
+                                    { item.pg_code }
                                 </Text>
                             </Flex>
                             
-                            <Badge bg={"#15C59314"} color={"#15C593"} height={"fit-content"}>Active</Badge>
+                            <Badge bg={"#15C59314"} color={"#15C593"} height={"fit-content"}>{ item.status }</Badge>
                         </Flex>
                     </CardBody>
                 </Card>
