@@ -6,6 +6,7 @@ import { FeeYesNoModal } from "@/components/modal/kind/FeeYesNoModal";
 import {
   Accordion,
   Flex,
+  Image,
   Spinner,
   Text,
 } from "@chakra-ui/react";
@@ -81,7 +82,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
       return;
     }
 
-    setItems((prevItems: any) => [...prevItems, ...data.slice(prevItems.length, prevItems.length + 10)]);
+    // setItems((prevItems: any) => [...prevItems, ...data.slice(prevItems.length, prevItems.length + 10)]);
   };
 
   const handleSearchChange = (value: string) => {
@@ -91,10 +92,10 @@ export function TabTransferService(props: TabTransferServiceProps) {
 
     if (value) {
       const filteredItems = list.filter(item => item.assign_payment_method.channel.name.toLowerCase().includes(lowerCaseValue));
-      setItems(filteredItems.slice(0, 10));
+      // setItems(filteredItems.slice(0, 10));
       setHasMore(filteredItems.length > 10);
     } else {
-      setItems(list.slice(0, 10));
+      // setItems(list.slice(0, 10));
       setHasMore(list.length > 10);
     }
 
@@ -137,8 +138,8 @@ export function TabTransferService(props: TabTransferServiceProps) {
 
       const sortedData = sortData(response.data);
 
-      setListPRADisburs(sortedData);
-      setItems(sortedData ? sortedData.slice(0, 10) : [])
+      // setListPRADisburs(sortedData);
+      // setItems(sortedData ? sortedData.slice(0, 10) : [])
       setHasMore((sortedData?.length ?? 0) > 10);
     } catch (err: any) {
       alert(err.response.data.toString());
@@ -155,6 +156,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
     setLoadingSearch(false)
   }, [debouncedSearch])
 
+  console.log("items: ", items.length, items, "=====", list_pra_disburs)
   return (
     <Flex
       direction={'column'}
@@ -174,13 +176,24 @@ export function TabTransferService(props: TabTransferServiceProps) {
             },
           ]} />
         </Flex>
-        <AButton
-          bgColor={'#E70000'}
-          color={'#FFFFFF'}
-          onClick={() => window.location.href = `/main/merchant-production/${id}/setup-transfer`}
+        <Flex
+          gap={'15px'}
         >
-          Setup Transfer Service
-        </AButton>
+          <AButton
+            bgColor={'#0085E4'}
+            color={'#FFFFFF'}
+            onClick={() => window.location.href = `/main/merchant-production/${id}/setup-transfer`}
+          >
+            Switching
+          </AButton>
+          <AButton
+            bgColor={'#0085E4'}
+            color={'#FFFFFF'}
+            onClick={() => window.location.href = `/main/merchant-production/${id}/setup-transfer`}
+          >
+            Setup Transfer Service
+          </AButton>
+        </Flex>
       </Flex>
 
       {
@@ -197,15 +210,42 @@ export function TabTransferService(props: TabTransferServiceProps) {
             gap={'16px'}>
             {
               (items.length == 0) ? (
-                <Flex direction={'column'}>
+                <Flex 
+                  direction={'column'}
+                  alignItems={'center'}
+                  justifyContent={'center'}
+                  minHeight={'30vh'}
+                  >
+                  <Text
+                    fontSize={'20px'}
+                    fontWeight={700}
+                    align={'center'}
+                    color={'#555770'}>
+                      No Transfer Channels Assigned
+                  </Text>
                   <Text
                     fontSize={'15px'}
-                    mb={2}
+                    mb={4}
                     fontWeight={500}
                     align={'center'}
+                    w={'50%'}
                     color={'#7E8587'}>
-                    - Data Not Found -
+                      No channels have been assigned for Transfer yet. You can perform a bulk assignment by clicking the 'Bulk Assign Channel' button
                   </Text>
+                  <AButton
+                    bgColor={'#0085E4'}
+                    color={'#FFFFFF'}
+                    onClick={() => window.location.href = `/main/merchant-production/${id}/bulk-assign-channel`}
+                  >
+                    Bulk Assign Channel
+                    <Image
+                      src={'/icons/clipboard.svg'}
+                      w={'40px'}
+                      h={'40px'}
+                      p={'8px'}
+                      transform={'rotate(90deg)'}
+                      />
+                  </AButton>
                 </Flex>
               ) : (
                 <Flex direction={'column'}>
