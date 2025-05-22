@@ -255,28 +255,29 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
-  useEffect(() => {
-    init();
-    setPage(0)
-  }, [type, typeTrans, q, range_date]);
+  // useEffect(() => {
+  //   init();
+  //   setPage(0)
+  // }, [type, typeTrans, q, range_date]);
 
   useEffect(() => {
+    init();
     getListVoidRefund();
   }, [page, limit, q, type, typeTrans, range_date]);
 
-  useEffect(() => {
-    setPage(0);
-    getListVoidRefund();
-  }, [q]);
+  // useEffect(() => {
+  //   setPage(0);
+  //   getListVoidRefund();
+  // }, [q]);
 
-  useEffect(() => {
-    if (range_date.length < 2) {
-      return;
-    }
+  // useEffect(() => {
+  //   if (range_date.length < 2) {
+  //     return;
+  //   }
 
-    init();
-    getListVoidRefund();
-  }, [range_date]);
+  //   init();
+  //   getListVoidRefund();
+  // }, [range_date]);
 
   return (
     <TemplateAuth admin={props.admin}>
