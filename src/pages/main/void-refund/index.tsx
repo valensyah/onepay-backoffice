@@ -179,7 +179,7 @@ export default function (props: WithAdminPageProps) {
     }
 
     try {
-      const totalData = list_transaction.total ?? 0;
+      const totalData = list_transaction.pagination.total ?? 0;
 
       if (totalData === 0) {
         console.log(process.env.LIMIT_EXPORT_DATA ?? 25000);
