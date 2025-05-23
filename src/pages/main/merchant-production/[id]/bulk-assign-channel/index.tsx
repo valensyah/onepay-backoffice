@@ -11,10 +11,12 @@ import { Back } from "@/components/back/Back";
 import { XFormLabel } from "@/components/form/XFormLabel";
 import { XForm } from "@/components/form/XForm";
 import SelectChannel from "@/components/select-channel";
+import axios from "axios";
+import { MasterPG } from "data-design/src/entity/MasterPG.entity";
 
 export const getServerSideProps = generateGetServerSideProps("Saldo Merchant");
 
-interface Inputs {
+export interface Inputs {
   hargaJualIdr: string;
   hargaJualPercent: string;
   hargaDasarSystem: string;
@@ -35,32 +37,44 @@ export default function (props: WithAdminPageProps) {
   const router = useRouter();
   const { id } = router.query;
 
-  const [dataPg, setDataPg] = useState([]);
+  const [dataPg, setDataPg] = useState<{ label: string; value: string }[]>([]);
+  const [selectedPg, setSelectedPg] = useState<string>("");
   const [inputs, setInputs] = useState<Inputs>({
-    hargaJualIdr: "",
-    hargaJualPercent: "",
-    hargaDasarSystem: "",
-    hargaDasar: "",
-    feeAggregatorIdr: "",
-    feeAggregatorPercent: "",
-    thirdPartyFixed: "",
-    thirdPartyAdditional: "",
-    onePayFixed: "",
-    onePayAdditional: "",
-    teamFixed: "",
-    teamAdditional: "",
-    partnerFixed: "",
-    partnerAdditional: "",
+    hargaJualIdr: "0",
+    hargaJualPercent: "0",
+    hargaDasarSystem: "0",
+    hargaDasar: "0",
+    feeAggregatorIdr: "0",
+    feeAggregatorPercent: "0",
+    thirdPartyFixed: "0",
+    thirdPartyAdditional: "0",
+    onePayFixed: "0",
+    onePayAdditional: "0",
+    teamFixed: "0",
+    teamAdditional: "0",
+    partnerFixed: "0",
+    partnerAdditional: "0",
   });
-  const infoModal = useDisclosure();
 
-  console.log("=====name,", inputs);
   const onInputChange = (name: string, value: string) => {
     setInputs((prevState) => ({
       ...prevState,
       [name]: value,
     }));
   };
+
+  async function getPG() {
+    try {
+      const response = await axios.get("/master-pg");
+      setDataPg(response.data.map((el: MasterPG) => ({ label: el.name, value: el.id })));
+    } catch (err: any) {
+      alert(err.response.data.toString());
+    }
+  }
+
+  useEffect(() => {
+    getPG();
+  }, []);
 
   return (
     <TemplateAuth admin={props.admin}>
@@ -144,10 +158,10 @@ export default function (props: WithAdminPageProps) {
                     type={"dropdown"}
                     key={""}
                     // onChange={props.onQueryChange}
+                    onChange={setSelectedPg}
                     placeholder={"Select PG..."}
                     style={{ width: "100%" }}
-                    // options={props.options}
-                    // clearValue={props.clearValue}
+                    options={dataPg}
                   />
                 </Flex>
                 <Flex gap={"15px"}>
@@ -357,10 +371,10 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "text",
-                        value: Number(inputs.partnerAdditional.replace(/,/g, "")).toLocaleString(),
+                        value: Number(inputs.thirdPartyAdditional.replace(/,/g, "")).toLocaleString(),
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("partnerAdditional", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("thirdPartyAdditional", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
                         },
                       },
                     ]}
@@ -424,7 +438,7 @@ export default function (props: WithAdminPageProps) {
             p={0}
             w={"30%"}
           >
-            <SelectChannel />
+            <SelectChannel data={inputs} />
           </ShadowContainer>
         </Flex>
       </Flex>

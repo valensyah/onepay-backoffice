@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Box, Text, Select, Tag, TagLabel, TagCloseButton, Button, Flex, Image, Grid, GridItem } from "@chakra-ui/react";
 import { ModalInfo } from "../modal/ModalInfo";
 import { AButton } from "../button/AButton";
+import { Inputs } from "../../pages/main/merchant-production/[id]/bulk-assign-channel";
+import { MasterChannel } from "data-design/src/entity/MasterChannel.entity";
 import axios from "axios";
 
 interface Channel {
@@ -12,19 +14,24 @@ interface Channel {
   status: string;
 }
 
-export default function SelectChannel() {
-  const [excludedChannels, setExcludedChannels] = useState<string[]>([]);
-  const [choosedChannels, setChoosedChannels] = useState<string[]>([]);
-  let filteredExcludedChannels = excludedChannels.filter((ch) => !choosedChannels.includes(ch));
-  let filteredChannels = excludedChannels.filter((ch) => choosedChannels.includes(ch));
+interface Props {
+  data: Inputs;
+}
+
+export default function SelectChannel({ data }: Props) {
+  const [excludedChannels, setExcludedChannels] = useState<MasterChannel[]>([]);
+  const [choosedChannels, setChoosedChannels] = useState<MasterChannel[]>([]);
+  let filteredExcludedChannels = excludedChannels.length > 0 ? excludedChannels.filter((item1) => !choosedChannels.some((item2) => item2.name === item1.name)) : [];
+  let filteredChannels = excludedChannels.length > 0 ? excludedChannels.filter((item1) => choosedChannels.some((item2) => item2.name === item1.name)) : [];
 
   const handleRemoveChannel = (channel: string) => {
-    setChoosedChannels((ch) => ch.filter((c) => c !== channel));
+    setChoosedChannels((ch) => ch.filter((c: MasterChannel) => c.name !== channel));
   };
 
   const handleAddChannel = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    if (excludedChannels.includes(e.target.value)) {
-      setChoosedChannels((ch) => [...ch, e.target.value]);
+    if (excludedChannels.some((el: MasterChannel) => el.name === e.target.value)) {
+      const matchData: any = excludedChannels.find((item1) => item1.name === e.target.value);
+      setChoosedChannels((prevChannels: MasterChannel[]) => [...prevChannels, matchData]);
     }
   };
 
@@ -35,6 +42,7 @@ export default function SelectChannel() {
         offset: 0,
       };
       const { data } = await axios.get("/multi-biller/channel", { params });
+      setExcludedChannels(data.data);
     } catch (error) {
       console.log(error);
     }
@@ -77,8 +85,8 @@ export default function SelectChannel() {
             icon={<ChevronDownIcon />}
             value={""}
           >
-            {filteredExcludedChannels.map((el) => (
-              <option value={el}>{el}</option>
+            {filteredExcludedChannels.map((el: MasterChannel) => (
+              <option value={el.name}>{el.name}</option>
             ))}
           </Select>
         </Flex>
@@ -91,9 +99,9 @@ export default function SelectChannel() {
         >
           {choosedChannels.length > 0 &&
             filteredExcludedChannels.length != 0 &&
-            choosedChannels.map((channel) => (
+            choosedChannels.map((channel: MasterChannel) => (
               <Tag
-                key={channel}
+                key={channel.name}
                 size="md"
                 outlineColor={"#2394E5"}
                 borderRadius={"2.5px"}
@@ -101,10 +109,10 @@ export default function SelectChannel() {
                 m={1}
                 px={3}
               >
-                <TagLabel color={"#000"}>{channel}</TagLabel>
+                <TagLabel color={"#000"}>{channel.name}</TagLabel>
                 <TagCloseButton
                   color={"#2394E5"}
-                  onClick={() => handleRemoveChannel(channel)}
+                  onClick={() => handleRemoveChannel(channel.name)}
                 />
               </Tag>
             ))}
@@ -153,7 +161,7 @@ export default function SelectChannel() {
           Include Count: {filteredChannels.length} Exclude Count: {filteredExcludedChannels.length}
         </Text>
         <ModalInfo
-          mdWidth={"500"}
+          mdWidth={"650"}
           headerBorder={true}
           trigger={<AButton width="100%">Confirm</AButton>}
           title="Add Cashback"
@@ -161,7 +169,7 @@ export default function SelectChannel() {
           isFooter={true}
           footerContent="space-between"
           footerWidth="full"
-          footerOkTitle="Confirm"
+          footerOkTitle="Yes, Continue Bulk"
           // handleFooterOk={}
           footerCancelTitle="Cancel"
         >
@@ -184,34 +192,73 @@ export default function SelectChannel() {
               mb={4}
             >
               <Flex
-                justify="space-between"
                 mb={2}
+                color="#6E7191"
+                gap={2}
+                fontSize={"14px"}
+                w={"100%"}
               >
-                <Text color="gray.600">Harga Jual</Text>
-                <Text>1</Text>
+                <Text
+                  w={"30%"}
+                  fontWeight={"300"}
+                >
+                  Harga Jual
+                </Text>
+                <Text
+                  fontWeight={"700"}
+                  textAlign={"left"}
+                >
+                  {data.hargaJualIdr}
+                </Text>
               </Flex>
 
               <Flex
-                justify="space-between"
                 mb={2}
+                gap={2}
+                color="#6E7191"
+                fontSize={"14px"}
+                w={"100%"}
               >
-                <Text color="gray.600">Harga Dasar</Text>
-                <Text>2</Text>
+                <Text
+                  w={"30%"}
+                  fontWeight={"300"}
+                >
+                  Harga Dasar
+                </Text>
+                <Text
+                  fontWeight={"700"}
+                  textAlign={"left"}
+                >
+                  {data.hargaDasar}
+                </Text>
               </Flex>
 
               <Flex
-                justify="space-between"
-                mb={4}
+                mb={2}
+                gap={2}
+                color="#6E7191"
+                fontSize={"14px"}
+                w={"100%"}
               >
-                <Text color="gray.600">Harga Dasar System</Text>
-                <Text>3</Text>
+                <Text
+                  w={"30%"}
+                  fontWeight={"300"}
+                >
+                  Harga Dasar System
+                </Text>
+                <Text
+                  fontWeight={"700"}
+                  textAlign={"left"}
+                >
+                  {data.hargaDasarSystem}
+                </Text>
               </Flex>
 
-              <Text
+              <Flex
                 color="#7E8587"
                 mb={2}
                 fontSize={"14px"}
-                fontWeight={"500"}
+                fontWeight={"700"}
               >
                 Sharing Fee{" "}
                 <Text
@@ -220,33 +267,152 @@ export default function SelectChannel() {
                 >
                   (%)
                 </Text>
-              </Text>
+              </Flex>
 
-              <Grid
-                gridTemplateColumns={"1fr 1fr"}
-                gridTemplateRows={"1fr"}
-                justifyContent={"space-evenly"}
+              <Flex
+                direction={"column"}
+                w={"100%"}
               >
-                <GridItem justifyContent={"space-between"}>
-                  <Flex justifyContent={"space-between"}>
+                <Flex gap={2}>
+                  <Flex
+                    mb={2}
+                    gap={"55px"}
+                    color="#6E7191"
+                    fontSize={"14px"}
+                    w={"50%"}
+                    direction={"row"}
+                  >
                     <Text
-                      color={"#7E8587"}
                       fontWeight={"300"}
-                      fontSize={"14px"}
+                      w={"43.5%"}
                     >
                       Third Party Fixed
                     </Text>
-                    <Text
-                      color={"#7E8587"}
-                      fontWeight={"500"}
-                      fontSize={"14px"}
-                    >
-                      0
-                    </Text>
+                    <Text fontWeight={"700"}>{data.thirdPartyFixed}</Text>
                   </Flex>
-                </GridItem>
-              </Grid>
+                  <Flex
+                    mb={2}
+                    gap={"55px"}
+                    color="#6E7191"
+                    fontSize={"14px"}
+                    w={"50%"}
+                  >
+                    <Text
+                      fontWeight={"300"}
+                      w={"50%"}
+                    >
+                      Third Party Additional
+                    </Text>
+                    <Text fontWeight={"700"}>{data.thirdPartyAdditional}</Text>
+                  </Flex>
+                </Flex>
+                <Flex gap={2}>
+                  <Flex
+                    mb={2}
+                    gap={"55px"}
+                    color="#6E7191"
+                    fontSize={"14px"}
+                    w={"50%"}
+                    direction={"row"}
+                  >
+                    <Text
+                      fontWeight={"300"}
+                      w={"43.5%"}
+                    >
+                      Onepay Fixed
+                    </Text>
+                    <Text fontWeight={"700"}>{data.onePayFixed}</Text>
+                  </Flex>
+                  <Flex
+                    mb={2}
+                    gap={"55px"}
+                    color="#6E7191"
+                    fontSize={"14px"}
+                    w={"50%"}
+                  >
+                    <Text
+                      fontWeight={"300"}
+                      w={"50%"}
+                    >
+                      Onepay Additional
+                    </Text>
+                    <Text fontWeight={"700"}>{data.onePayAdditional}</Text>
+                  </Flex>
+                </Flex>
+                <Flex gap={2}>
+                  <Flex
+                    mb={2}
+                    gap={"55px"}
+                    color="#6E7191"
+                    fontSize={"14px"}
+                    w={"50%"}
+                    direction={"row"}
+                  >
+                    <Text
+                      fontWeight={"300"}
+                      w={"43.5%"}
+                    >
+                      Team Fixed
+                    </Text>
+                    <Text fontWeight={"700"}>{data.teamFixed}</Text>
+                  </Flex>
+                  <Flex
+                    mb={2}
+                    gap={"55px"}
+                    color="#6E7191"
+                    fontSize={"14px"}
+                    w={"50%"}
+                  >
+                    <Text
+                      fontWeight={"300"}
+                      w={"50%"}
+                    >
+                      Team Additional
+                    </Text>
+                    <Text fontWeight={"700"}>{data.teamFixed}</Text>
+                  </Flex>
+                </Flex>
+                <Flex gap={2}>
+                  <Flex
+                    mb={2}
+                    gap={"55px"}
+                    color="#6E7191"
+                    fontSize={"14px"}
+                    w={"50%"}
+                    direction={"row"}
+                  >
+                    <Text
+                      fontWeight={"300"}
+                      w={"43.5%"}
+                    >
+                      Partner Fixed
+                    </Text>
+                    <Text fontWeight={"700"}>{data.partnerFixed}</Text>
+                  </Flex>
+                  <Flex
+                    mb={2}
+                    gap={"55px"}
+                    color="#6E7191"
+                    fontSize={"14px"}
+                    w={"50%"}
+                  >
+                    <Text
+                      fontWeight={"300"}
+                      w={"50%"}
+                    >
+                      Partner Additional
+                    </Text>
+                    <Text fontWeight={"700"}>{data.partnerAdditional}</Text>
+                  </Flex>
+                </Flex>
+              </Flex>
             </Box>
+            <Text
+              color={"#7E8587"}
+              fontSize={"18px"}
+            >
+              Are you sure you want to assign this channel?
+            </Text>
           </Flex>
         </ModalInfo>
       </Flex>
