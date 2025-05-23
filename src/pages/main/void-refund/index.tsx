@@ -90,7 +90,7 @@ export default function (props: WithAdminPageProps) {
     return moment.tz(formattedDate, 'YYYY-MM-DD', 'Asia/Jakarta')
       .startOf('day').toISOString();
   }
-  
+
   function formatEndDateForAPI(date: any) {
     const formattedDate = moment(date).format("YYYY-MM-DD");
     return moment.tz(formattedDate, 'YYYY-MM-DD', 'Asia/Jakarta')
@@ -102,7 +102,7 @@ export default function (props: WithAdminPageProps) {
     try {
       const startDate = moment(range_date[0]).format("YYYY-MM-DD");
       const endDate = moment(range_date[1]).format("YYYY-MM-DD");
-    
+
       setListVoidRefund(
         (
           await axios.get("/void-refund", {
@@ -136,7 +136,7 @@ export default function (props: WithAdminPageProps) {
     try {
       const startDate = moment(range_date[0]).format("YYYY-MM-DD");
       const endDate = moment(range_date[1]).format("YYYY-MM-DD");
-      
+
       setSummary(
         (
           await axios.get("/summary/void-refund", {
@@ -179,7 +179,7 @@ export default function (props: WithAdminPageProps) {
     }
 
     try {
-      const totalData = list_transaction.total ?? 0;
+      const totalData = list_transaction.pagination.total ?? 0;
 
       if (totalData === 0) {
         console.log(process.env.LIMIT_EXPORT_DATA ?? 25000);
@@ -255,28 +255,29 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+  // useEffect(() => {
+  //   init();
+  //   setPage(0)
+  // }, [type, typeTrans, q, range_date]);
+
   useEffect(() => {
     init();
-    setPage(0)  
-  }, [type, typeTrans, q, range_date]);
-
-  useEffect(() => {
     getListVoidRefund();
-  }, [page, limit, q, type, typeTrans, range_date ]);
+  }, [page, limit, q, type, typeTrans, range_date]);
 
-  useEffect(() => {
-    setPage(0);
-    getListVoidRefund();
-  }, [q]);
+  // useEffect(() => {
+  //   setPage(0);
+  //   getListVoidRefund();
+  // }, [q]);
 
-  useEffect(() => {
-    if (range_date.length < 2) {
-      return;
-    }
-    
-    init();
-    getListVoidRefund();
-  }, [range_date]);
+  // useEffect(() => {
+  //   if (range_date.length < 2) {
+  //     return;
+  //   }
+
+  //   init();
+  //   getListVoidRefund();
+  // }, [range_date]);
 
   return (
     <TemplateAuth admin={props.admin}>
@@ -349,7 +350,7 @@ export default function (props: WithAdminPageProps) {
                 color={"#2394E5"}
                 borderWidth={"1px"}
                 borderColor={"#2394E5"}
-                // disabled={list_transaction.data.length === 0}
+              // disabled={list_transaction.data.length === 0}
               >
                 Export
               </AButton>
@@ -363,7 +364,7 @@ export default function (props: WithAdminPageProps) {
               <XTable
                 loading={loading}
                 data={{
-                  onRowClick(row: any) {},
+                  onRowClick(row: any) { },
                   header: [
                     {
                       label: "No",
@@ -463,15 +464,15 @@ export default function (props: WithAdminPageProps) {
                       renderValue(transaction: any) {
                         return currencyFormatter.format(
                           transaction.transaction_amount -
-                            transaction.transaction_fee_final -
-                            transaction.transaction_aditional_fee_final,
+                          transaction.transaction_fee_final -
+                          transaction.transaction_aditional_fee_final,
                         );
                       },
                     },
                     {
                       label: "Notes",
                       key: "notes",
-                      renderValue(transaction: any) {
+                      renderValue(transaction: VoidRefund) {
                         return transaction.notes;
                       },
                     },
