@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Box, Text, Select, Tag, TagLabel, TagCloseButton, Button, Flex, Image, Grid, GridItem } from "@chakra-ui/react";
 import { ModalInfo } from "../modal/ModalInfo";
 import { AButton } from "../button/AButton";
-import { Inputs } from "../../pages/main/merchant-production/[id]/bulk-assign-channel";
+import { Inputs, LabelValiue } from "../../pages/main/merchant-production/[id]/bulk-assign-channel";
 import { MasterChannel } from "data-design/src/entity/MasterChannel.entity";
 import axios from "axios";
 
@@ -16,9 +16,10 @@ interface Channel {
 
 interface Props {
   data: Inputs;
+  selectedPg: LabelValiue;
 }
 
-export default function SelectChannel({ data }: Props) {
+export default function SelectChannel({ data, selectedPg }: Props) {
   const [excludedChannels, setExcludedChannels] = useState<MasterChannel[]>([]);
   const [choosedChannels, setChoosedChannels] = useState<MasterChannel[]>([]);
   let filteredExcludedChannels = excludedChannels.length > 0 ? excludedChannels.filter((item1) => !choosedChannels.some((item2) => item2.name === item1.name)) : [];
@@ -182,7 +183,7 @@ export default function SelectChannel({ data }: Props) {
               fontWeight={"300"}
               fontSize={"18px"}
             >
-              You have assigned the OY! x Fintech PG with a pricing cheme:{" "}
+              You have assigned the <b>{selectedPg.label}</b> PG with a pricing cheme:
             </Text>
             <Box
               borderWidth="1px"

@@ -33,12 +33,21 @@ export interface Inputs {
   partnerAdditional: string;
 }
 
+export interface LabelValiue {
+  label: string;
+  value: string;
+}
+
 export default function (props: WithAdminPageProps) {
   const router = useRouter();
   const { id } = router.query;
 
-  const [dataPg, setDataPg] = useState<{ label: string; value: string }[]>([]);
-  const [selectedPg, setSelectedPg] = useState<string>("");
+  const [dataPg, setDataPg] = useState<LabelValiue[]>([]);
+  const [selectedPg, setSelectedPg] = useState<LabelValiue>({
+    label: "",
+    value: "",
+  });
+  console.log("selectedPg: ", selectedPg, "====", dataPg);
   const [inputs, setInputs] = useState<Inputs>({
     hargaJualIdr: "0",
     hargaJualPercent: "0",
@@ -157,8 +166,9 @@ export default function (props: WithAdminPageProps) {
                   <XInputSelect
                     type={"dropdown"}
                     key={""}
-                    // onChange={props.onQueryChange}
-                    onChange={setSelectedPg}
+                    onChange={(el) => {
+                      setSelectedPg({ label: dataPg[el].label, value: dataPg[el].value });
+                    }}
                     placeholder={"Select PG..."}
                     style={{ width: "100%" }}
                     options={dataPg}
@@ -438,7 +448,10 @@ export default function (props: WithAdminPageProps) {
             p={0}
             w={"30%"}
           >
-            <SelectChannel data={inputs} />
+            <SelectChannel
+              data={inputs}
+              selectedPg={selectedPg}
+            />
           </ShadowContainer>
         </Flex>
       </Flex>
