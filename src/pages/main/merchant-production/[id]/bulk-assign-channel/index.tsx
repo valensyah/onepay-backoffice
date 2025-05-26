@@ -17,20 +17,20 @@ import { MasterPG } from "data-design/src/entity/MasterPG.entity";
 export const getServerSideProps = generateGetServerSideProps("Saldo Merchant");
 
 export interface Inputs {
-  hargaJualIdr: string;
-  hargaJualPercent: string;
-  hargaDasarSystem: string;
-  hargaDasar: string;
-  feeAggregatorIdr: string;
-  feeAggregatorPercent: string;
-  thirdPartyFixed: string;
-  thirdPartyAdditional: string;
-  onePayFixed: string;
-  onePayAdditional: string;
-  teamFixed: string;
-  teamAdditional: string;
-  partnerFixed: string;
-  partnerAdditional: string;
+  fee: string;
+  aditional_fee: string;
+  base_system_fee: string;
+  base_fee: string;
+  aggregator_fee: string;
+  aggregator_additional_fee: string;
+  third_party_fee: string;
+  third_party_additional_fee: string;
+  egate_fee: string;
+  egate_additional_fee: string;
+  team_fee: string;
+  team_additional_fee: string;
+  partner_fee: string;
+  partner_additional_fee: string;
 }
 
 export interface LabelValiue {
@@ -49,20 +49,20 @@ export default function (props: WithAdminPageProps) {
   });
   console.log("selectedPg: ", selectedPg, "====", dataPg);
   const [inputs, setInputs] = useState<Inputs>({
-    hargaJualIdr: "0",
-    hargaJualPercent: "0",
-    hargaDasarSystem: "0",
-    hargaDasar: "0",
-    feeAggregatorIdr: "0",
-    feeAggregatorPercent: "0",
-    thirdPartyFixed: "0",
-    thirdPartyAdditional: "0",
-    onePayFixed: "0",
-    onePayAdditional: "0",
-    teamFixed: "0",
-    teamAdditional: "0",
-    partnerFixed: "0",
-    partnerAdditional: "0",
+    fee: "0",
+    aditional_fee: "0",
+    base_system_fee: "0",
+    base_fee: "0",
+    aggregator_fee: "0",
+    aggregator_additional_fee: "0",
+    third_party_fee: "0",
+    third_party_additional_fee: "0",
+    egate_fee: "0",
+    egate_additional_fee: "0",
+    team_fee: "0",
+    team_additional_fee: "0",
+    partner_fee: "0",
+    partner_additional_fee: "0",
   });
 
   const onInputChange = (name: string, value: string) => {
@@ -167,7 +167,13 @@ export default function (props: WithAdminPageProps) {
                     type={"dropdown"}
                     key={""}
                     onChange={(el) => {
-                      setSelectedPg({ label: dataPg[el].label, value: dataPg[el].value });
+                      if (el) {
+                        const matchPg = dataPg.find((pg: LabelValiue) => pg.value === el);
+                        setSelectedPg(matchPg);
+                        console.log(matchPg);
+                      } else {
+                        setSelectedPg({ label: "", value: "" });
+                      }
                     }}
                     placeholder={"Select PG..."}
                     style={{ width: "100%" }}
@@ -184,10 +190,10 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "text",
-                        value: Number(inputs.hargaJualIdr.replace(/,/g, "")).toLocaleString(),
+                        value: Number(inputs.fee.replace(/,/g, "")).toLocaleString(),
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("hargaJualIdr", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
                         },
                       },
                     ]}
@@ -201,10 +207,10 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "text",
-                        value: Number(inputs.hargaJualPercent.replace(/,/g, "")).toLocaleString(),
+                        value: Number(inputs.aditional_fee.replace(/,/g, "")).toLocaleString(),
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("hargaJualPercent", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("aditional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
                         },
                       },
                     ]}
@@ -220,10 +226,10 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "text",
-                        value: Number(inputs.hargaDasarSystem.replace(/,/g, "")).toLocaleString(),
+                        value: Number(inputs.base_system_fee.replace(/,/g, "")).toLocaleString(),
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("hargaDasarSystem", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("base_system_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
                         },
                       },
                     ]}
@@ -237,10 +243,10 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "text",
-                        value: Number(inputs.hargaDasar.replace(/,/g, "")).toLocaleString(),
+                        value: Number(inputs.base_fee.replace(/,/g, "")).toLocaleString(),
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("hargaDasar", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("base_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
                         },
                       },
                     ]}
@@ -256,10 +262,10 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "text",
-                        value: Number(inputs.feeAggregatorIdr.replace(/,/g, "")).toLocaleString(),
+                        value: Number(inputs.aggregator_fee.replace(/,/g, "")).toLocaleString(),
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("feeAggregatorIdr", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("aggregator_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
                         },
                       },
                     ]}
@@ -273,10 +279,10 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "text",
-                        value: Number(inputs.feeAggregatorPercent.replace(/,/g, "")).toLocaleString(),
+                        value: Number(inputs.aggregator_additional_fee.replace(/,/g, "")).toLocaleString(),
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("feeAggregatorPercent", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("aggregator_additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
                         },
                       },
                     ]}
@@ -308,10 +314,10 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "text",
-                        value: Number(inputs.thirdPartyFixed.replace(/,/g, "")).toLocaleString(),
+                        value: Number(inputs.third_party_fee.replace(/,/g, "")).toLocaleString(),
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("thirdPartyFixed", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("third_party_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
                         },
                       },
                     ]}
@@ -325,10 +331,10 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "text",
-                        value: Number(inputs.onePayFixed.replace(/,/g, "")).toLocaleString(),
+                        value: Number(inputs.egate_fee.replace(/,/g, "")).toLocaleString(),
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("onePayFixed", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("egate_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
                         },
                       },
                     ]}
@@ -342,10 +348,10 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "text",
-                        value: Number(inputs.teamFixed.replace(/,/g, "")).toLocaleString(),
+                        value: Number(inputs.team_fee.replace(/,/g, "")).toLocaleString(),
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("teamFixed", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("team_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
                         },
                       },
                     ]}
@@ -359,10 +365,10 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "text",
-                        value: Number(inputs.partnerFixed.replace(/,/g, "")).toLocaleString(),
+                        value: Number(inputs.partner_fee.replace(/,/g, "")).toLocaleString(),
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("partnerFixed", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("partner_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
                         },
                       },
                     ]}
@@ -381,10 +387,10 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "text",
-                        value: Number(inputs.thirdPartyAdditional.replace(/,/g, "")).toLocaleString(),
+                        value: Number(inputs.third_party_additional_fee.replace(/,/g, "")).toLocaleString(),
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("thirdPartyAdditional", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("third_party_additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
                         },
                       },
                     ]}
@@ -398,10 +404,10 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "text",
-                        value: Number(inputs.onePayAdditional.replace(/,/g, "")).toLocaleString(),
+                        value: Number(inputs.egate_additional_fee.replace(/,/g, "")).toLocaleString(),
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("onePayAdditional", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("egate_additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
                         },
                       },
                     ]}
@@ -415,10 +421,10 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "text",
-                        value: Number(inputs.teamAdditional.replace(/,/g, "")).toLocaleString(),
+                        value: Number(inputs.team_additional_fee.replace(/,/g, "")).toLocaleString(),
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("teamAdditional", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("team_additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
                         },
                       },
                     ]}
@@ -432,10 +438,10 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "text",
-                        value: Number(inputs.partnerAdditional.replace(/,/g, "")).toLocaleString(),
+                        value: Number(inputs.partner_additional_fee.replace(/,/g, "")).toLocaleString(),
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("partnerAdditional", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("partner_additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
                         },
                       },
                     ]}

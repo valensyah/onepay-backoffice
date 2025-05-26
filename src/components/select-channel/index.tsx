@@ -36,6 +36,20 @@ export default function SelectChannel({ data, selectedPg }: Props) {
     }
   };
 
+  const handleSubmit = async () => {
+    try {
+      const payload = {
+        ...data,
+        channel_code: selectedPg.label,
+        is_bulk: true,
+      };
+      const res = await axios.post("/private-post-pra-disburse", payload);
+      console.log(res);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   const getChannels = async () => {
     try {
       const params = {
@@ -171,7 +185,7 @@ export default function SelectChannel({ data, selectedPg }: Props) {
           footerContent="space-between"
           footerWidth="full"
           footerOkTitle="Yes, Continue Bulk"
-          // handleFooterOk={}
+          handleFooterOk={handleSubmit}
           footerCancelTitle="Cancel"
         >
           <Flex
@@ -209,7 +223,7 @@ export default function SelectChannel({ data, selectedPg }: Props) {
                   fontWeight={"700"}
                   textAlign={"left"}
                 >
-                  {data.hargaJualIdr}
+                  {data.fee}
                 </Text>
               </Flex>
 
@@ -230,7 +244,7 @@ export default function SelectChannel({ data, selectedPg }: Props) {
                   fontWeight={"700"}
                   textAlign={"left"}
                 >
-                  {data.hargaDasar}
+                  {data.base_fee}
                 </Text>
               </Flex>
 
@@ -251,7 +265,7 @@ export default function SelectChannel({ data, selectedPg }: Props) {
                   fontWeight={"700"}
                   textAlign={"left"}
                 >
-                  {data.hargaDasarSystem}
+                  {data.base_system_fee}
                 </Text>
               </Flex>
 
@@ -289,7 +303,7 @@ export default function SelectChannel({ data, selectedPg }: Props) {
                     >
                       Third Party Fixed
                     </Text>
-                    <Text fontWeight={"700"}>{data.thirdPartyFixed}</Text>
+                    <Text fontWeight={"700"}>{data.third_party_fee}</Text>
                   </Flex>
                   <Flex
                     mb={2}
@@ -304,7 +318,7 @@ export default function SelectChannel({ data, selectedPg }: Props) {
                     >
                       Third Party Additional
                     </Text>
-                    <Text fontWeight={"700"}>{data.thirdPartyAdditional}</Text>
+                    <Text fontWeight={"700"}>{data.third_party_additional_fee}</Text>
                   </Flex>
                 </Flex>
                 <Flex gap={2}>
@@ -322,7 +336,7 @@ export default function SelectChannel({ data, selectedPg }: Props) {
                     >
                       Onepay Fixed
                     </Text>
-                    <Text fontWeight={"700"}>{data.onePayFixed}</Text>
+                    <Text fontWeight={"700"}>{data.egate_fee}</Text>
                   </Flex>
                   <Flex
                     mb={2}
@@ -337,7 +351,7 @@ export default function SelectChannel({ data, selectedPg }: Props) {
                     >
                       Onepay Additional
                     </Text>
-                    <Text fontWeight={"700"}>{data.onePayAdditional}</Text>
+                    <Text fontWeight={"700"}>{data.egate_additional_fee}</Text>
                   </Flex>
                 </Flex>
                 <Flex gap={2}>
@@ -355,7 +369,7 @@ export default function SelectChannel({ data, selectedPg }: Props) {
                     >
                       Team Fixed
                     </Text>
-                    <Text fontWeight={"700"}>{data.teamFixed}</Text>
+                    <Text fontWeight={"700"}>{data.team_fee}</Text>
                   </Flex>
                   <Flex
                     mb={2}
@@ -370,7 +384,7 @@ export default function SelectChannel({ data, selectedPg }: Props) {
                     >
                       Team Additional
                     </Text>
-                    <Text fontWeight={"700"}>{data.teamFixed}</Text>
+                    <Text fontWeight={"700"}>{data.team_additional_fee}</Text>
                   </Flex>
                 </Flex>
                 <Flex gap={2}>
@@ -388,7 +402,7 @@ export default function SelectChannel({ data, selectedPg }: Props) {
                     >
                       Partner Fixed
                     </Text>
-                    <Text fontWeight={"700"}>{data.partnerFixed}</Text>
+                    <Text fontWeight={"700"}>{data.partner_fee}</Text>
                   </Flex>
                   <Flex
                     mb={2}
@@ -403,7 +417,7 @@ export default function SelectChannel({ data, selectedPg }: Props) {
                     >
                       Partner Additional
                     </Text>
-                    <Text fontWeight={"700"}>{data.partnerAdditional}</Text>
+                    <Text fontWeight={"700"}>{data.partner_additional_fee}</Text>
                   </Flex>
                 </Flex>
               </Flex>
