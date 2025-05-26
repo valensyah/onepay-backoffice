@@ -47,7 +47,7 @@ export default function (props: WithAdminPageProps) {
     label: "",
     value: "",
   });
-  console.log("selectedPg: ", selectedPg, "====", dataPg);
+
   const [inputs, setInputs] = useState<Inputs>({
     fee: "0",
     additional_fee: "0",

@@ -8,6 +8,7 @@ import { MasterChannel } from "data-design/src/entity/MasterChannel.entity";
 import axios from "axios";
 import { headers } from "next/dist/client/components/headers";
 import { defaultErrorToastProps, defaultSuccessToastProps } from "@/util";
+import { useRouter } from "next/router";
 
 interface Props {
   data: Inputs;
@@ -22,6 +23,7 @@ enum TYPE {
 
 export default function SelectChannel({ data, selectedPg, merchantId }: Props) {
   const toast = useToast();
+  const router = useRouter();
 
   const [modal, setModal] = useState<OnModalReady | null>(null);
   const [excludedChannels, setExcludedChannels] = useState<MasterChannel[]>([]);
@@ -70,7 +72,10 @@ export default function SelectChannel({ data, selectedPg, merchantId }: Props) {
         description: "Bulk Successfully created",
         ...defaultSuccessToastProps,
       });
-      console.log(res);
+      setTimeout(() => {
+        router.push(`/main/merchant-production/${merchantId}`);
+      }, 1500);
+      
     } catch (error: any) {
       toast({
         description: error.response?.data?.toString() || "Error submit data",
