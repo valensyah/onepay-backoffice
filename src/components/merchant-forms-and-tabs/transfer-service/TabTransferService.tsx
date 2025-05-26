@@ -82,7 +82,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
       return;
     }
 
-    // setItems((prevItems: any) => [...prevItems, ...data.slice(prevItems.length, prevItems.length + 10)]);
+    setItems((prevItems: any) => [...prevItems, ...data.slice(prevItems.length, prevItems.length + 10)]);
   };
 
   const handleSearchChange = (value: string) => {
@@ -92,10 +92,10 @@ export function TabTransferService(props: TabTransferServiceProps) {
 
     if (value) {
       const filteredItems = list.filter(item => item.assign_payment_method.channel.name.toLowerCase().includes(lowerCaseValue));
-      // setItems(filteredItems.slice(0, 10));
+      setItems(filteredItems.slice(0, 10));
       setHasMore(filteredItems.length > 10);
     } else {
-      // setItems(list.slice(0, 10));
+      setItems(list.slice(0, 10));
       setHasMore(list.length > 10);
     }
 
@@ -138,8 +138,8 @@ export function TabTransferService(props: TabTransferServiceProps) {
 
       const sortedData = sortData(response.data);
 
-      // setListPRADisburs(sortedData);
-      // setItems(sortedData ? sortedData.slice(0, 10) : [])
+      setListPRADisburs(sortedData);
+      setItems(sortedData ? sortedData.slice(0, 10) : [])
       setHasMore((sortedData?.length ?? 0) > 10);
     } catch (err: any) {
       alert(err.response.data.toString());
@@ -156,7 +156,6 @@ export function TabTransferService(props: TabTransferServiceProps) {
     setLoadingSearch(false)
   }, [debouncedSearch])
 
-  console.log("items: ", items.length, items, "=====", list_pra_disburs)
   return (
     <Flex
       direction={'column'}

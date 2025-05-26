@@ -18,7 +18,7 @@ export const getServerSideProps = generateGetServerSideProps("Saldo Merchant");
 
 export interface Inputs {
   fee: string;
-  aditional_fee: string;
+  additional_fee: string;
   base_system_fee: string;
   base_fee: string;
   aggregator_fee: string;
@@ -50,7 +50,7 @@ export default function (props: WithAdminPageProps) {
   console.log("selectedPg: ", selectedPg, "====", dataPg);
   const [inputs, setInputs] = useState<Inputs>({
     fee: "0",
-    aditional_fee: "0",
+    additional_fee: "0",
     base_system_fee: "0",
     base_fee: "0",
     aggregator_fee: "0",
@@ -207,10 +207,10 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "text",
-                        value: Number(inputs.aditional_fee.replace(/,/g, "")).toLocaleString(),
+                        value: Number(inputs.additional_fee.replace(/,/g, "")).toLocaleString(),
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("aditional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
                         },
                       },
                     ]}
@@ -457,6 +457,7 @@ export default function (props: WithAdminPageProps) {
             <SelectChannel
               data={inputs}
               selectedPg={selectedPg}
+              merchantId={id}
             />
           </ShadowContainer>
         </Flex>

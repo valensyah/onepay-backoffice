@@ -1,29 +1,34 @@
 import type React from "react";
 import { useEffect, useState } from "react";
-import { Box, Text, Select, Tag, TagLabel, TagCloseButton, Button, Flex, Image, Grid, GridItem } from "@chakra-ui/react";
-import { ModalInfo } from "../modal/ModalInfo";
+import { Box, Text, Select, Tag, TagLabel, TagCloseButton, Button, Flex, Image, Grid, GridItem, useToast } from "@chakra-ui/react";
+import { ModalInfo, OnModalReady } from "../modal/ModalInfo";
 import { AButton } from "../button/AButton";
 import { Inputs, LabelValiue } from "../../pages/main/merchant-production/[id]/bulk-assign-channel";
 import { MasterChannel } from "data-design/src/entity/MasterChannel.entity";
 import axios from "axios";
-
-interface Channel {
-  id: number;
-  name: string;
-  channel_code: string;
-  status: string;
-}
+import { headers } from "next/dist/client/components/headers";
+import { defaultErrorToastProps, defaultSuccessToastProps } from "@/util";
 
 interface Props {
   data: Inputs;
   selectedPg: LabelValiue;
+  merchantId?: string;
 }
 
-export default function SelectChannel({ data, selectedPg }: Props) {
+enum TYPE {
+  AMOUNT = "AMOUNT",
+  TRANSFER = "TRANSFER",
+}
+
+export default function SelectChannel({ data, selectedPg, merchantId }: Props) {
+  const toast = useToast();
+
+  const [modal, setModal] = useState<OnModalReady | null>(null);
   const [excludedChannels, setExcludedChannels] = useState<MasterChannel[]>([]);
   const [choosedChannels, setChoosedChannels] = useState<MasterChannel[]>([]);
-  let filteredExcludedChannels = excludedChannels.length > 0 ? excludedChannels.filter((item1) => !choosedChannels.some((item2) => item2.name === item1.name)) : [];
-  let filteredChannels = excludedChannels.length > 0 ? excludedChannels.filter((item1) => choosedChannels.some((item2) => item2.name === item1.name)) : [];
+  let filteredExcludedChannels: MasterChannel[] =
+    excludedChannels.length > 0 ? excludedChannels.filter((item1) => !choosedChannels.some((item2) => item2.name === item1.name)) : [];
+  let filteredChannels: MasterChannel[] = excludedChannels.length > 0 ? excludedChannels.filter((item1) => choosedChannels.some((item2) => item2.name === item1.name)) : [];
 
   const handleRemoveChannel = (channel: string) => {
     setChoosedChannels((ch) => ch.filter((c: MasterChannel) => c.name !== channel));
@@ -38,15 +43,39 @@ export default function SelectChannel({ data, selectedPg }: Props) {
 
   const handleSubmit = async () => {
     try {
+      const exclude_channels = filteredChannels.length > 0 ? filteredChannels.map((el: MasterChannel) => el.channel_code) : [];
+      const numberedData = Object.fromEntries(Object.entries(data).map(([key, value]) => [key, Number(value)]));
+
       const payload = {
-        ...data,
-        channel_code: selectedPg.label,
-        is_bulk: true,
+        ...numberedData,
+        pg_name: selectedPg.label,
+        exclude_channels,
+        merchant_id: Number(merchantId),
+        base_system_fee_type: TYPE.AMOUNT,
+        base_fee_type: TYPE.AMOUNT,
+        type: TYPE.TRANSFER,
       };
-      const res = await axios.post("/private-post-pra-disburse", payload);
+      const res = await axios.post(
+        "/private-post-pra-disburse",
+        {
+          ...payload,
+        },
+        {
+          headers: {
+            hidden: "123456789",
+          },
+        }
+      );
+      toast({
+        description: "Bulk Successfully created",
+        ...defaultSuccessToastProps,
+      });
       console.log(res);
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
+      toast({
+        description: error.response?.data?.toString() || "Error submit data",
+        ...defaultErrorToastProps,
+      });
     }
   };
 
@@ -181,12 +210,19 @@ export default function SelectChannel({ data, selectedPg }: Props) {
           trigger={<AButton width="100%">Confirm</AButton>}
           title="Add Cashback"
           titleColor={"#6E7191"}
+          setOnModalReady={setModal}
           isFooter={true}
           footerContent="space-between"
           footerWidth="full"
           footerOkTitle="Yes, Continue Bulk"
-          handleFooterOk={handleSubmit}
+          handleFooterOk={() => {
+            handleSubmit();
+            modal?.close();
+          }}
           footerCancelTitle="Cancel"
+          handleFooterCancel={() => {
+            modal?.close();
+          }}
         >
           <Flex
             direction="column"
