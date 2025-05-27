@@ -1461,7 +1461,7 @@ export default function (props: WithAdminPageProps) {
         <ModalContent>
           <Flex pt={10} pb={5}>
             <Text my={"auto"} fontWeight={"bold"} fontSize={"3xl"} pl={5}>
-              Log Status - Related Transaction Logs
+              Log Status
             </Text>
             <Flex direction="column" ml={4}>
               <Text fontSize={"sm"} color="gray.600">
