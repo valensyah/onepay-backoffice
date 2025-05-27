@@ -9,7 +9,7 @@ import { XForm } from '@/components/form/XForm';
 import { useRouter } from 'next/navigation';
 
 interface ModalSwitchPgProps {
-    type: 'topup' | 'withdraw' | 'transaction'
+    type: 'bulk' | 'single'
     currentPg?: AssignPaymentMethod | null
     bulkData?: AssignPaymentMethod[]
     merchant?: Merchant
@@ -39,7 +39,15 @@ interface SwitchhPgResponse {
 }
 
 export default function ModalSwitchPg(
-    props: ModalSwitchPgProps
+    {
+        type = 'single',
+        currentPg,
+        bulkData,
+        merchant,
+        isOpen,
+        onClose,
+        onRefresh
+    }: ModalSwitchPgProps
 ) {
     const [step, setStep] = React.useState<SwitchStep>(SwitchStep.SELECT_PG)
     const [loadPgOptions, setLoadPgOptions] = React.useState<boolean>(false)
@@ -70,6 +78,12 @@ export default function ModalSwitchPg(
         }
     }
 
+    const resetState = () => {
+        setStep(SwitchStep.SELECT_PG)
+        setSelectedPg(null)
+        setConfirmationText("")
+    }
+
     const handleConfirm = async () => {
         if (!selectedPg) {
             toast({
@@ -93,29 +107,33 @@ export default function ModalSwitchPg(
             setStep(SwitchStep.SELECT_PG)
             return
         }
+        let bulk_data: { assign_payment_method_id?: number }[] = []
+        if (type === "bulk") {
+            bulk_data = bulkData!.map((item) => {
+                return {
+                    assign_payment_method_id: item.id
+                }
+            })
+        } else {
+            bulk_data = [
+                {
+                    assign_payment_method_id: currentPg?.id
+                }
+            ]
+        }
+
         const request: SwitchPgRequest = {
             pg_id: selectedPg?.id,
-            merchant_id: props.merchant?.id,
-            assign_payment_method_id: props.currentPg?.id,
-            is_bulk: props.bulkData ? true : false,
-            bulk_data: props.bulkData ? props.bulkData.map((item) => {
-                return {
-                    assign_payment_method_id: item.id,
-                }
-            }) : [
-                {
-                    assign_payment_method_id: props.currentPg?.id,
-                }
-            ],
+            merchant_id: merchant?.id,
+            assign_payment_method_id: type === "bulk" ? undefined : currentPg?.id,
+            is_bulk: type === "bulk" ? true : false,
+            bulk_data: bulk_data,
         }
 
         try {
             const response = await axios.post<SwitchhPgResponse>('/payment-resources-access/switch-pg', request)
 
-            let message = response.data.message;
-            if (response.data.data.successful.length > 0) {
-                message += "\n" + response.data.data.successful[0].message
-            }
+            let message = "Switched successfully";
             if (response.data.data.failed.length > 0) {
                 message += "\n" + response.data.data.failed[0].error
             }
@@ -127,8 +145,8 @@ export default function ModalSwitchPg(
                 isClosable: true,
                 position: "top",
             })
-            props.onClose()
-            props.onRefresh && props.onRefresh()
+            onClose()
+            onRefresh && onRefresh()
         } catch (error) {
             toast({
                 title: "Error",
@@ -138,6 +156,8 @@ export default function ModalSwitchPg(
                 isClosable: true,
                 position: "top",
             })
+        } finally {
+            resetState()
         }
     }
 
@@ -151,12 +171,12 @@ export default function ModalSwitchPg(
     }
 
     return (
-        <Modal isOpen={props.isOpen} onClose={props.onClose} size={"xl"}>
+        <Modal isOpen={isOpen} onClose={onClose} size={"xl"}>
             <ModalOverlay />
             <ModalContent>
                 <ModalHeader pl={"40px"} pt={"20px"}>
                     <Text fontWeight={"extrabold"} fontSize={"20px"}>
-                        Switching PG {props.bulkData && "Bulk"}
+                        Switching PG {type === "bulk" && "Bulk"}
                     </Text>
                     {step === SwitchStep.SELECT_PG && (
                         <Text fontWeight={"light"} color={"#7E8587"} fontSize={'16px'}>
@@ -176,9 +196,9 @@ export default function ModalSwitchPg(
                             />
                         ) : (
                             <SwitchPgConfirm
-                                currentPg={props.currentPg}
+                                currentPg={currentPg}
                                 selectedPg={selectedPg}
-                                bulkData={props.bulkData}
+                                bulkData={bulkData}
                                 onFillConfirmationText={(text) => {
                                     setConfirmationText(text)
                                 }}
@@ -198,8 +218,8 @@ export default function ModalSwitchPg(
                             fontWeight={"bold"}
                             width={"full"}
                             onClick={() => {
-                                props.onClose()
-                                setStep(SwitchStep.SELECT_PG)
+                                onClose()
+                                resetState()
                             }}
                         >
                             Cancel
@@ -217,7 +237,7 @@ export default function ModalSwitchPg(
                                 }
                             }}
                         >
-                            Switch
+                            {step === SwitchStep.SELECT_PG ? "Switch" : "Confirm"}
                         </AButton>
                     </Flex>
                 </ModalFooter>
@@ -236,7 +256,7 @@ function SwitchPgSelectPg({
 }) {
     const [selectedPg, setSelectedPg] = useState<MasterPG | null>(null)
     return (
-        <Flex direction={'column'} gap={'16px'}>
+        <Flex direction={'column'} gap={'16px'} maxH={'600px'} overflowY={'auto'}>
             {pgOptions.map((pg, i) => {
                 return (
                     <Card

@@ -524,7 +524,7 @@ export function WithdrawServiceAcordionItem(props: TopupServiceAcordionItemProps
             >
               Switch PG
             </AButton>
-            <AButton
+            {/* <AButton
               bgColor={'#FFFFFF'}
               color={'#E70000'}
               borderColor={'#E70000'}
@@ -532,7 +532,7 @@ export function WithdrawServiceAcordionItem(props: TopupServiceAcordionItemProps
               onClick={clear}
             >
               Cancel
-            </AButton>
+            </AButton> */}
           </Flex>
         </Flex>
       </AccordionPanel>

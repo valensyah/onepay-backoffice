@@ -69,8 +69,10 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
   const [loading_search, setLoadingSearch] = useState<boolean>(false);
 
   const [dataSubmit, setDataSubmit] = useState<TopupServiceItemRequest[]>([])
+  
   const [selectedToSwitchPg, setSelectedToSwitchPg] = useState<PaymentResourceTopUp | null>(null)
   const [bulkData, setBulkData] = useState<AssignPaymentMethod[]>([])
+  const [type, setType] = useState<'bulk' | 'single'>('single')
   const [openModalSwitchPg, setOpenModalSwitchPg] = useState<boolean>(false)
 
 
@@ -138,6 +140,7 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
   }
 
   async function handleBulkSwitch() {
+    setType('bulk')
     setOpenModalSwitchPg(true)
   }
 
@@ -246,6 +249,7 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
                                 onSubmit={submit}
                                 onSwitchPg={(dataPg: PaymentResourceTopUp) => {
                                   setSelectedToSwitchPg(dataPg)
+                                  setType('single')
                                   setOpenModalSwitchPg(true)
                                 }}
                               />
@@ -262,10 +266,13 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
       }
       <ModalSwitchPg
         isOpen={openModalSwitchPg}
-        onClose={() => setOpenModalSwitchPg(false)}
+        onClose={() => {
+          setOpenModalSwitchPg(false)
+          setSelectedToSwitchPg(null)
+        }}
         merchant={props.merchant}
         currentPg={selectedToSwitchPg?.assign_payment_method}
-        type="withdraw"
+        type={type}
         onRefresh={() => {
           props.onRefresh && props.onRefresh()
         }}
