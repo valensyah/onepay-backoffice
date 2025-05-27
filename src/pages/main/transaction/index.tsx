@@ -118,6 +118,7 @@ export default function (props: WithAdminPageProps) {
   const [progressExport, setProgressExport] = useState<number>(0);
   const [pg, setPg] = useState<string>("");
   const [pgList, setPGList] = useState<{ label: string; value: string }[]>([]);
+  const [logSearchType, setLogSearchType] = useState<"identifier_id" | "partner_reff">("partner_reff");
 
   const [optionsStatus] = useState<OptionData[]>([
     {
@@ -415,9 +416,14 @@ export default function (props: WithAdminPageProps) {
     console.log("Here");
 
     try {
+      // Use the selected search type instead of fallback logic
+      const searchValue = logSearchType === "partner_reff" 
+        ? transaction.partner_reff 
+        : transaction.identifier_id;
+      
       const params = {
         merchant_id: transaction.merchant.id,
-        q: transaction.partner_reff,
+        q: searchValue,
       };
       const response = await axios.get("/core-log", { params });
       const logItems = response.data;
@@ -1463,11 +1469,35 @@ export default function (props: WithAdminPageProps) {
               Log Status
             </Text>
             <Text my={"auto"} fontSize={"m"} ml={4}>
-              {transaction.partner_reff}
+              {logSearchType === "partner_reff" 
+                ? `Partner Ref: ${transaction.partner_reff || 'N/A'}` 
+                : `Identifier ID: ${transaction.identifier_id || 'N/A'}`}
             </Text>
           </Flex>
           <ModalCloseButton />
           <ModalBody pb={6}>
+            <Flex mb={4} px={5}>
+              <XForm
+                forms={[
+                  {
+                    type: "dropdown",
+                    key: "search_type",
+                    label: "Search by",
+                    placeholder: "Select search type",
+                    value: logSearchType,
+                    options: [
+                      { label: "Partner Reference", value: "partner_reff" },
+                      { label: "Identifier ID", value: "identifier_id" }
+                    ],
+                    onChange: (value: "identifier_id" | "partner_reff") => {
+                      setLogSearchType(value);
+                      // Automatically refresh the log when search type changes
+                      showLogStatus(transaction);
+                    }
+                  }
+                ]}
+              />
+            </Flex>
             <XTable
               loading={loading}
               data={{
