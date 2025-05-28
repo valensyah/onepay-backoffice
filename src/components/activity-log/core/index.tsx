@@ -191,8 +191,8 @@ export default function ActivityCore() {
         for (let i = 1; i <= totalFile; i++) {
           const data = await axios.get("/core-log-export", {
             params: {
-              limit,
-              offset: page * limit,
+              limit: take,
+              offset: skip,
               q,
               merchant_id: querymerchantId,
               method,
