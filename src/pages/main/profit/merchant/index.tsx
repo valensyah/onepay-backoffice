@@ -27,7 +27,7 @@ export const getServerSideProps = generateGetServerSideProps(
 export interface ProfitMerchant {
   merchant_id: number;
   merchant_name: string;
-  profit_egate: number;
+  profit_company: number;
   profit_partner: number;
   profit_third_party: number;
   profit_aggregator: number;
@@ -343,7 +343,7 @@ export default function (props: WithAdminPageProps) {
                     label: 'Profit Onepay',
                     key: 'profit_onepay',
                     renderValue(trx: ProfitMerchant) {
-                      return currencyFormatter.format(trx.profit_egate);
+                      return currencyFormatter.format(trx.profit_company);
                     },
                   },
                   {
