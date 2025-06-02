@@ -210,7 +210,7 @@ export default function(props: WithAdminPageProps) {
                           return currencyFormatter.format(item.amount);
                         }
                       }, {
-                        label: 'Fee Ayolinx (IDR)',
+                        label: 'Fee company (IDR)',
                         key: 'amount',
                         renderValue(item: Transaction) {
                           return currencyFormatter.format(getPaymentMethod(item)?.fee ?? 0);
@@ -227,7 +227,7 @@ export default function(props: WithAdminPageProps) {
                     footer={
                       <SettlementTabelFooter
                         totalAmount={item.list_transaction.reduce((acc: number, trx: Transaction) => acc + +trx.amount, 0)}
-                        totalFeeAyolinx={item.list_transaction.reduce((acc: number, trx: Transaction) => acc + +(getPaymentMethod(trx)?.fee ?? 0), 0)}
+                        totalFeecompany={item.list_transaction.reduce((acc: number, trx: Transaction) => acc + +(getPaymentMethod(trx)?.fee ?? 0), 0)}
                         totalNetAmount={item.list_transaction.reduce((acc: number, trx: Transaction) => acc + +trx.amount - +(getPaymentMethod(trx)?.fee ?? 0), 0)} />
                     }
                   />

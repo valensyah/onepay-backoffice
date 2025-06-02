@@ -63,7 +63,7 @@ export default function (props: WithAdminPageProps) {
     message: "",
   });
   const [page, setPage] = useState<number>(0);
-  const [limit, setLimit] = useState<number>(10);
+  const [limit, setLimit] = useState<number>(5);
   
   // commnet this for now
   // const [optionPg, setOptionPg] = useState<Options>({
@@ -137,18 +137,19 @@ export default function (props: WithAdminPageProps) {
   }, [limit, page, pgName, toast]);
 
   const exportList = async () => {
+
     setLoading(true);
 
     try {
-      if (availablePgs.data.length === 0) {
+      if (availablePgs.total === 0) {
         toast({
           description: "No PG found for export.",
           ...defaultErrorToastProps,
         });
       }
       modalExport?.open();
-      const limitData = process.env.LIMIT_EXPORT_DATA ?? "2";
-      const totalFile = Math.ceil(availablePgs.data.length / Number(limitData));
+      const limitData = process.env.LIMIT_EXPORT_DATA ?? "5";
+      const totalFile = Math.ceil(availablePgs.total / Number(limitData));
 
       const take = Number.parseInt(limitData, 10);
       let skip = 0;
@@ -320,6 +321,7 @@ export default function (props: WithAdminPageProps) {
                         return Intl.NumberFormat("id-ID", {
                           style: "currency",
                           currency: "IDR",
+                          currencyDisplay: "symbol"
                         }).format(item?.balance_data?.availableBalance || item?.balance_data?.totalAvailableBalance || item?.balance_data?.accountInfos?.amount?.value || 0);
                       },
                     },
@@ -330,6 +332,7 @@ export default function (props: WithAdminPageProps) {
                         return Intl.NumberFormat("id-ID", {
                           style: "currency",
                           currency: "IDR",
+                          currencyDisplay: "symbol"
                         }).format(item?.balance_data?.holdBalance || 0);
                       },
                     },

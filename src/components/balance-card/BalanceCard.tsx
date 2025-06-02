@@ -37,7 +37,7 @@ export function BalanceCard({ title, amount, infoText }: BalanceCardProps) {
               mb={4}
             >
                 <Text color="gray.600" fontSize="md">
-                    IDR
+                    Rp
                 </Text>
                 <Text 
                 color="#1890FF" 

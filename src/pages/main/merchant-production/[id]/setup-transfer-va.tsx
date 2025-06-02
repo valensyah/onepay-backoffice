@@ -35,8 +35,8 @@ export interface TransferVaServiceItemRequest {
   aggregator_additional_fee: number
   third_party_fee: number
   third_party_additional_fee: number
-  egate_fee: number
-  egate_additional_fee: number
+  company_fee: number
+  company_additional_fee: number
   team_fee: number
   team_additional_fee: number
   partner_fee: number
@@ -139,8 +139,8 @@ export default function (props: WithAdminPageProps) {
         aggregator_additional_fee: pra_disburse.aggregator_additional_fee,
         third_party_fee: pra_disburse.third_party_fee,
         third_party_additional_fee: pra_disburse.third_party_additional_fee,
-        egate_fee: pra_disburse.egate_fee,
-        egate_additional_fee: pra_disburse.egate_additional_fee,
+        company_fee: pra_disburse.company_fee,
+        company_additional_fee: pra_disburse.company_additional_fee,
         team_fee: pra_disburse.team_fee,
         team_additional_fee: pra_disburse.team_additional_fee,
         partner_fee: pra_disburse.partner_fee,
