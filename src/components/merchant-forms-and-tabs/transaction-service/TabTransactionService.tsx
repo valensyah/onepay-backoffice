@@ -54,8 +54,8 @@ export interface TransactionServiceItemRequest {
   aggregator_additional_fee: number;
   third_party_fee: number;
   third_party_additional_fee: number;
-  egate_fee: number;
-  egate_additional_fee: number;
+  company_fee: number;
+  company_additional_fee: number;
   team_fee: number;
   team_additional_fee: number;
   partner_fee: number;

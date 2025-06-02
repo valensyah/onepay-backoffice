@@ -317,8 +317,8 @@ export function TabProfitMerchantTopup() {
               key: 'one_pay_fee',
               renderValue(trx: TopupTransaction) {
                 return currencyFormatter.format(
-                  Number(trx.egate_fee_final) +
-                    Number(trx.egate_additional_fee_final),
+                  Number(trx.company_fee_final) +
+                    Number(trx.company_additional_fee_final),
                 );
               },
             },
