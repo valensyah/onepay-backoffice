@@ -3,7 +3,7 @@ import { currencyFormatter } from "../input-number";
 
 interface SettlementTabelFooterProps {
   totalAmount: number
-  totalFeeAyolinx: number
+  totalFeecompany: number
   totalNetAmount: number
 }
 
@@ -23,7 +23,7 @@ export function SettlementTabelFooter(props: SettlementTabelFooterProps) {
       </Td>
       <Td
         fontWeight={600}>
-        { currencyFormatter.format(props.totalFeeAyolinx) }
+        { currencyFormatter.format(props.totalFeecompany) }
       </Td>
       <Td
         fontWeight={600}>

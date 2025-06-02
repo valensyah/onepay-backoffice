@@ -41,8 +41,8 @@ export function WithdrawServiceAcordionItemSelect(props: TopupServiceAcordionIte
     aggregator_additional_fee: props.pra_topup?.aggregator_additional_fee ?? 0,
     third_party_fee: props.pra_topup?.third_party_fee ?? 0,
     third_party_additional_fee: props.pra_topup?.third_party_additional_fee ?? 0,
-    egate_fee: props.pra_topup?.egate_fee ?? 0,
-    egate_additional_fee: props.pra_topup?.egate_additional_fee ?? 0,
+    company_fee: props.pra_topup?.company_fee ?? 0,
+    company_additional_fee: props.pra_topup?.company_additional_fee ?? 0,
     team_fee: props.pra_topup?.team_fee ?? 0,
     team_additional_fee: props.pra_topup?.team_additional_fee ?? 0,
     partner_fee: props.pra_topup?.partner_fee ?? 0,
@@ -66,8 +66,8 @@ export function WithdrawServiceAcordionItemSelect(props: TopupServiceAcordionIte
     aggregator_additional_fee: formData.aggregator_additional_fee,
     third_party_fee: formData.third_party_fee,
     third_party_additional_fee: formData.third_party_additional_fee,
-    egate_fee: formData.egate_fee,
-    egate_additional_fee: formData.egate_additional_fee,
+    company_fee: formData.company_fee,
+    company_additional_fee: formData.company_additional_fee,
     team_fee: formData.team_fee,
     team_additional_fee: formData.team_additional_fee,
     partner_fee: formData.partner_fee,
@@ -405,42 +405,42 @@ export function WithdrawServiceAcordionItemSelect(props: TopupServiceAcordionIte
               <XForm gap={'8px'} forms={[
                 {
                   label: 'One-Pay Fixed (%)',
-                  key: 'egate_fee',
+                  key: 'company_fee',
                   placeholder: 'Type percentage ...',
                   type: 'number',
                   isRequired: true,
-                  value: (formData.egate_fee) ? ParseFloat(String(formData.egate_fee)) : 0,
+                  value: (formData.company_fee) ? ParseFloat(String(formData.company_fee)) : 0,
                   onChange: (value: string) => {
                     const numValue = parseFloat(value.replace(/,/g, ''));
                     if (numValue > 100) {
                       alert("Maximal is 100%");
-                      handleInputChange('egate_fee', 100)
+                      handleInputChange('company_fee', 100)
                       return;
                     }
 
                     // @ts-ignore
-                    handleInputChange('egate_fee', value)
+                    handleInputChange('company_fee', value)
                   }
                 },
               ]} />
               <XForm gap={'8px'} forms={[
                 {
                   label: 'One-Pay Additional (%)',
-                  key: 'egate_additional_fee',
+                  key: 'company_additional_fee',
                   placeholder: 'Type percentage ...',
                   type: 'number',
                   isRequired: true,
-                  value: (formData.egate_additional_fee) ? ParseFloat(String(formData.egate_additional_fee)) : 0,
+                  value: (formData.company_additional_fee) ? ParseFloat(String(formData.company_additional_fee)) : 0,
                   onChange: (value: string) => {
                     const numValue = parseFloat(value.replace(/,/g, ''));
                     if (numValue > 100) {
                       alert("Maximal is 100%");
-                      handleInputChange('egate_additional_fee', 100)
+                      handleInputChange('company_additional_fee', 100)
                       return;
                     }
 
                     // @ts-ignore
-                    handleInputChange('egate_additional_fee', value)
+                    handleInputChange('company_additional_fee', value)
                   }
                 },
               ]} />

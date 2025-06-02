@@ -36,8 +36,8 @@ export interface TransactionServiceItemRequest {
   aggregator_additional_fee: number
   third_party_fee: number
   third_party_additional_fee: number
-  egate_fee: number
-  egate_additional_fee: number
+  company_fee: number
+  company_additional_fee: number
   team_fee: number
   team_additional_fee: number
   partner_fee: number
@@ -69,8 +69,8 @@ export default function(props: WithAdminPageProps) {
     aggregator_additional_fee: pra.aggregator_additional_fee,
     third_party_fee: pra.third_party_fee,
     third_party_additional_fee: pra.third_party_additional_fee,
-    egate_fee: pra.egate_fee,
-    egate_additional_fee: pra.egate_additional_fee,
+    company_fee: pra.company_fee,
+    company_additional_fee: pra.company_additional_fee,
     team_fee: pra.team_fee,
     team_additional_fee: pra.team_additional_fee,
     partner_fee: pra.partner_fee,
@@ -161,8 +161,8 @@ export default function(props: WithAdminPageProps) {
         aggregator_additional_fee: pra.aggregator_additional_fee,
         third_party_fee: pra.third_party_fee,
         third_party_additional_fee: pra.third_party_additional_fee,
-        egate_fee: pra.egate_fee,
-        egate_additional_fee: pra.egate_additional_fee,
+        company_fee: pra.company_fee,
+        company_additional_fee: pra.company_additional_fee,
         team_fee: pra.team_fee,
         team_additional_fee: pra.team_additional_fee,
         partner_fee: pra.partner_fee,

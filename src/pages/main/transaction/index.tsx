@@ -412,13 +412,14 @@ export default function (props: WithAdminPageProps) {
 
   async function showLogStatus(transaction: Transaction) {
     setLoadingLogStatus(true);
-    console.log("Here");
 
     try {
       const params = {
         merchant_id: transaction.merchant.id,
-        q: transaction.partner_reff,
+        transaction_id: transaction.identifier_id,
+        partner_reff: transaction.partner_reff,
       };
+      
       const response = await axios.get("/core-log", { params });
       const logItems = response.data;
 
@@ -1462,9 +1463,17 @@ export default function (props: WithAdminPageProps) {
             <Text my={"auto"} fontWeight={"bold"} fontSize={"3xl"} pl={5}>
               Log Status
             </Text>
-            <Text my={"auto"} fontSize={"m"} ml={4}>
-              {transaction.partner_reff}
-            </Text>
+            <Flex direction="column" ml={4}>
+              <Text fontSize={"sm"} color="gray.600">
+                {`Partner Ref: ${transaction.partner_reff || 'N/A'}`}
+              </Text>
+              <Text fontSize={"sm"} color="gray.600">
+                {`Transaction ID: ${transaction.identifier_id || 'N/A'}`}
+              </Text>
+              <Text fontSize={"xs"} color="gray.500" mt={1}>
+                Shows logs containing either value
+              </Text>
+            </Flex>
           </Flex>
           <ModalCloseButton />
           <ModalBody pb={6}>
