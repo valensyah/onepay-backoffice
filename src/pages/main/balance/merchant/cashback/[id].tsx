@@ -235,6 +235,7 @@ export default function CashbackPage(props: WithAdminPageProps) {
                     placeholder: 'Fee',
                     type: 'number',
                     value: Number(fee.replace(/,/g, '')).toLocaleString(),
+                    required: false,
                     onChange(fee: string) {
                       const parsedFee = parseFloat(fee.replace(/,/g, ''));
                       setFee((parsedFee < 1 || isNaN(parsedFee)) ? "0" : parsedFee.toString());

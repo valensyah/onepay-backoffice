@@ -62,6 +62,10 @@ export default function (props: WithAdminPageProps) {
       label: "REFUND",
       value: "REFUND",
     },
+    {
+      label: "CASHBACK",
+      value: "CASHBACK",
+    },
   ]);
 
   const [range_date, setRangeDate] = useState<Date[]>([
