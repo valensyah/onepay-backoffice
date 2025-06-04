@@ -37,8 +37,8 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
     aggregator_additional_fee: (props.data?.aggregator_additional_fee && props.data?.aggregator_additional_fee != 0) ? props.data?.aggregator_additional_fee : 0,
     third_party_fee: (props.data?.third_party_fee && props.data?.third_party_fee != 0) ? props.data?.third_party_fee : 0,
     third_party_additional_fee: (props.data?.third_party_additional_fee && props.data?.third_party_additional_fee != 0) ? props.data?.third_party_additional_fee : 0,
-    egate_fee: (props.data?.egate_fee && props.data?.egate_fee != 0) ? props.data?.egate_fee : 0,
-    egate_additional_fee: (props.data?.egate_additional_fee && props.data?.egate_additional_fee != 0) ? props.data?.egate_additional_fee : 0,
+    company_fee: (props.data?.company_fee && props.data?.company_fee != 0) ? props.data?.company_fee : 0,
+    company_additional_fee: (props.data?.company_additional_fee && props.data?.company_additional_fee != 0) ? props.data?.company_additional_fee : 0,
     team_fee: (props.data?.team_fee && props.data?.team_fee != 0) ? props.data?.team_fee : 0,
     team_additional_fee: (props.data?.team_additional_fee && props.data?.team_additional_fee != 0) ? props.data?.team_additional_fee : 0,
     partner_fee: (props.data?.partner_fee && props.data?.partner_fee != 0) ? props.data?.partner_fee : 0,
@@ -59,8 +59,8 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
     aggregator_additional_fee: formData.aggregator_additional_fee,
     third_party_fee: formData.third_party_fee,
     third_party_additional_fee: formData.third_party_additional_fee,
-    egate_fee: formData.egate_fee,
-    egate_additional_fee: formData.egate_additional_fee,
+    company_fee: formData.company_fee,
+    company_additional_fee: formData.company_additional_fee,
     team_fee: formData.team_fee,
     team_additional_fee: formData.team_additional_fee,
     partner_fee: formData.partner_fee,
@@ -380,7 +380,6 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
                       handleInputChange('third_party_additional_fee', 100)
                       return;
                     }
-
                     // @ts-ignore
                     handleInputChange('third_party_additional_fee', value)
                   }

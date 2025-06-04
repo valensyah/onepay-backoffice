@@ -220,7 +220,7 @@ export default function CashbackPage(props: WithAdminPageProps) {
                     label: 'Amount (IDR)',
                     key: 'amount',
                     placeholder: 'Amount',
-                    type: 'text',
+                    type: 'number',
                     value: Number(amount.replace(/,/g, '')).toLocaleString(),
                     onChange(amount: string) {
                       const parsedamount = parseFloat(amount.replace(/,/g, ''));
@@ -233,8 +233,9 @@ export default function CashbackPage(props: WithAdminPageProps) {
                     label: 'Fee (IDR)',
                     key: 'fee',
                     placeholder: 'Fee',
-                    type: 'text',
+                    type: 'number',
                     value: Number(fee.replace(/,/g, '')).toLocaleString(),
+                    required: false,
                     onChange(fee: string) {
                       const parsedFee = parseFloat(fee.replace(/,/g, ''));
                       setFee((parsedFee < 1 || isNaN(parsedFee)) ? "0" : parsedFee.toString());

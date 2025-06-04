@@ -62,6 +62,10 @@ export default function (props: WithAdminPageProps) {
       label: "REFUND",
       value: "REFUND",
     },
+    {
+      label: "CASHBACK",
+      value: "CASHBACK",
+    },
   ]);
 
   const [range_date, setRangeDate] = useState<Date[]>([
@@ -380,6 +384,8 @@ export default function (props: WithAdminPageProps) {
                           colorScheme = "grey";
                         } else if (bhst?.source === "CASHBACK") {
                           colorScheme = "purple";
+                        } else if (bhst?.source === "CORRECTION") {
+                          colorScheme = "orange";
                         }
 
                         return (
@@ -408,6 +414,9 @@ export default function (props: WithAdminPageProps) {
                         } else if (bhst?.source === "REFUND") {
                           colorScheme = "grey";
                           sign = "⏎";
+                        } else if (bhst?.identifier_id?.includes("DEBIT")) {
+                          colorScheme = "red";
+                          sign = "-"
                         }
 
                         return (
@@ -440,6 +449,13 @@ export default function (props: WithAdminPageProps) {
                         return bhst?.partner_reff ? bhst?.partner_reff : "-";
                       },
                     },
+                    {
+                      label: "Description",
+                      key: "desc",
+                      renderValue(bhst: HistoryBalance) {
+                        return bhst?.description ?? "-"
+                      }
+                    }
                   ],
                   data: available_balance.data,
                 }}
