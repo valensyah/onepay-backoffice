@@ -3,16 +3,6 @@ import {
   Accordion,
   Flex,
   Text,
-  Modal,
-  ModalOverlay,
-  ModalContent,
-  ModalHeader,
-  ModalFooter,
-  ModalBody,
-  ModalCloseButton,
-  useDisclosure,
-  Divider,
-  useToast,
 } from "@chakra-ui/react";
 import { Merchant } from "data-design/src/entity/Merchant.entity";
 import { useRouter } from "next/router";
@@ -25,9 +15,8 @@ import axios from "axios";
 import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
 import { FeeSuccessModal } from "@/components/modal/kind/FeeSuccessModal";
 import { FeeYesNoModal } from "@/components/modal/kind/FeeYesNoModal";
-import { SwitchPGModal } from "@/components/modal/kind/SwitchPGModal";
-import { ConfirmSwitchPG } from "@/components/modal/kind/ConfirmSwitchPG";
-import { MasterPG } from "data-design/src/entity/MasterPG.entity";
+import { AssignPaymentMethod } from "data-design/src/entity/AssignPaymentMethod.entity";
+import ModalSwitchPg from "@/components/modal/kind/ModalSwitchPg";
 
 interface TabTransactionServiceProps {
   loading?: boolean;
@@ -75,19 +64,28 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
     props.merchant?.list_payment_resources_access ?? [],
     (x) => x.assign_payment_method.channel.group,
   );
-  const { isOpen, onOpen, onClose } = useDisclosure();
-  const confirmPG = useDisclosure();
-  const [PG, setPG] = useState<MasterPG | null>(null);
-  const [confirmation, setConfirmation] = useState<boolean>(false);
-  const [item, setItem] = useState<PaymentResourceAccess>();
-  const [disable, setDisable] = useState(true);
-  const [dataSwitch, setDataSwitch] = useState<any>();
-  const [formData, setFormData] = useState<any>("");
-  const toast = useToast();
+
+  const [selectedToSwitchPg, setSelectedToSwitchPg] = useState<PaymentResourceAccess | null>(null)
+  const [bulkData, setBulkData] = useState<AssignPaymentMethod[]>(
+    Object.values(group_payment_resources).map((x) => x[0].assign_payment_method)
+  )
+  const [type, setType] = useState<'bulk' | 'single'>('single')
+  const [openModalSwitchPg, setOpenModalSwitchPg] = useState<boolean>(false)
 
   async function submit(transferItem: TransactionServiceItemRequest) {
     setDataSubmit([transferItem]);
     modal?.open();
+  }
+
+  useEffect(() => {
+    setBulkData(
+      Object.values(group_payment_resources).map((x) => x[0].assign_payment_method)
+    )
+  }, [group_payment_resources])
+
+  function handleBulkSwitch() {
+    setType('bulk')
+    setOpenModalSwitchPg(true)
   }
 
   async function onSubmitConfirm() {
@@ -107,41 +105,6 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
     }
   }
 
-  const switchPG = async () => {
-    try {
-      const response = await axios.post(
-        "/payment-resources-access/switch-pg",
-        dataSwitch,
-      );
-
-      toast({
-        title: "Success",
-        description: "Switch PG Success",
-        status: "success",
-        position: "top",
-        duration: 5000,
-        isClosable: true,
-      });
-
-      // Close the modal and refresh data if needed
-      setConfirmation(false);
-      onClose();
-      props.onRefresh && props.onRefresh();
-    } catch (error: any) {
-      const errorMessage =
-        error.response?.data?.toString() || "Switch PG Failed";
-
-      toast({
-        title: "Error",
-        description: errorMessage,
-        status: "error",
-        position: "top",
-        duration: 5000,
-        isClosable: true,
-      });
-    }
-  };
-
   return (
     <Flex direction={"column"} p={"24px 24px"} gap={"16px"}>
       <Flex justify={"space-between"}>
@@ -158,25 +121,21 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
             {props.merchant?.list_payment_resources_access[0]?.admin?.name}
           </Text>
         </Flex>
-        <Flex gap={'15px'}>
-        <AButton
-            bgColor={'#0085E4'}
+        <Flex gap={"8px"}>
+          <AButton isDisabled={props.merchant?.list_payment_resources_access.length == 0} onClick={() => {
+            handleBulkSwitch()
+          }} >
+            Switching PG Bulk
+          </AButton>
+          <AButton
             color={'#FFFFFF'}
-            onClick={() => window.location.href = `/main/merchant-production/${id}/setup-transfer`}
+            onClick={() => window.location.href = `/main/merchant-production/${id}/setup-transaction`}
           >
-          Switching
-        </AButton>
-        <AButton
-          bgColor={'#0085E4'}
-          color={'#FFFFFF'}
-          onClick={() =>
-            (window.location.href = `/main/merchant-production/${id}/setup-transaction`)
-          }
-        >
-          Setup Transaction Service
-        </AButton>
+            Setup Transaction Service
+          </AButton>
         </Flex>
       </Flex>
+
 
       <Flex direction={"column"} gap={"16px"}>
         {Object.keys(group_payment_resources).map((key: string, i: number) => (
@@ -192,8 +151,11 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
                     merchant_base_url={props.merchant_base_url}
                     key={data.id}
                     onSubmit={submit}
-                    onOpen={onOpen}
-                    setItem={setItem}
+                    onSwitchPg={(item) => {
+                      setSelectedToSwitchPg(item)
+                      setType('single')
+                      setOpenModalSwitchPg(true)
+                    }}
                   />
                 ),
               )}
@@ -229,124 +191,20 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
         />
       </ModalInfo>
 
-      <Modal isOpen={isOpen} onClose={onClose} size={"xl"}>
-        <ModalOverlay />
-        <ModalContent>
-          <ModalHeader pl={"40px"} pt={"20px"}>
-            <Text fontWeight={"extrabold"} fontSize={"20px"}>
-              Switching PG
-            </Text>
-            <Text fontWeight={"light"} color={"#7E8587"}>
-              You are allowed to switch to another payment gateway
-            </Text>
-          </ModalHeader>
-          <Divider></Divider>
-          <ModalBody padding={"0px"}>
-            {confirmation ? (
-              <ConfirmSwitchPG
-                pg={PG}
-                item={item}
-                setDisable={setDisable}
-                setDataSwitch={setDataSwitch}
-                setFormData={setFormData}
-              />
-            ) : (
-              <SwitchPGModal setPG={setPG} />
-            )}
-          </ModalBody>
-          <Flex
-            width={"full"}
-            px={"40px"}
-            pb={"40px"}
-            pt={"40px"}
-            direction={"row"}
-            gap={"30px"}
-          >
-            <AButton
-              color={"#7E8587"}
-              bg={"white"}
-              border={"1px"}
-              borderColor={"#7E8587"}
-              fontWeight={"bold"}
-              width={"full"}
-              onClick={() => {
-                if (confirmation) {
-                  setConfirmation(false);
-                  setPG(null);
-                  onClose();
-                  return;
-                }
-                onClose();
-              }}
-            >
-              Cancel
-            </AButton>
-            <AButton
-              color={"#F8FBFF"}
-              bg={"#2394E5"}
-              fontWeight={"bold"}
-              width={"full"}
-              disabled={disable || !PG}
-              onClick={() => {
-                if (confirmation) {
-                  // Double check to ensure we have valid data before calling API
-                  if (disable || !PG || !dataSwitch) {
-                    toast({
-                      title: "Error",
-                      description:
-                        "Please complete all requirements before proceeding or check your Input PG Confirmation",
-                      status: "error",
-                      position: "top",
-                      duration: 3000,
-                      isClosable: true,
-                    });
-                    return;
-                  }
-
-                  // Additional safety check for required fields in dataSwitch
-                  if (
-                    !dataSwitch.pg_id ||
-                    !dataSwitch.bulk_data?.length ||
-                    !dataSwitch.bulk_data[0]?.assign_payment_method_id
-                  ) {
-                    toast({
-                      title: "Error",
-                      description: "Missing required data for switch operation",
-                      status: "error",
-                      position: "top",
-                      duration: 3000,
-                      isClosable: true,
-                    });
-                    return;
-                  }
-
-                  // All checks passed, proceed with switch
-                  switchPG();
-                  return;
-                }
-                setConfirmation(true);
-              }}
-            >
-              Switch
-            </AButton>
-          </Flex>
-        </ModalContent>
-      </Modal>
-
-      <Modal isOpen={confirmPG.isOpen} onClose={confirmPG.onClose} size={"xl"}>
-        <ModalOverlay />
-        <ModalContent>
-          <ModalHeader pl={"40px"} pt={"20px"}>
-            <Text fontWeight={"extrabold"} fontSize={"20px"}>
-              Switching PG
-            </Text>
-          </ModalHeader>
-          <Divider></Divider>
-          <ModalBody padding={"0px"}>
-            <SwitchPGModal setPG={setPG} />
-          </ModalBody>
-        </ModalContent>
-      </Modal>
+      <ModalSwitchPg
+        isOpen={openModalSwitchPg}
+        onClose={() => {
+          setOpenModalSwitchPg(false)
+          setSelectedToSwitchPg(null)
+        }}
+        merchant={props.merchant}
+        currentPg={selectedToSwitchPg?.assign_payment_method}
+        type={type}
+        onRefresh={() => {
+          props.onRefresh && props.onRefresh()
+        }}
+        bulkData={bulkData}
+      />
     </Flex>
   );
 }

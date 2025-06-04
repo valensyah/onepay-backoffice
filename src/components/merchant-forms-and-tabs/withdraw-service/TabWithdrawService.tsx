@@ -13,11 +13,14 @@ import axios from "axios";
 import { Merchant } from "data-design/src/entity/Merchant.entity";
 import { PaymentResourceTopUp } from "data-design/src/entity/PaymentResourceTopUp.entity";
 import { FeeType } from "data-design/src/entity/fee-type.enum";
+import { AssignPaymentMethod } from "data-design/src/entity/AssignPaymentMethod.entity";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { useDebounce } from "use-debounce";
 import { WithdrawServiceAcordionItem } from "./WithdrawServiceAcordionItem";
+import ModalSwitchPg from "@/components/modal/kind/ModalSwitchPg";
+import BulkSwitcEmpty from "@/components/switch-channel/BulkSwitcEmpty";
 
 interface TabTopupServiceProps {
   loading?: boolean
@@ -66,6 +69,11 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
   const [loading_search, setLoadingSearch] = useState<boolean>(false);
 
   const [dataSubmit, setDataSubmit] = useState<TopupServiceItemRequest[]>([])
+  
+  const [selectedToSwitchPg, setSelectedToSwitchPg] = useState<PaymentResourceTopUp | null>(null)
+  const [bulkData, setBulkData] = useState<AssignPaymentMethod[]>([])
+  const [type, setType] = useState<'bulk' | 'single'>('single')
+  const [openModalSwitchPg, setOpenModalSwitchPg] = useState<boolean>(false)
 
 
   const [list_pra_topup, setListPRATopup] = useState<PaymentResourceTopUp[]>([])
@@ -131,14 +139,20 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
     }
   }
 
+  async function handleBulkSwitch() {
+    setType('bulk')
+    setOpenModalSwitchPg(true)
+  }
+
   async function init() {
     setLoading(true);
     try {
-      const response = await axios.get(`/get-pra-withdraw-merchant/${id}`);
+      const response = await axios.get<PaymentResourceTopUp[]>(`/get-pra-withdraw-merchant/${id}`);
 
       const sortedData = sortData(response.data);
 
       setListPRATopup(sortedData);
+      setBulkData(sortedData.map((item) => item.assign_payment_method))
       setItems(sortedData ? sortedData.slice(0, 10) : [])
       setHasMore((sortedData?.length ?? 0) > 10);
     } catch (err: any) {
@@ -175,13 +189,19 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
             },
           ]} />
         </Flex>
-        <AButton
-          bgColor={'#E70000'}
-          color={'#FFFFFF'}
-          onClick={() => window.location.href = `/main/merchant-production/${id}/setup-withdraw`}
-        >
-          Setup Withdraw Service
-        </AButton>
+        <Flex gap={'8px'}>
+          <AButton isDisabled={items.length == 0} onClick={() => { 
+            handleBulkSwitch()
+          }} >
+            Switching PG Bulk
+          </AButton>
+          <AButton
+            color={'#FFFFFF'}
+            onClick={() => window.location.href = `/main/merchant-production/${id}/setup-withdraw`}
+          >
+            Setup Withdraw Service
+          </AButton>
+        </Flex>
       </Flex>
 
       {
@@ -198,16 +218,10 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
             gap={'16px'}>
             {
               (items.length == 0) ? (
-                <Flex direction={'column'}>
-                  <Text
-                    fontSize={'15px'}
-                    mb={2}
-                    fontWeight={500}
-                    align={'center'}
-                    color={'#7E8587'}>
-                    - Data Not Found -
-                  </Text>
-                </Flex>
+                <BulkSwitcEmpty
+                  type="withdraw"
+                  merchant={props.merchant}
+                />
               ) : (
                 <Flex direction={'column'}>
                   <InfiniteScroll
@@ -233,10 +247,15 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
                                 data={data}
                                 key={data.id}
                                 onSubmit={submit}
+                                onSwitchPg={(dataPg: PaymentResourceTopUp) => {
+                                  setSelectedToSwitchPg(dataPg)
+                                  setType('single')
+                                  setOpenModalSwitchPg(true)
+                                }}
                               />
                             </Flex>
                           )
-                      })}
+                        })}
                     </Accordion>
                   </InfiniteScroll>
                 </Flex>
@@ -245,6 +264,20 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
           </Flex>
         )
       }
+      <ModalSwitchPg
+        isOpen={openModalSwitchPg}
+        onClose={() => {
+          setOpenModalSwitchPg(false)
+          setSelectedToSwitchPg(null)
+        }}
+        merchant={props.merchant}
+        currentPg={selectedToSwitchPg?.assign_payment_method}
+        type={type}
+        onRefresh={() => {
+          props.onRefresh && props.onRefresh()
+        }}
+        bulkData={bulkData}
+      />
 
       <ModalInfo
         withoutClose
