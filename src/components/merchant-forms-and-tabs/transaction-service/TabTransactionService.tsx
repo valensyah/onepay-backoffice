@@ -158,15 +158,24 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
             {props.merchant?.list_payment_resources_access[0]?.admin?.name}
           </Text>
         </Flex>
+        <Flex gap={'15px'}>
         <AButton
-          bgColor={"#E70000"}
-          color={"#FFFFFF"}
+            bgColor={'#0085E4'}
+            color={'#FFFFFF'}
+            onClick={() => window.location.href = `/main/merchant-production/${id}/setup-transfer`}
+          >
+          Switching
+        </AButton>
+        <AButton
+          bgColor={'#0085E4'}
+          color={'#FFFFFF'}
           onClick={() =>
             (window.location.href = `/main/merchant-production/${id}/setup-transaction`)
           }
         >
           Setup Transaction Service
         </AButton>
+        </Flex>
       </Flex>
 
       <Flex direction={"column"} gap={"16px"}>
