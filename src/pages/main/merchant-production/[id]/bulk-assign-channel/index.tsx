@@ -106,7 +106,7 @@ export default function (props: WithAdminPageProps) {
               href: `/main/merchant-production/${id}`,
             },
             {
-              label: "Bulk Assign Cannel",
+              label: "Bulk Assign Channel",
             },
           ]}
         />
@@ -169,7 +169,7 @@ export default function (props: WithAdminPageProps) {
                     onChange={(el) => {
                       if (el) {
                         const matchPg = dataPg.find((pg: LabelValiue) => pg.value === el);
-                        setSelectedPg(matchPg);
+                        setSelectedPg(matchPg || { label: "", value: "" });
                         console.log(matchPg);
                       } else {
                         setSelectedPg({ label: "", value: "" });
@@ -457,7 +457,7 @@ export default function (props: WithAdminPageProps) {
             <SelectChannel
               data={inputs}
               selectedPg={selectedPg}
-              merchantId={id}
+              merchantId={id as string}
             />
           </ShadowContainer>
         </Flex>

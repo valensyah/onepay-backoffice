@@ -394,7 +394,7 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
                   placeholder: 'Type percentage ...',
                   type: 'number',
                   isRequired: true,
-                  value: (formData.egate_fee) ? ParseFloat(String(formData.egate_fee)) : 0,
+                  value: (formData.company_fee) ? ParseFloat(String(formData.company_fee)) : 0,
                   onChange: (value: string) => {
                     const numValue = parseFloat(value.replace(/,/g, ''));
                     if (numValue > 100) {
@@ -415,7 +415,7 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
                   placeholder: 'Type percentage ...',
                   type: 'number',
                   isRequired: true,
-                  value: (formData.egate_additional_fee) ? ParseFloat(String(formData.egate_additional_fee)) : 0,
+                  value: (formData.company_additional_fee) ? ParseFloat(String(formData.company_additional_fee)) : 0,
                   onChange: (value: string) => {
                     const numValue = parseFloat(value.replace(/,/g, ''));
                     if (numValue > 100) {
@@ -532,16 +532,6 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
             >
               Switch PG
             </AButton>
-            {/* <AButton
-              bgColor={'#FFFFFF'}
-              color={'#E70000'}
-              ml={'10px'}
-              borderColor={'#E70000'}
-              borderWidth={'1px'}
-              onClick={clear}
-            >
-              Cancel
-            </AButton> */}
           </Flex>
         </Flex>
       </AccordionPanel>
