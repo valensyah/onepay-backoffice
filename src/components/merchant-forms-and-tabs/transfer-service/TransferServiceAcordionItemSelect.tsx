@@ -16,6 +16,7 @@ import { FeeType } from "data-design/src/entity/fee-type.enum";
 import { useEffect, useState } from "react";
 import { useDebounce } from "use-debounce";
 import { TransferServiceItemRequest } from "./TabTransferService";
+import { PaymentResourceDisbursement } from "data-design/src/entity/PaymentResourceDisbursement.entity";
 
 interface TransferServiceAcordionItemSelectProps {
   loading?: boolean
@@ -541,16 +542,6 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
               onClick={props.onSubmit}
             >
               Save Channel
-            </AButton>
-            <AButton
-              bgColor={'#FFFFFF'}
-              color={'#E70000'}
-              ml={'10px'}
-              borderColor={'#E70000'}
-              borderWidth={'1px'}
-              onClick={clear}
-            >
-              Cancel
             </AButton>
           </Flex>
         </Flex>
