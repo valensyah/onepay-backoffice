@@ -547,8 +547,8 @@ export function TransactionServiceAcordionItemSelect(props: TransactionServiceAc
 
           <Flex direction={'row'}>
             <AButton
-              bgColor={'#E70000'}
-              color={'#FFFFFF'}
+               
+               
               onClick={props.onSubmit}
             >
               Save Channel

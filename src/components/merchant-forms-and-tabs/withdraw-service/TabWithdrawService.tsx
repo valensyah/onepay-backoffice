@@ -196,7 +196,7 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
             Switching PG Bulk
           </AButton>
           <AButton
-            color={'#FFFFFF'}
+             
             onClick={() => window.location.href = `/main/merchant-production/${id}/setup-withdraw`}
           >
             Setup Withdraw Service

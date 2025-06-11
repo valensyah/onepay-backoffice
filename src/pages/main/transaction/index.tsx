@@ -620,7 +620,7 @@ export default function (props: WithAdminPageProps) {
           <Grid
             margin={0}
             templateColumns="repeat(6, 1fr)"
-            bgColor={'#E70000'}
+             
             color={'white'}
             borderBottomLeftRadius={10}
             borderBottomRightRadius={10}

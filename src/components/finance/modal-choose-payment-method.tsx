@@ -126,7 +126,7 @@ export function ModalChoosePaymentMethod(props: any) {
             }}
             isLoading={loading_top_up}
             color={'white'}
-            bgColor={'#E70000'}
+             
             onClick={() => {
               setLoadingTopUp(true);
               props.generateVA();
