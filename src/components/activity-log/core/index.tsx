@@ -258,6 +258,7 @@ export default function ActivityCore() {
   }, [page, limit]);
 
   useEffect(() => {
+    console.log(queryStats)
     if (isLoadedDataInit) {
       setPage(0);
       getListActivityLog();
@@ -365,13 +366,11 @@ export default function ActivityCore() {
                 label: 'Status',
                 key: 'status',
                 renderValue(trx: any) {
-                  return trx.status_code >= 200 && trx.status_code < 300 ? (
+                  return trx.status.toLowerCase() !== "error" && trx.status.toLowerCase() !== "failed" ? (
                     <Badge colorScheme="green">{trx.status}</Badge>
-                  ) : trx.status_code >= 400 && trx.status_code < 505 ? (
-                    <Badge colorScheme="red">{trx.status}</Badge>
                   ) : (
-                    <Badge colorScheme="green">-</Badge>
-                  );
+                    <Badge colorScheme="red">{trx.status}</Badge>
+                  )
                 },
               },
               {
