@@ -33,7 +33,7 @@ export interface Inputs {
   partner_additional_fee: string;
 }
 
-export interface LabelValiue {
+export interface LabelValue {
   label: string;
   value: string;
 }
@@ -42,8 +42,8 @@ export default function (props: WithAdminPageProps) {
   const router = useRouter();
   const { id } = router.query;
 
-  const [dataPg, setDataPg] = useState<LabelValiue[]>([]);
-  const [selectedPg, setSelectedPg] = useState<LabelValiue>({
+  const [dataPg, setDataPg] = useState<LabelValue[]>([]);
+  const [selectedPg, setSelectedPg] = useState<LabelValue>({
     label: "",
     value: "",
   });
@@ -168,7 +168,7 @@ export default function (props: WithAdminPageProps) {
                     key={""}
                     onChange={(el) => {
                       if (el) {
-                        const matchPg = dataPg.find((pg: LabelValiue) => pg.value === el);
+                        const matchPg = dataPg.find((pg: LabelValue) => pg.value === el);
                         setSelectedPg(matchPg || { label: "", value: "" });
                         console.log(matchPg);
                       } else {

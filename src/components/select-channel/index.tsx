@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { Box, Text, Select, Tag, TagLabel, TagCloseButton, Button, Flex, Image, Grid, GridItem, useToast } from "@chakra-ui/react";
 import { ModalInfo, OnModalReady } from "../modal/ModalInfo";
 import { AButton } from "../button/AButton";
-import { Inputs, LabelValiue } from "../../pages/main/merchant-production/[id]/bulk-assign-channel";
+import { Inputs } from "../../pages/main/merchant-production/[id]/bulk-assign-channel/index";
+import { LabelValue } from "../../pages/main/merchant-production/[id]/bulk-assign-channel/index";
 import { MasterChannel } from "data-design/src/entity/MasterChannel.entity";
 import axios from "axios";
 import { headers } from "next/dist/client/components/headers";
@@ -12,7 +13,7 @@ import { useRouter } from "next/router";
 
 interface Props {
   data: Inputs;
-  selectedPg: LabelValiue;
+  selectedPg: LabelValue;
   merchantId?: string;
 }
 
