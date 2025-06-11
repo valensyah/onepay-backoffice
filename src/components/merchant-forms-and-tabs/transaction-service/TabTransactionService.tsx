@@ -128,7 +128,7 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
             Switching PG Bulk
           </AButton>
           <AButton
-            color={'#FFFFFF'}
+             
             onClick={() => window.location.href = `/main/merchant-production/${id}/setup-transaction`}
           >
             Setup Transaction Service

@@ -522,7 +522,7 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
 
           <Flex direction={'row'} gap={'10px'}>
             <AButton
-              color={'#FFFFFF'}
+               
               onClick={submitItem}
             >
               Save Channel

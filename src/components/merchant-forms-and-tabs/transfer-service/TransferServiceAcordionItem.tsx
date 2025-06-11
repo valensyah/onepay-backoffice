@@ -517,7 +517,7 @@ export function TransferServiceAcordionItem(props: TransferServiceAcordionItemPr
           <Flex direction={'row'}>
             <AButton
                bgColor={'#007BFF'}
-                color={'#FFFFFF'}
+                 
               onClick={submitItem}
             >
               Save Channel
@@ -525,7 +525,7 @@ export function TransferServiceAcordionItem(props: TransferServiceAcordionItemPr
             {props.onSwitchPg && (
               <AButton
                 bgColor={'#007BFF'}
-                color={'#FFFFFF'}
+                 
                 ml={'10px'}
                 onClick={() => props.onSwitchPg && props.onSwitchPg(props.data)}
               >

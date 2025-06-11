@@ -211,7 +211,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
           </AButton>
           <AButton
             bgColor={'#0085E4'}
-            color={'#FFFFFF'}
+             
             onClick={() =>
               (window.location.href = `/main/merchant-production/${id}/setup-transfer`)
             }
@@ -250,7 +250,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
               </Text>
               <AButton
                 bgColor={'#0085E4'}
-                color={'#FFFFFF'}
+                 
                 onClick={() =>
                   (window.location.href = `/main/merchant-production/${id}/bulk-assign-channel`)
                 }

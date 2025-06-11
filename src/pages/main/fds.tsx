@@ -471,7 +471,7 @@ function TabDefaultSetting(props: WithAdminPageProps) {
           w={'200px'}
           isLoading={loading}
           //bg={'#0063F7 !important'}
-          //color={'#FFFFFF'}
+          // 
           variant='outline'
           onClick={() => {
             updateFDS();

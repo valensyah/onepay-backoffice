@@ -47,7 +47,7 @@ export default function BulkSwitcEmpty(props: BulkSwitcEmptyProps) {
             </Flex>
             <AButton
                 bgColor={'#0085E4'}
-                color={'#FFFFFF'}
+                 
                 onClick={() => window.location.href = `/main/merchant-production/${props.merchant?.id}/bulk-assign-channel`}
             >
                 <Flex alignItems={'center'} gap={'8px'}>

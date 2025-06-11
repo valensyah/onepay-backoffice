@@ -177,8 +177,8 @@ export function TabTransferVaService(props: TabTransferVaServiceProps) {
           ]} />
         </Flex>
         <AButton
-          bgColor={'#E70000'}
-          color={'#FFFFFF'}
+           
+           
           onClick={() => window.location.href = `/main/merchant-production/${id}/setup-transfer-va`}
         >
           Setup Transfer VA Service
