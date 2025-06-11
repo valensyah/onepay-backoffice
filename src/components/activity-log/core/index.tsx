@@ -63,6 +63,7 @@ export default function ActivityCore() {
     { label: 404, value: 404 },
     { label: 408, value: 408 },
     { label: 409, value: 409 },
+    { label: 429, value: 429 },
     { label: 500, value: 500 },
     { label: 502, value: 502 },
     { label: 503, value: 503 },
