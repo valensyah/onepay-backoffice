@@ -63,7 +63,7 @@ export default function (props: WithAdminPageProps) {
     message: "",
   });
   const [page, setPage] = useState<number>(0);
-  const [limit, setLimit] = useState<number>(5);
+  const [limit, setLimit] = useState<number>(10);
   
   // commnet this for now
   // const [optionPg, setOptionPg] = useState<Options>({
@@ -148,7 +148,7 @@ export default function (props: WithAdminPageProps) {
         });
       }
       modalExport?.open();
-      const limitData = process.env.LIMIT_EXPORT_DATA ?? "5";
+      const limitData = process.env.LIMIT_EXPORT_DATA ?? "10";
       const totalFile = Math.ceil(availablePgs.total / Number(limitData));
 
       const take = Number.parseInt(limitData, 10);
