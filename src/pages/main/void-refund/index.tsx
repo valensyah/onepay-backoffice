@@ -139,7 +139,7 @@ export default function (props: WithAdminPageProps) {
 
       setSummary(
         (
-          await axios.get("/summary/void-refund", {
+          await axios.get("/void-refund-summary", {
             params: {
               start_date: formatDateForAPI(startDate),
               end_date: formatEndDateForAPI(endDate),
