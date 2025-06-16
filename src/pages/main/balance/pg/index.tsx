@@ -32,6 +32,11 @@ interface PGData {
     availableBalance: number;
     totalAvailableBalance?: number;
     holdBalance: number;
+    balance?: {
+      usableBalance: number;
+      pendingBalance: number;
+      totalBalance: number;
+    };
     accountInfos?: {
       amount?: {
         value: number;
