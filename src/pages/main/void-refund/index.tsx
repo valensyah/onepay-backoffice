@@ -1,43 +1,29 @@
-import { AButton } from "@/components/button/AButton";
-import { DashboardCard } from "@/components/dashboard-card/DashboardCard";
-import { XForm } from "@/components/form/XForm";
-import { currencyFormatter, numberFormatter } from "@/components/input-number";
-import { PageStep } from "@/components/page-step/PageStep";
-import { Pagination } from "@/components/pagination/Pagination";
-import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
-import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
-import { XTable } from "@/components/table/XTable";
-import { TemplateAuth } from "@/template-auth";
-import { defaultErrorToastProps, IPagination, openExcelBuffer } from "@/util";
-import {
-  Badge,
-  Box,
-  Flex,
-  Image,
-  Skeleton,
-  Text,
-  useToast,
-} from "@chakra-ui/react";
-import axios from "axios";
-import {
-  VoidRefund,
-  VoidRefundType,
-} from "data-design/src/entity/VoidRefund.entity";
-import moment from "moment-timezone";
-import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
-import {
-  generateGetServerSideProps,
-  WithAdminPageProps,
-} from "../../../../cookies.util";
-import { Transaction } from "data-design/src/entity/Transaction.entity";
-import { SummaryCard } from "@/components/summary-card/SummaryCard";
-import saveAs from "file-saver";
-import JSZip from "jszip";
-import { OnModalReady } from "@/components/modal/ModalInfo";
-import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
+import { AButton } from '@/components/button/AButton';
+import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
+import { XForm } from '@/components/form/XForm';
+import { currencyFormatter, numberFormatter } from '@/components/input-number';
+import { PageStep } from '@/components/page-step/PageStep';
+import { Pagination } from '@/components/pagination/Pagination';
+import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
+import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
+import { XTable } from '@/components/table/XTable';
+import { TemplateAuth } from '@/template-auth';
+import { defaultErrorToastProps, IPagination, openExcelBuffer } from '@/util';
+import { Badge, Box, Flex, Image, Skeleton, Text, useToast } from '@chakra-ui/react';
+import axios from 'axios';
+import { VoidRefund, VoidRefundType } from 'data-design/src/entity/VoidRefund.entity';
+import moment from 'moment-timezone';
+import { useRouter } from 'next/router';
+import { useEffect, useRef, useState } from 'react';
+import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
+import { Transaction } from 'data-design/src/entity/Transaction.entity';
+import { SummaryCard } from '@/components/summary-card/SummaryCard';
+import saveAs from 'file-saver';
+import JSZip from 'jszip';
+import { OnModalReady } from '@/components/modal/ModalInfo';
+import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
 
-export const getServerSideProps = generateGetServerSideProps("Void & Refund");
+export const getServerSideProps = generateGetServerSideProps('Void & Refund');
 
 export namespace VoidRefundData {
   export interface SummaryVoidRefund {
@@ -64,48 +50,46 @@ export default function (props: WithAdminPageProps) {
   });
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
-  const [type, setType] = useState<string>("");
-  const [typeTrans, setTypeTrans] = useState<string>("");
-  const [q, setQ] = useState<string>("");
+  const [type, setType] = useState<string>('');
+  const [typeTrans, setTypeTrans] = useState<string>('');
+  const [q, setQ] = useState<string>('');
   const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf("month").toDate(),
-    moment().endOf("month").toDate(),
+    moment().startOf('month').toDate(),
+    moment().endOf('month').toDate(),
   ]);
   const total_page = Math.ceil(list_transaction.pagination.total / limit);
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
 
   const listTypeTrans = [
-    { label: "TRANSACTION", value: "TRANSACTION" },
-    { label: "TRANSFER", value: "TRANSFER" },
+    { label: 'TRANSACTION', value: 'TRANSACTION' },
+    { label: 'TRANSFER', value: 'TRANSFER' },
   ];
 
   const listType = [
-    { label: "VOID", value: "VOID" },
-    { label: "REFUND", value: "REFUND" },
+    { label: 'VOID', value: 'VOID' },
+    { label: 'REFUND', value: 'REFUND' },
   ];
 
   function formatDateForAPI(date: any) {
-    const formattedDate = moment(date).format("YYYY-MM-DD");
-    return moment.tz(formattedDate, 'YYYY-MM-DD', 'Asia/Jakarta')
-      .startOf('day').toISOString();
+    const formattedDate = moment(date).format('YYYY-MM-DD');
+    return moment.tz(formattedDate, 'YYYY-MM-DD', 'Asia/Jakarta').startOf('day').toISOString();
   }
 
   function formatEndDateForAPI(date: any) {
-    const formattedDate = moment(date).format("YYYY-MM-DD");
-    return moment.tz(formattedDate, 'YYYY-MM-DD', 'Asia/Jakarta')
-      .endOf('day').toISOString();
+    const formattedDate = moment(date).format('YYYY-MM-DD');
+    return moment.tz(formattedDate, 'YYYY-MM-DD', 'Asia/Jakarta').endOf('day').toISOString();
   }
 
   async function getListVoidRefund() {
     setLoading(true);
     try {
-      const startDate = moment(range_date[0]).format("YYYY-MM-DD");
-      const endDate = moment(range_date[1]).format("YYYY-MM-DD");
+      const startDate = moment(range_date[0]).format('YYYY-MM-DD');
+      const endDate = moment(range_date[1]).format('YYYY-MM-DD');
 
       setListVoidRefund(
         (
-          await axios.get("/void-refund", {
+          await axios.get('/void-refund', {
             params: {
               limit,
               offset: page * limit,
@@ -116,15 +100,15 @@ export default function (props: WithAdminPageProps) {
               according_to: typeTrans,
             },
           })
-        ).data,
+        ).data
       );
     } catch (err: any) {
       toast({
         description: err.toString(),
-        status: "error",
+        status: 'error',
         duration: 5000,
         isClosable: true,
-        position: "top",
+        position: 'top',
       });
     } finally {
       setLoading(false);
@@ -134,12 +118,12 @@ export default function (props: WithAdminPageProps) {
   async function init() {
     setLoading(true);
     try {
-      const startDate = moment(range_date[0]).format("YYYY-MM-DD");
-      const endDate = moment(range_date[1]).format("YYYY-MM-DD");
+      const startDate = moment(range_date[0]).format('YYYY-MM-DD');
+      const endDate = moment(range_date[1]).format('YYYY-MM-DD');
 
       setSummary(
         (
-          await axios.get("/void-refund-summary", {
+          await axios.get('/void-refund-summary', {
             params: {
               start_date: formatDateForAPI(startDate),
               end_date: formatEndDateForAPI(endDate),
@@ -153,10 +137,10 @@ export default function (props: WithAdminPageProps) {
     } catch (err: any) {
       toast({
         description: err.toString(),
-        status: "error",
+        status: 'error',
         duration: 5000,
         isClosable: true,
-        position: "top",
+        position: 'top',
       });
     } finally {
       setLoading(false);
@@ -170,9 +154,9 @@ export default function (props: WithAdminPageProps) {
       return;
     }
 
-    if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
+    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
       toast({
-        description: "Date cannot be over than 3 months",
+        description: 'Date cannot be over than 3 months',
         ...defaultErrorToastProps,
       });
       return;
@@ -184,7 +168,7 @@ export default function (props: WithAdminPageProps) {
       if (totalData === 0) {
         console.log(process.env.LIMIT_EXPORT_DATA ?? 25000);
         toast({
-          description: "No transactions found for export.",
+          description: 'No transactions found for export.',
           ...defaultErrorToastProps,
         });
         return;
@@ -200,7 +184,7 @@ export default function (props: WithAdminPageProps) {
       const bufferList = [];
 
       for (let i = 1; i <= totalFile; i++) {
-        const data = await axios.get("/void-refund/export", {
+        const data = await axios.get('/void-refund/export', {
           params: {
             limit,
             offset: page * limit,
@@ -225,19 +209,14 @@ export default function (props: WithAdminPageProps) {
         i = i + 1;
       });
 
-      const content = await zip.generateAsync({ type: "blob" });
+      const content = await zip.generateAsync({ type: 'blob' });
       setTimeout(() => {
-        saveAs(
-          content,
-          `Void Refund List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`,
-        );
+        saveAs(content, `Void Refund List ${moment().format('DD-MM-YYYY HH-mm-ss')}.zip`);
       }, 1000);
     } catch (err: any) {
-      let errorDescription = "";
+      let errorDescription = '';
       if (err.response.data instanceof ArrayBuffer) {
-        const decodedString = new TextDecoder().decode(
-          new Uint8Array(err.response.data),
-        );
+        const decodedString = new TextDecoder().decode(new Uint8Array(err.response.data));
         errorDescription = decodedString;
       } else {
         errorDescription = err.response.data.toString();
@@ -255,46 +234,42 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
-  // useEffect(() => {
-  //   init();
-  //   setPage(0)
-  // }, [type, typeTrans, q, range_date]);
+  // Add a ref to track when search params change to prevent duplicate API calls
+  const isFirstRender = useRef(true);
 
+  // Handle search param changes (q, type, typeTrans)
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    // Reset page to 0 when search params change, but don't fetch data yet
+    setPage(0);
+    // The data fetching will happen in the other useEffect when page changes
+  }, [q, type, typeTrans]);
+
+  // Main effect for fetching data
   useEffect(() => {
     init();
     getListVoidRefund();
   }, [page, limit, q, type, typeTrans, range_date]);
 
-  // useEffect(() => {
-  //   setPage(0);
-  //   getListVoidRefund();
-  // }, [q]);
-
-  // useEffect(() => {
-  //   if (range_date.length < 2) {
-  //     return;
-  //   }
-
-  //   init();
-  //   getListVoidRefund();
-  // }, [range_date]);
-
   return (
     <TemplateAuth admin={props.admin}>
-      <Flex direction={"column"} gap={"20px"}>
+      <Flex direction={'column'} gap={'20px'}>
         <PageStep
           items={[
             {
-              label: "Void & Refund",
+              label: 'Void & Refund',
             },
           ]}
         />
-        <Flex justify={"space-between"}>
-          <Text fontSize={"1.9em"} color={"black"} fontWeight={900}>
+        <Flex justify={'space-between'}>
+          <Text fontSize={'1.9em'} color={'black'} fontWeight={900}>
             Void & Refund
           </Text>
         </Flex>
-        <Flex gap={"18px"}>
+        <Flex gap={'18px'}>
           <SummaryCard
             title="Void"
             description="Cancelling a transaction before process payment"
@@ -313,8 +288,8 @@ export default function (props: WithAdminPageProps) {
           />
         </Flex>
         <ShadowContainer p={0}>
-          <Flex direction={"column"} w={"100%"} gap={"12px"}>
-            <Flex p={"12px"} gap={"10px"} align={"center"}>
+          <Flex direction={'column'} w={'100%'} gap={'12px'}>
+            <Flex p={'12px'} gap={'10px'} align={'center'}>
               <TableSearchFilter
                 query={q}
                 onQueryChange={setQ}
@@ -328,10 +303,10 @@ export default function (props: WithAdminPageProps) {
                 onDatesChange={setRangeDate}
                 dates={range_date}
                 enabledDropdownFilter={true}
-                placeholder={"Type Transaction"}
+                placeholder={'Type Transaction'}
                 options={listTypeTrans}
                 disabledDateFilter={true}
-                clearValue={typeTrans === ""}
+                clearValue={typeTrans === ''}
               />
               <TableSearchFilter
                 query={type}
@@ -339,139 +314,124 @@ export default function (props: WithAdminPageProps) {
                 onDatesChange={setRangeDate}
                 dates={range_date}
                 enabledDropdownFilter={true}
-                placeholder={"Search by Status"}
+                placeholder={'Search by Status'}
                 options={listType}
-                clearValue={type === ""}
+                clearValue={type === ''}
               />
               <AButton
                 isLoading={loading}
                 onClick={() => exportList()}
-                bgColor={"white"}
-                color={"#2394E5"}
-                borderWidth={"1px"}
-                borderColor={"#2394E5"}
-              // disabled={list_transaction.data.length === 0}
+                bgColor={'white'}
+                color={'#2394E5'}
+                borderWidth={'1px'}
+                borderColor={'#2394E5'}
+                // disabled={list_transaction.data.length === 0}
               >
                 Export
               </AButton>
             </Flex>
-            <Flex
-              borderRadius={"12px"}
-              bg={"#FFF"}
-              direction={"column"}
-              gap={"12px"}
-            >
+            <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
               <XTable
                 loading={loading}
                 data={{
-                  onRowClick(row: any) { },
+                  onRowClick(row: any) {},
                   header: [
                     {
-                      label: "No",
-                      key: "id",
+                      label: 'No',
+                      key: 'id',
                       renderValue(transaction: any) {
                         return transaction.id;
                       },
                     },
                     {
-                      label: "Identifier ID",
-                      key: "transaction_identifier_id",
+                      label: 'Identifier ID',
+                      key: 'transaction_identifier_id',
                       renderValue(transaction: any) {
                         return transaction.transaction_identifier_id ?? '-';
                       },
                     },
                     {
-                      label: "Partner Reff",
-                      key: "partner_reff",
+                      label: 'Partner Reff',
+                      key: 'partner_reff',
                       renderValue(transaction: any) {
                         return transaction.ts_partner_reff ?? transaction.sm_partner_reff;
                       },
                     },
                     {
-                      label: "Void/Refund Date",
-                      key: "created_at",
+                      label: 'Void/Refund Date',
+                      key: 'created_at',
                       renderValue(transaction: any) {
-                        return moment(transaction.created_at).format("DD-MM-YYYY HH:mm");
+                        return moment(transaction.created_at).format('DD-MM-YYYY HH:mm');
                       },
                     },
                     {
-                      label: "Merchant Name",
-                      key: "merchant_name",
+                      label: 'Merchant Name',
+                      key: 'merchant_name',
                       renderValue(transaction: any) {
                         return transaction.ts_merchant_name ?? transaction.sm_merchant_name;
                       },
                     },
                     {
-                      label: "Type",
-                      key: "type",
+                      label: 'Type',
+                      key: 'type',
                       renderValue(transaction: any) {
-                        return transaction.transaction_id ? "TRANSACTION" : "TRANSFER";
+                        return transaction.transaction_id ? 'TRANSACTION' : 'TRANSFER';
                       },
                     },
                     {
-                      label: "VOID/REFUND",
-                      key: "type",
+                      label: 'VOID/REFUND',
+                      key: 'type',
                       renderValue(transaction: any) {
                         const getStatusStyle = (status: VoidRefundType) => {
                           switch (status) {
-                            case "VOID":
-                              return (
-                                <Badge colorScheme={"red"}>VOID</Badge>
-                              );
-                            case "REFUND":
-                              return (
-                                <Badge colorScheme={"purple"}>REFUND</Badge>
-                              );
+                            case 'VOID':
+                              return <Badge colorScheme={'red'}>VOID</Badge>;
+                            case 'REFUND':
+                              return <Badge colorScheme={'purple'}>REFUND</Badge>;
                             default:
-                              return (
-                                <Badge colorScheme={"gray"}>UNKNOWN</Badge>
-                              );
+                              return <Badge colorScheme={'gray'}>UNKNOWN</Badge>;
                           }
                         };
-                        return getStatusStyle(
-                          transaction.type,
-                        );
+                        return getStatusStyle(transaction.type);
                       },
                     },
                     {
-                      label: "Amount",
-                      key: "transaction_amount",
+                      label: 'Amount',
+                      key: 'transaction_amount',
                       renderValue(transaction: any) {
                         return currencyFormatter.format(transaction.transaction_amount);
                       },
                     },
                     {
-                      label: "Fee",
-                      key: "fee",
+                      label: 'Fee',
+                      key: 'fee',
+                      renderValue(transaction: any) {
+                        return currencyFormatter.format(transaction.transaction_fee_final);
+                      },
+                    },
+                    {
+                      label: 'Additional Fee',
+                      key: 'additional_fee',
                       renderValue(transaction: any) {
                         return currencyFormatter.format(
-                          transaction.transaction_fee_final,
+                          transaction.transaction_aditional_fee_final
                         );
                       },
                     },
                     {
-                      label: "Additional Fee",
-                      key: "additional_fee",
-                      renderValue(transaction: any) {
-                        return currencyFormatter.format(
-                          transaction.transaction_aditional_fee_final,
-                        );
-                      },
-                    },
-                    {
-                      label: "Net Amount",
-                      key: "net_amount",
+                      label: 'Net Amount',
+                      key: 'net_amount',
                       renderValue(transaction: any) {
                         return currencyFormatter.format(
                           transaction.transaction_amount -
-                          transaction.transaction_fee_final -
-                          transaction.transaction_aditional_fee_final,
+                            transaction.transaction_fee_final -
+                            transaction.transaction_aditional_fee_final
                         );
                       },
                     },
                     {
-                      label: "Notes",
-                      key: "notes",
+                      label: 'Notes',
+                      key: 'notes',
                       renderValue(transaction: VoidRefund) {
                         return transaction.notes;
                       },
@@ -480,7 +440,7 @@ export default function (props: WithAdminPageProps) {
                   data: list_transaction.data,
                 }}
               />
-              <Flex p={"12px 18px"}>
+              <Flex p={'12px 18px'}>
                 <Pagination
                   page={page}
                   numberOfPages={total_page}
@@ -493,10 +453,7 @@ export default function (props: WithAdminPageProps) {
           </Flex>
         </ShadowContainer>
       </Flex>
-      <ModalExportLoading
-        setOnModalReady={setModalExport}
-        progressExport={progressExport}
-      />
+      <ModalExportLoading setOnModalReady={setModalExport} progressExport={progressExport} />
     </TemplateAuth>
   );
 }
