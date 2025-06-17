@@ -513,8 +513,8 @@ export function TopupServiceAcordionItem(props: TopupServiceAcordionItemProps) {
 
           <Flex direction={'row'}>
             <AButton
-              bgColor={'#E70000'}
-              color={'#FFFFFF'}
+               
+               
               onClick={submitItem}
             >
               Save Channel

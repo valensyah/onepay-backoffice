@@ -369,7 +369,7 @@ export function MerchantBadge(props: MerchantBadgeProps) {
             <Button
               onClick={modalUpdate.onClose}
               color={'white'}
-              bgColor={'#E70000'}
+               
               mr={3}
             >
               Cancel

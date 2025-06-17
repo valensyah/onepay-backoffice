@@ -34,8 +34,7 @@ import { ConnectionStatus } from '@/components/form/interface';
 import { XTable } from '@/components/table/XTable';
 import { DeleteIcon } from '@chakra-ui/icons';
 import { set } from 'lodash';
-export const getServerSideProps =
-  generateGetServerSideProps('Tambah Multi Biller PG');
+export const getServerSideProps = generateGetServerSideProps('Tambah Multi Biller PG');
 
 export namespace AdminCreateDTO {
   export interface AdminCreateRequestData {
@@ -49,15 +48,14 @@ export namespace AdminCreateDTO {
 }
 
 export default function (props: WithAdminPageProps) {
-  const [multibill, setMultibill] =
-    useState<AdminCreateDTO.AdminCreateRequestData>({
-      hostname: '',
-      pg_name: '',
-      pg_code: '',
-      pg_status: '',
-      max_daily_amount: '',
-      credential_pg: {},
-    });
+  const [multibill, setMultibill] = useState<AdminCreateDTO.AdminCreateRequestData>({
+    hostname: '',
+    pg_name: '',
+    pg_code: '',
+    pg_status: '',
+    max_daily_amount: '',
+    credential_pg: {},
+  });
   const [loading, setLoading] = useState<boolean>(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [label, setLabel] = useState('');
@@ -79,7 +77,7 @@ export default function (props: WithAdminPageProps) {
       return;
     }
 
-    if(hasError){
+    if (hasError) {
       return;
     }
     const newData = { label, value };
@@ -116,18 +114,13 @@ export default function (props: WithAdminPageProps) {
 
     const current_errors: { [key: string]: string } = {};
 
-    if (!multibill.pg_name)
-      current_errors['pg_name'] = 'PG Name can not be empty';
+    if (!multibill.pg_name) current_errors['pg_name'] = 'PG Name can not be empty';
     else if (
       !multibill.hostname ||
-      !/^https:\/\/[a-zA-Z0-9\-\.]+\.[a-zA-Z]{2,}(\/\S*)?$/.test(
-        multibill.hostname,
-      )
+      !/^(https:\/\/[a-zA-Z0-9\-\.]+\.[a-zA-Z]{2,}(\/\S*)?|http:\/\/[a-zA-Z0-9\-\.]+\.[a-zA-Z]{2,}(:\d+)?(\/\S*)?)$/.test(multibill.hostname)
     )
-      current_errors['hostname'] =
-        'Hostname must be a valid https:// URL and cannot be empty';
-    else if (!multibill.pg_code)
-      current_errors['pg_code'] = 'PG Code can not be empty';
+      current_errors['hostname'] = 'Hostname must be a valid http:// or https:// URL and cannot be empty';
+    else if (!multibill.pg_code) current_errors['pg_code'] = 'PG Code can not be empty';
     if (Object.keys(current_errors).length > 0) {
       setErrors(current_errors);
       setLoading(false);
@@ -186,13 +179,7 @@ export default function (props: WithAdminPageProps) {
             Add New PG
           </Text>
         </Flex>
-        <Flex
-          direction={'column'}
-          bg={'#FFF'}
-          p={'24px 24px'}
-          gap={'8px'}
-          borderRadius={12}
-        >
+        <Flex direction={'column'} bg={'#FFF'} p={'24px 24px'} gap={'8px'} borderRadius={12}>
           <XForm
             gap={'15px'}
             forms={[
@@ -260,14 +247,15 @@ export default function (props: WithAdminPageProps) {
               {
                 label: 'Daily Transaction Limit (IDR)',
                 isRequired: false,
-                warning: 'fill the form will limit the cumulative total amount of transactions for all merchants to the specified threshold.',
+                warning:
+                  'fill the form will limit the cumulative total amount of transactions for all merchants to the specified threshold.',
                 key: 'max_daily_amount',
                 placeholder: 'EG: 2.000.000.000.000',
                 type: 'text',
                 error: errors['max_daily_amount'],
                 value: multibill.max_daily_amount,
                 onChange(max_daily_amount: string) {
-                  if (/^[1-9]\d*$/.test(max_daily_amount) || max_daily_amount === "") {
+                  if (/^[1-9]\d*$/.test(max_daily_amount) || max_daily_amount === '') {
                     setMultibill({
                       ...multibill,
                       max_daily_amount,
@@ -282,12 +270,7 @@ export default function (props: WithAdminPageProps) {
               Detail Data PG <span style={{ color: 'red' }}>*</span>
             </Text>
           </Flex>
-          <Flex
-            borderRadius={'12px'}
-            bg={'#FFF'}
-            direction={'column'}
-            gap={'12px'}
-          >
+          <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
             <Table>
               <Thead background={'#EFF0F6'}>
                 <Tr>
@@ -323,9 +306,7 @@ export default function (props: WithAdminPageProps) {
                       isInvalid={!!labelError}
                       errorBorderColor="crimson"
                     />
-                    {labelError && (
-                      <FormErrorMessage>{labelError}</FormErrorMessage>
-                    )}
+                    {labelError && <FormErrorMessage>{labelError}</FormErrorMessage>}
                   </Td>
                   <Td>
                     <Input
@@ -338,9 +319,7 @@ export default function (props: WithAdminPageProps) {
                       isInvalid={!!valueError}
                       errorBorderColor="crimson"
                     />
-                    {valueError && (
-                      <FormErrorMessage>{valueError}</FormErrorMessage>
-                    )}
+                    {valueError && <FormErrorMessage>{valueError}</FormErrorMessage>}
                   </Td>
                   <Td></Td>
                 </Tr>

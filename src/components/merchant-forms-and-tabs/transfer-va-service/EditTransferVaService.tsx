@@ -215,8 +215,8 @@ export function EditTransferVaService(props: EditTransferVaServiceProps) {
           ]} />
         </Flex>
         <AButton
-          bgColor={'#E70000'}
-          color={'#FFFFFF'}
+           
+           
           onClick={props.onSubmit}
           disabled={props.loading}
         >
