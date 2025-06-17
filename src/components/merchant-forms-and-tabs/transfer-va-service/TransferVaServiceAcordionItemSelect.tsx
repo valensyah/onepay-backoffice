@@ -536,8 +536,8 @@ export function TransferVaServiceAcordionItemSelect(props: TransferVaServiceAcor
 
           <Flex direction={'row'}>
             <AButton
-              bgColor={'#E70000'}
-              color={'#FFFFFF'}
+               
+               
               onClick={props.onSubmit}
             >
               Save Channel

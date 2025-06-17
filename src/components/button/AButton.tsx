@@ -30,6 +30,11 @@ export function AButton(props: AButtonProps) {
       pl={'22px'}
       pr={'19px'}
       leftIcon={props.leftIcon }
+      _disabled={
+        {
+          bgColor: "#C4C4C4"
+        }
+      }
       {...props} />
   );
 }

@@ -20,6 +20,7 @@ interface TopupServiceAcordionItemProps {
   loading?: boolean
   data: PaymentResourceTopUp
   onSubmit?(transferItem: TopupServiceItemRequest): void
+  onSwitchPg?(transferItem: PaymentResourceTopUp): void
 }
 
 export function WithdrawServiceAcordionItem(props: TopupServiceAcordionItemProps) {
@@ -511,24 +512,27 @@ export function WithdrawServiceAcordionItem(props: TopupServiceAcordionItemProps
             </Flex>
           </Flex>
 
-          <Flex direction={'row'}>
+          <Flex direction={'row'} gap={'10px'}>
             <AButton
-              bgColor={'#E70000'}
-              color={'#FFFFFF'}
+               
               onClick={submitItem}
             >
               Save Channel
             </AButton>
             <AButton
+              onClick={() => props.onSwitchPg && props.onSwitchPg(props.data)}
+            >
+              Switch PG
+            </AButton>
+            {/* <AButton
               bgColor={'#FFFFFF'}
               color={'#E70000'}
-              ml={'10px'}
               borderColor={'#E70000'}
               borderWidth={'1px'}
               onClick={clear}
             >
               Cancel
-            </AButton>
+            </AButton> */}
           </Flex>
         </Flex>
       </AccordionPanel>

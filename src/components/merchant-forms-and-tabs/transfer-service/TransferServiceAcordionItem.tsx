@@ -20,6 +20,7 @@ interface TransferServiceAcordionItemProps {
   loading?: boolean
   data: PaymentResourceDisbursement
   onSubmit?(transferItem: TransferServiceItemRequest): void
+  onSwitchPg?(transferItem: PaymentResourceDisbursement): void
 }
 
 export function TransferServiceAcordionItem(props: TransferServiceAcordionItemProps) {
@@ -515,22 +516,22 @@ export function TransferServiceAcordionItem(props: TransferServiceAcordionItemPr
 
           <Flex direction={'row'}>
             <AButton
-              bgColor={'#E70000'}
-              color={'#FFFFFF'}
+               bgColor={'#007BFF'}
+                 
               onClick={submitItem}
             >
               Save Channel
             </AButton>
-            <AButton
-              bgColor={'#FFFFFF'}
-              color={'#E70000'}
-              ml={'10px'}
-              borderColor={'#E70000'}
-              borderWidth={'1px'}
-              onClick={clear}
-            >
-              Cancel
-            </AButton>
+            {props.onSwitchPg && (
+              <AButton
+                bgColor={'#007BFF'}
+                 
+                ml={'10px'}
+                onClick={() => props.onSwitchPg && props.onSwitchPg(props.data)}
+              >
+                Switch PG
+              </AButton>
+            )}
           </Flex>
         </Flex>
       </AccordionPanel>

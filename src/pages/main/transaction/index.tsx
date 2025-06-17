@@ -620,7 +620,7 @@ export default function (props: WithAdminPageProps) {
           <Grid
             margin={0}
             templateColumns="repeat(6, 1fr)"
-            bgColor={'#E70000'}
+             
             color={'white'}
             borderBottomLeftRadius={10}
             borderBottomRightRadius={10}
@@ -1031,6 +1031,13 @@ export default function (props: WithAdminPageProps) {
                             data[0].status === "FAILED"
                           ) {
                             return "FAILED";
+                          } else if (trx.void_refund && trx.void_refund.length > 0) {
+                            if (trx.void_refund[0].type === "VOID") {
+                              return "VOID";
+                            } else if (trx.void_refund[0].type === "REFUND") {
+                              console.log("REFUNDDDDDDDDDDDD")
+                              return "REFUND";
+                            }
                           } else {
                             return "UNPAID";
                           }
@@ -1190,7 +1197,7 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Resend Webhook Settled</Text>
                   </Flex>
                 )}
-                {currentStatus === "FAILED" && (
+                {(currentStatus === "FAILED" || (trx.void_refund && trx.void_refund.length > 0 && trx.void_refund[0].type === "REFUND")) && (
                   <Flex
                     align={"center"}
                     position={"relative"}

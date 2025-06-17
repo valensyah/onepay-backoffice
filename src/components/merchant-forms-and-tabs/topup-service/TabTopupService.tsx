@@ -176,8 +176,8 @@ export function TabTopupService(props: TabTopupServiceProps) {
           ]} />
         </Flex>
         <AButton
-          bgColor={'#E70000'}
-          color={'#FFFFFF'}
+           
+           
           onClick={() => window.location.href = `/main/merchant-production/${id}/setup-topup`}
         >
           Setup Topup Service

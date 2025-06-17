@@ -94,7 +94,7 @@ export default function CashbackPage(props: WithAdminPageProps) {
   }
 
   async function handleTransfer() {
-    if (!amount || !fee) {
+    if (!amount) {
       toast({
         ...defaultErrorToastProps,
         title: "Validation Error",
@@ -221,6 +221,7 @@ export default function CashbackPage(props: WithAdminPageProps) {
                     key: 'amount',
                     placeholder: 'Amount',
                     type: 'number',
+                    required: true,
                     value: Number(amount.replace(/,/g, '')).toLocaleString(),
                     onChange(amount: string) {
                       const parsedamount = parseFloat(amount.replace(/,/g, ''));
@@ -235,6 +236,7 @@ export default function CashbackPage(props: WithAdminPageProps) {
                     placeholder: 'Fee',
                     type: 'number',
                     value: Number(fee.replace(/,/g, '')).toLocaleString(),
+                    required: false,
                     onChange(fee: string) {
                       const parsedFee = parseFloat(fee.replace(/,/g, ''));
                       setFee((parsedFee < 1 || isNaN(parsedFee)) ? "0" : parsedFee.toString());

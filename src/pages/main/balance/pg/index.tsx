@@ -1,27 +1,25 @@
-import { AButton } from "@/components/button/AButton";
-import { currencyFormatter } from "@/components/input-number";
-import { PageStep } from "@/components/page-step/PageStep";
-import { Pagination } from "@/components/pagination/Pagination";
-import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
-import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
-import { XTable } from "@/components/table/XTable";
-import { TemplateAuth } from "@/template-auth";
-import { defaultErrorToastProps, openExcelBuffer } from "@/util";
-import axios from "axios";
-import { Flex, Text, useToast } from "@chakra-ui/react";
-import type { Link, Badge } from "@chakra-ui/react";
-import moment from "moment";
-import { useCallback, useEffect, useState, useRef } from "react";
-import type { WithAdminPageProps } from "../../../../../cookies.util";
-import { generateGetServerSideProps } from "../../../../../cookies.util";
-import { BalanceCard } from "@/components/balance-card/BalanceCard";
-import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
-import type { OnModalReady } from "@/components/modal/ModalInfo";
-import JSZip from "jszip";
-import saveAs from "file-saver";
-import FieldInfo from "@/components/field-info/FieldInfo";
+import { AButton } from '@/components/button/AButton';
+import { PageStep } from '@/components/page-step/PageStep';
+import { Pagination } from '@/components/pagination/Pagination';
+import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
+import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
+import { XTable } from '@/components/table/XTable';
+import { TemplateAuth } from '@/template-auth';
+import { defaultErrorToastProps, openExcelBuffer } from '@/util';
+import axios from 'axios';
+import { Flex, Text, useToast } from '@chakra-ui/react';
+import moment from 'moment';
+import { useCallback, useEffect, useState, useRef } from 'react';
+import type { WithAdminPageProps } from '../../../../../cookies.util';
+import { generateGetServerSideProps } from '../../../../../cookies.util';
+import { BalanceCard } from '@/components/balance-card/BalanceCard';
+import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
+import type { OnModalReady } from '@/components/modal/ModalInfo';
+import JSZip from 'jszip';
+import saveAs from 'file-saver';
+import FieldInfo from '@/components/field-info/FieldInfo';
 
-export const getServerSideProps = generateGetServerSideProps("Daftar Multi Biller Channel");
+export const getServerSideProps = generateGetServerSideProps('Daftar Multi Biller Channel');
 
 interface Options {
   label: string;
@@ -34,12 +32,21 @@ interface PGData {
     availableBalance: number;
     totalAvailableBalance?: number;
     holdBalance: number;
+    balance?: {
+      usableBalance: number;
+      pendingBalance: number;
+      totalBalance: number;
+    };
     accountInfos?: {
       amount?: {
         value: number;
         currency: string;
-      }
-    }
+      };
+      holdAmount: {
+        value: number;
+        currency: string;
+      };
+    };
   };
   name: string;
   pg_code: string;
@@ -60,45 +67,44 @@ export default function (props: WithAdminPageProps) {
   const [availablePgs, setAvailablePgs] = useState<BalancePG>({
     data: [],
     total: 0,
-    message: "",
+    message: '',
   });
   const [page, setPage] = useState<number>(0);
-  const [limit, setLimit] = useState<number>(5);
-  
+  const [limit, setLimit] = useState<number>(10);
+
   // commnet this for now
   // const [optionPg, setOptionPg] = useState<Options>({
   //   label: "All PG",
   //   value: "",
   // });
 
-  const [pgName , setPgName] = useState<string>("");
-  const [range_date, setRangeDate] = useState<Date[]>([moment().startOf("month").toDate(), moment().endOf("month").toDate()]);
+  const [pgName, setPgName] = useState<string>('');
+  const [range_date, setRangeDate] = useState<Date[]>([
+    moment().startOf('month').toDate(),
+    moment().endOf('month').toDate(),
+  ]);
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
   const total_page = Math.ceil(availablePgs.total / limit);
+  const isMounted = useRef<boolean>(true);
   const toast = useToast();
 
-  const totalAvailableBalance = availablePgs.data.reduce((acc, curr) => acc + (curr.balance_data?.availableBalance || 0), 0);
-  const totalPendingBalance = availablePgs.data.reduce((acc, curr) => acc + (curr.balance_data?.holdBalance || 0), 0);
-  const options = availablePgs.data.map((item: PGData) => ({ label: item.name, value: item.pg_code })) ?? [];
-
-  const handleFilterChange = (el: string) => {
-    setPgName(el);
-    // const data = availablePgs.data.find((item: PGData) => item.pg_code === el);
-
-    // if (data) {
-    //   setOptionPg({
-    //     label: data.name,
-    //     value: data.pg_code,
-    //   });
-    //   return;
-    // }
-
-    // setOptionPg({
-    //   label: "All PG",
-    //   value: "",
-    // });
-  };
+  const totalAvailableBalance = availablePgs.data.reduce(
+    (acc, curr) =>
+      acc +
+      (curr.balance_data?.availableBalance || 0) +
+      (curr.balance_data.accountInfos?.amount?.value || 0),
+    0
+  );
+  const totalPendingBalance = availablePgs.data.reduce(
+    (acc, curr) =>
+      acc +
+      (curr.balance_data?.holdBalance || 0) +
+      (curr.balance_data.accountInfos?.holdAmount?.value || 0),
+    0
+  );
+  const options =
+    availablePgs.data.map((item: PGData) => ({ label: item.name, value: item.pg_code })) ?? [];
 
   const getMerchantAvailableBalance = useCallback(async () => {
     setLoading(true);
@@ -109,10 +115,10 @@ export default function (props: WithAdminPageProps) {
     };
 
     try {
-      const { data: response_data } = await axios.get("/balance/pg", { params });
+      const { data: response_data } = await axios.get('/balance/pg', { params });
       if (response_data.data.length === 0) {
         toast({
-          description: "Data tidak ditemukan atau tidak ada PG",
+          description: 'Data tidak ditemukan atau tidak ada PG',
           ...defaultErrorToastProps,
         });
       }
@@ -137,18 +143,17 @@ export default function (props: WithAdminPageProps) {
   }, [limit, page, pgName, toast]);
 
   const exportList = async () => {
-
     setLoading(true);
 
     try {
       if (availablePgs.total === 0) {
         toast({
-          description: "No PG found for export.",
+          description: 'No PG found for export.',
           ...defaultErrorToastProps,
         });
       }
       modalExport?.open();
-      const limitData = process.env.LIMIT_EXPORT_DATA ?? "5";
+      const limitData = process.env.LIMIT_EXPORT_DATA ?? '10';
       const totalFile = Math.ceil(availablePgs.total / Number(limitData));
 
       const take = Number.parseInt(limitData, 10);
@@ -157,7 +162,7 @@ export default function (props: WithAdminPageProps) {
       const bufferList = [];
 
       for (let i = 1; i <= totalFile; i++) {
-        const data = await axios.get("/balance/pg/export", {
+        const data = await axios.get('/balance/pg/export', {
           params: {
             limit: take,
             offset: skip,
@@ -177,12 +182,12 @@ export default function (props: WithAdminPageProps) {
         i = i + 1;
       }
 
-      const content = await zip.generateAsync({ type: "blob" });
+      const content = await zip.generateAsync({ type: 'blob' });
       setTimeout(() => {
-        saveAs(content, `Merchant Balance List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`);
+        saveAs(content, `Merchant Balance List ${moment().format('DD-MM-YYYY HH-mm-ss')}.zip`);
       }, 1000);
     } catch (err: unknown) {
-      let errorDescription = "An unexpected error occurred";
+      let errorDescription = 'An unexpected error occurred';
       if (err && typeof err === 'object' && 'response' in err) {
         const response = err.response as { data: unknown };
         if (response.data instanceof ArrayBuffer) {
@@ -208,40 +213,42 @@ export default function (props: WithAdminPageProps) {
     getMerchantAvailableBalance();
   }, [getMerchantAvailableBalance]);
 
+  useEffect(() => {
+    if (isMounted.current) {
+      isMounted.current = false;
+      return;
+    }
+    setPage(0);
+  }, [pgName]);
+
   return (
     <TemplateAuth admin={props.admin}>
-      <Flex
-        direction={"column"}
-        gap={"20px"}
-      >
+      <Flex direction={'column'} gap={'20px'}>
         <PageStep
           items={[
             {
-              label: "Multi Biller",
-              href: "/main",
+              label: 'Multi Biller',
+              href: '/main',
             },
             {
-              label: "PG Balance",
-              href: "/main/balance/pg",
+              label: 'PG Balance',
+              href: '/main/balance/pg',
             },
           ]}
         />
-        <Flex justify={"space-between"}>
-          <Text
-            fontSize={"1.9em"}
-            fontWeight={900}
-          >
+        <Flex justify={'space-between'}>
+          <Text fontSize={'1.9em'} fontWeight={900}>
             PG Balance
           </Text>
         </Flex>
         <FieldInfo text="Total Available and Pending Balance Volume. This balance information is retrieved from each biller or payment gateway API" />
         <ShadowContainer p={5}>
           <Flex
-            direction={"row"}
+            direction={'row'}
             gap={6}
-            justifyContent={"center"}
-            alignItems={"center"}
-            w={"100%"}
+            justifyContent={'center'}
+            alignItems={'center'}
+            w={'100%'}
           >
             <BalanceCard
               title="Available PG Balance"
@@ -257,90 +264,88 @@ export default function (props: WithAdminPageProps) {
           </Flex>
         </ShadowContainer>
         <ShadowContainer p={5}>
-          <Flex
-            w={"100%"}
-            gap={"12px"}
-            justifyContent={"space-between"}
-          >
+          <Flex w={'100%'} gap={'12px'} justifyContent={'space-between'}>
             <TableSearchFilter
               query={pgName}
               dates={range_date}
               enabledDropdownFilter={false}
-              placeholder={"All PG"}
-              onQueryChange={handleFilterChange}
+              placeholder={'All PG'}
+              onQueryChange={setPgName}
               options={options}
               disabledDateFilter={true}
-              clearValue={pgName === ""}
+              clearValue={pgName === ''}
             />
             <AButton
               isLoading={loading}
               onClick={exportList}
-              bgColor={"white"}
-              color={"#2394E5"}
-              borderWidth={"1px"}
-              borderColor={"#2394E5"}
+              bgColor={'white'}
+              color={'#2394E5'}
+              borderWidth={'1px'}
+              borderColor={'#2394E5'}
             >
               Export
             </AButton>
           </Flex>
         </ShadowContainer>
         <ShadowContainer p={0}>
-          <Flex
-            direction={"column"}
-            w={"100%"}
-            gap={"12px"}
-          >
-            <Flex
-              borderRadius={"12px"}
-              bg={"#FFF"}
-              direction={"column"}
-              gap={"12px"}
-            >
+          <Flex direction={'column'} w={'100%'} gap={'12px'}>
+            <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
               <XTable
                 loading={loading}
                 data={{
                   header: [
                     {
-                      label: "No",
-                      key: "id",
+                      label: 'No',
+                      key: 'id',
                       renderValue(item: PGData) {
                         return item?.index;
                       },
                     },
                     {
-                      label: "PG Name",
-                      key: "pg_name",
+                      label: 'PG Name',
+                      key: 'pg_name',
                       renderValue(item: PGData) {
                         return item?.name;
                       },
                     },
                     {
-                      label: "Available Balance PG",
-                      key: "available_balance_pg",
+                      label: 'Available Balance PG',
+                      key: 'available_balance_pg',
                       renderValue(item: PGData) {
-                        return Intl.NumberFormat("id-ID", {
-                          style: "currency",
-                          currency: "IDR",
-                          currencyDisplay: "symbol"
-                        }).format(item?.balance_data?.availableBalance || item?.balance_data?.totalAvailableBalance || item?.balance_data?.accountInfos?.amount?.value || 0);
+                        return Intl.NumberFormat('id-ID', {
+                          style: 'currency',
+                          currency: 'IDR',
+                          currencyDisplay: 'symbol',
+                        }).format(
+                          item?.balance_data?.availableBalance ||
+                            item?.balance_data?.totalAvailableBalance ||
+                            item?.balance_data?.accountInfos?.amount?.value ||
+                            item?.balance_data?.balance?.usableBalance ||
+                            0
+                        );
                       },
                     },
                     {
-                      label: "Pending Balance PG",
-                      key: "pending_balance_pg",
+                      label: 'Pending Balance PG',
+                      key: 'pending_balance_pg',
                       renderValue(item: PGData) {
-                        return Intl.NumberFormat("id-ID", {
-                          style: "currency",
-                          currency: "IDR",
-                          currencyDisplay: "symbol"
-                        }).format(item?.balance_data?.holdBalance || 0);
+                        return Intl.NumberFormat('id-ID', {
+                          style: 'currency',
+                          currency: 'IDR',
+                          currencyDisplay: 'symbol',
+                        }).format(
+                          item?.balance_data?.holdBalance ||
+                            item?.balance_data?.accountInfos?.holdAmount?.value ||
+                            item?.balance_data?.balance?.pendingBalance ||
+                            0
+                        );
                       },
                     },
                   ],
                   data: availablePgs.data,
                 }}
               />
-              <Flex p={"12px 18px"}>
+              <Flex p={'12px 18px'}>
                 <Pagination
                   page={page}
                   numberOfPages={total_page}
@@ -357,10 +362,7 @@ export default function (props: WithAdminPageProps) {
           </Flex>
         </ShadowContainer>
       </Flex>
-      <ModalExportLoading
-        setOnModalReady={setModalExport}
-        progressExport={progressExport}
-      />
+      <ModalExportLoading setOnModalReady={setModalExport} progressExport={progressExport} />
     </TemplateAuth>
   );
 }
