@@ -390,7 +390,7 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
               <XForm gap={'8px'} forms={[
                 {
                   label: 'One-Pay Fixed (%)',
-                  key: 'egate_fee',
+                  key: ' company_fee',
                   placeholder: 'Type percentage ...',
                   type: 'number',
                   isRequired: true,
@@ -399,19 +399,19 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
                     const numValue = parseFloat(value.replace(/,/g, ''));
                     if (numValue > 100) {
                       alert("Maximal is 100%");
-                      handleInputChange('egate_fee', 100)
+                      handleInputChange(' company_fee', 100)
                       return;
                     }
 
                     // @ts-ignore
-                    handleInputChange('egate_fee', value)
+                    handleInputChange(' company_fee', value)
                   }
                 },
               ]} />
               <XForm gap={'8px'} forms={[
                 {
                   label: 'One-Pay Additional (%)',
-                  key: 'egate_additional_fee',
+                  key: ' company_additional_fee',
                   placeholder: 'Type percentage ...',
                   type: 'number',
                   isRequired: true,
@@ -420,12 +420,12 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
                     const numValue = parseFloat(value.replace(/,/g, ''));
                     if (numValue > 100) {
                       alert("Maximal is 100%");
-                      handleInputChange('egate_additional_fee', 100)
+                      handleInputChange(' company_additional_fee', 100)
                       return;
                     }
 
                     // @ts-ignore
-                    handleInputChange('egate_additional_fee', value)
+                    handleInputChange(' company_additional_fee', value)
                   }
                 },
               ]} />
