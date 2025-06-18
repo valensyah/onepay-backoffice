@@ -19,6 +19,7 @@ export namespace AdminUpdateDTO {
     email?: string;
     password?: string;
     role_id?: number;
+    deleted_at?: Date;
   }
 }
 
@@ -219,14 +220,14 @@ export default function(props: WithAdminPageProps) {
               </AButton>
             </Flex>
             <Flex mt={'8px'}>
-              <AButton
+            { admin.deleted_at === null && <AButton
                 variant={'outline'}
                 borderColor={'#FF3B3B'}
                 color={'#FF3B3B'}
                 isLoading={loading}
                 onClick={deleteAdmin}>
                 Delete
-              </AButton>
+              </AButton> }
             </Flex>
           </Flex>
         </Flex>
