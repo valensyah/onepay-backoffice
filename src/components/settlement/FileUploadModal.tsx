@@ -21,6 +21,7 @@ interface FileUploadModalProps {
     onFileChange: (file: File | null) => void;
     handleUpload: () => void;
     selectedFile: File | null;
+    pgName: string;
 }
 
 const FileUploadModal = ({
@@ -29,6 +30,7 @@ const FileUploadModal = ({
     onFileChange,
     handleUpload,
     selectedFile,
+    pgName,
 }: FileUploadModalProps) => {
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (!e.target.files) return;
@@ -89,7 +91,7 @@ const FileUploadModal = ({
                     </Box>
                     <Text fontSize="sm" color="gray.500" display="flex" alignItems="center" gap={2}>
                         <Icon as={RiFileExcel2Fill} />
-                        You can retrieve the settlement file from paylabs.
+                        You can retrieve the settlement file from {pgName}.
                     </Text>
                 </ModalBody>
                 <ModalFooter gap={2}>

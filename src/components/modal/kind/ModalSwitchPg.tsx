@@ -264,19 +264,14 @@ function SwitchPgSelectPg({
                         padding={"0px"}
                         cursor={"pointer"}
                         border={selectedPg?.id === pg.id ? "1px" : "none"}
-                        borderColor={selectedPg?.id === pg.id ? "#2394E5" : "transparent"}
+                        // borderColor={selectedPg?.id === pg.id ? "#2394E5" : "transparent"}
                         color={selectedPg?.id === pg.id ? "#2394E5" : "initial"}
-                        _hover={{
-                            border: "1px",
-                            borderColor: "#2394E5",
-                            color: "#2394E5",
-                        }}
                         onClick={() => {
                             setSelectedPg(pg)
                             onSelect(pg)
                         }}
                     >
-                        <CardBody padding={"16px"}>
+                        <CardBody padding={"16px"} border={"1px"} borderColor={"#E5E5E5"} borderRadius={"8px"}>
                             <Flex
                                 direction={"row"}
                                 justify={"space-between"}
@@ -325,22 +320,39 @@ function SwitchPgConfirm({
 }) {
     return (
         <Flex direction={'column'} gap={'16px'}>
-            <Card>
+            <Card marginTop={"20px"} marginBottom={"20px"}>
                 <CardBody>
                     <Flex
                         width={"full"}
                         direction={"row"}
-                        justify={"center"}
-                        gap={"16px"}
+                        justify={"space-between"}
                         alignItems={"center"}
                     >
-                        <Text color={"#555770"} fontWeight={"semibold"} fontSize={"17px"}>
+                        <Text
+                            color={"#555770"}
+                            fontWeight={"semibold"}
+                            fontSize={"17px"}
+                            textAlign={"center"}
+                            flex={1}
+                        >
                             {bulkData && bulkData.length > 0 ? bulkData[0].pg.name : currentPg?.pg.name}
                         </Text>
-                        <Text fontWeight={"light"} color={"#555770"} fontSize={"12px"}>
+                        <Text
+                            fontWeight={"light"}
+                            color={"#555770"}
+                            fontSize={"12px"}
+                            textAlign={"center"}
+                            flex={1}
+                        >
                             Switch to
                         </Text>
-                        <Text color={"#555770"} fontWeight={"semibold"} fontSize={"17px"}>
+                        <Text
+                            color={"#555770"}
+                            fontWeight={"semibold"}
+                            fontSize={"17px"}
+                            textAlign={"center"}
+                            flex={1}
+                        >
                             {selectedPg?.name.toUpperCase()}
                         </Text>
                     </Flex>
@@ -363,6 +375,7 @@ function SwitchPgConfirm({
                 />
                 <Flex direction={"row"} gap={"4px"} mt={"4px"}>
                     <svg
+                        style={{ marginTop: "2px" }}
                         width="16"
                         height="13"
                         viewBox="0 0 16 13"
