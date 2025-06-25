@@ -5,452 +5,463 @@ import { Flex, Text, useDisclosure } from "@chakra-ui/react";
 
 import { XInputSelect } from "@/components/form/input/XInputSelect";
 import { useRouter } from "next/router";
-import { KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
-import { generateGetServerSideProps, WithAdminPageProps } from '../../../../../cookies.util';
+import { KeyboardEvent, useEffect, useRef, useState } from "react";
+import { generateGetServerSideProps, WithAdminPageProps } from "../../../../../cookies.util";
 import { Back } from "@/components/back/Back";
 import { XFormLabel } from "@/components/form/XFormLabel";
 import { XForm } from "@/components/form/XForm";
-import SelectChannel from "@/components/switch-channel/SelectChannel";
+import SelectChannel from "@/components/select-channel";
 import axios from "axios";
 import { MasterPG } from "data-design/src/entity/MasterPG.entity";
 
 export const getServerSideProps = generateGetServerSideProps("Saldo Merchant");
 
-interface Inputs {
-    hargaJualIdr: string;
-    hargaJualPercent: string;
-    hargaDasarSystem: string;
-    hargaDasar: string;
-    feeAggregatorIdr: string;
-    feeAggregatorPercent: string;
-    thirdPartyFixed: string;
-    thirdPartyAdditional: string;
-    onePayFixed: string;
-    onePayAdditional: string;
-    teamFixed: string;
-    teamAdditional: string;
-    partnerFixed: string;
-    partnerAdditional: string;
+export interface Inputs {
+  fee: string;
+  additional_fee: string;
+  base_system_fee: string;
+  base_fee: string;
+  aggregator_fee: string;
+  aggregator_additional_fee: string;
+  third_party_fee: string;
+  third_party_additional_fee: string;
+  egate_fee: string;
+  egate_additional_fee: string;
+  team_fee: string;
+  team_additional_fee: string;
+  partner_fee: string;
+  partner_additional_fee: string;
+}
+
+export interface LabelValue {
+  label: string;
+  value: string;
 }
 
 export default function (props: WithAdminPageProps) {
-    const router = useRouter();
-    const { id } = router.query;
-    const [loadPgOptions, setLoadPgOptions] = useState<boolean>(false)
-    
-    const [dataPg, setDataPg] = useState<MasterPG[]>([]);
-    const [inputs, setInputs] = useState<Inputs>({
-        hargaJualIdr: "",
-        hargaJualPercent: "",
-        hargaDasarSystem: "",
-        hargaDasar: "",
-        feeAggregatorIdr: "",
-        feeAggregatorPercent: "",
-        thirdPartyFixed: "",
-        thirdPartyAdditional: "",
-        onePayFixed: "",
-        onePayAdditional: "",
-        teamFixed: "",
-        teamAdditional: "",
-        partnerFixed: "",
-        partnerAdditional: "",
-    });
-    const infoModal = useDisclosure();
-    const onInputChange = (name: string, value: string) => {
-        setInputs((prevState) => ({
-            ...prevState,
-            [name]: value,
-        }));
-    };
+  const router = useRouter();
+  const { id } = router.query;
 
-    const getListPG = useCallback(() => {
-        setLoadPgOptions(true)
-        axios.get<MasterPG[]>('/master-pg').then((res) => {
-            setDataPg(res.data)
-        }).finally(() => {
-            setLoadPgOptions(false)
-        })
-    }, [])
+  const [dataPg, setDataPg] = useState<LabelValue[]>([]);
+  const [selectedPg, setSelectedPg] = useState<LabelValue>({
+    label: "",
+    value: "",
+  });
 
-    useEffect(() => {
-        getListPG()
-    }, [getListPG])
+  const [inputs, setInputs] = useState<Inputs>({
+    fee: "0",
+    additional_fee: "0",
+    base_system_fee: "0",
+    base_fee: "0",
+    aggregator_fee: "0",
+    aggregator_additional_fee: "0",
+    third_party_fee: "0",
+    third_party_additional_fee: "0",
+    egate_fee: "0",
+    egate_additional_fee: "0",
+    team_fee: "0",
+    team_additional_fee: "0",
+    partner_fee: "0",
+    partner_additional_fee: "0",
+  });
 
-    const optionsDataPg = dataPg.map((item) => {
-        return {
-            label: item.name,
-            value: item.id,
-        }
-    })
+  const onInputChange = (name: string, value: string) => {
+    setInputs((prevState) => ({
+      ...prevState,
+      [name]: value,
+    }));
+  };
 
-    return (
-        <TemplateAuth admin={props.admin}>
+  async function getPG() {
+    try {
+      const response = await axios.get("/master-pg");
+      setDataPg(response.data.map((el: MasterPG) => ({ label: el.name, value: el.id })));
+    } catch (err: any) {
+      alert(err.response.data.toString());
+    }
+  }
+
+  useEffect(() => {
+    getPG();
+  }, []);
+
+  return (
+    <TemplateAuth admin={props.admin}>
+      <Flex
+        direction={"column"}
+        gap={"20px"}
+      >
+        <PageStep
+          items={[
+            {
+              label: "Merchant",
+              href: "#",
+            },
+            {
+              label: "Verified Merchant",
+              href: `/main/merchant-production`,
+            },
+            {
+              label: "Detail",
+              href: `/main/merchant-production/${id}`,
+            },
+            {
+              label: "Bulk Assign Channel",
+            },
+          ]}
+        />
+        <Back />
+        <Flex
+          direction={"row"}
+          gap={"20px"}
+        >
+          <ShadowContainer
+            p={0}
+            w={"70%"}
+          >
             <Flex
-                direction={"column"}
-                gap={"20px"}
+              direction={"column"}
+              p={"24px 24px"}
+              gap={"16px"}
+              w={"100%"}
             >
-                <PageStep
-                    items={[
-                        {
-                            label: "Merchant",
-                            href: "#",
-                        },
-                        {
-                            label: "Verified Merchant",
-                            href: `/main/merchant-production`,
-                        },
-                        {
-                            label: "Detail",
-                            href: `/main/merchant-production/${id}`,
-                        },
-                        {
-                            label: "Bulk Assign Cannel",
-                        },
-                    ]}
-                />
-                <Back />
-                <Flex
-                    direction={"row"}
-                    gap={"20px"}
+              <Flex
+                direction={"column"}
+                gap={"5px"}
+                mb={5}
+              >
+                <Text
+                  color={"#555770"}
+                  fontSize={"20px"}
+                  fontFamily={"Manrope"}
+                  fontWeight={"800"}
                 >
-                    <ShadowContainer
-                        p={0}
-                        w={"70%"}
-                    >
-                        <Flex
-                            direction={"column"}
-                            p={"24px 24px"}
-                            gap={"16px"}
-                            w={"100%"}
-                        >
-                            <Flex
-                                direction={"column"}
-                                gap={"5px"}
-                                mb={5}
-                            >
-                                <Text
-                                    color={"#555770"}
-                                    fontSize={"20px"}
-                                    fontFamily={"Manrope"}
-                                    fontWeight={"800"}
-                                >
-                                    Bulk Assign Channel
-                                </Text>
-                                <Text
-                                    color={"#7E8587"}
-                                    fontSize={"14px"}
-                                    fontFamily={"Manrope"}
-                                    fontWeight={"300"}
-                                >
-                                    You are allowed to switch to another payment gateway
-                                </Text>
-                            </Flex>
-                            <Flex
-                                direction={"column"}
-                                gap={"10px"}
-                            >
-                                <Flex
-                                    direction={"column"}
-                                    gap={"5px"}
-                                >
-                                    <Text
-                                        color={"#7E8587"}
-                                        fontWeight={"500"}
-                                        fontSize={"15px"}
-                                        mb={1}
-                                    >
-                                        PG
-                                    </Text>
-                                    <XInputSelect
-                                        type={"dropdown"}
-                                        key={""}
-                                        placeholder={"Select PG..."}
-                                        style={{ width: "100%" }}
-                                        options={optionsDataPg}
-                                    />
-                                </Flex>
-                                <Flex gap={"15px"}>
-                                    <XForm
-                                        gap={"8px"}
-                                        forms={[
-                                            {
-                                                label: "Harga Jual (IDR)",
-                                                key: "jual_idr",
-                                                placeholder: `Type amount ...`,
-                                                isRequired: true,
-                                                type: "text",
-                                                value: Number(inputs.hargaJualIdr.replace(/,/g, "")).toLocaleString(),
-                                                onChange: (value) => {
-                                                    const numValue = parseFloat(value.replace(/,/g, ""));
-                                                    onInputChange("hargaJualIdr", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
-                                                },
-                                            },
-                                        ]}
-                                    />
-                                    <XForm
-                                        gap={"8px"}
-                                        forms={[
-                                            {
-                                                label: "Harga Jual (%)",
-                                                key: "jual_%",
-                                                placeholder: `Type amount ...`,
-                                                isRequired: true,
-                                                type: "text",
-                                                value: Number(inputs.hargaJualPercent.replace(/,/g, "")).toLocaleString(),
-                                                onChange: (value) => {
-                                                    const numValue = parseFloat(value.replace(/,/g, ""));
-                                                    onInputChange("hargaJualPercent", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
-                                                },
-                                            },
-                                        ]}
-                                    />
-                                </Flex>
-                                <Flex gap={"15px"}>
-                                    <XForm
-                                        gap={"8px"}
-                                        forms={[
-                                            {
-                                                label: "Harga Dasar System",
-                                                key: "hds",
-                                                placeholder: `Type amount ...`,
-                                                isRequired: true,
-                                                type: "text",
-                                                value: Number(inputs.hargaDasarSystem.replace(/,/g, "")).toLocaleString(),
-                                                onChange: (value) => {
-                                                    const numValue = parseFloat(value.replace(/,/g, ""));
-                                                    onInputChange("hargaDasarSystem", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
-                                                },
-                                            },
-                                        ]}
-                                    />
-                                    <XForm
-                                        gap={"8px"}
-                                        forms={[
-                                            {
-                                                label: "Harga Dasar",
-                                                key: "hd",
-                                                placeholder: `Type amount ...`,
-                                                isRequired: true,
-                                                type: "text",
-                                                value: Number(inputs.hargaDasar.replace(/,/g, "")).toLocaleString(),
-                                                onChange: (value) => {
-                                                    const numValue = parseFloat(value.replace(/,/g, ""));
-                                                    onInputChange("hargaDasar", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
-                                                },
-                                            },
-                                        ]}
-                                    />
-                                </Flex>
-                                <Flex gap={"15px"}>
-                                    <XForm
-                                        gap={"8px"}
-                                        forms={[
-                                            {
-                                                label: "Fee Agregator(IDR)",
-                                                key: "fa_idr",
-                                                placeholder: `Type amount ...`,
-                                                isRequired: true,
-                                                type: "text",
-                                                value: Number(inputs.feeAggregatorIdr.replace(/,/g, "")).toLocaleString(),
-                                                onChange: (value) => {
-                                                    const numValue = parseFloat(value.replace(/,/g, ""));
-                                                    onInputChange("feeAggregatorIdr", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
-                                                },
-                                            },
-                                        ]}
-                                    />
-                                    <XForm
-                                        gap={"8px"}
-                                        forms={[
-                                            {
-                                                label: "Fee Agregator(%)",
-                                                key: "fa_%",
-                                                placeholder: `Type amount ...`,
-                                                isRequired: true,
-                                                type: "text",
-                                                value: Number(inputs.feeAggregatorPercent.replace(/,/g, "")).toLocaleString(),
-                                                onChange: (value) => {
-                                                    const numValue = parseFloat(value.replace(/,/g, ""));
-                                                    onInputChange("feeAggregatorPercent", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
-                                                },
-                                            },
-                                        ]}
-                                    />
-                                </Flex>
-                                <Flex
-                                    direction={"column"}
-                                    gap={"10px"}
-                                    mb={3}
-                                >
-                                    <Text
-                                        color={"#7E8587"}
-                                        fontWeight={"500"}
-                                        fontSize={"15px"}
-                                    >
-                                        Sharing Fee
-                                    </Text>
-                                </Flex>
-                                <Flex
-                                    justifyContent={"space-evenly"}
-                                    gap={"15px"}
-                                >
-                                    <XForm
-                                        gap={"8px"}
-                                        forms={[
-                                            {
-                                                label: "Thrid party Fixed (IDR)",
-                                                key: "tpa_idr",
-                                                placeholder: `Type amount ...`,
-                                                isRequired: true,
-                                                type: "text",
-                                                value: Number(inputs.thirdPartyFixed.replace(/,/g, "")).toLocaleString(),
-                                                onChange: (value) => {
-                                                    const numValue = parseFloat(value.replace(/,/g, ""));
-                                                    onInputChange("thirdPartyFixed", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
-                                                },
-                                            },
-                                        ]}
-                                    />
-                                    <XForm
-                                        gap={"8px"}
-                                        forms={[
-                                            {
-                                                label: "Onepay Fixed (IDR)",
-                                                key: "of_idr",
-                                                placeholder: `Type amount ...`,
-                                                isRequired: true,
-                                                type: "text",
-                                                value: Number(inputs.onePayFixed.replace(/,/g, "")).toLocaleString(),
-                                                onChange: (value) => {
-                                                    const numValue = parseFloat(value.replace(/,/g, ""));
-                                                    onInputChange("onePayFixed", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
-                                                },
-                                            },
-                                        ]}
-                                    />
-                                    <XForm
-                                        gap={"8px"}
-                                        forms={[
-                                            {
-                                                label: "Team Fixed (IDR)",
-                                                key: "tf_idr",
-                                                placeholder: `Type amount ...`,
-                                                isRequired: true,
-                                                type: "text",
-                                                value: Number(inputs.teamFixed.replace(/,/g, "")).toLocaleString(),
-                                                onChange: (value) => {
-                                                    const numValue = parseFloat(value.replace(/,/g, ""));
-                                                    onInputChange("teamFixed", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
-                                                },
-                                            },
-                                        ]}
-                                    />
-                                    <XForm
-                                        gap={"8px"}
-                                        forms={[
-                                            {
-                                                label: "Partner Fixed (IDR)",
-                                                key: "pf_idr",
-                                                placeholder: `Type amount ...`,
-                                                isRequired: true,
-                                                type: "text",
-                                                value: Number(inputs.partnerFixed.replace(/,/g, "")).toLocaleString(),
-                                                onChange: (value) => {
-                                                    const numValue = parseFloat(value.replace(/,/g, ""));
-                                                    onInputChange("partnerFixed", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
-                                                },
-                                            },
-                                        ]}
-                                    />
-                                </Flex>
-                                <Flex
-                                    justifyContent={"space-evenly"}
-                                    gap={"15px"}
-                                >
-                                    <XForm
-                                        gap={"8px"}
-                                        forms={[
-                                            {
-                                                label: "Thrid party additional(%)",
-                                                key: "tpa_%",
-                                                placeholder: `Type amount ...`,
-                                                isRequired: true,
-                                                type: "text",
-                                                value: Number(inputs.partnerAdditional.replace(/,/g, "")).toLocaleString(),
-                                                onChange: (value) => {
-                                                    const numValue = parseFloat(value.replace(/,/g, ""));
-                                                    onInputChange("partnerAdditional", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
-                                                },
-                                            },
-                                        ]}
-                                    />
-                                    <XForm
-                                        gap={"8px"}
-                                        forms={[
-                                            {
-                                                label: "One Pay additional (%)",
-                                                key: "oa_%",
-                                                placeholder: `Type amount ...`,
-                                                isRequired: true,
-                                                type: "text",
-                                                value: Number(inputs.onePayAdditional.replace(/,/g, "")).toLocaleString(),
-                                                onChange: (value) => {
-                                                    const numValue = parseFloat(value.replace(/,/g, ""));
-                                                    onInputChange("onePayAdditional", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
-                                                },
-                                            },
-                                        ]}
-                                    />
-                                    <XForm
-                                        gap={"8px"}
-                                        forms={[
-                                            {
-                                                label: "Team additional (%)",
-                                                key: "ta_%",
-                                                placeholder: `Type amount ...`,
-                                                isRequired: true,
-                                                type: "text",
-                                                value: Number(inputs.teamAdditional.replace(/,/g, "")).toLocaleString(),
-                                                onChange: (value) => {
-                                                    const numValue = parseFloat(value.replace(/,/g, ""));
-                                                    onInputChange("teamAdditional", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
-                                                },
-                                            },
-                                        ]}
-                                    />
-                                    <XForm
-                                        gap={"8px"}
-                                        forms={[
-                                            {
-                                                label: "Partner additional (%)",
-                                                key: "pa_%",
-                                                placeholder: `Type amount ...`,
-                                                isRequired: true,
-                                                type: "text",
-                                                value: Number(inputs.partnerAdditional.replace(/,/g, "")).toLocaleString(),
-                                                onChange: (value) => {
-                                                    const numValue = parseFloat(value.replace(/,/g, ""));
-                                                    onInputChange("partnerAdditional", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
-                                                },
-                                            },
-                                        ]}
-                                    />
-                                </Flex>
-                            </Flex>
-                        </Flex>
-                    </ShadowContainer>
-                    <ShadowContainer
-                        p={0}
-                        w={"30%"}
-                    >
-                        <SelectChannel />
-                    </ShadowContainer>
+                  Bulk Assign Channel
+                </Text>
+                <Text
+                  color={"#7E8587"}
+                  fontSize={"14px"}
+                  fontFamily={"Manrope"}
+                  fontWeight={"300"}
+                >
+                  You are allowed to switch to another payment gateway
+                </Text>
+              </Flex>
+              <Flex
+                direction={"column"}
+                gap={"10px"}
+              >
+                <Flex
+                  direction={"column"}
+                  gap={"5px"}
+                >
+                  <Text
+                    color={"#7E8587"}
+                    fontWeight={"500"}
+                    fontSize={"15px"}
+                    mb={1}
+                  >
+                    PG
+                  </Text>
+                  <XInputSelect
+                    type={"dropdown"}
+                    key={""}
+                    onChange={(el) => {
+                      if (el) {
+                        const matchPg = dataPg.find((pg: LabelValue) => pg.value === el);
+                        setSelectedPg(matchPg || { label: "", value: "" });
+                        console.log(matchPg);
+                      } else {
+                        setSelectedPg({ label: "", value: "" });
+                      }
+                    }}
+                    placeholder={"Select PG..."}
+                    style={{ width: "100%" }}
+                    options={dataPg}
+                  />
                 </Flex>
+                <Flex gap={"15px"}>
+                  <XForm
+                    gap={"8px"}
+                    forms={[
+                      {
+                        label: "Harga Jual (IDR)",
+                        key: "jual_idr",
+                        placeholder: `Type amount ...`,
+                        isRequired: true,
+                        type: "text",
+                        value: Number(inputs.fee.replace(/,/g, "")).toLocaleString(),
+                        onChange: (value) => {
+                          const numValue = parseFloat(value.replace(/,/g, ""));
+                          onInputChange("fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                        },
+                      },
+                    ]}
+                  />
+                  <XForm
+                    gap={"8px"}
+                    forms={[
+                      {
+                        label: "Harga Jual (%)",
+                        key: "jual_%",
+                        placeholder: `Type amount ...`,
+                        isRequired: true,
+                        type: "text",
+                        value: Number(inputs.additional_fee.replace(/,/g, "")).toLocaleString(),
+                        onChange: (value) => {
+                          const numValue = parseFloat(value.replace(/,/g, ""));
+                          onInputChange("additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                        },
+                      },
+                    ]}
+                  />
+                </Flex>
+                <Flex gap={"15px"}>
+                  <XForm
+                    gap={"8px"}
+                    forms={[
+                      {
+                        label: "Harga Dasar System",
+                        key: "hds",
+                        placeholder: `Type amount ...`,
+                        isRequired: true,
+                        type: "text",
+                        value: Number(inputs.base_system_fee.replace(/,/g, "")).toLocaleString(),
+                        onChange: (value) => {
+                          const numValue = parseFloat(value.replace(/,/g, ""));
+                          onInputChange("base_system_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                        },
+                      },
+                    ]}
+                  />
+                  <XForm
+                    gap={"8px"}
+                    forms={[
+                      {
+                        label: "Harga Dasar",
+                        key: "hd",
+                        placeholder: `Type amount ...`,
+                        isRequired: true,
+                        type: "text",
+                        value: Number(inputs.base_fee.replace(/,/g, "")).toLocaleString(),
+                        onChange: (value) => {
+                          const numValue = parseFloat(value.replace(/,/g, ""));
+                          onInputChange("base_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                        },
+                      },
+                    ]}
+                  />
+                </Flex>
+                <Flex gap={"15px"}>
+                  <XForm
+                    gap={"8px"}
+                    forms={[
+                      {
+                        label: "Fee Agregator(IDR)",
+                        key: "fa_idr",
+                        placeholder: `Type amount ...`,
+                        isRequired: true,
+                        type: "text",
+                        value: Number(inputs.aggregator_fee.replace(/,/g, "")).toLocaleString(),
+                        onChange: (value) => {
+                          const numValue = parseFloat(value.replace(/,/g, ""));
+                          onInputChange("aggregator_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                        },
+                      },
+                    ]}
+                  />
+                  <XForm
+                    gap={"8px"}
+                    forms={[
+                      {
+                        label: "Fee Agregator(%)",
+                        key: "fa_%",
+                        placeholder: `Type amount ...`,
+                        isRequired: true,
+                        type: "text",
+                        value: Number(inputs.aggregator_additional_fee.replace(/,/g, "")).toLocaleString(),
+                        onChange: (value) => {
+                          const numValue = parseFloat(value.replace(/,/g, ""));
+                          onInputChange("aggregator_additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                        },
+                      },
+                    ]}
+                  />
+                </Flex>
+                <Flex
+                  direction={"column"}
+                  gap={"10px"}
+                  mb={3}
+                >
+                  <Text
+                    color={"#7E8587"}
+                    fontWeight={"500"}
+                    fontSize={"15px"}
+                  >
+                    Sharing Fee
+                  </Text>
+                </Flex>
+                <Flex
+                  justifyContent={"space-evenly"}
+                  gap={"15px"}
+                >
+                  <XForm
+                    gap={"8px"}
+                    forms={[
+                      {
+                        label: "Thrid party Fixed (IDR)",
+                        key: "tpa_idr",
+                        placeholder: `Type amount ...`,
+                        isRequired: true,
+                        type: "text",
+                        value: Number(inputs.third_party_fee.replace(/,/g, "")).toLocaleString(),
+                        onChange: (value) => {
+                          const numValue = parseFloat(value.replace(/,/g, ""));
+                          onInputChange("third_party_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                        },
+                      },
+                    ]}
+                  />
+                  <XForm
+                    gap={"8px"}
+                    forms={[
+                      {
+                        label: "Onepay Fixed (IDR)",
+                        key: "of_idr",
+                        placeholder: `Type amount ...`,
+                        isRequired: true,
+                        type: "text",
+                        value: Number(inputs.egate_fee.replace(/,/g, "")).toLocaleString(),
+                        onChange: (value) => {
+                          const numValue = parseFloat(value.replace(/,/g, ""));
+                          onInputChange("egate_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                        },
+                      },
+                    ]}
+                  />
+                  <XForm
+                    gap={"8px"}
+                    forms={[
+                      {
+                        label: "Team Fixed (IDR)",
+                        key: "tf_idr",
+                        placeholder: `Type amount ...`,
+                        isRequired: true,
+                        type: "text",
+                        value: Number(inputs.team_fee.replace(/,/g, "")).toLocaleString(),
+                        onChange: (value) => {
+                          const numValue = parseFloat(value.replace(/,/g, ""));
+                          onInputChange("team_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                        },
+                      },
+                    ]}
+                  />
+                  <XForm
+                    gap={"8px"}
+                    forms={[
+                      {
+                        label: "Partner Fixed (IDR)",
+                        key: "pf_idr",
+                        placeholder: `Type amount ...`,
+                        isRequired: true,
+                        type: "text",
+                        value: Number(inputs.partner_fee.replace(/,/g, "")).toLocaleString(),
+                        onChange: (value) => {
+                          const numValue = parseFloat(value.replace(/,/g, ""));
+                          onInputChange("partner_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                        },
+                      },
+                    ]}
+                  />
+                </Flex>
+                <Flex
+                  justifyContent={"space-evenly"}
+                  gap={"15px"}
+                >
+                  <XForm
+                    gap={"8px"}
+                    forms={[
+                      {
+                        label: "Thrid party additional(%)",
+                        key: "tpa_%",
+                        placeholder: `Type amount ...`,
+                        isRequired: true,
+                        type: "text",
+                        value: Number(inputs.third_party_additional_fee.replace(/,/g, "")).toLocaleString(),
+                        onChange: (value) => {
+                          const numValue = parseFloat(value.replace(/,/g, ""));
+                          onInputChange("third_party_additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                        },
+                      },
+                    ]}
+                  />
+                  <XForm
+                    gap={"8px"}
+                    forms={[
+                      {
+                        label: "One Pay additional (%)",
+                        key: "oa_%",
+                        placeholder: `Type amount ...`,
+                        isRequired: true,
+                        type: "text",
+                        value: Number(inputs.egate_additional_fee.replace(/,/g, "")).toLocaleString(),
+                        onChange: (value) => {
+                          const numValue = parseFloat(value.replace(/,/g, ""));
+                          onInputChange("egate_additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                        },
+                      },
+                    ]}
+                  />
+                  <XForm
+                    gap={"8px"}
+                    forms={[
+                      {
+                        label: "Team additional (%)",
+                        key: "ta_%",
+                        placeholder: `Type amount ...`,
+                        isRequired: true,
+                        type: "text",
+                        value: Number(inputs.team_additional_fee.replace(/,/g, "")).toLocaleString(),
+                        onChange: (value) => {
+                          const numValue = parseFloat(value.replace(/,/g, ""));
+                          onInputChange("team_additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                        },
+                      },
+                    ]}
+                  />
+                  <XForm
+                    gap={"8px"}
+                    forms={[
+                      {
+                        label: "Partner additional (%)",
+                        key: "pa_%",
+                        placeholder: `Type amount ...`,
+                        isRequired: true,
+                        type: "text",
+                        value: Number(inputs.partner_additional_fee.replace(/,/g, "")).toLocaleString(),
+                        onChange: (value) => {
+                          const numValue = parseFloat(value.replace(/,/g, ""));
+                          onInputChange("partner_additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                        },
+                      },
+                    ]}
+                  />
+                </Flex>
+              </Flex>
             </Flex>
-        </TemplateAuth>
-    );
-}
-
-function setLoadPgOptions(arg0: boolean) {
-    throw new Error("Function not implemented.");
+          </ShadowContainer>
+          <ShadowContainer
+            p={0}
+            w={"30%"}
+          >
+            <SelectChannel
+              data={inputs}
+              selectedPg={selectedPg}
+              merchantId={id as string}
+            />
+          </ShadowContainer>
+        </Flex>
+      </Flex>
+    </TemplateAuth>
+  );
 }

@@ -65,7 +65,7 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
     (x) => x.assign_payment_method.channel.group,
   );
 
-  const [selectedToSwitchPg, setSelectedToSwitchPg] = useState<PaymentResourceAccess | null>(null)
+  const [selectedToSwitchPg, setSelectedToSwitchPg] = useState<AssignPaymentMethod | null>(null)
   const [bulkData, setBulkData] = useState<AssignPaymentMethod[]>(
     Object.values(group_payment_resources).map((x) => x[0].assign_payment_method)
   )
@@ -122,13 +122,8 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
           </Text>
         </Flex>
         <Flex gap={"8px"}>
-          <AButton isDisabled={props.merchant?.list_payment_resources_access.length == 0} onClick={() => {
-            handleBulkSwitch()
-          }} >
-            Switching PG Bulk
-          </AButton>
           <AButton
-             
+            variant={"primary"}
             onClick={() => window.location.href = `/main/merchant-production/${id}/setup-transaction`}
           >
             Setup Transaction Service
@@ -152,7 +147,7 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
                     key={data.id}
                     onSubmit={submit}
                     onSwitchPg={(item) => {
-                      setSelectedToSwitchPg(item)
+                      setSelectedToSwitchPg(item.assign_payment_method)
                       setType('single')
                       setOpenModalSwitchPg(true)
                     }}
@@ -198,7 +193,7 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
           setSelectedToSwitchPg(null)
         }}
         merchant={props.merchant}
-        currentPg={selectedToSwitchPg?.assign_payment_method}
+        currentPg={selectedToSwitchPg}
         type={type}
         onRefresh={() => {
           props.onRefresh && props.onRefresh()
