@@ -527,11 +527,11 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
             >
               Save Channel
             </AButton>
-            {/* <AButton
+            <AButton
               onClick={() => props.onSwitchPg && props.onSwitchPg(props.data)}
             >
               Switch PG
-            </AButton> */}
+            </AButton>
           </Flex>
         </Flex>
       </AccordionPanel>
