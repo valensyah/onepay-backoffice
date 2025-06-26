@@ -1,22 +1,18 @@
-import { AButton } from "@/components/button/AButton";
-import {
-  Accordion,
-  Flex,
-  Text,
-} from "@chakra-ui/react";
-import { Merchant } from "data-design/src/entity/Merchant.entity";
-import { useRouter } from "next/router";
-import _ from "lodash";
-import { TransactionServiceAcordionItem } from "./TransactionServiceAcordionItem";
-import { PaymentResourceAccess } from "data-design/src/entity/PaymentResourceAccess.entity";
-import { useEffect, useState } from "react";
-import { FeeType } from "data-design/src/entity/fee-type.enum";
-import axios from "axios";
-import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
-import { FeeSuccessModal } from "@/components/modal/kind/FeeSuccessModal";
-import { FeeYesNoModal } from "@/components/modal/kind/FeeYesNoModal";
-import { AssignPaymentMethod } from "data-design/src/entity/AssignPaymentMethod.entity";
-import ModalSwitchPg from "@/components/modal/kind/ModalSwitchPg";
+import { AButton } from '@/components/button/AButton';
+import { Accordion, Flex, Text } from '@chakra-ui/react';
+import { Merchant } from 'data-design/src/entity/Merchant.entity';
+import { useRouter } from 'next/router';
+import _ from 'lodash';
+import { TransactionServiceAcordionItem } from './TransactionServiceAcordionItem';
+import { PaymentResourceAccess } from 'data-design/src/entity/PaymentResourceAccess.entity';
+import { useEffect, useState } from 'react';
+import { FeeType } from 'data-design/src/entity/fee-type.enum';
+import axios from 'axios';
+import { ModalInfo, OnModalReady } from '@/components/modal/ModalInfo';
+import { FeeSuccessModal } from '@/components/modal/kind/FeeSuccessModal';
+import { FeeYesNoModal } from '@/components/modal/kind/FeeYesNoModal';
+import { AssignPaymentMethod } from 'data-design/src/entity/AssignPaymentMethod.entity';
+import ModalSwitchPg from '@/components/modal/kind/ModalSwitchPg';
 
 interface TabTransactionServiceProps {
   loading?: boolean;
@@ -57,20 +53,18 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
   const [loading_submit, setLoadingSubmit] = useState<boolean>(false);
   const [modal, setModal] = useState<OnModalReady>();
   const [modal_success, setModalSuccess] = useState<OnModalReady>();
-  const [dataSubmit, setDataSubmit] = useState<TransactionServiceItemRequest[]>(
-    [],
-  );
+  const [dataSubmit, setDataSubmit] = useState<TransactionServiceItemRequest[]>([]);
   const group_payment_resources = _.groupBy(
     props.merchant?.list_payment_resources_access ?? [],
-    (x) => x.assign_payment_method.channel.group,
+    (x) => x.assign_payment_method.channel.group
   );
 
-  const [selectedToSwitchPg, setSelectedToSwitchPg] = useState<AssignPaymentMethod | null>(null)
+  const [selectedToSwitchPg, setSelectedToSwitchPg] = useState<AssignPaymentMethod | null>(null);
   const [bulkData, setBulkData] = useState<AssignPaymentMethod[]>(
     Object.values(group_payment_resources).map((x) => x[0].assign_payment_method)
-  )
-  const [type, setType] = useState<'bulk' | 'single'>('single')
-  const [openModalSwitchPg, setOpenModalSwitchPg] = useState<boolean>(false)
+  );
+  const [type, setType] = useState<'bulk' | 'single'>('single');
+  const [openModalSwitchPg, setOpenModalSwitchPg] = useState<boolean>(false);
 
   async function submit(transferItem: TransactionServiceItemRequest) {
     setDataSubmit([transferItem]);
@@ -78,14 +72,12 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
   }
 
   useEffect(() => {
-    setBulkData(
-      Object.values(group_payment_resources).map((x) => x[0].assign_payment_method)
-    )
-  }, [group_payment_resources])
+    setBulkData(Object.values(group_payment_resources).map((x) => x[0].assign_payment_method));
+  }, [group_payment_resources]);
 
   function handleBulkSwitch() {
-    setType('bulk')
-    setOpenModalSwitchPg(true)
+    setType('bulk');
+    setOpenModalSwitchPg(true);
   }
 
   async function onSubmitConfirm() {
@@ -95,7 +87,7 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
         merchant_id: props.merchant?.id,
         list_pra: dataSubmit,
       };
-      await axios.post("/payment-resources-access-item", body);
+      await axios.post('/payment-resources-access-item', body);
       props.onRefresh && props.onRefresh();
       modal_success?.open();
     } catch (err: any) {
@@ -106,65 +98,66 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
   }
 
   return (
-    <Flex direction={"column"} p={"24px 24px"} gap={"16px"}>
-      <Flex justify={"space-between"}>
+    <Flex direction={'column'} p={'24px 24px'} gap={'16px'}>
+      <Flex justify={'space-between'}>
         <Flex
-          fontSize={".8em"}
-          align={"center"}
-          gap={"3px"}
-          bg={"rgba(231, 0, 0, 0.05)"}
-          p={"10px 16px"}
+          fontSize={'.8em'}
+          align={'center'}
+          gap={'3px'}
+          bg={'rgba(231, 0, 0, 0.05)'}
+          p={'10px 16px'}
           borderRadius={8}
         >
           <Text>Submit by :</Text>
-          <Text fontWeight={700} color={"#E70000"} fontSize={"1.1em"}>
+          <Text fontWeight={700} color={'#E70000'} fontSize={'1.1em'}>
             {props.merchant?.list_payment_resources_access[0]?.admin?.name}
           </Text>
         </Flex>
-        <Flex gap={"8px"}>
+        <Flex gap={'8px'}>
           <AButton
-            variant={"primary"}
-            onClick={() => window.location.href = `/main/merchant-production/${id}/setup-transaction`}
+            variant={'primary'}
+            onClick={() =>
+              (window.location.href = `/main/merchant-production/${id}/setup-transaction`)
+            }
           >
             Setup Transaction Service
           </AButton>
         </Flex>
       </Flex>
 
-
-      <Flex direction={"column"} gap={"16px"}>
+      <Flex direction={'column'} gap={'16px'}>
         {Object.keys(group_payment_resources).map((key: string, i: number) => (
-          <Flex key={key} direction={"column"}>
-            <Text fontSize={"15px"} mb={2} fontWeight={500} color={"#7E8587"}>
-              {key.replace(/_/g, " ")}
+          <Flex key={key} direction={'column'}>
+            <Text fontSize={'15px'} mb={2} fontWeight={500} color={'#7E8587'}>
+              {key.replace(/_/g, ' ')}
             </Text>
             <Accordion allowToggle>
-              {group_payment_resources[key]?.map(
-                (data: PaymentResourceAccess) => (
-                  <TransactionServiceAcordionItem
-                    data={data}
-                    merchant_base_url={props.merchant_base_url}
-                    key={data.id}
-                    onSubmit={submit}
-                    onSwitchPg={(item) => {
-                      setSelectedToSwitchPg(item.assign_payment_method)
-                      setType('single')
-                      setOpenModalSwitchPg(true)
-                    }}
-                  />
-                ),
-              )}
+              {group_payment_resources[key]?.map((data: PaymentResourceAccess) => (
+                <TransactionServiceAcordionItem
+                  data={data}
+                  merchant_base_url={props.merchant_base_url}
+                  key={data.id}
+                  onSubmit={submit}
+                  onSwitchPg={(item) => {
+                    // Reset everything first
+                    setOpenModalSwitchPg(false);
+                    setSelectedToSwitchPg(null);
+                    setType('single');
+
+                    // Then set new values
+                    setTimeout(() => {
+                      setSelectedToSwitchPg(item.assign_payment_method);
+                      setOpenModalSwitchPg(true);
+                    }, 0);
+                  }}
+                />
+              ))}
             </Accordion>
           </Flex>
         ))}
       </Flex>
 
-      <ModalInfo
-        withoutClose
-        mdWidth={450}
-        setOnModalReady={setModal}
-        title={""}
-      >
+      <ModalInfo withoutClose mdWidth={450} setOnModalReady={setModal} title={''}>
         <FeeYesNoModal
           loading={loading_submit}
           onCancel={() => modal?.close()}
@@ -172,12 +165,7 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
         />
       </ModalInfo>
 
-      <ModalInfo
-        withoutClose
-        mdWidth={450}
-        setOnModalReady={setModalSuccess}
-        title={""}
-      >
+      <ModalInfo withoutClose mdWidth={450} setOnModalReady={setModalSuccess} title={''}>
         <FeeSuccessModal
           onOK={() => {
             modal_success?.close();
@@ -189,14 +177,15 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
       <ModalSwitchPg
         isOpen={openModalSwitchPg}
         onClose={() => {
-          setOpenModalSwitchPg(false)
-          setSelectedToSwitchPg(null)
+          setOpenModalSwitchPg(false);
+          setSelectedToSwitchPg(null);
+          setType('single'); // ✅ Reset type to single when closing
         }}
         merchant={props.merchant}
         currentPg={selectedToSwitchPg}
         type={type}
         onRefresh={() => {
-          props.onRefresh && props.onRefresh()
+          props.onRefresh && props.onRefresh();
         }}
         bulkData={bulkData}
       />

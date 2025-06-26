@@ -92,7 +92,7 @@ export default function ModalSwitchPg({
     if (isOpen) {
       resetState();
     }
-  }, [isOpen]);
+  }, [isOpen, type]); // Added type dependency
 
   const handleSwitch = () => {
     if (step === SwitchStep.SELECT_PG) {
