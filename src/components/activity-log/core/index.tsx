@@ -5,16 +5,13 @@ import { OnModalReady } from '@/components/modal/ModalInfo';
 import { Pagination } from '@/components/pagination/Pagination';
 import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { XTable } from '@/components/table/XTable';
-import merchant from '@/pages/main/balance/merchant';
 import { defaultErrorToastProps, openExcelBuffer } from '@/util';
-import { CopyIcon } from '@chakra-ui/icons';
 import {
   Badge,
   Box,
   Button,
   Code,
   Flex,
-  Image,
   Text,
   useToast,
 } from '@chakra-ui/react';
@@ -23,6 +20,7 @@ import saveAs from 'file-saver';
 import JSZip from 'jszip';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
+import { Switch } from '@chakra-ui/react'
 
 export default function ActivityCore() {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
@@ -44,6 +42,7 @@ export default function ActivityCore() {
   const [queryStats, setQueryStats] = useState<string>('');
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
+  const [maskSensitive, setMaskSensitive] = useState<boolean>(false);
 
   const [methodList] = useState<any>([
     { label: "GET", value: "GET" },
@@ -104,6 +103,7 @@ export default function ActivityCore() {
       status: queryStats,
       start_date: moment(range_date[0]).format('YYYY-MM-DD'),
       end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+      mask_sensitive: maskSensitive,
     };
 
     try {
@@ -201,6 +201,7 @@ export default function ActivityCore() {
               status: queryStats,
               start_date: moment(range_date[0]).format('YYYY-MM-DD'),
               end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+              mask_sensitive: maskSensitive,
             },
           });
   
@@ -272,6 +273,12 @@ export default function ActivityCore() {
     }
   }, [range_date]);
 
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      getListActivityLog();
+    }
+  }, [maskSensitive]);
+
   return (
     <Flex direction="column" gap="20px">
       <Flex p={'12px'} align={'center'} gap={'10px'} flexWrap={'wrap'}>
@@ -337,6 +344,33 @@ export default function ActivityCore() {
         >
           Export
         </AButton>
+        
+        {/* Data Masking Toggle */}
+        <Flex 
+          align="center" 
+          gap="12px" 
+          bg="white" 
+          p="8px 12px" 
+          borderRadius="8px" 
+          border="1px solid #E2E8F0"
+          _hover={{ borderColor: "#CBD5E0" }}
+          transition="all 0.2s"
+        >
+          <Text 
+            fontSize="sm" 
+            fontWeight="medium"
+            color={maskSensitive ? "green.600" : "gray.600"}
+            minW="fit-content"
+          >
+            {maskSensitive ? "🔒 Masked Data" : "👁️ Raw Data"}
+          </Text>
+          <Switch
+            size="md"
+            colorScheme="green"
+            isChecked={maskSensitive}
+            onChange={(e) => setMaskSensitive(e.target.checked)}
+          />
+        </Flex>
       </Flex>
 
       <Flex
