@@ -743,10 +743,36 @@ export default function (props: WithAdminPageProps) {
 
         {/* {modalSettlementProcess()} */}
 
+        <Flex direction={'column'} w={'100%'} gap={'10px'} bgColor={'white'} borderRadius={'xl'}  paddingX={'20px'} paddingY={'16px'}>
+          <Text fontSize={'1.2em'} fontWeight={900}>Settlement in Progress</Text>
+          <Flex direction={'row'} gap={'12px'} w={'100%'} alignItems={'center'}>
+            <Flex direction={'row'} gap={'8px'}>
+              <Text>Date :</Text>
+              <Text color={'black'}>{ '2 Juli 2025' }</Text>
+            </Flex>
+            <Flex direction={'row'} gap={'8px'}>
+              <Text>Order by :</Text>
+              <Text color={'black'}>{ '2 Juli 2025' }</Text>
+            </Flex>
+            <Text paddingX={'16px'} paddingY={'4px'} bgColor={'#EFEFF0'} color={'#14142B'} borderRadius={'md'} fontWeight={700}>Paylabs Prod #2</Text>
+          </Flex>
+        </Flex>
+
         {/* </Portal> */}
         <ShadowContainer p={0}>
           <Flex direction={'column'} w={'100%'} gap={'12px'}>
             <Flex p={'12px'} align={'center'} gap={'10px'}>
+              <TableSearchFilter
+                query={queryChannel}
+                onQueryChange={setQueryChannel}
+                onDatesChange={setRangeDate}
+                dates={range_date}
+                enabledDropdownFilter={true}
+                placeholder={'Select Source'}
+                options={optionsChannel}
+                disabledDateFilter={true}
+                clearValue={queryChannel === ''}
+              />
               <TableSearchFilter
                 query={queryPg}
                 onQueryChange={setQueryPg}
@@ -757,28 +783,6 @@ export default function (props: WithAdminPageProps) {
                 options={optionsDataPaymentGateway}
                 disabledDateFilter={true}
                 clearValue={queryPg === ''}
-              />
-              <TableSearchFilter
-                query={queryChannel}
-                onQueryChange={setQueryChannel}
-                onDatesChange={setRangeDate}
-                dates={range_date}
-                enabledDropdownFilter={true}
-                placeholder={'Select Channel'}
-                options={optionsChannel}
-                disabledDateFilter={true}
-                clearValue={queryChannel === ''}
-              />
-              <TableSearchFilter
-                query={queryMerchant}
-                onQueryChange={setQueryMerchant}
-                onDatesChange={setRangeDate}
-                dates={range_date}
-                enabledDropdownFilter={true}
-                placeholder={'Select Merchant'}
-                options={optionsMerchant}
-                disabledDateFilter={true}
-                clearValue={queryMerchant === ''}
               />
               <DateFilter
                 date={range_date[1]}
