@@ -9,6 +9,11 @@ import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
 import { defaultErrorToastProps, defaultSuccessToastProps, IPagination } from '@/util';
 import {
+  Accordion,
+  AccordionButton,
+  AccordionIcon,
+  AccordionItem,
+  AccordionPanel,
   Badge,
   Button,
   Flex,
@@ -38,6 +43,8 @@ import { DateFilter } from '@/components/table-search-filter/DateFilter';
 import { MasterPG, PGStatus } from 'data-design/src/entity/MasterPG.entity';
 import FileUploadModal from '@/components/settlement/FileUploadModal';
 import { set } from 'lodash';
+import { TransactionServiceAcordionItem } from '@/components/merchant-forms-and-tabs/transaction-service/TransactionServiceAcordionItem';
+import { Between } from 'typeorm';
 
 export const getServerSideProps = generateGetServerSideProps('Settlement');
 
@@ -133,6 +140,7 @@ export default function (props: WithAdminPageProps) {
   const [progress, setProgress] = useState(0);
   const total_page = Math.ceil(list_transaction.total / limit);
   const toast = useToast();
+  const [index, setIndex] = useState<any>(null);
   // PAYLABS
   const [modalSettlement, setModalSettlement] = useState({
     isOpen: false,
@@ -645,6 +653,12 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+  const handleChange = (expandedIndex: any) => {
+    // expandedIndex is either a number or null (if all collapsed)
+    setIndex(expandedIndex);
+    console.log('Accordion open index:', expandedIndex);
+  };
+
   useEffect(() => {
     getListMerchant();
     getListChannel();
@@ -734,45 +748,110 @@ export default function (props: WithAdminPageProps) {
             },
           ]}
         />
-        <Flex justify={'space-between'}>
+        <Flex w={'100%'} justify={'space-between'}>
           <Text fontSize={'1.9em'} fontWeight={900}>
             Settlement
           </Text>
+          <AButton 
+            border={'1px'} 
+            borderColor={'#0085E4'} 
+            color={'#0085E4'} 
+            borderRadius={'full'}
+            bg={'white'}
+          >
+            <Flex direction={'row'} gap={'8px'} alignItems={'center'}>
+              <Text>{ iconRecords() }</Text>
+              <Text>Settlement Records</Text>
+            </Flex>
+          </AButton>
         </Flex>
         {/* <Portal> */}
 
         {/* {modalSettlementProcess()} */}
 
-        <Flex direction={'column'} w={'100%'} gap={'10px'} bgColor={'white'} borderRadius={'xl'}  paddingX={'20px'} paddingY={'16px'}>
-          <Text fontSize={'1.2em'} fontWeight={900}>Settlement in Progress</Text>
-          <Flex direction={'row'} gap={'12px'} w={'100%'} alignItems={'center'}>
-            <Flex direction={'row'} gap={'8px'}>
-              <Text>Date :</Text>
-              <Text color={'black'}>{ '2 Juli 2025' }</Text>
+        <Accordion
+          allowToggle
+          index={index}
+          onChange={handleChange}
+        >
+          <AccordionItem
+            marginBottom={'24px'}
+            p={'20px 16px'}
+            borderColor={'#D9DBE9'}
+            bg={'#FFF'}
+            border={'1px solid #D9DBE9'}
+            borderRadius={'xl'}
+            >
+            <Flex direction={'column'} w={'100%'} gap={'10px'} bgColor={'white'}>
+              <Flex direction={'row'} w={'100%'} justifyContent={'space-between'}>
+                <Text fontSize={'1.2em'} fontWeight={900}>Settlement in Progress</Text>
+                <h2>
+                  <AccordionButton _hover={{ background: "white" }} >
+                    <AccordionIcon />
+                  </AccordionButton>
+                </h2>
+              </Flex>
             </Flex>
-            <Flex direction={'row'} gap={'8px'}>
-              <Text>Order by :</Text>
-              <Text color={'black'}>{ '2 Juli 2025' }</Text>
+            <AccordionPanel py={"12px"} px={0}>
+              <Flex direction={'row'} gap={'20px'} alignItems={'center'}>
+                <Progress 
+                  w={'100%'} 
+                  hasStripe={false} 
+                  value={10000} 
+                  max={15000} 
+                  isAnimated={true} 
+                  borderRadius={'full'} 
+                  colorScheme='green' 
+                  bg="#EFF6F7"
+                />
+                <Flex direction={'row'} gap={"2px"}>
+                  <Text color={'#555770'}>10.000</Text>
+                  <Text color={'#555770'}>/</Text>
+                  <Text color={'#555770'}>15.000</Text>
+                </Flex>
+              </Flex>
+            </AccordionPanel>
+            <Flex direction={'row'} justifyContent={'space-between'} w={'100%'} alignItems={'center'}>
+              <Flex direction={'row'} gap={'12px'} w={'100%'} alignItems={'center'}>
+                <Flex direction={'row'} gap={'8px'}>
+                  <Text>Date :</Text>
+                  <Text color={'black'}>{ '2 Juli 2025' }</Text>
+                </Flex>
+                <Flex direction={'row'} gap={'8px'}>
+                  <Text>Order by :</Text>
+                  <Text color={'black'}>{ '2 Juli 2025' }</Text>
+                </Flex>
+                <Text paddingX={'16px'} paddingY={'4px'} bgColor={'#EFEFF0'} color={'#14142B'} borderRadius={'md'} fontWeight={700}>Paylabs Prod #2</Text>
+              </Flex>
+              <Flex hidden={index === -1 || index === null} direction={'row'} gap={'8px'}>
+                <AButton bg={'white'} border={'1px'} borderColor={'#0085E4'} color={'#0085E4'}>
+                  <Flex gap={'4px'}>
+                    <Text>Refresh</Text>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M9.33438 3.675C8.79063 3.5125 8.19063 3.40625 7.52813 3.40625C4.53438 3.40625 2.10938 5.83125 2.10938 8.825C2.10938 11.825 4.53438 14.25 7.52813 14.25C10.5219 14.25 12.9469 11.825 12.9469 8.83125C12.9469 7.71875 12.6094 6.68125 12.0344 5.81875" stroke="#0085E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M10.1109 3.825L8.30469 1.75" stroke="#0085E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M10.1141 3.82507L8.00781 5.36257" stroke="#0085E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </Flex>
+                </AButton>
+                <AButton bg={'white'} border={'1px'} borderColor={'#FF3355'} color={'#FF3355'}>
+                  <Flex gap={'4px'}>
+                    <Text>Cancel</Text>
+                    <svg width="17" height="18" viewBox="0 0 17 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M4.27344 4.75696L12.7587 13.2422" stroke="#FF3355" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M4.27253 13.2422L12.7578 4.75696" stroke="#FF3355" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </Flex>
+                </AButton>
+              </Flex>
             </Flex>
-            <Text paddingX={'16px'} paddingY={'4px'} bgColor={'#EFEFF0'} color={'#14142B'} borderRadius={'md'} fontWeight={700}>Paylabs Prod #2</Text>
-          </Flex>
-        </Flex>
+          </AccordionItem>
+        </Accordion>
 
         {/* </Portal> */}
         <ShadowContainer p={0}>
           <Flex direction={'column'} w={'100%'} gap={'12px'}>
             <Flex p={'12px'} align={'center'} gap={'10px'}>
-              <TableSearchFilter
-                query={queryChannel}
-                onQueryChange={setQueryChannel}
-                onDatesChange={setRangeDate}
-                dates={range_date}
-                enabledDropdownFilter={true}
-                placeholder={'Select Source'}
-                options={optionsChannel}
-                disabledDateFilter={true}
-                clearValue={queryChannel === ''}
-              />
               <TableSearchFilter
                 query={queryPg}
                 onQueryChange={setQueryPg}
@@ -783,6 +862,28 @@ export default function (props: WithAdminPageProps) {
                 options={optionsDataPaymentGateway}
                 disabledDateFilter={true}
                 clearValue={queryPg === ''}
+              />
+              <TableSearchFilter
+                query={queryChannel}
+                onQueryChange={setQueryChannel}
+                onDatesChange={setRangeDate}
+                dates={range_date}
+                enabledDropdownFilter={true}
+                placeholder={'Select Channel'}
+                options={optionsChannel}
+                disabledDateFilter={true}
+                clearValue={queryChannel === ''}
+              />
+              <TableSearchFilter
+                query={queryChannel}
+                onQueryChange={setQueryChannel}
+                onDatesChange={setRangeDate}
+                dates={range_date}
+                enabledDropdownFilter={true}
+                placeholder={'Select Merchant'}
+                options={optionsChannel}
+                disabledDateFilter={true}
+                clearValue={queryChannel === ''}
               />
               <DateFilter
                 date={range_date[1]}
@@ -1047,4 +1148,12 @@ export default function (props: WithAdminPageProps) {
       </Flex>
     </TemplateAuth>
   );
+}
+
+const iconRecords = () => {
+  return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M9 22H15C20 22 22 20 22 15V9C22 4 20 2 15 2H9C4 2 2 4 2 9V15C2 20 4 22 9 22Z" stroke="#0085E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M7.32812 14.49L9.70813 11.4C10.0481 10.96 10.6781 10.88 11.1181 11.22L12.9481 12.66C13.3881 13 14.0181 12.92 14.3581 12.49L16.6681 9.51001" stroke="#0085E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  
 }
