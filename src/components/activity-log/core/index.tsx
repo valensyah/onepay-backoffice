@@ -1,4 +1,3 @@
-
 import { AButton } from '@/components/button/AButton';
 import { ChakraJsonDisplay } from '@/components/json/json-formatter';
 import { OnModalReady } from '@/components/modal/ModalInfo';
@@ -14,13 +13,21 @@ import {
   Flex,
   Text,
   useToast,
+  Modal,
+  ModalOverlay,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalCloseButton,
+  useDisclosure,
+  Switch,
 } from '@chakra-ui/react';
 import axios from 'axios';
 import saveAs from 'file-saver';
 import JSZip from 'jszip';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
-import { Switch } from '@chakra-ui/react'
+import { FiEye } from 'react-icons/fi';
 
 export default function ActivityCore() {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
@@ -87,8 +94,35 @@ export default function ActivityCore() {
     moment().endOf('day').toDate(),
   ]);
 
+  // Modal state for viewing full response body
+  const { isOpen, onOpen, onClose } = useDisclosure();
+  const [selectedLogResponse, setSelectedLogResponse] = useState<{
+    id: number;
+    request_url: string;
+    response_body: string;
+    size_readable: string;
+  } | null>(null);
+  const [loadingResponse, setLoadingResponse] = useState(false);
+
   const total_page = Math.ceil((list_transaction.pagination?.total || 0) / limit);
   const toast = useToast();
+
+  // Function to load full response body
+  const loadFullResponse = async (logId: number) => {
+    setLoadingResponse(true);
+    try {
+      const response = await axios.get(`/core-log/${logId}/response`);
+      setSelectedLogResponse(response.data);
+      onOpen();
+    } catch (err: any) {
+      toast({
+        description: err.response?.data?.message || 'Failed to load response details',
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setLoadingResponse(false);
+    }
+  };
 
   async function getListActivityLog() {
     setLoading(true);
@@ -346,7 +380,7 @@ export default function ActivityCore() {
         </AButton>
         
         {/* Data Masking Toggle */}
-        <Flex 
+        {/* <Flex 
           align="center" 
           gap="12px" 
           bg="white" 
@@ -368,9 +402,9 @@ export default function ActivityCore() {
             size="md"
             colorScheme="green"
             isChecked={maskSensitive}
-            onChange={(e) => setMaskSensitive(e.target.checked)}
+            onChange={(e: any) => setMaskSensitive(e.target.checked)}
           />
-        </Flex>
+        </Flex> */}
       </Flex>
 
       <Flex
@@ -510,35 +544,74 @@ export default function ActivityCore() {
                 label: "Response Data",
                 key: "response_data",
                 renderValue(trx: any) {
-                  if (!trx?.response_data) return "-";
+                  const responsePreview = trx.response_body_preview || trx.response_data;
+                  const hasLargeResponse = trx.has_large_response;
+                  
+                  if (!responsePreview) return "-";
 
-                  try {
-                    const data = JSON.parse(trx.response_data || "{}");
-                    return (
-                      <ChakraJsonDisplay data={data} isLimit maxChars={50} />
-                    );
-                  } catch (error) {
-                    return (
-                      <Box color="red.500" p={2} fontSize="sm">
-                        <Text fontWeight="bold">Error parsing JSON</Text>
-                        <Code
-                          colorScheme="gray"
-                          p={2}
-                          mt={1}
-                          borderRadius="md"
-                          whiteSpace="pre-wrap"
-                          display="block"
-                          maxH="50px"
-                          maxW="100px"
-                          overflowY="auto"
-                          width="100%"
-                          fontSize="xs"
-                        >
-                          {trx.response_data}
-                        </Code>
-                      </Box>
-                    );
-                  }
+                  const isLarge = hasLargeResponse || (responsePreview && responsePreview.length > 500);
+                  const isTruncated = responsePreview?.includes('[TRUNCATED]');
+
+                  return (
+                    <Box>
+                      {responsePreview && (
+                        <Box maxW="700px">
+                          {(() => {
+                            try {
+                              // Try to parse as JSON and use ChakraJsonDisplay with built-in View Full
+                              const cleanedPreview = responsePreview.replace('...[TRUNCATED]', '');
+                              const parsed = JSON.parse(cleanedPreview);
+                              return (
+                                <ChakraJsonDisplay 
+                                  data={parsed} 
+                                  isLimit 
+                                  maxChars={400}
+                                  maxHeight="400px"
+                                  enableViewFull={isLarge || hasLargeResponse || isTruncated}
+                                  onViewFull={loadFullResponse}
+                                  logId={trx.id}
+                                  truncated={isTruncated}
+                                />
+                              );
+                            } catch (error) {
+                              // If not valid JSON, show as formatted text in Code block
+                              return (
+                               <Box>
+                                  {(isLarge || hasLargeResponse || isTruncated) && (
+                                    <Button
+                                      size="xs"
+                                      colorScheme="blue"
+                                      variant="outline"
+                                      leftIcon={<FiEye />}
+                                      onClick={() => loadFullResponse(trx.id!)}
+                                      isLoading={loadingResponse}
+                                      title="View full response"
+                                      mb={2}
+                                    >
+                                      View Full
+                                    </Button>
+                                  )}
+                                  <Code
+                                    colorScheme="gray"
+                                    p={2}
+                                    borderRadius="md"
+                                    whiteSpace="pre-wrap"
+                                    display="block"
+                                    maxH="200px"
+                                    overflowY="auto"
+                                    fontSize="xs"
+                                  >
+                                    {responsePreview.substring(0, 400) + 
+                                     (responsePreview.length > 400 ? '...' : '')}
+                                  </Code>
+                                </Box>
+                              );
+                            }
+                          })()}
+                        </Box>
+                      )}
+                    </Box>
+                  );
                 },
               },
               {
@@ -591,6 +664,90 @@ export default function ActivityCore() {
           />
         </Flex>
       </Flex>
+
+      {/* Modal for viewing full response body */}
+      <Modal isOpen={isOpen} onClose={onClose} size="full">
+        <ModalOverlay />
+        <ModalContent>
+          <ModalHeader>
+            <Flex align="center" gap={3}>
+              <Text>Full Response Body</Text>
+              {selectedLogResponse && (
+                <Box>
+                  <Text fontSize="sm" color="gray.600">
+                    Log ID: {selectedLogResponse.id} | Size: {selectedLogResponse.size_readable}
+                  </Text>
+                  <Text fontSize="xs" color="gray.500" isTruncated maxW="400px">
+                    URL: {selectedLogResponse.request_url}
+                  </Text>
+                </Box>
+              )}
+            </Flex>
+          </ModalHeader>
+          <ModalCloseButton />
+          <ModalBody pb={6}>
+            {selectedLogResponse && (
+              <Box>
+                <Box
+                  border="1px solid"
+                  borderColor="gray.200"
+                  borderRadius="md"
+                  p={4}
+                  maxH="80vh"
+                  overflowY="auto"
+                  bg="gray.50"
+                >
+                  {(() => {
+                    try {
+                      // Try to parse as JSON and use ChakraJsonDisplay
+                      const parsed = JSON.parse(selectedLogResponse.response_body);
+                      return (
+                        <ChakraJsonDisplay 
+                          data={parsed}
+                          isLimit={false}
+                        />
+                      );
+                    } catch (error) {
+                      // Show raw content in code block if not JSON
+                      return (
+                        <Code
+                          w="100%"
+                          whiteSpace="pre-wrap"
+                          display="block"
+                          fontSize="sm"
+                          bg="transparent"
+                        >
+                          {selectedLogResponse.response_body}
+                        </Code>
+                      );
+                    }
+                  })()}
+                </Box>
+                
+                <Flex mt={4} justify="space-between" align="center">
+                  <Text fontSize="sm" color="gray.600">
+                    Total characters: {selectedLogResponse.response_body.length.toLocaleString()}
+                  </Text>
+                  <Button
+                    onClick={() => {
+                      navigator.clipboard.writeText(selectedLogResponse.response_body);
+                      toast({
+                        description: "Response body copied to clipboard",
+                        status: "success",
+                        duration: 2000,
+                      });
+                    }}
+                    size="sm"
+                    colorScheme="blue"
+                  >
+                    Copy to Clipboard
+                  </Button>
+                </Flex>
+              </Box>
+            )}
+          </ModalBody>
+        </ModalContent>
+      </Modal>
     </Flex>
   );
 }
