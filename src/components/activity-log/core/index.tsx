@@ -137,7 +137,7 @@ export default function ActivityCore() {
       status: queryStats,
       start_date: moment(range_date[0]).format('YYYY-MM-DD'),
       end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-      mask_sensitive: maskSensitive,
+      mask_sensitive: true,
     };
 
     try {
