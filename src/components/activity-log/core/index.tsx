@@ -26,7 +26,7 @@ import axios from 'axios';
 import saveAs from 'file-saver';
 import JSZip from 'jszip';
 import moment from 'moment';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FiEye } from 'react-icons/fi';
 
 export default function ActivityCore() {
@@ -36,7 +36,7 @@ export default function ActivityCore() {
     pagination: {
       total: 0,
       offset: 0,
-      limit: 10
+      limit: 10,
     },
     data: [],
   });
@@ -50,13 +50,14 @@ export default function ActivityCore() {
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
   const [maskSensitive, setMaskSensitive] = useState<boolean>(false);
+  const isInitialMount = useRef(true);
 
   const [methodList] = useState<any>([
-    { label: "GET", value: "GET" },
-    { label: "POST", value: "POST" },
-    { label: "PUT", value: "PUT" },
-    { label: "DELETE", value: "DELETE" },
-    { label: "OPTIONS", value: "OPTIONS" },
+    { label: 'GET', value: 'GET' },
+    { label: 'POST', value: 'POST' },
+    { label: 'PUT', value: 'PUT' },
+    { label: 'DELETE', value: 'DELETE' },
+    { label: 'OPTIONS', value: 'OPTIONS' },
   ]);
 
   const [statusCode] = useState<any>([
@@ -77,17 +78,15 @@ export default function ActivityCore() {
   ]);
 
   const [statsList] = useState<any>([
-    { label: "Success", value: "success" },
-    { label: "Error", value: "error" },
+    { label: 'Success', value: 'success' },
+    { label: 'Error', value: 'error' },
   ]);
 
   const handleQueryChange = (newQuery: string) => {
     setQ(newQuery.trim());
   };
 
-  const [optionsMerchant, setOptionsMerchant] = useState<
-    { label: string; value: string }[]
-  >([]);
+  const [optionsMerchant, setOptionsMerchant] = useState<{ label: string; value: string }[]>([]);
 
   const [range_date, setRangeDate] = useState<Date[]>([
     moment().startOf('day').toDate(),
@@ -124,7 +123,7 @@ export default function ActivityCore() {
     }
   };
 
-  async function getListActivityLog() {
+  const getListActivityLog = useCallback(async () => {
     setLoading(true);
 
     const params = {
@@ -159,9 +158,21 @@ export default function ActivityCore() {
       setLoading(false);
       setIsLoadedDataInit(true);
     }
-  }
+  }, [
+    q,
+    queryStatusCode,
+    queryStats,
+    method,
+    querymerchantId,
+    range_date,
+    page,
+    limit,
+    maskSensitive,
+    toast,
+  ]);
 
-  async function getListMerchant() {
+  const getListMerchant = useCallback(async () => {
+    // ... a new useCallback wrapper for getListMerchant
     try {
       const response = await axios.get('/merchant', {
         params: {
@@ -180,9 +191,9 @@ export default function ActivityCore() {
             merchants.data.map((merchant: any) => ({
               label: merchant.name,
               value: merchant.id,
-            })),
-          ),
-        ),
+            }))
+          )
+        )
       );
     } catch (err: any) {
       toast({
@@ -190,128 +201,103 @@ export default function ActivityCore() {
         ...defaultErrorToastProps,
       });
     }
-  }
+  }, [toast]);
 
   async function exportList() {
-      setLoading(true);
-  
-      if (!range_date[0] || !range_date[1]) {
-        return;
-      }
-  
-      if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
+    setLoading(true);
+
+    if (!range_date[0] || !range_date[1]) {
+      return;
+    }
+
+    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
+      toast({
+        description: 'Date cannot be over than 3 months',
+        ...defaultErrorToastProps,
+      });
+      return;
+    }
+
+    try {
+      if (list_transaction.total === 0) {
         toast({
-          description: "Date cannot be over than 3 months",
+          description: 'No transactions found for export.',
           ...defaultErrorToastProps,
         });
-        return;
       }
-  
-      try {
-        if (list_transaction.total === 0) {
-          toast({
-            description: "No transactions found for export.",
-            ...defaultErrorToastProps,
-          });
-        }
-        modalExport?.open();
-        const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 1000;
-        const totalFile = Math.ceil(list_transaction.pagination.total / limitData);
-  
-        const take = parseInt(limitData);
-        let skip = 0;
-  
-        const bufferList = [];
-  
-        for (let i = 1; i <= totalFile; i++) {
-          const data = await axios.get("/core-log-export", {
-            params: {
-              limit: take,
-              offset: skip,
-              q,
-              merchant_id: querymerchantId,
-              method,
-              status_code: queryStatusCode,
-              status: queryStats,
-              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-              mask_sensitive: maskSensitive,
-            },
-          });
-  
-          bufferList.push(data.data.buffer);
-          skip += take;
-          setProgressExport((i / totalFile) * 100);
-        }
-  
-        const zip = new JSZip();
-  
-        let i = 1;
-        bufferList.forEach((file: any) => {
-          zip.file(`Core Log List Part ${i}.xlsx`, file.data);
-          i = i + 1;
+      modalExport?.open();
+      const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 1000;
+      const totalFile = Math.ceil(list_transaction.pagination.total / limitData);
+
+      const take = parseInt(limitData);
+      let skip = 0;
+
+      const bufferList = [];
+
+      for (let i = 1; i <= totalFile; i++) {
+        const data = await axios.get('/core-log-export', {
+          params: {
+            limit: take,
+            offset: skip,
+            q,
+            merchant_id: querymerchantId,
+            method,
+            status_code: queryStatusCode,
+            status: queryStats,
+            start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+            end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            mask_sensitive: maskSensitive,
+          },
         });
-  
-        const content = await zip.generateAsync({ type: "blob" });
-        setTimeout(() => {
-          saveAs(
-            content,
-            `CoreLog List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`
-          );
-        }, 1000);
-      } catch (err: any) {
-        let errorDescription = "";
-        if (err.response.data instanceof ArrayBuffer) {
-          const decodedString = new TextDecoder().decode(
-            new Uint8Array(err.response.data)
-          );
-          errorDescription = decodedString;
-        } else {
-          errorDescription = err.response.data.toString();
-        }
-        toast({
-          description: errorDescription,
-          ...defaultErrorToastProps,
-        });
-      } finally {
-        setTimeout(() => {
-          setLoading(false);
-          setProgressExport(0);
-          modalExport?.close();
-        }, 1000);
+
+        bufferList.push(data.data.buffer);
+        skip += take;
+        setProgressExport((i / totalFile) * 100);
       }
+
+      const zip = new JSZip();
+
+      let i = 1;
+      bufferList.forEach((file: any) => {
+        zip.file(`Core Log List Part ${i}.xlsx`, file.data);
+        i = i + 1;
+      });
+
+      const content = await zip.generateAsync({ type: 'blob' });
+      setTimeout(() => {
+        saveAs(content, `CoreLog List ${moment().format('DD-MM-YYYY HH-mm-ss')}.zip`);
+      }, 1000);
+    } catch (err: any) {
+      let errorDescription = '';
+      if (err.response.data instanceof ArrayBuffer) {
+        const decodedString = new TextDecoder().decode(new Uint8Array(err.response.data));
+        errorDescription = decodedString;
+      } else {
+        errorDescription = err.response.data.toString();
+      }
+      toast({
+        description: errorDescription,
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setTimeout(() => {
+        setLoading(false);
+        setProgressExport(0);
+        modalExport?.close();
+      }, 1000);
     }
+  }
 
   useEffect(() => {
-    getListMerchant();
-    getListActivityLog();
-  }, []);
-
-  useEffect(() => {
-    if (isLoadedDataInit) {
+    // On the very first run, just load auxiliary data and flip the flag.
+    if (!isLoadedDataInit) {
+      getListMerchant();
+      setIsLoadedDataInit(true);
+    } else {
+      // On the second run (and all subsequent updates), fetch the main data.
       getListActivityLog();
     }
-  }, [page, limit]);
-
-  useEffect(() => {
-    console.log(queryStats)
-    if (isLoadedDataInit) {
-      setPage(0);
-      getListActivityLog();
-    }
-  }, [q, queryStatusCode, queryStats, method, querymerchantId]);
-
-  useEffect(() => {
-    if (isLoadedDataInit) {
-      getListActivityLog();
-    }
-  }, [range_date]);
-
-  useEffect(() => {
-    if (isLoadedDataInit) {
-      getListActivityLog();
-    }
-  }, [maskSensitive]);
+  }, [isLoadedDataInit, getListActivityLog, getListMerchant]);
 
   return (
     <Flex direction="column" gap="20px">
@@ -331,7 +317,7 @@ export default function ActivityCore() {
           onDatesChange={setRangeDate}
           dates={range_date}
           enabledDropdownFilter={true}
-          placeholder={"All Merchant"}
+          placeholder={'All Merchant'}
           options={optionsMerchant}
           disabledDateFilter={true}
           clearValue={querymerchantId === ''}
@@ -342,7 +328,7 @@ export default function ActivityCore() {
           onDatesChange={setRangeDate}
           dates={range_date}
           enabledDropdownFilter={true}
-          placeholder={"Method"}
+          placeholder={'Method'}
           options={methodList}
           disabledDateFilter={true}
           clearValue={method === ''}
@@ -353,7 +339,7 @@ export default function ActivityCore() {
           onDatesChange={setRangeDate}
           dates={range_date}
           enabledDropdownFilter={true}
-          placeholder={"Status Code"}
+          placeholder={'Status Code'}
           options={statusCode}
           disabledDateFilter={true}
           clearValue={queryStatusCode === undefined}
@@ -364,21 +350,21 @@ export default function ActivityCore() {
           onDatesChange={setRangeDate}
           dates={range_date}
           enabledDropdownFilter={true}
-          placeholder={"Status"}
+          placeholder={'Status'}
           options={statsList}
           clearValue={queryStats === ''}
         />
         <AButton
           isLoading={loading}
           onClick={exportList}
-          bgColor={"white"}
-          color={"#2394E5"}
-          borderWidth={"1px"}
-          borderColor={"#2394E5"}
+          bgColor={'white'}
+          color={'#2394E5'}
+          borderWidth={'1px'}
+          borderColor={'#2394E5'}
         >
           Export
         </AButton>
-        
+
         {/* Data Masking Toggle */}
         {/* <Flex 
           align="center" 
@@ -407,12 +393,7 @@ export default function ActivityCore() {
         </Flex> */}
       </Flex>
 
-      <Flex
-        borderRadius={'12px'}
-        bg={'#FFF'}
-        direction={'column'}
-        gap={'12px'}
-      >
+      <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
         <XTable
           loading={loading}
           data={{
@@ -435,11 +416,12 @@ export default function ActivityCore() {
                 label: 'Status',
                 key: 'status',
                 renderValue(trx: any) {
-                  return trx.status.toLowerCase() !== "error" && trx.status.toLowerCase() !== "failed" ? (
+                  return trx.status.toLowerCase() !== 'error' &&
+                    trx.status.toLowerCase() !== 'failed' ? (
                     <Badge colorScheme="green">{trx.status}</Badge>
                   ) : (
                     <Badge colorScheme="red">{trx.status}</Badge>
-                  )
+                  );
                 },
               },
               {
@@ -471,16 +453,14 @@ export default function ActivityCore() {
                 },
               },
               {
-                label: "Request Header",
-                key: "request_header",
+                label: 'Request Header',
+                key: 'request_header',
                 renderValue(trx: any) {
-                  if (!trx?.request_header) return "-";
+                  if (!trx?.request_header) return '-';
 
                   try {
-                    const data = JSON.parse(trx.request_header || "{}");
-                    return (
-                      <ChakraJsonDisplay data={data} />
-                    );
+                    const data = JSON.parse(trx.request_header || '{}');
+                    return <ChakraJsonDisplay data={data} />;
                   } catch (error) {
                     return (
                       <Box color="red.500" p={2} fontSize="sm">
@@ -506,16 +486,14 @@ export default function ActivityCore() {
                 },
               },
               {
-                label: "Request Body",
-                key: "request_body",
+                label: 'Request Body',
+                key: 'request_body',
                 renderValue(trx: any) {
-                  if (!trx?.request_body) return "-";
+                  if (!trx?.request_body) return '-';
 
                   try {
-                    const data = JSON.parse(trx.request_body || "{}");
-                    return (
-                      <ChakraJsonDisplay data={data} />
-                    );
+                    const data = JSON.parse(trx.request_body || '{}');
+                    return <ChakraJsonDisplay data={data} />;
                   } catch (error) {
                     return (
                       <Box color="red.500" p={2} fontSize="sm">
@@ -541,15 +519,16 @@ export default function ActivityCore() {
                 },
               },
               {
-                label: "Response Data",
-                key: "response_data",
+                label: 'Response Data',
+                key: 'response_data',
                 renderValue(trx: any) {
                   const responsePreview = trx.response_body_preview || trx.response_data;
                   const hasLargeResponse = trx.has_large_response;
-                  
-                  if (!responsePreview) return "-";
 
-                  const isLarge = hasLargeResponse || (responsePreview && responsePreview.length > 500);
+                  if (!responsePreview) return '-';
+
+                  const isLarge =
+                    hasLargeResponse || (responsePreview && responsePreview.length > 500);
                   const isTruncated = responsePreview?.includes('[TRUNCATED]');
 
                   return (
@@ -562,9 +541,9 @@ export default function ActivityCore() {
                               const cleanedPreview = responsePreview.replace('...[TRUNCATED]', '');
                               const parsed = JSON.parse(cleanedPreview);
                               return (
-                                <ChakraJsonDisplay 
-                                  data={parsed} 
-                                  isLimit 
+                                <ChakraJsonDisplay
+                                  data={parsed}
+                                  isLimit
                                   maxChars={400}
                                   maxHeight="400px"
                                   enableViewFull={isLarge || hasLargeResponse || isTruncated}
@@ -576,7 +555,7 @@ export default function ActivityCore() {
                             } catch (error) {
                               // If not valid JSON, show as formatted text in Code block
                               return (
-                               <Box>
+                                <Box>
                                   {(isLarge || hasLargeResponse || isTruncated) && (
                                     <Button
                                       size="xs"
@@ -601,8 +580,8 @@ export default function ActivityCore() {
                                     overflowY="auto"
                                     fontSize="xs"
                                   >
-                                    {responsePreview.substring(0, 400) + 
-                                     (responsePreview.length > 400 ? '...' : '')}
+                                    {responsePreview.substring(0, 400) +
+                                      (responsePreview.length > 400 ? '...' : '')}
                                   </Code>
                                 </Box>
                               );
@@ -620,7 +599,11 @@ export default function ActivityCore() {
                 renderValue(trx: any) {
                   return trx.status_code === 200 ? (
                     <Text>Success</Text>
-                  ) : trx.status_code === 400 || trx.status_code === 401 || trx.status_code === 403 || trx.status_code === 500 || trx.status_code === 502 ? (
+                  ) : trx.status_code === 400 ||
+                    trx.status_code === 401 ||
+                    trx.status_code === 403 ||
+                    trx.status_code === 500 ||
+                    trx.status_code === 502 ? (
                     <Text>Error</Text>
                   ) : (
                     <Text>-</Text>
@@ -645,9 +628,7 @@ export default function ActivityCore() {
                 label: 'Date Created',
                 key: 'created_at',
                 renderValue(trx: any) {
-                  return moment(trx.created_at).format(
-                    'DD/MM/YYYY HH:mm',
-                  );
+                  return moment(trx.created_at).format('DD/MM/YYYY HH:mm');
                 },
               },
             ],
@@ -701,12 +682,7 @@ export default function ActivityCore() {
                     try {
                       // Try to parse as JSON and use ChakraJsonDisplay
                       const parsed = JSON.parse(selectedLogResponse.response_body);
-                      return (
-                        <ChakraJsonDisplay 
-                          data={parsed}
-                          isLimit={false}
-                        />
-                      );
+                      return <ChakraJsonDisplay data={parsed} isLimit={false} />;
                     } catch (error) {
                       // Show raw content in code block if not JSON
                       return (
@@ -723,7 +699,7 @@ export default function ActivityCore() {
                     }
                   })()}
                 </Box>
-                
+
                 <Flex mt={4} justify="space-between" align="center">
                   <Text fontSize="sm" color="gray.600">
                     Total characters: {selectedLogResponse.response_body.length.toLocaleString()}
@@ -732,8 +708,8 @@ export default function ActivityCore() {
                     onClick={() => {
                       navigator.clipboard.writeText(selectedLogResponse.response_body);
                       toast({
-                        description: "Response body copied to clipboard",
-                        status: "success",
+                        description: 'Response body copied to clipboard',
+                        status: 'success',
                         duration: 2000,
                       });
                     }}
