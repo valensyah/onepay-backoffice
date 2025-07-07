@@ -45,7 +45,7 @@ export default function ActivityCore() {
   const [q, setQ] = useState<string>('');
   const [querymerchantId, setQueryMerchantId] = useState<string>('');
   const [method, setMethod] = useState<string>('');
-  const [queryStatusCode, setQueryStatusCode] = useState<any>();
+  const [queryStatusCode, setQueryStatusCode] = useState<string>('');
   const [queryStats, setQueryStats] = useState<string>('');
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
@@ -291,11 +291,11 @@ export default function ActivityCore() {
   useEffect(() => {
     // On the very first run, just load auxiliary data and flip the flag.
     if (!isLoadedDataInit) {
-      getListMerchant();
       setIsLoadedDataInit(true);
     } else {
       // On the second run (and all subsequent updates), fetch the main data.
       getListActivityLog();
+      getListMerchant();
     }
   }, [isLoadedDataInit, getListActivityLog, getListMerchant]);
 
@@ -342,7 +342,7 @@ export default function ActivityCore() {
           placeholder={'Status Code'}
           options={statusCode}
           disabledDateFilter={true}
-          clearValue={queryStatusCode === undefined}
+          clearValue={queryStatusCode === ''}
         />
         <TableSearchFilter
           query={queryStats}

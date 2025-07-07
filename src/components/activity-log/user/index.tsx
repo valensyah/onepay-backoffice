@@ -1,23 +1,37 @@
-import { Box, Code, Flex, Text, useToast, Button, Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody, ModalCloseButton, useDisclosure } from "@chakra-ui/react";
-import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
-import { generateGetServerSideProps } from "../../../../cookies.util";
-import { useCallback, useEffect, useState } from "react";
-import { defaultErrorToastProps, openExcelBuffer } from "@/util";
-import { FiDownload, FiEye } from "react-icons/fi";
-import moment from "moment";
-import axios from "axios";
-import { XTable } from "@/components/table/XTable";
-import { AButton } from "@/components/button/AButton";
-import { Pagination } from "@/components/pagination/Pagination";
-import TimeSearchFilter from "@/components/table-search-filter/TimeSearchFilter";
-import type { OnModalReady } from "@/components/modal/ModalInfo";
-import JSZip from "jszip";
-import { saveAs } from "file-saver";
-import type { AdminLog } from "data-design/src/entity/AdminLog.entity";
-import TimeRangeSearchFilter from "@/components/table-search-filter/TimeSearchRangeFilter";
-import { ChakraJsonDisplay } from "@/components/json/json-formatter";
+import {
+  Box,
+  Code,
+  Flex,
+  Text,
+  useToast,
+  Button,
+  Modal,
+  ModalOverlay,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalCloseButton,
+  useDisclosure,
+} from '@chakra-ui/react';
+import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
+import { generateGetServerSideProps } from '../../../../cookies.util';
+import { useCallback, useEffect, useState } from 'react';
+import { defaultErrorToastProps, openExcelBuffer } from '@/util';
+import { FiDownload, FiEye } from 'react-icons/fi';
+import moment from 'moment';
+import axios from 'axios';
+import { XTable } from '@/components/table/XTable';
+import { AButton } from '@/components/button/AButton';
+import { Pagination } from '@/components/pagination/Pagination';
+import TimeSearchFilter from '@/components/table-search-filter/TimeSearchFilter';
+import type { OnModalReady } from '@/components/modal/ModalInfo';
+import JSZip from 'jszip';
+import { saveAs } from 'file-saver';
+import type { AdminLog } from 'data-design/src/entity/AdminLog.entity';
+import TimeRangeSearchFilter from '@/components/table-search-filter/TimeSearchRangeFilter';
+import { ChakraJsonDisplay } from '@/components/json/json-formatter';
 
-export const getServerSideProps = generateGetServerSideProps("Activities Log");
+export const getServerSideProps = generateGetServerSideProps('Activities Log');
 
 interface TimeRange {
   start: {
@@ -43,26 +57,26 @@ interface Time {
   minute: string;
 }
 enum ActivitesTabType {
-  ACTIVITIES_USER = "ACTIVITIES_USER",
-  ACTIVITIES_CORE = "ACTIVITIES_CORE",
+  ACTIVITIES_USER = 'ACTIVITIES_USER',
+  ACTIVITIES_CORE = 'ACTIVITIES_CORE',
 }
 
 const optionsMethod: Options[] = [
   {
-    label: "GET",
-    value: "GET",
+    label: 'GET',
+    value: 'GET',
   },
   {
-    label: "POST",
-    value: "POST",
+    label: 'POST',
+    value: 'POST',
   },
   {
-    label: "PUT",
-    value: "PUT",
+    label: 'PUT',
+    value: 'PUT',
   },
   {
-    label: "DELETE",
-    value: "DELETE",
+    label: 'DELETE',
+    value: 'DELETE',
   },
 ];
 
@@ -80,20 +94,20 @@ export default function ActivityUser() {
   const total_page = Math.ceil(userLog.total / limit);
   const toast = useToast();
 
-  const [q, setQ] = useState<string>("");
-  const [queryRole, setQueryRole] = useState<string>("");
-  const [queryMethod, setQueryMethod] = useState<string>("");
+  const [q, setQ] = useState<string>('');
+  const [queryRole, setQueryRole] = useState<string>('');
+  const [queryMethod, setQueryMethod] = useState<string>('');
   const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf("day").toDate(),
-    moment().endOf("day").toDate(),
+    moment().startOf('day').toDate(),
+    moment().endOf('day').toDate(),
   ]);
   const [timeRange, setTimeRange] = useState<TimeRange>({
-    start: { hour: "00", minute: "00" },
-    end: { hour: "23", minute: "59" },
+    start: { hour: '00', minute: '00' },
+    end: { hour: '23', minute: '59' },
   });
   const [timeFilterEnabled, setTimeFilterEnabled] = useState<boolean>(false);
   const [optionsRole, setOptionsRole] = useState<Options[]>([]);
-  
+
   // Modal state for viewing full response body
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [selectedLogResponse, setSelectedLogResponse] = useState<{
@@ -125,10 +139,9 @@ export default function ActivityUser() {
     }
   };
 
-
   const getRoleList = useCallback(async () => {
     try {
-      const response = await axios.get("/role");
+      const response = await axios.get('/role');
       const data = response.data.data;
       const optionsRole = data.map((role: any) => ({
         label: role.name,
@@ -138,22 +151,22 @@ export default function ActivityUser() {
       return optionsRole;
     } catch (err: any) {
       const errorDescription =
-        err.response?.data?.toString() || err.message || "An unexpected error occurred.";
+        err.response?.data?.toString() || err.message || 'An unexpected error occurred.';
       toast({
         description: errorDescription,
         ...defaultErrorToastProps,
       });
     }
-  }, [toast])
-  
+  }, [toast]);
+
   const getListUserActivity = useCallback(async () => {
     setLoading(true);
     const params: any = {
       limit,
       search: q,
       offset: page * limit,
-      start_date: moment(range_date[0]).format("YYYY-MM-DD"),
-      end_date: moment(range_date[1]).format("YYYY-MM-DD"),
+      start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+      end_date: moment(range_date[1]).format('YYYY-MM-DD'),
       role_name: queryRole,
       request_method: queryMethod,
     };
@@ -166,21 +179,21 @@ export default function ActivityUser() {
     if (!range_date[0] || !range_date[1]) {
       return;
     }
-    if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
+    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
       toast({
-        description: "Date cannot be over than 3 months",
+        description: 'Date cannot be over than 3 months',
         ...defaultErrorToastProps,
       });
       return;
     }
 
     try {
-      const response = await axios.get("/admin-log", {
+      const response = await axios.get('/admin-log', {
         params,
       });
 
       setUserLog(response.data);
-      
+
       // Debug: Check what data we're receiving
       console.log('🔍 Response data sample:', {
         total: response.data.total,
@@ -189,12 +202,12 @@ export default function ActivityUser() {
         hasResponsePreview: !!response.data.data[0]?.response_body_preview,
         hasLargeResponse: response.data.data[0]?.has_large_response,
         responseBodyLength: response.data.data[0]?.response_body?.length,
-        responsePreviewLength: response.data.data[0]?.response_body_preview?.length
+        responsePreviewLength: response.data.data[0]?.response_body_preview?.length,
       });
 
       if (response.data.total === 0) {
         toast({
-          description: "Data tidak ditemukan atau tidak ada transaksi",
+          description: 'Data tidak ditemukan atau tidak ada transaksi',
           ...defaultErrorToastProps,
         });
       }
@@ -215,9 +228,9 @@ export default function ActivityUser() {
       return;
     }
 
-    if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
+    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
       toast({
-        description: "Date cannot be over than 3 months",
+        description: 'Date cannot be over than 3 months',
         ...defaultErrorToastProps,
       });
       return;
@@ -226,12 +239,12 @@ export default function ActivityUser() {
     try {
       const totalData = userLog.total ?? 0;
 
-      console.log("totalData", totalData);
+      console.log('totalData', totalData);
 
       if (totalData === 0) {
         console.log(process.env.LIMIT_EXPORT_DATA ?? 25000);
         toast({
-          description: "No transactions found for export.",
+          description: 'No transactions found for export.',
           ...defaultErrorToastProps,
         });
         return;
@@ -241,7 +254,7 @@ export default function ActivityUser() {
       const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 25000;
       const totalFile = Math.ceil(totalData / limitData);
 
-      console.log("totalFile", totalFile);
+      console.log('totalFile', totalFile);
 
       const take = Number.parseInt(limitData);
       let skip = 0;
@@ -249,16 +262,15 @@ export default function ActivityUser() {
       const bufferList = [];
 
       for (let i = 1; i <= totalFile; i++) {
-        const response = await axios.get("/admin-log-export", {
+        const response = await axios.get('/admin-log-export', {
           params: {
             limit: take,
             search: q,
             offset: skip,
-            start_date: moment(range_date[0]).format("YYYY-MM-DD"),
-            end_date: moment(range_date[1]).format("YYYY-MM-DD"),
+            start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+            end_date: moment(range_date[1]).format('YYYY-MM-DD'),
             role_name: queryRole,
             request_method: queryMethod,
-
           },
           // responseType: "arraybuffer",
         });
@@ -280,20 +292,14 @@ export default function ActivityUser() {
         i = i + 1;
       }
 
-      const content = await zip.generateAsync({ type: "blob" });
+      const content = await zip.generateAsync({ type: 'blob' });
       setTimeout(() => {
-        saveAs(
-          content,
-          `Activites Log List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`
-        );
+        saveAs(content, `Activites Log List ${moment().format('DD-MM-YYYY HH-mm-ss')}.zip`);
       }, 1000);
-
     } catch (err: any) {
       let errorDescription = '';
       if (err.response?.data instanceof ArrayBuffer) {
-        const decodedString = new TextDecoder().decode(
-          new Uint8Array(err.response.data),
-        );
+        const decodedString = new TextDecoder().decode(new Uint8Array(err.response.data));
         errorDescription = decodedString;
       } else {
         errorDescription = err.response.data.toString();
@@ -319,7 +325,7 @@ export default function ActivityUser() {
 
     if (startMinutes > endMinutes) {
       toast({
-        description: "Start time cannot be greater than end time",
+        description: 'Start time cannot be greater than end time',
         ...defaultErrorToastProps,
       });
       return;
@@ -331,24 +337,24 @@ export default function ActivityUser() {
 
   const resetTimeFilter = () => {
     setTimeRange({
-      start: { hour: "00", minute: "00" },
-      end: { hour: "23", minute: "59" },
+      start: { hour: '00', minute: '00' },
+      end: { hour: '23', minute: '59' },
     });
     setTimeFilterEnabled(false);
   };
 
   useEffect(() => {
     if (!isLoadedDataInit) {
-      getRoleList();
       setIsLoadedDataInit(true);
     } else {
       getListUserActivity();
+      getRoleList();
     }
   }, [getRoleList, isLoadedDataInit, getListUserActivity]);
 
   return (
     <>
-      <Flex p={"12px"} align={"center"} gap={"10px"} flexWrap={"wrap"}>
+      <Flex p={'12px'} align={'center'} gap={'10px'} flexWrap={'wrap'}>
         <TableSearchFilter
           query={q}
           onQueryChange={handleQueryChange}
@@ -365,10 +371,10 @@ export default function ActivityUser() {
           onDatesChange={setRangeDate}
           dates={range_date}
           enabledDropdownFilter={true}
-          placeholder={"Role"}
+          placeholder={'Role'}
           options={optionsRole}
           disabledDateFilter={true}
-          clearValue={queryRole === ""}
+          clearValue={queryRole === ''}
         />
         <TableSearchFilter
           query={queryMethod}
@@ -376,9 +382,9 @@ export default function ActivityUser() {
           onDatesChange={setRangeDate}
           dates={range_date}
           enabledDropdownFilter={true}
-          placeholder={"Method"}
+          placeholder={'Method'}
           options={optionsMethod}
-          clearValue={queryMethod === ""}
+          clearValue={queryMethod === ''}
         />
         <TimeRangeSearchFilter
           startTime={timeRange.start}
@@ -390,67 +396,64 @@ export default function ActivityUser() {
         <AButton
           isLoading={loading}
           onClick={exportList}
-          bgColor={"white"}
-          color={"#2394E5"}
-          borderWidth={"1px"}
-          borderColor={"#2394E5"}
+          bgColor={'white'}
+          color={'#2394E5'}
+          borderWidth={'1px'}
+          borderColor={'#2394E5'}
           leftIcon={<FiDownload />}
         >
           Export
         </AButton>
       </Flex>
-      <Flex borderRadius={"12px"} bg={"#FFF"} direction={"column"} gap={"12px"}>
+      <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
         <XTable
           loading={loading}
           data={{
             header: [
               {
-                label: "Ref ID",
-                key: "ref",
+                label: 'Ref ID',
+                key: 'ref',
                 renderValue: (user: AdminLog) => user.id,
               },
               {
-                label: "Name",
-                key: "name",
-                renderValue: (user: AdminLog) =>
-                  user.admin?.name ?? "IT Support",
+                label: 'Name',
+                key: 'name',
+                renderValue: (user: AdminLog) => user.admin?.name ?? 'IT Support',
               },
               {
-                label: "Role",
-                key: "role",
-                renderValue: (user: AdminLog) => user.admin?.role.name ?? "-",
+                label: 'Role',
+                key: 'role',
+                renderValue: (user: AdminLog) => user.admin?.role.name ?? '-',
               },
               {
-                label: "IP",
-                key: "ip",
+                label: 'IP',
+                key: 'ip',
                 renderValue: (user: AdminLog) => user.ip,
               },
               {
-                label: "Device",
-                key: "device",
+                label: 'Device',
+                key: 'device',
                 renderValue: (user: AdminLog) => user.device,
               },
               {
-                label: "Browser",
-                key: "browser",
+                label: 'Browser',
+                key: 'browser',
                 renderValue: (user: AdminLog) => user.browser,
               },
               {
-                label: "Request Method",
-                key: "method",
+                label: 'Request Method',
+                key: 'method',
                 renderValue: (user: AdminLog) => user.request_method,
               },
               {
-                label: "DTO",
-                key: "DTO",
+                label: 'DTO',
+                key: 'DTO',
                 renderValue: (user: AdminLog) => {
-                  if (!user?.log) return "-";
+                  if (!user?.log) return '-';
 
                   try {
-                    const data = JSON.parse(user.log || "{}");
-                    return (
-                      <ChakraJsonDisplay data={data} isLimit maxChars={50} />
-                    );
+                    const data = JSON.parse(user.log || '{}');
+                    return <ChakraJsonDisplay data={data} isLimit maxChars={50} />;
                   } catch (error) {
                     return (
                       <Box color="red.500" p={2} fontSize="sm">
@@ -476,23 +479,24 @@ export default function ActivityUser() {
                 },
               },
               {
-                label: "Response Data",
-                key: "response_data",
+                label: 'Response Data',
+                key: 'response_data',
                 renderValue: (user: AdminLog) => {
                   const responsePreview = (user as any).response_body_preview || user.response_body;
                   const hasLargeResponse = (user as any).has_large_response;
-                  
+
                   console.log('🔍 Rendering response for user:', {
                     id: user.id,
                     hasResponsePreview: !!responsePreview,
                     hasLargeResponse,
                     responseLength: responsePreview?.length,
-                    originalResponseLength: user.response_body?.length
+                    originalResponseLength: user.response_body?.length,
                   });
-                  
-                  if (!responsePreview) return "-";
 
-                  const isLarge = hasLargeResponse || (responsePreview && responsePreview.length > 500);
+                  if (!responsePreview) return '-';
+
+                  const isLarge =
+                    hasLargeResponse || (responsePreview && responsePreview.length > 500);
                   const isTruncated = responsePreview?.includes('[TRUNCATED]');
 
                   return (
@@ -503,7 +507,7 @@ export default function ActivityUser() {
                             try {
                               // Try to parse and format JSON with enhanced ChakraJsonDisplay
                               let cleanedPreview = responsePreview.replace('...[TRUNCATED]', '');
-                              
+
                               // First attempt: try parsing as-is
                               let parsed;
                               try {
@@ -512,22 +516,27 @@ export default function ActivityUser() {
                                 // Second attempt: try unescaping the JSON string first
                                 try {
                                   // Remove outer quotes if present and unescape
-                                  if (cleanedPreview.startsWith('"') && cleanedPreview.endsWith('"')) {
+                                  if (
+                                    cleanedPreview.startsWith('"') &&
+                                    cleanedPreview.endsWith('"')
+                                  ) {
                                     cleanedPreview = cleanedPreview.slice(1, -1);
                                   }
                                   // Unescape the JSON
-                                  const unescaped = cleanedPreview.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+                                  const unescaped = cleanedPreview
+                                    .replace(/\\"/g, '"')
+                                    .replace(/\\\\/g, '\\');
                                   parsed = JSON.parse(unescaped);
                                 } catch (secondError) {
                                   // If both attempts fail, throw the original error
                                   throw firstError;
                                 }
                               }
-                              
+
                               return (
-                                <ChakraJsonDisplay 
-                                  data={parsed} 
-                                  isLimit 
+                                <ChakraJsonDisplay
+                                  data={parsed}
+                                  isLimit
                                   maxChars={400}
                                   maxHeight="700px"
                                   enableViewFull={isLarge || hasLargeResponse || isTruncated}
@@ -564,8 +573,8 @@ export default function ActivityUser() {
                                     overflowY="auto"
                                     fontSize="xs"
                                   >
-                                    {responsePreview.substring(0, 400) + 
-                                     (responsePreview.length > 400 ? '...' : '')}
+                                    {responsePreview.substring(0, 400) +
+                                      (responsePreview.length > 400 ? '...' : '')}
                                   </Code>
                                 </Box>
                               );
@@ -578,21 +587,21 @@ export default function ActivityUser() {
                 },
               },
               {
-                label: "Description",
-                key: "description",
+                label: 'Description',
+                key: 'description',
                 renderValue: (user: AdminLog) => user.action_category,
               },
               {
-                label: "Date Created",
-                key: "date_created",
+                label: 'Date Created',
+                key: 'date_created',
                 renderValue: (user: AdminLog) =>
-                  moment(user.created_at).format("DD-MM-YYYY HH:mm:ss"),
+                  moment(user.created_at).format('DD-MM-YYYY HH:mm:ss'),
               },
             ],
             data: userLog.data,
           }}
         />
-        <Flex p={"12px 18px"}>
+        <Flex p={'12px 18px'}>
           <Pagination
             page={page}
             numberOfPages={total_page}
@@ -646,12 +655,7 @@ export default function ActivityUser() {
                     try {
                       // Try to parse as JSON and use ChakraJsonDisplay
                       const parsed = JSON.parse(selectedLogResponse.response_body);
-                      return (
-                        <ChakraJsonDisplay 
-                          data={parsed}
-                          isLimit={false}
-                        />
-                      );
+                      return <ChakraJsonDisplay data={parsed} isLimit={false} />;
                     } catch (error) {
                       // Show raw content in code block if not JSON
                       return (
@@ -668,7 +672,7 @@ export default function ActivityUser() {
                     }
                   })()}
                 </Box>
-                
+
                 <Flex mt={4} justify="space-between" align="center">
                   <Text fontSize="sm" color="gray.600">
                     Total characters: {selectedLogResponse.response_body.length.toLocaleString()}
@@ -677,8 +681,8 @@ export default function ActivityUser() {
                     onClick={() => {
                       navigator.clipboard.writeText(selectedLogResponse.response_body);
                       toast({
-                        description: "Response body copied to clipboard",
-                        status: "success",
+                        description: 'Response body copied to clipboard',
+                        status: 'success',
                         duration: 2000,
                       });
                     }}
