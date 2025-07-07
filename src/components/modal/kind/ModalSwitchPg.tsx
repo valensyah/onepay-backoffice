@@ -158,18 +158,28 @@ export default function ModalSwitchPg({
         request
       );
 
-      let message = 'Switched successfully';
+      let message = 'Switching Payment Gateway.';
       if (response.data.data.failed.length > 0) {
         message += '\n' + response.data.data.failed[0].error;
+        toast({
+          title: 'Failed',
+          description: message,
+          status: 'error',
+          duration: 3000,
+          isClosable: true,
+          position: 'top',
+        });
+      } else if (response.data.data.successful.length > 0) {
+        message += `\n${response.data.data.successful.length} payment methods updated successfully`;
+        toast({
+          title: 'Success',
+          description: message,
+          status: 'success',
+          duration: 3000,
+          isClosable: true,
+          position: 'top',
+        });
       }
-      toast({
-        title: 'Success',
-        description: message,
-        status: 'success',
-        duration: 3000,
-        isClosable: true,
-        position: 'top',
-      });
       onClose();
       onRefresh && onRefresh();
     } catch (error) {
@@ -403,10 +413,9 @@ function SwitchPgConfirm({
               textAlign={'center'}
               flex={1}
             >
-              {type === 'bulk' && bulkData && bulkData.length > 0 
-                ? `${bulkData.length} Payment Methods` 
-                : currentPg?.pg.name
-              }
+              {type === 'bulk' && bulkData && bulkData.length > 0
+                ? `${bulkData.length} Payment Methods`
+                : currentPg?.pg.name}
             </Text>
             <Text
               fontWeight={'light'}
