@@ -19,6 +19,7 @@ import {
   Flex,
   GridItem,
   Image,
+  Link,
   Modal,
   ModalBody,
   ModalCloseButton,
@@ -752,18 +753,20 @@ export default function (props: WithAdminPageProps) {
           <Text fontSize={'1.9em'} fontWeight={900}>
             Settlement
           </Text>
-          <AButton 
-            border={'1px'} 
-            borderColor={'#0085E4'} 
-            color={'#0085E4'} 
-            borderRadius={'full'}
-            bg={'white'}
-          >
-            <Flex direction={'row'} gap={'8px'} alignItems={'center'}>
-              <Text>{ iconRecords() }</Text>
-              <Text>Settlement Records</Text>
-            </Flex>
-          </AButton>
+          <Link href={'/main/settlement/records'}>
+            <AButton 
+              border={'1px'} 
+              borderColor={'#0085E4'} 
+              color={'#0085E4'} 
+              borderRadius={'full'}
+              bg={'white'}
+            >
+              <Flex direction={'row'} gap={'8px'} alignItems={'center'}>
+                <Text>{ iconRecords() }</Text>
+                <Text>Settlement Records</Text>
+              </Flex>
+            </AButton>
+          </Link>
         </Flex>
         {/* <Portal> */}
 
