@@ -148,6 +148,196 @@ export default function (props: WithAdminPageProps) {
     onClose: () => setModalSettlement({ ...modalSettlement, isOpen: false }),
   });
   const pathname = usePathname();
+  const [progressBar, setProgressBar] = useState({
+      "message": "Settlement retrieved successfully",
+      "success": true,
+      "data": {
+          "id": 7,
+          "pg_id": 13,
+          "pg_name": "JATELINDO",
+          "admin_id": 1,
+          "admin_name": "Admin",
+          "admin_email": "uat.onepay@gmail.com",
+          "status": "PROCESSING",
+          "method_type": "UPLOAD",
+          "notes": "Processing completed successfully: 12 successful, 0 failed",
+          "total_amount": "7050000.000000",
+          "total_records_all": 100000,
+          "total_records_processed": 22000,
+          "progress_percentage": 22,
+          "created_at": "2025-07-01 15:01:46"
+      }
+  })
+
+  const [settlement, setSettlement] = useState({"data": [
+          {
+              "id": 7,
+              "status": "PROCESSING",
+              "method_type": "UPLOAD",
+              "notes": "Processing completed successfully: 12 successful, 0 failed",
+              "total_amount": "7050000.000000",
+              "total_fee": "0.000000",
+              "total_aditional_fee": "0.000000",
+              "net_amount": "7050000.000000",
+              "file_name": "settlement-2025-07-01T08:01:46.439Z.csv",
+              "file_type": "CSV",
+              "file_path": "",
+              "created_at": "2025-07-01T08:01:46.450Z",
+              "admin": {
+                  "id": 1,
+                  "name": "Admin",
+                  "email": "uat.onepay@gmail.com"
+              },
+              "pg": {
+                  "id": 13,
+                  "name": "JATELINDO"
+              }
+          },
+          {
+              "id": 6,
+              "status": "DONE",
+              "method_type": "API",
+              "notes": "Processing completed successfully: 12 successful, 0 failed",
+              "total_amount": "7050000.000000",
+              "total_fee": "0.000000",
+              "total_aditional_fee": "0.000000",
+              "net_amount": "7050000.000000",
+              "file_name": "settlement-2025-07-01T07:51:17.002Z.csv",
+              "file_type": "CSV",
+              "file_path": "",
+              "created_at": "2025-07-01T07:51:17.010Z",
+              "admin": {
+                  "id": 1,
+                  "name": "Admin",
+                  "email": "uat.onepay@gmail.com"
+              },
+              "pg": {
+                  "id": 13,
+                  "name": "JATELINDO"
+              }
+          },
+          {
+              "id": 5,
+              "status": "DONE",
+              "method_type": "API",
+              "notes": "Processing completed successfully: 12 successful, 0 failed",
+              "total_amount": "7050000.000000",
+              "total_fee": "0.000000",
+              "total_aditional_fee": "0.000000",
+              "net_amount": "7050000.000000",
+              "file_name": "settlement-2025-07-01T07:50:47.501Z.csv",
+              "file_type": "CSV",
+              "file_path": "",
+              "created_at": "2025-07-01T07:50:47.519Z",
+              "admin": {
+                  "id": 1,
+                  "name": "Admin",
+                  "email": "uat.onepay@gmail.com"
+              },
+              "pg": {
+                  "id": 13,
+                  "name": "JATELINDO"
+              }
+          },
+          {
+              "id": 4,
+              "status": "DONE",
+              "method_type": "API",
+              "notes": "Processing completed successfully: 12 successful, 0 failed",
+              "total_amount": "7050000.000000",
+              "total_fee": "0.000000",
+              "total_aditional_fee": "0.000000",
+              "net_amount": "7050000.000000",
+              "file_name": "settlement-2025-07-01T07:49:40.577Z.csv",
+              "file_type": "CSV",
+              "file_path": "",
+              "created_at": "2025-07-01T07:49:40.590Z",
+              "admin": {
+                  "id": 1,
+                  "name": "Admin",
+                  "email": "uat.onepay@gmail.com"
+              },
+              "pg": {
+                  "id": 13,
+                  "name": "JATELINDO"
+              }
+          },
+          {
+              "id": 3,
+              "status": "DONE",
+              "method_type": "API",
+              "notes": "Processing completed successfully: 12 successful, 0 failed",
+              "total_amount": "7050000.000000",
+              "total_fee": "0.000000",
+              "total_aditional_fee": "0.000000",
+              "net_amount": "7050000.000000",
+              "file_name": "settlement-2025-07-01T07:43:51.818Z.csv",
+              "file_type": "CSV",
+              "file_path": "",
+              "created_at": "2025-07-01T07:43:51.839Z",
+              "admin": {
+                  "id": 1,
+                  "name": "Admin",
+                  "email": "uat.onepay@gmail.com"
+              },
+              "pg": {
+                  "id": 13,
+                  "name": "JATELINDO"
+              }
+          },
+          {
+              "id": 2,
+              "status": "FAILED",
+              "method_type": "API",
+              "notes": "Processing failed: 0 successful, 1 failed",
+              "total_amount": "0.000000",
+              "total_fee": "0.000000",
+              "total_aditional_fee": "0.000000",
+              "net_amount": "0.000000",
+              "file_name": "settlement-2025-07-01T06:48:53.309Z.csv",
+              "file_type": "CSV",
+              "file_path": "",
+              "created_at": "2025-07-01T06:48:53.320Z",
+              "admin": {
+                  "id": 1,
+                  "name": "Admin",
+                  "email": "uat.onepay@gmail.com"
+              },
+              "pg": {
+                  "id": 8,
+                  "name": "PAYLABS SIT"
+              }
+          },
+          {
+              "id": 1,
+              "status": "FAILED",
+              "method_type": "API",
+              "notes": "Processing failed: 0 successful, 1 failed",
+              "total_amount": "0.000000",
+              "total_fee": "0.000000",
+              "total_aditional_fee": "0.000000",
+              "net_amount": "0.000000",
+              "file_name": "settlement-2025-07-01T06:34:16.759Z.csv",
+              "file_type": "CSV",
+              "file_path": "",
+              "created_at": "2025-07-01T06:34:16.769Z",
+              "admin": {
+                  "id": 1,
+                  "name": "Admin",
+                  "email": "uat.onepay@gmail.com"
+              },
+              "pg": {
+                  "id": 8,
+                  "name": "PAYLABS SIT"
+              }
+          }
+      ],
+      "pagination": {
+          "page": 1,
+          "limit": 10,
+          "total": 7,
+          "total_pages": 1
+      }})   
 
   const getPgCodeByName = async (pgName: string) => {
     const pg = optionsDataPaymentGateway.find((option) => option.label === pgName);
@@ -805,17 +995,17 @@ export default function (props: WithAdminPageProps) {
                 <Progress 
                   w={'100%'} 
                   hasStripe={false} 
-                  value={10000} 
-                  max={15000} 
+                  value={progressBar.data.total_records_processed} 
+                  max={progressBar.data.total_records_all} 
                   isAnimated={true} 
                   borderRadius={'full'} 
                   colorScheme='green' 
                   bg="#EFF6F7"
                 />
                 <Flex direction={'row'} gap={"2px"}>
-                  <Text color={'#555770'}>10.000</Text>
+                  <Text color={'#555770'}>{progressBar.data.total_records_processed}</Text>
                   <Text color={'#555770'}>/</Text>
-                  <Text color={'#555770'}>15.000</Text>
+                  <Text color={'#555770'}>{progressBar.data.total_records_all}</Text>
                 </Flex>
               </Flex>
             </AccordionPanel>
@@ -823,11 +1013,11 @@ export default function (props: WithAdminPageProps) {
               <Flex direction={'row'} gap={'12px'} w={'100%'} alignItems={'center'}>
                 <Flex direction={'row'} gap={'8px'}>
                   <Text>Date :</Text>
-                  <Text color={'black'}>{ '2 Juli 2025' }</Text>
+                  <Text color={'black'}>{ moment(progressBar.data.created_at).format("DD MMM YYYY") }</Text>
                 </Flex>
                 <Flex direction={'row'} gap={'8px'}>
                   <Text>Order by :</Text>
-                  <Text color={'black'}>{ '2 Juli 2025' }</Text>
+                  <Text color={'black'}>{ progressBar.data.admin_name }</Text>
                 </Flex>
                 <Text paddingX={'16px'} paddingY={'4px'} bgColor={'#EFEFF0'} color={'#14142B'} borderRadius={'md'} fontWeight={700}>Paylabs Prod #2</Text>
               </Flex>
@@ -1002,7 +1192,7 @@ export default function (props: WithAdminPageProps) {
                       },
                     },
                   ],
-                  data: list_transaction.data.filter((trx) => trx.status !== 'FAILED'),
+                  data: settlement.data.filter((trx) => trx.status !== 'FAILED'),
                 }}
               />
 

@@ -148,6 +148,27 @@ export default function (props: WithAdminPageProps) {
     onClose: () => setModalSettlement({ ...modalSettlement, isOpen: false }),
   });
 
+  const [progressBar, setProgressBar] = useState({
+      "message": "Settlement retrieved successfully",
+      "success": true,
+      "data": {
+          "id": 7,
+          "pg_id": 13,
+          "pg_name": "JATELINDO",
+          "admin_id": 1,
+          "admin_name": "Admin",
+          "admin_email": "uat.onepay@gmail.com",
+          "status": "PROCESSING",
+          "method_type": "UPLOAD",
+          "notes": "Processing completed successfully: 12 successful, 0 failed",
+          "total_amount": "7050000.000000",
+          "total_records_all": 100000,
+          "total_records_processed": 22000,
+          "progress_percentage": 22,
+          "created_at": "2025-07-01 15:01:46"
+      }
+  })
+
   const getPgCodeByName = async (pgName: string) => {
     const pg = optionsDataPaymentGateway.find((option) => option.label === pgName);
     if (pg) {
@@ -800,17 +821,17 @@ export default function (props: WithAdminPageProps) {
                 <Progress 
                   w={'100%'} 
                   hasStripe={false} 
-                  value={10000} 
-                  max={15000} 
+                  value={progressBar.data.total_records_processed} 
+                  max={progressBar.data.total_records_all} 
                   isAnimated={true} 
                   borderRadius={'full'} 
                   colorScheme='green' 
                   bg="#EFF6F7"
                 />
                 <Flex direction={'row'} gap={"2px"}>
-                  <Text color={'#555770'}>10.000</Text>
+                  <Text color={'#555770'}>{progressBar.data.total_records_processed}</Text>
                   <Text color={'#555770'}>/</Text>
-                  <Text color={'#555770'}>15.000</Text>
+                  <Text color={'#555770'}>{progressBar.data.total_records_all}</Text>
                 </Flex>
               </Flex>
             </AccordionPanel>
@@ -818,11 +839,11 @@ export default function (props: WithAdminPageProps) {
               <Flex direction={'row'} gap={'12px'} w={'100%'} alignItems={'center'}>
                 <Flex direction={'row'} gap={'8px'}>
                   <Text>Date :</Text>
-                  <Text color={'black'}>{ '2 Juli 2025' }</Text>
+                  <Text color={'black'}>{ moment(progressBar.data.created_at).format("DD MMM YYYY") }</Text>
                 </Flex>
                 <Flex direction={'row'} gap={'8px'}>
                   <Text>Order by :</Text>
-                  <Text color={'black'}>{ '2 Juli 2025' }</Text>
+                  <Text color={'black'}>{ progressBar.data.admin_name }</Text>
                 </Flex>
                 <Text paddingX={'16px'} paddingY={'4px'} bgColor={'#EFEFF0'} color={'#14142B'} borderRadius={'md'} fontWeight={700}>Paylabs Prod #2</Text>
               </Flex>
