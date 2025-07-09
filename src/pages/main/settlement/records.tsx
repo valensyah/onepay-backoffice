@@ -46,6 +46,7 @@ import { set } from 'lodash';
 import { TransactionServiceAcordionItem } from '@/components/merchant-forms-and-tabs/transaction-service/TransactionServiceAcordionItem';
 import { Between } from 'typeorm';
 import { usePathname } from 'next/navigation';
+import { Settlement } from 'data-design/src/entity/Settlement.entity';
 
 export const getServerSideProps = generateGetServerSideProps('Settlement');
 
@@ -78,12 +79,12 @@ export default function (props: WithAdminPageProps) {
   const [pgCode, setPgCode] = useState<string>('');
 
   const [optionsDataPaymentGateway, setOptionsDataPaymentGateway] = useState<
-    { label: string; value: string }[]
+    OptionData[]
   >([]);
-  const [queryChannel, setQueryChannel] = useState<string>('');
+  const [queryStatus, setQueryStatus] = useState<string>('');
   // const [idMerchant, setIdMerchant] = useState<number>();
-  const [queryMerchant, setQueryMerchant] = useState<string>('');
-  const [list_transaction, setListTransaction] = useState<IPagination<Transaction>>({
+  const [queryMethod, setQueryMethod] = useState<string>('');
+  const [list_transaction, setListTransaction] = useState<IPagination<Settlement>>({
     total: 0,
     data: [],
   });
@@ -95,28 +96,37 @@ export default function (props: WithAdminPageProps) {
 
   const [optionsStatus] = useState<OptionData[]>([
     {
-      label: 'PAID & SETTLED',
-      value: 'SETTLED',
+      label: 'INITIAL',
+      value: 'INITIAL',
     },
     {
-      label: 'PAID',
-      value: 'PAID',
+      label: 'PROCESSING',
+      value: 'PROCESSING',
     },
     {
-      label: 'UNPAID',
-      value: 'UNPAID',
-    },
-    {
-      label: 'EXPIRED',
-      value: 'EXPIRED',
+      label: 'PARTIALLY PROCESSED',
+      value: 'PARTIALLY_PROCESSED',
     },
     {
       label: 'FAILED',
       value: 'FAILED',
     },
+    {
+      label: 'DONE',
+      value: 'DONE',
+    },
   ]);
   const [optionsChannel, setOptionsChannel] = useState<{ label: string; value: string }[]>([]);
-  const [optionsMerchant, setOptionsMerchant] = useState<{ label: string; value: string }[]>([]);
+  const [optionsMethod, setOptionsMethod] = useState<{ label: string; value: string }[]>([
+    {
+      label: 'API',
+      value: 'API'
+    },
+    {
+      label: 'UPLOAD',
+      value: 'UPLOAD'
+    },
+  ]);
   const DEFAULT_DETAIL_SUMMARY: TransactionData.detailSummary = {
     count: 0,
     vol: 0,
@@ -148,196 +158,7 @@ export default function (props: WithAdminPageProps) {
     onClose: () => setModalSettlement({ ...modalSettlement, isOpen: false }),
   });
   const pathname = usePathname();
-  const [progressBar, setProgressBar] = useState({
-      "message": "Settlement retrieved successfully",
-      "success": true,
-      "data": {
-          "id": 7,
-          "pg_id": 13,
-          "pg_name": "JATELINDO",
-          "admin_id": 1,
-          "admin_name": "Admin",
-          "admin_email": "uat.onepay@gmail.com",
-          "status": "PROCESSING",
-          "method_type": "UPLOAD",
-          "notes": "Processing completed successfully: 12 successful, 0 failed",
-          "total_amount": "7050000.000000",
-          "total_records_all": 100000,
-          "total_records_processed": 22000,
-          "progress_percentage": 22,
-          "created_at": "2025-07-01 15:01:46"
-      }
-  })
-
-  const [settlement, setSettlement] = useState({"data": [
-          {
-              "id": 7,
-              "status": "PROCESSING",
-              "method_type": "UPLOAD",
-              "notes": "Processing completed successfully: 12 successful, 0 failed",
-              "total_amount": "7050000.000000",
-              "total_fee": "0.000000",
-              "total_aditional_fee": "0.000000",
-              "net_amount": "7050000.000000",
-              "file_name": "settlement-2025-07-01T08:01:46.439Z.csv",
-              "file_type": "CSV",
-              "file_path": "",
-              "created_at": "2025-07-01T08:01:46.450Z",
-              "admin": {
-                  "id": 1,
-                  "name": "Admin",
-                  "email": "uat.onepay@gmail.com"
-              },
-              "pg": {
-                  "id": 13,
-                  "name": "JATELINDO"
-              }
-          },
-          {
-              "id": 6,
-              "status": "DONE",
-              "method_type": "API",
-              "notes": "Processing completed successfully: 12 successful, 0 failed",
-              "total_amount": "7050000.000000",
-              "total_fee": "0.000000",
-              "total_aditional_fee": "0.000000",
-              "net_amount": "7050000.000000",
-              "file_name": "settlement-2025-07-01T07:51:17.002Z.csv",
-              "file_type": "CSV",
-              "file_path": "",
-              "created_at": "2025-07-01T07:51:17.010Z",
-              "admin": {
-                  "id": 1,
-                  "name": "Admin",
-                  "email": "uat.onepay@gmail.com"
-              },
-              "pg": {
-                  "id": 13,
-                  "name": "JATELINDO"
-              }
-          },
-          {
-              "id": 5,
-              "status": "DONE",
-              "method_type": "API",
-              "notes": "Processing completed successfully: 12 successful, 0 failed",
-              "total_amount": "7050000.000000",
-              "total_fee": "0.000000",
-              "total_aditional_fee": "0.000000",
-              "net_amount": "7050000.000000",
-              "file_name": "settlement-2025-07-01T07:50:47.501Z.csv",
-              "file_type": "CSV",
-              "file_path": "",
-              "created_at": "2025-07-01T07:50:47.519Z",
-              "admin": {
-                  "id": 1,
-                  "name": "Admin",
-                  "email": "uat.onepay@gmail.com"
-              },
-              "pg": {
-                  "id": 13,
-                  "name": "JATELINDO"
-              }
-          },
-          {
-              "id": 4,
-              "status": "DONE",
-              "method_type": "API",
-              "notes": "Processing completed successfully: 12 successful, 0 failed",
-              "total_amount": "7050000.000000",
-              "total_fee": "0.000000",
-              "total_aditional_fee": "0.000000",
-              "net_amount": "7050000.000000",
-              "file_name": "settlement-2025-07-01T07:49:40.577Z.csv",
-              "file_type": "CSV",
-              "file_path": "",
-              "created_at": "2025-07-01T07:49:40.590Z",
-              "admin": {
-                  "id": 1,
-                  "name": "Admin",
-                  "email": "uat.onepay@gmail.com"
-              },
-              "pg": {
-                  "id": 13,
-                  "name": "JATELINDO"
-              }
-          },
-          {
-              "id": 3,
-              "status": "DONE",
-              "method_type": "API",
-              "notes": "Processing completed successfully: 12 successful, 0 failed",
-              "total_amount": "7050000.000000",
-              "total_fee": "0.000000",
-              "total_aditional_fee": "0.000000",
-              "net_amount": "7050000.000000",
-              "file_name": "settlement-2025-07-01T07:43:51.818Z.csv",
-              "file_type": "CSV",
-              "file_path": "",
-              "created_at": "2025-07-01T07:43:51.839Z",
-              "admin": {
-                  "id": 1,
-                  "name": "Admin",
-                  "email": "uat.onepay@gmail.com"
-              },
-              "pg": {
-                  "id": 13,
-                  "name": "JATELINDO"
-              }
-          },
-          {
-              "id": 2,
-              "status": "FAILED",
-              "method_type": "API",
-              "notes": "Processing failed: 0 successful, 1 failed",
-              "total_amount": "0.000000",
-              "total_fee": "0.000000",
-              "total_aditional_fee": "0.000000",
-              "net_amount": "0.000000",
-              "file_name": "settlement-2025-07-01T06:48:53.309Z.csv",
-              "file_type": "CSV",
-              "file_path": "",
-              "created_at": "2025-07-01T06:48:53.320Z",
-              "admin": {
-                  "id": 1,
-                  "name": "Admin",
-                  "email": "uat.onepay@gmail.com"
-              },
-              "pg": {
-                  "id": 8,
-                  "name": "PAYLABS SIT"
-              }
-          },
-          {
-              "id": 1,
-              "status": "FAILED",
-              "method_type": "API",
-              "notes": "Processing failed: 0 successful, 1 failed",
-              "total_amount": "0.000000",
-              "total_fee": "0.000000",
-              "total_aditional_fee": "0.000000",
-              "net_amount": "0.000000",
-              "file_name": "settlement-2025-07-01T06:34:16.759Z.csv",
-              "file_type": "CSV",
-              "file_path": "",
-              "created_at": "2025-07-01T06:34:16.769Z",
-              "admin": {
-                  "id": 1,
-                  "name": "Admin",
-                  "email": "uat.onepay@gmail.com"
-              },
-              "pg": {
-                  "id": 8,
-                  "name": "PAYLABS SIT"
-              }
-          }
-      ],
-      "pagination": {
-          "page": 1,
-          "limit": 10,
-          "total": 7,
-          "total_pages": 1
-      }})   
+  const [progressBar, setProgressBar] = useState<any>({})
 
   const getPgCodeByName = async (pgName: string) => {
     const pg = optionsDataPaymentGateway.find((option) => option.label === pgName);
@@ -502,17 +323,17 @@ export default function (props: WithAdminPageProps) {
         },
       });
       const list: any = response.data;
-      const uniquePGs = Array.from<string>(
+      const uniquePGs = Array.from<{ pg_name: string, pg_id: number }>(
         new Set(
           list.data.map((pg: MasterPG) => {
             if (pg.status === PGStatus.ACTIVE) {
-              return pg.name.toUpperCase();
+              return {pg_name: pg.name.toUpperCase(), pg_id: pg.id};
             }
           })
         )
-      ).map((pgName) => ({
-        label: pgName,
-        value: pgName,
+      ).map((item) => ({
+        label: item.pg_name,
+        value: item.pg_id.toString(),
       }));
       setOptionsDataPaymentGateway(uniquePGs);
     } catch (err: any) {
@@ -588,7 +409,7 @@ export default function (props: WithAdminPageProps) {
 
     if (isChecked) {
       // Jika checkbox "Select All" dicentang, tambahkan semua transaksi ke state checkedTransactions
-      setCheckedTransactions(allTransactions);
+      // setCheckedTransactions(allTransactions);
     } else {
       // Jika checkbox "Select All" tidak dicentang, kosongkan checkedTransactions
       setCheckedTransactions([]);
@@ -731,30 +552,21 @@ export default function (props: WithAdminPageProps) {
     setLoading(true);
 
     try {
-      const response = await axios.get('/transaction', {
+      const response = await axios.get('/settlement/settlement', {
         params: {
           limit,
           offset: page * limit,
-          type,
+          method_type: queryMethod,
           start_date: moment(range_date[0]).format('YYYY-MM-DD'),
           end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-          id: q,
-          merchant_id: queryMerchant,
-          pg_name: queryPg,
-          channel_name: queryChannel,
-          status: 'PAID',
-          status_except: '',
+          pg_id: parseInt(queryPg),
+          status: queryStatus,
         },
       });
-
-      if (queryPg) {
-        setListTransaction(response.data);
-      } else {
-        setListTransaction({
-          total: 0,
-          data: [],
-        });
-      }
+      setListTransaction(response.data);
+      const latest = response.data.data.reduce((max: any, item: any) => item.id > max.id ? item : max)
+      const progress = await axios.get(`/settlement/${latest.id}`)
+      setProgressBar(progress.data.data)
 
       if (response.data.data.length === 0) {
         toast({
@@ -773,78 +585,6 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
-  async function getListMerchant() {
-    try {
-      const response = await axios.get('/merchant', {
-        params: {
-          limit: 1000,
-          offset: 0,
-          only_production: true,
-          q: '',
-          menu: 'TRANSACTION',
-        },
-      });
-
-      // setListMerchant(response.data);
-      const merchants: any = response.data;
-      setOptionsMerchant(
-        Array.from(
-          new Set(
-            merchants.data.map((merchant: Merchant) => ({
-              label: merchant.name.toUpperCase(),
-              value: merchant.id,
-            }))
-          )
-        )
-      );
-    } catch (err: any) {
-      toast({
-        description: err.response.data.toString(),
-        ...defaultErrorToastProps,
-      });
-    }
-  }
-
-  async function getListChannel() {
-    try {
-      const response = await axios.get('/multi-biller/channel', {
-        params: {
-          limit: 1000,
-          offset: 0,
-          only_production: true,
-          q: '',
-          groups: ['VIRTUAL_ACCOUNT', 'QRIS', 'EWALLET', 'DEBIT', 'CREDIT', 'OTC'],
-        },
-      });
-
-      const channels: any = response.data;
-      const uniqueChannelNames = Array.from(
-        new Set<string>(
-          channels.data.map((channel: MasterChannel) => {
-            if (
-              channel.assign_payment_method.some(
-                (assign_payment_method: any) => assign_payment_method.type === 'TRANSACTION'
-              )
-            ) {
-              return channel.name.toUpperCase();
-            }
-          })
-        )
-      );
-      setOptionsChannel(
-        uniqueChannelNames.map((channelName: string) => ({
-          label: channelName,
-          value: channelName,
-        }))
-      );
-    } catch (err: any) {
-      toast({
-        description: err.response.data.toString(),
-        ...defaultErrorToastProps,
-      });
-    }
-  }
-
   const handleChange = (expandedIndex: any) => {
     // expandedIndex is either a number or null (if all collapsed)
     setIndex(expandedIndex);
@@ -852,10 +592,8 @@ export default function (props: WithAdminPageProps) {
   };
 
   useEffect(() => {
-    getListMerchant();
-    getListChannel();
     getListPg();
-    // getListTransaction();
+    getListTransaction();
     setIsLoadedDataInit(true);
   }, []);
 
@@ -865,18 +603,18 @@ export default function (props: WithAdminPageProps) {
     }
   }, [page, limit]);
 
-  useEffect(() => {
-    if (!queryPg) {
-      const today = new Date();
-      setRangeDate([today, today]);
-    }
-  }, [queryPg]);
+  // useEffect(() => {
+  //   if (!queryPg) {
+  //     const today = new Date();
+  //     setRangeDate([today, today]);
+  //   }
+  // }, [queryPg]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
       getListTransaction();
     }
-  }, [queryMerchant, queryChannel]);
+  }, [queryMethod, queryStatus, queryPg]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
@@ -995,17 +733,17 @@ export default function (props: WithAdminPageProps) {
                 <Progress 
                   w={'100%'} 
                   hasStripe={false} 
-                  value={progressBar.data.total_records_processed} 
-                  max={progressBar.data.total_records_all} 
+                  value={progressBar.total_records_processed} 
+                  max={progressBar.total_records_all} 
                   isAnimated={true} 
                   borderRadius={'full'} 
                   colorScheme='green' 
                   bg="#EFF6F7"
                 />
                 <Flex direction={'row'} gap={"2px"}>
-                  <Text color={'#555770'}>{progressBar.data.total_records_processed}</Text>
+                  <Text color={'#555770'}>{progressBar.total_records_processed}</Text>
                   <Text color={'#555770'}>/</Text>
-                  <Text color={'#555770'}>{progressBar.data.total_records_all}</Text>
+                  <Text color={'#555770'}>{progressBar.total_records_all}</Text>
                 </Flex>
               </Flex>
             </AccordionPanel>
@@ -1013,11 +751,11 @@ export default function (props: WithAdminPageProps) {
               <Flex direction={'row'} gap={'12px'} w={'100%'} alignItems={'center'}>
                 <Flex direction={'row'} gap={'8px'}>
                   <Text>Date :</Text>
-                  <Text color={'black'}>{ moment(progressBar.data.created_at).format("DD MMM YYYY") }</Text>
+                  <Text color={'black'}>{ moment(progressBar.created_at).format("DD MMM YYYY") }</Text>
                 </Flex>
                 <Flex direction={'row'} gap={'8px'}>
                   <Text>Order by :</Text>
-                  <Text color={'black'}>{ progressBar.data.admin_name }</Text>
+                  <Text color={'black'}>{ progressBar.admin_name }</Text>
                 </Flex>
                 <Text paddingX={'16px'} paddingY={'4px'} bgColor={'#EFEFF0'} color={'#14142B'} borderRadius={'md'} fontWeight={700}>Paylabs Prod #2</Text>
               </Flex>
@@ -1059,29 +797,29 @@ export default function (props: WithAdminPageProps) {
                 placeholder={'Select PG'}
                 options={optionsDataPaymentGateway}
                 disabledDateFilter={true}
-                clearValue={queryPg === ''}
+                clearValue={queryPg === null}
               />
               <TableSearchFilter
-                query={queryChannel}
-                onQueryChange={setQueryChannel}
+                query={queryMethod}
+                onQueryChange={setQueryMethod}
                 onDatesChange={setRangeDate}
                 dates={range_date}
                 enabledDropdownFilter={true}
-                placeholder={'Select Channel'}
-                options={optionsChannel}
+                placeholder={'Select Method'}
+                options={optionsMethod}
                 disabledDateFilter={true}
-                clearValue={queryChannel === ''}
+                clearValue={queryMethod === ''}
               />
               <TableSearchFilter
-                query={queryChannel}
-                onQueryChange={setQueryChannel}
+                query={queryStatus}
+                onQueryChange={setQueryStatus}
                 onDatesChange={setRangeDate}
                 dates={range_date}
                 enabledDropdownFilter={true}
-                placeholder={'Select Merchant'}
-                options={optionsChannel}
+                placeholder={'Select Status'}
+                options={optionsStatus}
                 disabledDateFilter={true}
-                clearValue={queryChannel === ''}
+                clearValue={queryStatus === ''}
               />
               <DateFilter
                 date={range_date[1]}
@@ -1124,75 +862,84 @@ export default function (props: WithAdminPageProps) {
                     {
                       label: 'Date Created',
                       key: 'created_at',
-                      renderValue(trx: Transaction) {
+                      renderValue(trx: Settlement) {
                         return moment(trx.created_at).format('YYYY-MM-DD HH:mm');
                       },
                     },
                     {
                       label: 'Success Date',
                       key: 'created_at',
-                      renderValue(trx: Transaction) {
+                      renderValue(trx: Settlement) {
                         return trx.created_at ? moment(trx.created_at).format('YYYY-MM-DD HH:mm') : '-';
                       },
                     },
                     {
                       label: 'Order By',
                       key: 'order_by',
-                      renderValue(trx: Transaction) {
-                        // return trx;
+                      renderValue(trx: Settlement) {
+                        return trx.admin.name;
                       },
                     },
                     {
                       label: 'File Name',
                       key: 'file_name',
-                      renderValue(trx: Transaction) {
-                        return
+                      renderValue(trx: Settlement) {
+                        return trx.file_name || "-"
                       },
                     },
                     {
                       label: 'Total Amount (IDR)',
                       key: 'amount',
-                      renderValue(trx: Transaction) {
-                        return currencyFormatter.format(trx.amount);
+                      renderValue(trx: Settlement) {
+                        return currencyFormatter.format(trx.total_amount);
                       },
                     },
                     {
                       label: 'Status',
                       key: 'status',
-                      renderValue(trx: Transaction) {
-                        return
+                      renderValue(trx: Settlement) {
+                        if (trx.status === "DONE") {
+                          return <Badge bg={"green.100"} borderRadius={'base'} px={2} py={1} color={"green"}>{trx.status}</Badge>
+                        }
+                        if (trx.status.includes("PROCESS")) {
+                          return <Badge bg={"orange.100"} borderRadius={'base'} px={2} py={1} color={"orange"}>{trx.status}</Badge>
+                        }
+                        if (trx.status === "INITIAL") {
+                          return <Badge bg={"gray.100"} borderRadius={'base'} px={2} py={1} color={"gray"}>{trx.status}</Badge>
+                        }
+                        return <Badge bg={"red.100"} borderRadius={'base'} px={2} py={1} color={"red"}>{trx.status}</Badge>
                       },
                     },
                     {
                       label: 'Entries',
                       key: 'entries',
-                      renderValue(trx: Transaction) {
-                        return currencyFormatter.format(trx.aditional_fee_final);
+                      renderValue(trx: Settlement) {
+                        return currencyFormatter.format(trx.total_fee);
                       },
                     },
                     {
                       label: 'Source',
-                      key: 'source',
-                      renderValue(trx: Transaction) {
-                        return
+                      key: 'method_type',
+                      renderValue(trx: Settlement) {
+                        return trx.method_type
                       },
                     },
                     {
                       label: 'PG Name',
                       key: 'pg_name',
-                      renderValue(trx: Transaction) {
-                        return
+                      renderValue(trx: Settlement) {
+                        return trx.pg ? trx.pg.name : '-'
                       },
                     },
                     {
                       label: 'Note',
                       key: 'note',
-                      renderValue(trx: Transaction) {
-                        return '-';
+                      renderValue(trx: Settlement) {
+                        return trx.notes;
                       },
                     },
                   ],
-                  data: settlement.data.filter((trx) => trx.status !== 'FAILED'),
+                  data: list_transaction.data,
                 }}
               />
 

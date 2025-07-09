@@ -82,7 +82,7 @@ export default function (props: WithAdminPageProps) {
   >([]);
   const [queryChannel, setQueryChannel] = useState<string>('');
   // const [idMerchant, setIdMerchant] = useState<number>();
-  const [queryMerchant, setQueryMerchant] = useState<string>('');
+  const [queryMerchant, setQueryMerchant] = useState<number>(0);
   const [list_transaction, setListTransaction] = useState<IPagination<Transaction>>({
     total: 0,
     data: [],
@@ -561,21 +561,18 @@ export default function (props: WithAdminPageProps) {
     setLoading(true);
 
     try {
-      const response = await axios.get('/transaction', {
+      const response = await axios.get('/settlement/settlement', {
         params: {
           limit,
           offset: page * limit,
-          type,
           start_date: moment(range_date[0]).format('YYYY-MM-DD'),
           end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-          id: q,
           merchant_id: queryMerchant,
           pg_name: queryPg,
           channel_name: queryChannel,
-          status: 'PAID',
-          status_except: '',
         },
       });
+      console.log(response.data)
 
       if (queryPg) {
         setListTransaction(response.data);
@@ -593,6 +590,7 @@ export default function (props: WithAdminPageProps) {
         });
       }
     } catch (err: any) {
+      console.log(err.response.data)
       toast({
         description: err.response.data.toString(),
         ...defaultErrorToastProps,
@@ -949,7 +947,7 @@ export default function (props: WithAdminPageProps) {
                     },
                     {
                       label: 'ID',
-                      key: 'ud',
+                      key: 'id',
                       renderValue(trx: Transaction) {
                         return trx.id;
                       },
