@@ -31,6 +31,7 @@ interface SettlementProgress {
   total_records_processed: number;
   progress_percentage: number;
   created_at: string;
+  updated_at: string;
 }
 
 interface SettlementInProgressProps {
@@ -49,7 +50,7 @@ export function SettlementInProgress({
   const [progressData, setProgressData] = useState<SettlementProgress | null>(null);
   const [loading, setLoading] = useState(false);
   const [accordionIndex, setAccordionIndex] = useState<number | undefined>(undefined);
-  const [settlementStatus, setSettlementStatus] = useState<'loading' | 'processing' | 'completed' | 'none'>('loading');
+  const [settlementStatus, setSettlementStatus] = useState<'loading' | 'processing' | 'completed' | 'failed' |'none'>('loading');
   const toast = useToast();
 
   const fetchLatestProcessingSettlement = async () => {
@@ -82,8 +83,12 @@ export function SettlementInProgress({
           // Check if settlement is completed (100% progress)
           if (data.progress_percentage >= 100 || data.status === 'DONE') {
             setSettlementStatus('completed');
-          } else {
+          } else if (data.progress_percentage > 0 && data.status === 'PROCESSING') {
             setSettlementStatus('processing');
+          } else if(data.status === 'FAILED') {
+            setSettlementStatus('failed');
+          } else {
+            setSettlementStatus('none');
           }
         }
       } else {
@@ -192,8 +197,8 @@ export function SettlementInProgress({
           </Flex>
           <Flex direction="row" gap={4} fontSize="sm" color="gray.600">
             <Text>Method: {progressData.method_type}</Text>
-            <Text>• PG: {progressData.pg_name}</Text>
             <Text>• Processed: {progressData.total_records_processed?.toLocaleString() || 'N/A'} records</Text>
+            <Text>• Time Elapsed: About {moment(progressData.updated_at).diff(moment(progressData.created_at), 'minutes')} minutes</Text>
           </Flex>
         </Flex>
       );
@@ -208,6 +213,20 @@ export function SettlementInProgress({
           </svg>
           <Text color="gray.500" fontWeight="500">No Settlement in Progress</Text>
           <Text color="gray.400" fontSize="sm">No settlement has been initiated today</Text>
+        </Flex>
+      );
+    }
+
+    if( settlementStatus === 'failed') {
+      return (
+        <Flex direction="column" align="center" gap={2} py={4}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="#FF3355" strokeWidth="2"/>
+            <path d="M12 8v4m0 4h.01" stroke="#FF3355" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+          <Text color="#FF3355" fontWeight="600">Settlement Failed</Text>
+          <Text color="gray.400" fontSize="sm">There was an error processing the settlement</Text>
+          <Text color="gray.500" fontSize="sm">Please try again or contact IT Support Team</Text>
         </Flex>
       );
     }
