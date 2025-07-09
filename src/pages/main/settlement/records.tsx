@@ -7,240 +7,78 @@ import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
 import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
-import { defaultErrorToastProps, defaultSuccessToastProps, IPagination } from '@/util';
+import { defaultErrorToastProps, IPagination } from '@/util';
+import { RecordsIcon } from '@/components/icons/RecordsIcon';
+import { SettlementInProgress } from '@/components/settlement/SettlementInProgress';
+import { DateFilter } from '@/components/table-search-filter/DateFilter';
 import {
-  Accordion,
-  AccordionButton,
-  AccordionIcon,
-  AccordionItem,
-  AccordionPanel,
   Badge,
-  Button,
   Flex,
-  GridItem,
-  Image,
-  Modal,
-  ModalBody,
-  ModalCloseButton,
-  ModalContent,
-  ModalOverlay,
-  Portal,
   Text,
-  useDisclosure,
   useToast,
 } from '@chakra-ui/react';
 import axios from 'axios';
-import { MasterChannel } from 'data-design/src/entity/MasterChannel.entity';
-import { Merchant } from 'data-design/src/entity/Merchant.entity';
-import { Transaction as Trx } from 'data-design/src/entity/Transaction.entity';
+import { Settlement } from 'data-design/src/entity/Settlement.entity';
+import { MasterPG, PGStatus } from 'data-design/src/entity/MasterPG.entity';
 import moment from 'moment';
 import { useRouter } from 'next/router';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
-import { Progress } from '@chakra-ui/react';
-import { CalendarFilter } from '@/components/table-search-filter/CalendarFilter';
-import { DateFilter } from '@/components/table-search-filter/DateFilter';
-import { MasterPG, PGStatus } from 'data-design/src/entity/MasterPG.entity';
-import FileUploadModal from '@/components/settlement/FileUploadModal';
-import { set } from 'lodash';
-import { TransactionServiceAcordionItem } from '@/components/merchant-forms-and-tabs/transaction-service/TransactionServiceAcordionItem';
-import { Between } from 'typeorm';
-import { usePathname } from 'next/navigation';
 
 export const getServerSideProps = generateGetServerSideProps('Settlement');
-
-export namespace TransactionData {
-  export interface detailSummary {
-    count: number;
-    vol: number;
-    vol_final: number;
-  }
-  export interface SummaryTransaction {
-    volume_paid: detailSummary;
-    volume_unpaid: detailSummary;
-    volume_settled: detailSummary;
-    volume_expired?: detailSummary;
-    volume_failed: detailSummary;
-  }
-}
-
-interface Transaction extends Trx {
-  item_qty?: number;
-}
 
 export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const router = useRouter();
-  const { type } = router.query;
   const [loading, setLoading] = useState<boolean>(false);
-  const [loading_settlement_process, setLoadingSettlementProcess] = useState<boolean>(false);
   const [queryPg, setQueryPg] = useState<string>('');
-  const [pgCode, setPgCode] = useState<string>('');
-
-  const [optionsDataPaymentGateway, setOptionsDataPaymentGateway] = useState<
-    { label: string; value: string }[]
-  >([]);
-  const [queryChannel, setQueryChannel] = useState<string>('');
-  // const [idMerchant, setIdMerchant] = useState<number>();
-  const [queryMerchant, setQueryMerchant] = useState<string>('');
-  const [list_transaction, setListTransaction] = useState<IPagination<Transaction>>({
+  const [optionsDataPaymentGateway, setOptionsDataPaymentGateway] = useState<OptionData[]>([]);
+  const [queryStatus, setQueryStatus] = useState<string>('');
+  const [queryMethod, setQueryMethod] = useState<string>('');
+  const [list_transaction, setListTransaction] = useState<IPagination<Settlement>>({
     total: 0,
     data: [],
   });
-  const [transaction, setTransaction] = useState<Transaction>({} as any);
-  const [fileSelected, setFileSelected] = useState<File | null>(null);
-  const [modalUploadIsOpen, setModalUploadIsOpen] = useState(false);
-
-  // const modalSettlement = useDisclosure();
-
   const [optionsStatus] = useState<OptionData[]>([
     {
-      label: 'PAID & SETTLED',
-      value: 'SETTLED',
+      label: 'INITIAL',
+      value: 'INITIAL',
     },
     {
-      label: 'PAID',
-      value: 'PAID',
+      label: 'PROCESSING',
+      value: 'PROCESSING',
     },
     {
-      label: 'UNPAID',
-      value: 'UNPAID',
-    },
-    {
-      label: 'EXPIRED',
-      value: 'EXPIRED',
+      label: 'PARTIALLY PROCESSED',
+      value: 'PARTIALLY_PROCESSED',
     },
     {
       label: 'FAILED',
       value: 'FAILED',
     },
+    {
+      label: 'DONE',
+      value: 'DONE',
+    },
   ]);
-  const [optionsChannel, setOptionsChannel] = useState<{ label: string; value: string }[]>([]);
-  const [optionsMerchant, setOptionsMerchant] = useState<{ label: string; value: string }[]>([]);
-  const DEFAULT_DETAIL_SUMMARY: TransactionData.detailSummary = {
-    count: 0,
-    vol: 0,
-    vol_final: 0,
-  };
-  const DEFAULT_SUMMARY_TRANSACTION: TransactionData.SummaryTransaction = {
-    volume_paid: { ...DEFAULT_DETAIL_SUMMARY },
-    volume_unpaid: { ...DEFAULT_DETAIL_SUMMARY },
-    volume_settled: { ...DEFAULT_DETAIL_SUMMARY },
-    volume_expired: { ...DEFAULT_DETAIL_SUMMARY },
-    volume_failed: { ...DEFAULT_DETAIL_SUMMARY },
-  };
-  const [summary, setSummary] = useState<TransactionData.SummaryTransaction>(
-    DEFAULT_SUMMARY_TRANSACTION
-  );
+  const [optionsMethod] = useState<{ label: string; value: string }[]>([
+    {
+      label: 'API',
+      value: 'API',
+    },
+    {
+      label: 'UPLOAD',
+      value: 'UPLOAD',
+    },
+  ]);
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
-  const [q, setQ] = useState<string>('');
-  const [range_date, setRangeDate] = useState<Date[]>([moment().toDate(), moment().toDate()]);
-  const [callback_url, setCallbackUrl] = useState<string>('');
-  const [checkedTransactions, setCheckedTransactions] = useState<Transaction[]>([]);
-  const [progress, setProgress] = useState(0);
-  const total_page = Math.ceil(list_transaction.total / limit);
+  const [range_date, setRangeDate] = useState<Date[]>([moment().startOf('month').toDate(), moment().endOf('month').toDate()]);
+  const total_page = Math.ceil((list_transaction.total || 0) / limit);
   const toast = useToast();
-  const [index, setIndex] = useState<any>(null);
-  // PAYLABS
-  const [modalSettlement, setModalSettlement] = useState({
-    isOpen: false,
-    onClose: () => setModalSettlement({ ...modalSettlement, isOpen: false }),
-  });
   const pathname = usePathname();
 
-  const getPgCodeByName = async (pgName: string) => {
-    const pg = optionsDataPaymentGateway.find((option) => option.label === pgName);
-    if (pg) {
-      const response = await axios.get('/assign-payment-method-pg', {
-        params: {
-          limit: 1000,
-          offset: 0,
-        },
-      });
-      const list: any = response.data;
-      const pgData = list.data.find(
-        (pg: MasterPG) => pg.name.toUpperCase() === pgName && pg.status === PGStatus.ACTIVE
-      );
-      for (const pg of list.data) {
-        if (pg.name.toUpperCase() === pgName && pg.status === PGStatus.ACTIVE) {
-          return pg.pg_code.toUpperCase();
-        }
-      }
-    }
-    return '';
-  };
-
-  const generateSettlementProcess = async () => {
-    setLoading(true);
-    setModalSettlement({ ...modalSettlement, isOpen: true });
-
-    try {
-      const response = await axios.post(`/generate-settlement`, {
-        end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-        pg_name: queryPg,
-      });
-
-      if (response.data.details?.files) {
-        console.log('Found files:', response.data.details.files);
-
-        for (const [index, fileUrl] of response.data.details.files.entries()) {
-          try {
-            const filename =
-              fileUrl.split('/').pop()?.split('?')[0] || `settlement-${index + 1}.zip`;
-
-            const downloadResponse = await axios({
-              url: `/api/download-settlement`, // Your backend proxy endpoint
-              method: 'POST',
-              data: {
-                fileUrl,
-                filename,
-              },
-              responseType: 'blob',
-              timeout: 30000,
-            });
-
-            // Create blob URL and trigger download
-            const blob = new Blob([downloadResponse.data], {
-              type: 'application/zip',
-            });
-            const url = window.URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = filename;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            window.URL.revokeObjectURL(url);
-
-            toast({
-              ...defaultSuccessToastProps,
-              description: `File ${index + 1} downloaded successfully`,
-            });
-          } catch (downloadError) {
-            toast({
-              ...defaultErrorToastProps,
-              description: `Error downloading file ${index + 1}`,
-            });
-          }
-        }
-      }
-
-      toast({
-        ...defaultSuccessToastProps,
-        description: 'Settlement process has been generated successfully.',
-      });
-    } catch (error) {
-      toast({
-        ...defaultErrorToastProps,
-        description: 'An error occurred while generating the settlement process',
-      });
-      handleError(error);
-    } finally {
-      setLoading(false);
-      setModalSettlement({ ...modalSettlement, isOpen: false });
-    }
-  };
 
   const handleError = (error: any) => {
     let errorMessage = 'An unexpected error occurred. Please try again later.';
@@ -312,17 +150,17 @@ export default function (props: WithAdminPageProps) {
         },
       });
       const list: any = response.data;
-      const uniquePGs = Array.from<string>(
+      const uniquePGs = Array.from<{ pg_name: string; pg_id: number }>(
         new Set(
           list.data.map((pg: MasterPG) => {
             if (pg.status === PGStatus.ACTIVE) {
-              return pg.name.toUpperCase();
+              return { pg_name: pg.name.toUpperCase(), pg_id: pg.id };
             }
           })
         )
-      ).map((pgName) => ({
-        label: pgName,
-        value: pgName,
+      ).map((item) => ({
+        label: item.pg_name,
+        value: item.pg_id.toString(),
       }));
       setOptionsDataPaymentGateway(uniquePGs);
     } catch (err: any) {
@@ -330,199 +168,6 @@ export default function (props: WithAdminPageProps) {
         description: err.response.data.toString(),
         ...defaultErrorToastProps,
       });
-    }
-  };
-
-  // LINKQU
-  const handleCheckboxChange = (trx: Transaction, isChecked: boolean) => {
-    if (isChecked) {
-      setCheckedTransactions([...checkedTransactions, trx]);
-    } else {
-      setCheckedTransactions(checkedTransactions.filter((transactionId) => transactionId !== trx));
-    }
-  };
-
-  const updateSettlementProcess = async () => {
-    setLoading(true);
-    setModalSettlement({ ...modalSettlement, isOpen: true });
-    const totalTransactions = checkedTransactions.length;
-    console.log(`Total Transaction: ${totalTransactions}`);
-    for (const [index, trx] of checkedTransactions.entries()) {
-      try {
-        const response = await axios.put(`/check-status/transaction/${trx.id}`, {
-          callback_url: callback_url,
-          merchant_id: trx.merchant.id,
-        });
-
-        // Hanya perbarui progress jika status respons adalah 200 (berhasil)
-        if (response.status === 200) {
-          console.log(`Webhook resent for transaction ID: ${trx.id}`);
-
-          // Update progres berdasarkan transaksi yang berhasil diproses
-          const currentProgress = ((index + 1) / totalTransactions) * 100;
-          setProgress(currentProgress);
-        } else {
-          console.error(`Failed to resend webhook for transaction ID: ${trx.id}`);
-        }
-      } catch (error) {
-        console.error(`Error resending webhook for transaction ID: ${trx.id}`, error);
-      }
-    }
-
-    setTimeout(() => {
-      setLoading(false);
-      setModalSettlement({ ...modalSettlement, isOpen: false });
-      setProgress(0);
-      getListTransaction();
-
-      // Uncheck all checkboxes
-      const checkboxes = document.querySelectorAll(
-        '.transaction-checkbox'
-      ) as NodeListOf<HTMLInputElement>;
-      checkboxes.forEach((checkbox) => {
-        checkbox.checked = false;
-      });
-      // Uncheck the "Select All" checkbox
-      const checkAll = document.querySelector('#check-all') as HTMLInputElement;
-      if (checkAll) {
-        checkAll.checked = false;
-      }
-    }, 2000);
-  };
-
-  const handleCheckAll = (isChecked: boolean) => {
-    const checkboxes = document.querySelectorAll(
-      '.transaction-checkbox'
-    ) as NodeListOf<HTMLInputElement>;
-    const allTransactions = list_transaction.data; // Mendapatkan semua transaksi dari list_transaction.data
-
-    if (isChecked) {
-      // Jika checkbox "Select All" dicentang, tambahkan semua transaksi ke state checkedTransactions
-      setCheckedTransactions(allTransactions);
-    } else {
-      // Jika checkbox "Select All" tidak dicentang, kosongkan checkedTransactions
-      setCheckedTransactions([]);
-    }
-
-    checkboxes.forEach((checkbox, index) => {
-      checkbox.checked = isChecked;
-      // handleCheckboxChange(allTransactionIds[index], isChecked);
-    });
-  };
-
-  const uploadAndProcessSettlement = async () => {
-    setLoading(true);
-    
-    try {
-      const formData = new FormData();
-      formData.append('end_date', moment(range_date[1]).format('YYYY-MM-DD'));
-      formData.append('pg_name', queryPg);
-      
-      if (!fileSelected) {
-        toast({
-          title: 'Failed to upload settlement file',
-          description: 'Please select a file',
-          status: 'error',
-          ...defaultErrorToastProps,
-        });
-        return;
-      }
-
-      if (fileSelected.size > 10000000) {
-        toast({
-          title: 'Failed to upload settlement file',
-          description: 'File size exceeds 10MB',
-          status: 'error',
-          ...defaultErrorToastProps,
-        });
-        setFileSelected(null);
-        return;
-      }
-
-      const validCSVTypes = [
-        'text/csv',
-        'application/csv',
-        'text/x-csv',
-        'application/x-csv',
-        'application/vnd.ms-excel',
-        '', // Some browsers don't set a type for .csv files
-      ];
-
-      const isValidCSV = validCSVTypes.includes(fileSelected.type) || 
-                        fileSelected.name.toLowerCase().endsWith('.csv');
-
-      if (!isValidCSV) {
-        toast({
-          title: 'Failed to upload settlement file',
-          description: 'File must be a CSV File',
-          status: 'error',
-          ...defaultErrorToastProps,
-        });
-        setFileSelected(null);
-        return;
-      }
-
-      if (fileSelected instanceof File) {
-        formData.append('file', fileSelected);
-      }
-
-      const response = await axios.post('/generate-settlement', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-
-      if (response.status === 200 && response.data.code === 'SUCCESS') {
-        toast({
-          title: 'Settlement file uploaded',
-          status: 'success',
-          description: response.data.message || 'Settlement file uploaded successfully, please wait for the process to complete',
-          ...defaultSuccessToastProps,
-        });
-        setModalUploadIsOpen(false);
-        setFileSelected(null);
-      } else {
-        // Handle unexpected success response format
-        toast({
-          title: 'Settlement upload status unclear',
-          status: 'warning',
-          description: 'Upload completed but response format was unexpected',
-          ...defaultErrorToastProps,
-        });
-      }
-    } catch (error: any) {
-      let errorMessage = 'Failed to upload settlement file';
-      
-      if (axios.isAxiosError(error)) {
-        if (error.response) {
-          // Server responded with error status
-          const errorData = error.response.data;
-          if (errorData.message) {
-            errorMessage = errorData.message;
-          } else if (errorData.code === 'ERROR') {
-            errorMessage = errorData.message || 'Settlement upload failed';
-          } else {
-            errorMessage = `Server error: ${error.response.status} ${error.response.statusText}`;
-          }
-        } else if (error.request) {
-          // Request was made but no response received
-          errorMessage = 'No response from server. Please check your connection.';
-        } else {
-          // Error in request setup
-          errorMessage = error.message || 'Request setup error';
-        }
-      } else if (error instanceof Error) {
-        errorMessage = error.message;
-      }
-
-      toast({
-        title: 'Upload Failed',
-        description: errorMessage,
-        status: 'error',
-        ...defaultErrorToastProps,
-      });
-    } finally {
-      setLoading(false); // Always reset loading state
     }
   };
 
@@ -539,31 +184,27 @@ export default function (props: WithAdminPageProps) {
       return;
     }
     setLoading(true);
-
+    setIsLoadedDataInit(false);
     try {
-      const response = await axios.get('/transaction', {
+      const response = await axios.get('/settlement/settlement', {
         params: {
           limit,
-          offset: page * limit,
-          type,
+          page: page + 1, // Backend expects 1-based pagination
+          method_type: queryMethod || undefined,
           start_date: moment(range_date[0]).format('YYYY-MM-DD'),
           end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-          id: q,
-          merchant_id: queryMerchant,
-          pg_name: queryPg,
-          channel_name: queryChannel,
-          status: 'PAID',
-          status_except: '',
+          pg_id: queryPg ? parseInt(queryPg) : undefined,
+          status: queryStatus || undefined,
         },
       });
-
-      if (queryPg) {
-        setListTransaction(response.data);
-      } else {
+      // Handle the backend response structure properly
+      if (response.data.success) {
         setListTransaction({
-          total: 0,
-          data: [],
+          total: response.data.pagination.total,
+          data: response.data.data,
         });
+      } else {
+        setListTransaction(response.data);
       }
 
       if (response.data.data.length === 0) {
@@ -583,89 +224,9 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
-  async function getListMerchant() {
-    try {
-      const response = await axios.get('/merchant', {
-        params: {
-          limit: 1000,
-          offset: 0,
-          only_production: true,
-          q: '',
-          menu: 'TRANSACTION',
-        },
-      });
-
-      // setListMerchant(response.data);
-      const merchants: any = response.data;
-      setOptionsMerchant(
-        Array.from(
-          new Set(
-            merchants.data.map((merchant: Merchant) => ({
-              label: merchant.name.toUpperCase(),
-              value: merchant.id,
-            }))
-          )
-        )
-      );
-    } catch (err: any) {
-      toast({
-        description: err.response.data.toString(),
-        ...defaultErrorToastProps,
-      });
-    }
-  }
-
-  async function getListChannel() {
-    try {
-      const response = await axios.get('/multi-biller/channel', {
-        params: {
-          limit: 1000,
-          offset: 0,
-          only_production: true,
-          q: '',
-          groups: ['VIRTUAL_ACCOUNT', 'QRIS', 'EWALLET', 'DEBIT', 'CREDIT', 'OTC'],
-        },
-      });
-
-      const channels: any = response.data;
-      const uniqueChannelNames = Array.from(
-        new Set<string>(
-          channels.data.map((channel: MasterChannel) => {
-            if (
-              channel.assign_payment_method.some(
-                (assign_payment_method: any) => assign_payment_method.type === 'TRANSACTION'
-              )
-            ) {
-              return channel.name.toUpperCase();
-            }
-          })
-        )
-      );
-      setOptionsChannel(
-        uniqueChannelNames.map((channelName: string) => ({
-          label: channelName,
-          value: channelName,
-        }))
-      );
-    } catch (err: any) {
-      toast({
-        description: err.response.data.toString(),
-        ...defaultErrorToastProps,
-      });
-    }
-  }
-
-  const handleChange = (expandedIndex: any) => {
-    // expandedIndex is either a number or null (if all collapsed)
-    setIndex(expandedIndex);
-    console.log('Accordion open index:', expandedIndex);
-  };
-
   useEffect(() => {
-    getListMerchant();
-    getListChannel();
     getListPg();
-    // getListTransaction();
+    getListTransaction();
     setIsLoadedDataInit(true);
   }, []);
 
@@ -675,18 +236,18 @@ export default function (props: WithAdminPageProps) {
     }
   }, [page, limit]);
 
-  useEffect(() => {
-    if (!queryPg) {
-      const today = new Date();
-      setRangeDate([today, today]);
-    }
-  }, [queryPg]);
+  // useEffect(() => {
+  //   if (!queryPg) {
+  //     const today = new Date();
+  //     setRangeDate([today, today]);
+  //   }
+  // }, [queryPg]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
       getListTransaction();
     }
-  }, [queryMerchant, queryChannel]);
+  }, [queryMethod, queryStatus, queryPg]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
@@ -710,28 +271,6 @@ export default function (props: WithAdminPageProps) {
           total: 0,
           data: [],
         });
-        setSummary({
-          volume_paid: {
-            count: 0,
-            vol: 0,
-            vol_final: 0,
-          },
-          volume_unpaid: {
-            count: 0,
-            vol: 0,
-            vol_final: 0,
-          },
-          volume_settled: {
-            count: 0,
-            vol: 0,
-            vol_final: 0,
-          },
-          volume_failed: {
-            count: 0,
-            vol: 0,
-            vol_final: 0,
-          },
-        });
         return;
       }
 
@@ -747,116 +286,44 @@ export default function (props: WithAdminPageProps) {
           items={[
             {
               label: 'Settlement',
-              href: '/main/settlement'
+              href: '/main/settlement',
             },
             {
-              label: 'Records'
-            }
+              label: 'Records',
+            },
           ]}
         />
         <Flex w={'100%'} justify={'space-between'}>
           <Text fontSize={'1.9em'} fontWeight={900}>
             Settlement
           </Text>
-          {
-            pathname === "/main/settlement" && <AButton 
-              border={'1px'} 
-              borderColor={'#0085E4'} 
-              color={'#0085E4'} 
+          {pathname === '/main/settlement' && (
+            <AButton
+              border={'1px'}
+              borderColor={'#0085E4'}
+              color={'#0085E4'}
               borderRadius={'full'}
               bg={'white'}
+              onClick={() => router.push('/main/settlement/records')}
             >
               <Flex direction={'row'} gap={'8px'} alignItems={'center'}>
-                <Text>{ iconRecords() }</Text>
+                <RecordsIcon />
                 <Text>Settlement Records</Text>
               </Flex>
             </AButton>
-          }
+          )}
         </Flex>
-        {/* <Portal> */}
-
-        {/* {modalSettlementProcess()} */}
-
-        <Accordion
-          allowToggle
-          index={index}
-          onChange={handleChange}
-        >
-          <AccordionItem
-            marginBottom={'24px'}
-            p={'20px 16px'}
-            borderColor={'#D9DBE9'}
-            bg={'#FFF'}
-            border={'1px solid #D9DBE9'}
-            borderRadius={'xl'}
-            >
-            <Flex direction={'column'} w={'100%'} gap={'10px'} bgColor={'white'}>
-              <Flex direction={'row'} w={'100%'} justifyContent={'space-between'}>
-                <Text fontSize={'1.2em'} fontWeight={900}>Settlement in Progress</Text>
-                <h2>
-                  <AccordionButton _hover={{ background: "white" }} >
-                    <AccordionIcon />
-                  </AccordionButton>
-                </h2>
-              </Flex>
-            </Flex>
-            <AccordionPanel py={"12px"} px={0}>
-              <Flex direction={'row'} gap={'20px'} alignItems={'center'}>
-                <Progress 
-                  w={'100%'} 
-                  hasStripe={false} 
-                  value={10000} 
-                  max={15000} 
-                  isAnimated={true} 
-                  borderRadius={'full'} 
-                  colorScheme='green' 
-                  bg="#EFF6F7"
-                />
-                <Flex direction={'row'} gap={"2px"}>
-                  <Text color={'#555770'}>10.000</Text>
-                  <Text color={'#555770'}>/</Text>
-                  <Text color={'#555770'}>15.000</Text>
-                </Flex>
-              </Flex>
-            </AccordionPanel>
-            <Flex direction={'row'} justifyContent={'space-between'} w={'100%'} alignItems={'center'}>
-              <Flex direction={'row'} gap={'12px'} w={'100%'} alignItems={'center'}>
-                <Flex direction={'row'} gap={'8px'}>
-                  <Text>Date :</Text>
-                  <Text color={'black'}>{ '2 Juli 2025' }</Text>
-                </Flex>
-                <Flex direction={'row'} gap={'8px'}>
-                  <Text>Order by :</Text>
-                  <Text color={'black'}>{ '2 Juli 2025' }</Text>
-                </Flex>
-                <Text paddingX={'16px'} paddingY={'4px'} bgColor={'#EFEFF0'} color={'#14142B'} borderRadius={'md'} fontWeight={700}>Paylabs Prod #2</Text>
-              </Flex>
-              <Flex hidden={index === -1 || index === null} direction={'row'} gap={'8px'}>
-                <AButton bg={'white'} border={'1px'} borderColor={'#0085E4'} color={'#0085E4'}>
-                  <Flex gap={'4px'}>
-                    <Text>Refresh</Text>
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M9.33438 3.675C8.79063 3.5125 8.19063 3.40625 7.52813 3.40625C4.53438 3.40625 2.10938 5.83125 2.10938 8.825C2.10938 11.825 4.53438 14.25 7.52813 14.25C10.5219 14.25 12.9469 11.825 12.9469 8.83125C12.9469 7.71875 12.6094 6.68125 12.0344 5.81875" stroke="#0085E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                      <path d="M10.1109 3.825L8.30469 1.75" stroke="#0085E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                      <path d="M10.1141 3.82507L8.00781 5.36257" stroke="#0085E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                  </Flex>
-                </AButton>
-                <AButton bg={'white'} border={'1px'} borderColor={'#FF3355'} color={'#FF3355'}>
-                  <Flex gap={'4px'}>
-                    <Text>Cancel</Text>
-                    <svg width="17" height="18" viewBox="0 0 17 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M4.27344 4.75696L12.7587 13.2422" stroke="#FF3355" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                      <path d="M4.27253 13.2422L12.7578 4.75696" stroke="#FF3355" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                  </Flex>
-                </AButton>
-              </Flex>
-            </Flex>
-          </AccordionItem>
-        </Accordion>
-
-        {/* </Portal> */}
+        {/* Settlement in Progress Component */}
+        <SettlementInProgress 
+          onRefresh={() => {
+            getListTransaction();
+          }}
+          onCancel={(settlementId) => {
+            // Handle settlement cancellation
+            console.log('Canceling settlement:', settlementId);
+          }}
+        />
+        
         <ShadowContainer p={0}>
           <Flex direction={'column'} w={'100%'} gap={'12px'}>
             <Flex p={'12px'} align={'center'} gap={'10px'}>
@@ -869,254 +336,154 @@ export default function (props: WithAdminPageProps) {
                 placeholder={'Select PG'}
                 options={optionsDataPaymentGateway}
                 disabledDateFilter={true}
-                clearValue={queryPg === ''}
+                clearValue={queryPg === null}
               />
               <TableSearchFilter
-                query={queryChannel}
-                onQueryChange={setQueryChannel}
+                query={queryMethod}
+                onQueryChange={setQueryMethod}
                 onDatesChange={setRangeDate}
                 dates={range_date}
                 enabledDropdownFilter={true}
-                placeholder={'Select Channel'}
-                options={optionsChannel}
+                placeholder={'Select Source'}
+                options={optionsMethod}
                 disabledDateFilter={true}
-                clearValue={queryChannel === ''}
+                clearValue={queryMethod === ''}
               />
               <TableSearchFilter
-                query={queryChannel}
-                onQueryChange={setQueryChannel}
+                query={queryStatus}
+                onQueryChange={setQueryStatus}
                 onDatesChange={setRangeDate}
                 dates={range_date}
                 enabledDropdownFilter={true}
-                placeholder={'Select Merchant'}
-                options={optionsChannel}
-                disabledDateFilter={true}
-                clearValue={queryChannel === ''}
-              />
-              <DateFilter
-                date={range_date[1]}
-                onDateChange={(date) => {
-                  setRangeDate([date, date]);
-                }}
-                pgName={queryPg}
+                placeholder={'Select Status'}
+                options={optionsStatus}
+                clearValue={queryStatus === ''}
               />
             </Flex>
             <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
-              {(pgCode === 'LINKQU' || pgCode === 'ONEBRICK') && (
-                <div style={{ marginLeft: '20px' }}>
-                  <input
-                    id="check-all"
-                    style={{ marginRight: '10px' }}
-                    type="checkbox"
-                    onChange={(e) => handleCheckAll(e.target.checked)}
-                  />
-                  <span>Select All</span>
-                </div>
-              )}
-
               <XTable
                 loading={loading}
                 data={{
                   header: [
                     {
-                      label: '',
-                      key: 'checkbox',
-                      renderValue(trx: Transaction) {
-                        return pgCode === 'LINKQU' || pgCode === 'ONEBRICK' ? (
-                          <input
-                            type="checkbox"
-                            className="transaction-checkbox"
-                            onChange={(e) => handleCheckboxChange(trx, e.target.checked)}
-                          />
-                        ) : null; // Hanya tampilkan checkbox jika pg_name = 'LINKQU' atau 'ONEBRICK'
-                      },
-                    },
-                    {
                       label: 'Date Created',
                       key: 'created_at',
-                      renderValue(trx: Transaction) {
+                      renderValue(trx: Settlement) {
                         return moment(trx.created_at).format('YYYY-MM-DD HH:mm');
                       },
                     },
                     {
                       label: 'Success Date',
                       key: 'created_at',
-                      renderValue(trx: Transaction) {
-                        return trx.created_at ? moment(trx.created_at).format('YYYY-MM-DD HH:mm') : '-';
+                      renderValue(trx: Settlement) {
+                        return trx.created_at
+                          ? moment(trx.created_at).format('YYYY-MM-DD HH:mm')
+                          : '-';
                       },
                     },
                     {
                       label: 'Order By',
                       key: 'order_by',
-                      renderValue(trx: Transaction) {
-                        // return trx;
+                      renderValue(trx: Settlement) {
+                        return trx.admin.name;
                       },
                     },
                     {
                       label: 'File Name',
                       key: 'file_name',
-                      renderValue(trx: Transaction) {
-                        return
+                      renderValue(trx: Settlement) {
+                        return trx.file_name || '-';
                       },
                     },
                     {
                       label: 'Total Amount (IDR)',
                       key: 'amount',
-                      renderValue(trx: Transaction) {
-                        return currencyFormatter.format(trx.amount);
+                      renderValue(trx: Settlement) {
+                        return currencyFormatter.format(trx.total_amount);
                       },
                     },
                     {
                       label: 'Status',
                       key: 'status',
-                      renderValue(trx: Transaction) {
-                        return
+                      renderValue(trx: Settlement) {
+                        if (trx.status === 'DONE') {
+                          return (
+                            <Badge
+                              bg={'green.100'}
+                              borderRadius={'base'}
+                              px={2}
+                              py={1}
+                              color={'green'}
+                            >
+                              {trx.status}
+                            </Badge>
+                          );
+                        }
+                        if (trx.status.includes('PROCESS')) {
+                          return (
+                            <Badge
+                              bg={'orange.100'}
+                              borderRadius={'base'}
+                              px={2}
+                              py={1}
+                              color={'orange'}
+                            >
+                              {trx.status}
+                            </Badge>
+                          );
+                        }
+                        if (trx.status === 'INITIAL') {
+                          return (
+                            <Badge
+                              bg={'gray.100'}
+                              borderRadius={'base'}
+                              px={2}
+                              py={1}
+                              color={'gray'}
+                            >
+                              {trx.status}
+                            </Badge>
+                          );
+                        }
+                        return (
+                          <Badge bg={'red.100'} borderRadius={'base'} px={2} py={1} color={'red'}>
+                            {trx.status}
+                          </Badge>
+                        );
                       },
                     },
                     {
                       label: 'Entries',
                       key: 'entries',
-                      renderValue(trx: Transaction) {
-                        return currencyFormatter.format(trx.aditional_fee_final);
+                      renderValue(trx: Settlement) {
+                        return currencyFormatter.format(trx.total_fee);
                       },
                     },
                     {
                       label: 'Source',
-                      key: 'source',
-                      renderValue(trx: Transaction) {
-                        return
+                      key: 'method_type',
+                      renderValue(trx: Settlement) {
+                        return trx.method_type;
                       },
                     },
                     {
                       label: 'PG Name',
                       key: 'pg_name',
-                      renderValue(trx: Transaction) {
-                        return
+                      renderValue(trx: Settlement) {
+                        return trx.pg ? trx.pg.name : '-';
                       },
                     },
                     {
                       label: 'Note',
                       key: 'note',
-                      renderValue(trx: Transaction) {
-                        return '-';
+                      renderValue(trx: Settlement) {
+                        return trx.notes;
                       },
                     },
                   ],
-                  data: list_transaction.data.filter((trx) => trx.status !== 'FAILED'),
+                  data: list_transaction.data,
                 }}
               />
-
-              {!queryPg && (
-                <div>
-                  <div style={{ textAlign: 'center', marginBottom: '100px' }}>
-                    Please select PG first
-                  </div>
-                </div>
-              )}
-              {queryPg &&
-                (queryPg.toLowerCase().includes('paylabs') ||
-                  queryPg.toLowerCase().includes('jatelindo')) && (
-                  <Flex p={'12px 18px'} justify={'flex-end'} gap={4}>
-                    <Button
-                      isLoading={loading}
-                      onClick={() => setModalUploadIsOpen(true)}
-                      bgColor={' #0085E4'}
-                      color={'white'}
-                      p={'18px'}
-                      pl={'22px'}
-                      pr={'19px'}
-                      borderRadius={999}
-                    >
-                      Upload Settlement
-                    </Button>
-                    <FileUploadModal
-                      isOpen={modalUploadIsOpen}
-                      onClose={() => {
-                        setModalUploadIsOpen(false);
-                        setFileSelected(null);
-                      }}
-                      handleUpload={() => {
-                        uploadAndProcessSettlement();
-                      }}
-                      onFileChange={(file) => {
-                        setFileSelected(file);
-                      }}
-                      selectedFile={fileSelected}
-                      pgName={queryPg}
-                    />
-                    {queryPg && queryPg.toLowerCase().includes('paylabs') && (
-                      <Button
-                        isLoading={loading}
-                        onClick={() => {
-                          generateSettlementProcess();
-                        }}
-                        bgColor={'#0085E4'}
-                        color={'white'}
-                        p={'18px'}
-                        pl={'22px'}
-                        pr={'19px'}
-                        borderRadius={999}
-                      >
-                        Generate Settlement Process
-                      </Button>
-                    )}
-                  </Flex>
-                )}
-              {(pgCode === 'LINKQU' || pgCode === 'ONEBRICK') && (
-                <AButton
-                  isLoading={loading}
-                  onClick={updateSettlementProcess}
-                  bgColor={'red'}
-                  color={'white'}
-                  borderWidth={'1px'}
-                  borderColor={'#E70000'}
-                  width={'300px'}
-                  marginRight={'20px'}
-                  ml={'auto'}
-                  isDisabled={checkedTransactions.length === 0} // Disable jika tidak ada transaksi yang dicek
-                >
-                  Update Settlement Process
-                </AButton>
-              )}
-              <Modal
-                isOpen={modalSettlement.isOpen}
-                onClose={modalSettlement.onClose}
-                isCentered
-                closeOnOverlayClick={false} // Mencegah penutupan modal saat mengklik overlay
-              >
-                <ModalOverlay />
-                <ModalContent maxW={'600px'}>
-                  <Flex py={6}>
-                    <Image
-                      className="animate-spin"
-                      src={'/icons/repeat-circle.svg'}
-                      mr={3}
-                      width={'80px'}
-                      pl={6}
-                    />
-                    <Text my={'auto'} fontWeight={'bold'} fontSize={'xl'}>
-                      Generate Settlement
-                    </Text>
-                  </Flex>
-                  {/* Hapus ModalCloseButton */}
-                  <ModalBody pb={6}>
-                    <Text mb={4}>
-                      Settlement is being processed. Do not close or refresh the page.
-                    </Text>
-                    {/* Progress Bar hanya muncul jika pg_name bukan PAYLABS */}
-                    {queryPg !== 'PAYLABS' && (
-                      <>
-                        <Progress value={progress} size="sm" colorScheme="blue" />{' '}
-                        {/* Progress Bar */}
-                        <Text mt={2} fontSize="sm">
-                          {Math.round(progress)}% Complete
-                        </Text>
-                      </>
-                    )}
-                  </ModalBody>
-                </ModalContent>
-              </Modal>
-
               <Flex p={'12px 18px'}>
                 <Pagination
                   page={page}
@@ -1132,12 +499,4 @@ export default function (props: WithAdminPageProps) {
       </Flex>
     </TemplateAuth>
   );
-}
-
-const iconRecords = () => {
-  return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M9 22H15C20 22 22 20 22 15V9C22 4 20 2 15 2H9C4 2 2 4 2 9V15C2 20 4 22 9 22Z" stroke="#0085E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M7.32812 14.49L9.70813 11.4C10.0481 10.96 10.6781 10.88 11.1181 11.22L12.9481 12.66C13.3881 13 14.0181 12.92 14.3581 12.49L16.6681 9.51001" stroke="#0085E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
-  
 }
