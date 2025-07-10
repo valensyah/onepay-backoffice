@@ -346,7 +346,7 @@ export function SettlementInProgress({
   // }
 
   // Show processing settlement with progress bar
-  if (settlementStatus === 'processing' && progressData) {
+  if (settlementStatus === 'processing') {
     return (
       <Accordion allowToggle index={accordionIndex} onChange={handleAccordionChange}>
         <AccordionItem
