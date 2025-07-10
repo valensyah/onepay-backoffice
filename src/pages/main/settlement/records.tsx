@@ -10,13 +10,7 @@ import { TemplateAuth } from '@/template-auth';
 import { defaultErrorToastProps, IPagination } from '@/util';
 import { RecordsIcon } from '@/components/icons/RecordsIcon';
 import { SettlementInProgress } from '@/components/settlement/SettlementInProgress';
-import { DateFilter } from '@/components/table-search-filter/DateFilter';
-import {
-  Badge,
-  Flex,
-  Text,
-  useToast,
-} from '@chakra-ui/react';
+import { Badge, Flex, Text, useToast } from '@chakra-ui/react';
 import axios from 'axios';
 import { Settlement } from 'data-design/src/entity/Settlement.entity';
 import { MasterPG, PGStatus } from 'data-design/src/entity/MasterPG.entity';
@@ -74,11 +68,13 @@ export default function (props: WithAdminPageProps) {
   ]);
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
-  const [range_date, setRangeDate] = useState<Date[]>([moment().startOf('month').toDate(), moment().endOf('month').toDate()]);
+  const [range_date, setRangeDate] = useState<Date[]>([
+    moment().startOf('month').toDate(),
+    moment().endOf('month').toDate(),
+  ]);
   const total_page = Math.ceil((list_transaction.total || 0) / limit);
   const toast = useToast();
   const pathname = usePathname();
-
 
   const handleError = (error: any) => {
     let errorMessage = 'An unexpected error occurred. Please try again later.';
@@ -236,13 +232,6 @@ export default function (props: WithAdminPageProps) {
     }
   }, [page, limit]);
 
-  // useEffect(() => {
-  //   if (!queryPg) {
-  //     const today = new Date();
-  //     setRangeDate([today, today]);
-  //   }
-  // }, [queryPg]);
-
   useEffect(() => {
     if (isLoadedDataInit) {
       getListTransaction();
@@ -314,7 +303,7 @@ export default function (props: WithAdminPageProps) {
           )}
         </Flex>
         {/* Settlement in Progress Component */}
-        <SettlementInProgress 
+        <SettlementInProgress
           onRefresh={() => {
             getListTransaction();
           }}
@@ -323,7 +312,7 @@ export default function (props: WithAdminPageProps) {
             console.log('Canceling settlement:', settlementId);
           }}
         />
-        
+
         <ShadowContainer p={0}>
           <Flex direction={'column'} w={'100%'} gap={'12px'}>
             <Flex p={'12px'} align={'center'} gap={'10px'}>
@@ -376,9 +365,11 @@ export default function (props: WithAdminPageProps) {
                       label: 'Success Date',
                       key: 'created_at',
                       renderValue(trx: Settlement) {
-                        return trx.created_at
-                          ? moment(trx.created_at).format('YYYY-MM-DD HH:mm')
-                          : '-';
+                        if (trx.status === 'DONE') {
+                          return moment(trx.created_at).format('YYYY-MM-DD HH:mm');
+                        } else {
+                          return '-';
+                        }
                       },
                     },
                     {
@@ -456,7 +447,7 @@ export default function (props: WithAdminPageProps) {
                       label: 'Entries',
                       key: 'entries',
                       renderValue(trx: Settlement) {
-                        return currencyFormatter.format(trx.total_fee);
+                        return trx.total_records_all;
                       },
                     },
                     {
