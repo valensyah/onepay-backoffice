@@ -373,26 +373,26 @@ export function SettlementInProgress({
               <Progress
                 w={'100%'}
                 hasStripe={false}
-                value={progressData.total_records_processed}
-                max={progressData.total_records_all}
+                value={progressData?.total_records_processed}
+                max={progressData?.total_records_all}
                 isAnimated={true}
                 borderRadius={'full'}
                 colorScheme="green"
                 bg="#EFF6F7"
               />
               <Flex direction={'row'} gap={'2px'}>
-                <Text color={'#555770'}>{progressData.total_records_processed.toLocaleString()}</Text>
+                <Text color={'#555770'}>{progressData?.total_records_processed.toLocaleString()}</Text>
                 <Text color={'#555770'}>/</Text>
-                <Text color={'#555770'}>{progressData.total_records_all.toLocaleString()}</Text>
+                <Text color={'#555770'}>{progressData?.total_records_all.toLocaleString()}</Text>
               </Flex>
             </Flex>
             
             <Flex direction={'row'} gap={'8px'} mt={2}>
               <Text fontSize="sm" color="gray.600">
-                Progress: {progressData.progress_percentage}%
+                Progress: {progressData?.progress_percentage}%
               </Text>
               <Text fontSize="sm" color="gray.600">
-                • Method: {progressData.method_type}
+                • Method: {progressData?.method_type}
               </Text>
             </Flex>
             
@@ -407,12 +407,12 @@ export function SettlementInProgress({
                 <Flex direction={'row'} gap={'8px'}>
                   <Text>Date:</Text>
                   <Text color={'black'}>
-                    {moment(progressData.created_at).format('DD MMM YYYY')}
+                    {moment(progressData?.created_at).format('DD MMM YYYY')}
                   </Text>
                 </Flex>
                 <Flex direction={'row'} gap={'8px'}>
                   <Text>Order by:</Text>
-                  <Text color={'black'}>{progressData.admin_name}</Text>
+                  <Text color={'black'}>{progressData?.admin_name}</Text>
                 </Flex>
                 <Text
                   paddingX={'16px'}
@@ -422,7 +422,7 @@ export function SettlementInProgress({
                   borderRadius={'md'}
                   fontWeight={700}
                 >
-                  {progressData.pg_name}
+                  {progressData?.pg_name}
                 </Text>
               </Flex>
               
