@@ -202,7 +202,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
         </Flex>
         <Flex gap={'15px'}>
           <AButton
-            isDisabled={props.merchant?.list_payment_resources_access.length == 0}
+            isDisabled={items.length == 0}
             onClick={() => {
               handleBulkSwitch();
             }}
@@ -252,7 +252,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
                 bgColor={'#0085E4'}
                  
                 onClick={() =>
-                  (window.location.href = `/main/merchant-production/${id}/bulk-assign-channel`)
+                  (window.location.href = `/main/merchant-production/${id}/bulk-assign-channel?type=TRANSFER`)
                 }
               >
                 Bulk Assign Channel

@@ -23,6 +23,8 @@ interface ModalInfoProps {
   handleFooterOk?():void
   footerCancelTitle?:string
   handleFooterCancel?():void
+  setThemeSecondary?: any
+  setThemePrimary?: any
 }
 
 export function ModalInfo(props: ModalInfoProps) {
@@ -61,9 +63,9 @@ export function ModalInfo(props: ModalInfoProps) {
       <ModalFooter justifyContent={props.footerContent}>
         <Stack direction={'row'} spacing={4} justifyContent={props.footerContent} w={props.footerWidth}>
           {/* This button is now styled as primary */}
-          <AButton onClick={props.handleFooterCancel ? props.handleFooterCancel : onClose} w={props.footerWidth}>{props.footerCancelTitle}</AButton>
+          <AButton variant={ props.setThemeSecondary ? 'outline' : 'solid'} onClick={props.handleFooterCancel ? props.handleFooterCancel : onClose} w={props.footerWidth}>{props.footerCancelTitle}</AButton>
           {/* This button is now styled as secondary */}
-          <AButton variant={'outline'} onClick={props.handleFooterOk} w={props.footerWidth}>{props.footerOkTitle}</AButton>
+          <AButton variant={ !props.setThemePrimary ? 'outline' : 'solid'} onClick={props.handleFooterOk} w={props.footerWidth}>{props.footerOkTitle}</AButton>
         </Stack>
       </ModalFooter>
     )}
