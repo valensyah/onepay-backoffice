@@ -13,24 +13,27 @@ import { XForm } from "@/components/form/XForm";
 import SelectChannel from "@/components/select-channel";
 import axios from "axios";
 import { MasterPG } from "data-design/src/entity/MasterPG.entity";
+import { useSearchParams } from "next/navigation";
 
 export const getServerSideProps = generateGetServerSideProps("Saldo Merchant");
 
 export interface Inputs {
-  fee: string;
-  additional_fee: string;
-  base_system_fee: string;
-  base_fee: string;
-  aggregator_fee: string;
-  aggregator_additional_fee: string;
-  third_party_fee: string;
-  third_party_additional_fee: string;
-  egate_fee: string;
-  egate_additional_fee: string;
-  team_fee: string;
-  team_additional_fee: string;
-  partner_fee: string;
-  partner_additional_fee: string;
+  fee: number;
+  additional_fee: number;
+  base_system_fee: number;
+  base_fee: number;
+  aggregator_fee: number;
+  aggregator_additional_fee: number;
+  third_party_fee: number;
+  third_party_additional_fee: number;
+  company_fee: number;
+  company_additional_fee: number;
+  team_fee: number;
+  team_additional_fee: number;
+  partner_fee: number;
+  partner_additional_fee: number;
+  base_system_fee_type: string;
+  base_fee_type: string;
 }
 
 export interface LabelValue {
@@ -41,6 +44,7 @@ export interface LabelValue {
 export default function (props: WithAdminPageProps) {
   const router = useRouter();
   const { id } = router.query;
+  const params: any = useSearchParams();
 
   const [dataPg, setDataPg] = useState<LabelValue[]>([]);
   const [selectedPg, setSelectedPg] = useState<LabelValue>({
@@ -49,23 +53,25 @@ export default function (props: WithAdminPageProps) {
   });
 
   const [inputs, setInputs] = useState<Inputs>({
-    fee: "0",
-    additional_fee: "0",
-    base_system_fee: "0",
-    base_fee: "0",
-    aggregator_fee: "0",
-    aggregator_additional_fee: "0",
-    third_party_fee: "0",
-    third_party_additional_fee: "0",
-    egate_fee: "0",
-    egate_additional_fee: "0",
-    team_fee: "0",
-    team_additional_fee: "0",
-    partner_fee: "0",
-    partner_additional_fee: "0",
+    fee: 0,
+    additional_fee: 0,
+    base_system_fee: 0,
+    base_fee: 0,
+    aggregator_fee: 0,
+    aggregator_additional_fee: 0,
+    third_party_fee: 0,
+    third_party_additional_fee: 0,
+    company_fee: 0,
+    company_additional_fee: 0,
+    team_fee: 0,
+    team_additional_fee: 0,
+    partner_fee: 0,
+    partner_additional_fee: 0,
+    base_system_fee_type: "AMOUNT",
+    base_fee_type: "AMOUNT",
   });
 
-  const onInputChange = (name: string, value: string) => {
+  const onInputChange = (name: string, value: number) => {
     setInputs((prevState) => ({
       ...prevState,
       [name]: value,
@@ -84,7 +90,7 @@ export default function (props: WithAdminPageProps) {
   useEffect(() => {
     getPG();
   }, []);
-
+  console.log(params.get("type"))
   return (
     <TemplateAuth admin={props.admin}>
       <Flex
@@ -189,11 +195,11 @@ export default function (props: WithAdminPageProps) {
                         key: "jual_idr",
                         placeholder: `Type amount ...`,
                         isRequired: true,
-                        type: "text",
-                        value: Number(inputs.fee.replace(/,/g, "")).toLocaleString(),
+                        type: "number",
+                        value: inputs.fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
                     ]}
@@ -206,51 +212,106 @@ export default function (props: WithAdminPageProps) {
                         key: "jual_%",
                         placeholder: `Type amount ...`,
                         isRequired: true,
-                        type: "text",
-                        value: Number(inputs.additional_fee.replace(/,/g, "")).toLocaleString(),
+                        type: "number",
+                        value: inputs.additional_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
                     ]}
                   />
                 </Flex>
                 <Flex gap={"15px"}>
-                  <XForm
-                    gap={"8px"}
-                    forms={[
+                  <Flex w={'50%'} direction={'row'} align={'end'} gap={'12px'}>
+                    <XForm w={'70%'} gap={'8px'} forms={[
                       {
-                        label: "Harga Dasar System",
-                        key: "hds",
-                        placeholder: `Type amount ...`,
+                        label: 'Harga Dasar System',
+                        key: 'base_system_fee',
+                        placeholder: inputs.base_system_fee_type == 'AMOUNT' ? 'Type amount ...' : 'Type percentage ...',
+                        type: 'number',
                         isRequired: true,
-                        type: "text",
-                        value: Number(inputs.base_system_fee.replace(/,/g, "")).toLocaleString(),
+                        value: inputs.base_system_fee,
                         onChange: (value) => {
-                          const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("base_system_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
-                        },
+                          if (inputs.base_system_fee_type  == 'AMOUNT') {
+                            onInputChange('base_system_fee', value)
+                          } else {
+                            const numValue = parseFloat(value.replace(/,/g, ''));
+                            if (numValue > 100) {
+                              alert("Maximal is 100%");
+                              onInputChange('base_system_fee', 100)
+                              return;
+                            }
+    
+                            // @ts-ignore
+                            onInputChange('base_system_fee', value)
+                          }
+                        }
                       },
-                    ]}
-                  />
-                  <XForm
-                    gap={"8px"}
-                    forms={[
+                    ]} />
+                    <XForm w={'30%'} gap={'8px'} forms={[
                       {
-                        label: "Harga Dasar",
-                        key: "hd",
-                        placeholder: `Type amount ...`,
-                        isRequired: true,
-                        type: "text",
-                        value: Number(inputs.base_fee.replace(/,/g, "")).toLocaleString(),
-                        onChange: (value) => {
-                          const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("base_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
-                        },
+                        key: 'base_system_fee_type',
+                        type: 'dropdown',
+                        value: inputs.base_system_fee_type,
+                        isClearable: false,
+                        options: [
+                          { label: 'AMOUNT', value: 'AMOUNT' },
+                          { label: 'PERCENT', value: 'PERCENT' },
+                        ],
+                        onChange(base_system_fee_type: any) {
+                          onInputChange('base_system_fee', 0)
+                          onInputChange('base_system_fee_type', base_system_fee_type)
+                        }
                       },
-                    ]}
-                  />
+                    ]} />
+                  </Flex>
+                  <Flex w={'50%'} direction={'row'} align={'end'} gap={'12px'}>
+                    <XForm
+                      gap={"8px"}
+                      forms={[
+                        {
+                          label: "Harga Dasar",
+                          key: "hd",
+                          placeholder: `Type amount ...`,
+                          isRequired: true,
+                          type: "number",
+                          value: inputs.base_fee,
+                          onChange: (value) => {
+                            if (inputs.base_fee_type  == 'AMOUNT') {
+                              onInputChange('base_fee', value)
+                            } else {
+                              const numValue = parseFloat(value.replace(/,/g, ''));
+                              if (numValue > 100) {
+                                alert("Maximal is 100%");
+                                onInputChange('base_fee', 100)
+                                return;
+                              }
+      
+                              // @ts-ignore
+                              onInputChange('base_fee', value)
+                            }
+                          },
+                        },
+                      ]}
+                    />
+                    <XForm w={'30%'} gap={'8px'} forms={[
+                      {
+                        key: 'base_system_fee_type',
+                        type: 'dropdown',
+                        value: inputs.base_fee_type,
+                        isClearable: false,
+                        options: [
+                          { label: 'AMOUNT', value: 'AMOUNT' },
+                          { label: 'PERCENT', value: 'PERCENT' },
+                        ],
+                        onChange(base_fee_type: any) {
+                          onInputChange('base_fee', 0)
+                          onInputChange('base_fee_type', base_fee_type)
+                        }
+                      },
+                    ]} />
+                  </Flex>
                 </Flex>
                 <Flex gap={"15px"}>
                   <XForm
@@ -261,11 +322,11 @@ export default function (props: WithAdminPageProps) {
                         key: "fa_idr",
                         placeholder: `Type amount ...`,
                         isRequired: true,
-                        type: "text",
-                        value: Number(inputs.aggregator_fee.replace(/,/g, "")).toLocaleString(),
+                        type: "number",
+                        value: inputs.aggregator_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("aggregator_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("aggregator_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
                     ]}
@@ -278,11 +339,11 @@ export default function (props: WithAdminPageProps) {
                         key: "fa_%",
                         placeholder: `Type amount ...`,
                         isRequired: true,
-                        type: "text",
-                        value: Number(inputs.aggregator_additional_fee.replace(/,/g, "")).toLocaleString(),
+                        type: "number",
+                        value: inputs.aggregator_additional_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("aggregator_additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          onInputChange("aggregator_additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
                     ]}
@@ -309,15 +370,20 @@ export default function (props: WithAdminPageProps) {
                     gap={"8px"}
                     forms={[
                       {
-                        label: "Thrid party Fixed (IDR)",
+                        label: "Thrid party Fixed (%)",
                         key: "tpa_idr",
-                        placeholder: `Type amount ...`,
+                        placeholder: `Type percentage ...`,
                         isRequired: true,
-                        type: "text",
-                        value: Number(inputs.third_party_fee.replace(/,/g, "")).toLocaleString(),
+                        type: "number",
+                        value: inputs.third_party_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("third_party_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
+                          onInputChange("third_party_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
                     ]}
@@ -326,15 +392,20 @@ export default function (props: WithAdminPageProps) {
                     gap={"8px"}
                     forms={[
                       {
-                        label: "Onepay Fixed (IDR)",
+                        label: "Onepay Fixed (%)",
                         key: "of_idr",
-                        placeholder: `Type amount ...`,
+                        placeholder: `Type percentage ...`,
                         isRequired: true,
-                        type: "text",
-                        value: Number(inputs.egate_fee.replace(/,/g, "")).toLocaleString(),
+                        type: "number",
+                        value: inputs.company_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("egate_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
+                          onInputChange("company_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
                     ]}
@@ -343,15 +414,20 @@ export default function (props: WithAdminPageProps) {
                     gap={"8px"}
                     forms={[
                       {
-                        label: "Team Fixed (IDR)",
+                        label: "Team Fixed (%)",
                         key: "tf_idr",
-                        placeholder: `Type amount ...`,
+                        placeholder: `Type percentage ...`,
                         isRequired: true,
-                        type: "text",
-                        value: Number(inputs.team_fee.replace(/,/g, "")).toLocaleString(),
+                        type: "number",
+                        value: inputs.team_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("team_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
+                          onInputChange("team_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
                     ]}
@@ -360,15 +436,20 @@ export default function (props: WithAdminPageProps) {
                     gap={"8px"}
                     forms={[
                       {
-                        label: "Partner Fixed (IDR)",
+                        label: "Partner Fixed (%)",
                         key: "pf_idr",
-                        placeholder: `Type amount ...`,
+                        placeholder: `Type percentage ...`,
                         isRequired: true,
-                        type: "text",
-                        value: Number(inputs.partner_fee.replace(/,/g, "")).toLocaleString(),
+                        type: "number",
+                        value: inputs.partner_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("partner_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
+                          onInputChange("partner_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
                     ]}
@@ -386,11 +467,16 @@ export default function (props: WithAdminPageProps) {
                         key: "tpa_%",
                         placeholder: `Type amount ...`,
                         isRequired: true,
-                        type: "text",
-                        value: Number(inputs.third_party_additional_fee.replace(/,/g, "")).toLocaleString(),
+                        type: "number",
+                        value: inputs.third_party_additional_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("third_party_additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
+                          onInputChange("third_party_additional_fee", numValue < 1 || isNaN(numValue) ? 0  : numValue);
                         },
                       },
                     ]}
@@ -403,11 +489,16 @@ export default function (props: WithAdminPageProps) {
                         key: "oa_%",
                         placeholder: `Type amount ...`,
                         isRequired: true,
-                        type: "text",
-                        value: Number(inputs.egate_additional_fee.replace(/,/g, "")).toLocaleString(),
+                        type: "number",
+                        value: inputs.company_additional_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("egate_additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
+                          onInputChange("company_additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
                     ]}
@@ -420,11 +511,16 @@ export default function (props: WithAdminPageProps) {
                         key: "ta_%",
                         placeholder: `Type amount ...`,
                         isRequired: true,
-                        type: "text",
-                        value: Number(inputs.team_additional_fee.replace(/,/g, "")).toLocaleString(),
+                        type: "number",
+                        value: inputs.team_additional_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("team_additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
+                          onInputChange("team_additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
                     ]}
@@ -437,11 +533,16 @@ export default function (props: WithAdminPageProps) {
                         key: "pa_%",
                         placeholder: `Type amount ...`,
                         isRequired: true,
-                        type: "text",
-                        value: Number(inputs.partner_additional_fee.replace(/,/g, "")).toLocaleString(),
+                        type: "number",
+                        value: inputs.partner_additional_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("partner_additional_fee", numValue < 1 || isNaN(numValue) ? "0" : numValue.toString());
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
+                          onInputChange("partner_additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
                     ]}
@@ -458,6 +559,7 @@ export default function (props: WithAdminPageProps) {
               data={inputs}
               selectedPg={selectedPg}
               merchantId={id as string}
+              type={params.get("type")}
             />
           </ShadowContainer>
         </Flex>

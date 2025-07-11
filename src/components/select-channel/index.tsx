@@ -10,11 +10,13 @@ import axios from "axios";
 import { headers } from "next/dist/client/components/headers";
 import { defaultErrorToastProps, defaultSuccessToastProps } from "@/util";
 import { useRouter } from "next/router";
+import { XInputSelect } from "../form/input/XInputSelect";
 
 interface Props {
   data: Inputs;
   selectedPg: LabelValue;
   merchantId?: string;
+  type: string;
 }
 
 enum TYPE {
@@ -22,7 +24,7 @@ enum TYPE {
   TRANSFER = "TRANSFER",
 }
 
-export default function SelectChannel({ data, selectedPg, merchantId }: Props) {
+export default function SelectChannel({ data, selectedPg, merchantId, type }: Props) {
   const toast = useToast();
   const router = useRouter();
 
@@ -37,9 +39,9 @@ export default function SelectChannel({ data, selectedPg, merchantId }: Props) {
     setChoosedChannels((ch) => ch.filter((c: MasterChannel) => c.name !== channel));
   };
 
-  const handleAddChannel = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    if (excludedChannels.some((el: MasterChannel) => el.name === e.target.value)) {
-      const matchData: any = excludedChannels.find((item1) => item1.name === e.target.value);
+  const handleAddChannel = (e: string) => {
+    if (excludedChannels.some((el: MasterChannel) => el.name === e)) {
+      const matchData: any = excludedChannels.find((item1) => item1.name.includes(e));
       setChoosedChannels((prevChannels: MasterChannel[]) => [...prevChannels, matchData]);
     }
   };
@@ -58,6 +60,7 @@ export default function SelectChannel({ data, selectedPg, merchantId }: Props) {
         base_fee_type: TYPE.AMOUNT,
         type: TYPE.TRANSFER,
       };
+      console.log(payload)
       const res = await axios.post(
         "/private-post-pra-disburse",
         {
@@ -88,6 +91,7 @@ export default function SelectChannel({ data, selectedPg, merchantId }: Props) {
   const getChannels = async () => {
     try {
       const params = {
+        group: type,
         limit: 500,
         offset: 0,
       };
@@ -128,7 +132,22 @@ export default function SelectChannel({ data, selectedPg, merchantId }: Props) {
             Select channel(s) wish to exclude from the bulk assignment process
           </Text>
 
-          <Select
+          <Flex
+            direction={"column"}
+            gap={"5px"}
+            my={4}
+          >
+            <XInputSelect
+              type={"dropdown"}
+              key={""}
+              onChange={(el) => handleAddChannel(el)}
+              placeholder={"Exclude Channel..."}
+              style={{ width: "100%" }}
+              options={ filteredExcludedChannels.map((el: MasterChannel) => { return { label: el.name, value: el.name } }) }
+            />
+          </Flex>
+
+          {/* <Select
             placeholder="Type channel..."
             my={4}
             onChange={handleAddChannel}
@@ -138,7 +157,7 @@ export default function SelectChannel({ data, selectedPg, merchantId }: Props) {
             {filteredExcludedChannels.map((el: MasterChannel) => (
               <option value={el.name}>{el.name}</option>
             ))}
-          </Select>
+          </Select> */}
         </Flex>
         <Flex
           flexWrap="wrap"
@@ -208,12 +227,12 @@ export default function SelectChannel({ data, selectedPg, merchantId }: Props) {
           color="gray.500"
           mb={4}
         >
-          Include Count: {filteredChannels.length} Exclude Count: {filteredExcludedChannels.length}
+          Include Count: {excludedChannels.length - choosedChannels.length} &nbsp;&nbsp;&nbsp; Exclude Count: {choosedChannels.length}
         </Text>
         <ModalInfo
           mdWidth={"650"}
           headerBorder={true}
-          trigger={<AButton width="100%">Confirm</AButton>}
+          trigger={<AButton width="100%" isDisabled={selectedPg && selectedPg.label === ""}>Confirm</AButton>}
           title="Add Cashback"
           titleColor={"#6E7191"}
           setOnModalReady={setModal}
@@ -229,6 +248,8 @@ export default function SelectChannel({ data, selectedPg, merchantId }: Props) {
           handleFooterCancel={() => {
             modal?.close();
           }}
+          setThemePrimary={true}
+          setThemeSecondary={true}
         >
           <Flex
             direction="column"
@@ -378,7 +399,7 @@ export default function SelectChannel({ data, selectedPg, merchantId }: Props) {
                     >
                       Onepay Fixed
                     </Text>
-                    <Text fontWeight={"700"}>{data.egate_fee}</Text>
+                    <Text fontWeight={"700"}>{data.company_fee}</Text>
                   </Flex>
                   <Flex
                     mb={2}
@@ -393,7 +414,7 @@ export default function SelectChannel({ data, selectedPg, merchantId }: Props) {
                     >
                       Onepay Additional
                     </Text>
-                    <Text fontWeight={"700"}>{data.egate_additional_fee}</Text>
+                    <Text fontWeight={"700"}>{data.company_additional_fee}</Text>
                   </Flex>
                 </Flex>
                 <Flex gap={2}>

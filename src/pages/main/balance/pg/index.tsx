@@ -241,7 +241,7 @@ export default function (props: WithAdminPageProps) {
             PG Balance
           </Text>
         </Flex>
-        <FieldInfo text="Total Available and Pending Balance Volume. This balance information is retrieved from each biller or payment gateway API" />
+        <FieldInfo text="Pending Balance Volume. This balance information is retrieved from each biller or payment gateway API" />
         <ShadowContainer p={5}>
           <Flex
             direction={'row'}
@@ -250,11 +250,11 @@ export default function (props: WithAdminPageProps) {
             alignItems={'center'}
             w={'100%'}
           >
-            <BalanceCard
+            {/* <BalanceCard
               title="Available PG Balance"
               amount={totalAvailableBalance}
               infoText="Total available balance from all payment gateway"
-            />
+            /> */}
             <BalanceCard
               title="Pending PG Balance"
               amount={totalPendingBalance}

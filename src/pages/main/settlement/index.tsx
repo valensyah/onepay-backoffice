@@ -8,12 +8,15 @@ import { TableSearchFilter } from '@/components/table-search-filter/TableSearchF
 import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
 import { defaultErrorToastProps, defaultSuccessToastProps, IPagination } from '@/util';
+import { RecordsIcon } from '@/components/icons/RecordsIcon';
+import { SettlementInProgress } from '@/components/settlement/SettlementInProgress';
 import {
   Badge,
   Button,
   Flex,
   GridItem,
   Image,
+  Link,
   Modal,
   ModalBody,
   ModalCloseButton,
@@ -33,11 +36,9 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
 import { Progress } from '@chakra-ui/react';
-import { CalendarFilter } from '@/components/table-search-filter/CalendarFilter';
 import { DateFilter } from '@/components/table-search-filter/DateFilter';
 import { MasterPG, PGStatus } from 'data-design/src/entity/MasterPG.entity';
 import FileUploadModal from '@/components/settlement/FileUploadModal';
-import { set } from 'lodash';
 
 export const getServerSideProps = generateGetServerSideProps('Settlement');
 
@@ -531,21 +532,18 @@ export default function (props: WithAdminPageProps) {
     setLoading(true);
 
     try {
-      const response = await axios.get('/transaction', {
+      const response = await axios.get('/settlement/settlement', {
         params: {
           limit,
           offset: page * limit,
-          type,
           start_date: moment(range_date[0]).format('YYYY-MM-DD'),
           end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-          id: q,
           merchant_id: queryMerchant,
           pg_name: queryPg,
           channel_name: queryChannel,
-          status: 'PAID',
-          status_except: '',
         },
       });
+      console.log(response.data)
 
       if (queryPg) {
         setListTransaction(response.data);
@@ -563,6 +561,7 @@ export default function (props: WithAdminPageProps) {
         });
       }
     } catch (err: any) {
+      console.log(err.response.data)
       toast({
         description: err.response.data.toString(),
         ...defaultErrorToastProps,
@@ -734,14 +733,35 @@ export default function (props: WithAdminPageProps) {
             },
           ]}
         />
-        <Flex justify={'space-between'}>
+        <Flex w={'100%'} justify={'space-between'}>
           <Text fontSize={'1.9em'} fontWeight={900}>
             Settlement
           </Text>
+          <Link href={'/main/settlement/records'}>
+            <AButton 
+              border={'1px'} 
+              borderColor={'#0085E4'} 
+              color={'#0085E4'} 
+              borderRadius={'full'}
+              bg={'white'}
+            >
+              <Flex direction={'row'} gap={'8px'} alignItems={'center'}>
+                <RecordsIcon />
+                <Text>Settlement Records</Text>
+              </Flex>
+            </AButton>
+          </Link>
         </Flex>
-        {/* <Portal> */}
-
-        {/* {modalSettlementProcess()} */}
+        {/* Settlement in Progress Component */}
+        <SettlementInProgress 
+          onRefresh={() => {
+            getListTransaction();
+          }}
+          onCancel={(settlementId) => {
+            // Handle settlement cancellation
+            console.log('Canceling settlement:', settlementId);
+          }}
+        />
 
         {/* </Portal> */}
         <ShadowContainer p={0}>
@@ -777,15 +797,16 @@ export default function (props: WithAdminPageProps) {
                 enabledDropdownFilter={true}
                 placeholder={'Select Merchant'}
                 options={optionsMerchant}
-                disabledDateFilter={true}
                 clearValue={queryMerchant === ''}
+                disabledDateFilter={true}
               />
               <DateFilter
-                date={range_date[1]}
+                date={range_date[0]}
                 onDateChange={(date) => {
                   setRangeDate([date, date]);
                 }}
                 pgName={queryPg}
+                placeholder="Select Date"
               />
             </Flex>
             <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
@@ -820,7 +841,7 @@ export default function (props: WithAdminPageProps) {
                     },
                     {
                       label: 'ID',
-                      key: 'ud',
+                      key: 'id',
                       renderValue(trx: Transaction) {
                         return trx.id;
                       },

@@ -1,16 +1,37 @@
-import { AccordionButton, AccordionIcon, AccordionItem, AccordionPanel, Box, Flex, Text, Button, Code, Accordion, Tooltip } from "@chakra-ui/react";
-import { useState } from "react";
+import {
+  AccordionButton,
+  AccordionIcon,
+  AccordionItem,
+  AccordionPanel,
+  Box,
+  Flex,
+  Text,
+  Button,
+  Code,
+  Accordion,
+  Tooltip,
+} from '@chakra-ui/react';
+import { useState } from 'react';
+import { FiEye } from 'react-icons/fi';
 
-export const ChakraJsonDisplay = ({ 
-  data, 
+export const ChakraJsonDisplay = ({
+  data,
   isLimit = false,
-  maxChars = 100, 
-  maxHeight = "300px" 
-}: { 
-  data: Record<string, any>; 
+  maxChars = 100,
+  maxHeight = '300px',
+  enableViewFull = false,
+  onViewFull,
+  logId,
+  truncated = false,
+}: {
+  data: Record<string, any>;
   isLimit?: boolean;
   maxChars?: number;
   maxHeight?: string;
+  enableViewFull?: boolean;
+  onViewFull?: (logId: number) => void;
+  logId?: number;
+  truncated?: boolean;
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showFullText, setShowFullText] = useState(false);
@@ -18,15 +39,15 @@ export const ChakraJsonDisplay = ({
   // Replace client_id value with XXX for confidentiality
   const sanitizeData = (obj: Record<string, any>) => {
     if (obj.client_id) {
-      obj.client_id = "XXXXXXXXXXXXXXXXXXX";
+      obj.client_id = 'XXXXXXXXXXXXXXXXXXX';
     }
     if (obj.secret_key) {
-      obj.secret_key = "XXXXXXXXXXXXXXXXXXX";
+      obj.secret_key = 'XXXXXXXXXXXXXXXXXXX';
     }
     if (obj.client_key) {
-      obj.client_key = "XXXXXXXXXXXXXXXXXXX";
+      obj.client_key = 'XXXXXXXXXXXXXXXXXXX';
     }
-    Object.values(obj).forEach(value => {
+    Object.values(obj).forEach((value) => {
       if (typeof value === 'object' && value !== null) {
         sanitizeData(value);
       }
@@ -37,9 +58,10 @@ export const ChakraJsonDisplay = ({
 
   // Format the JSON string with indentation
   const formattedJson = JSON.stringify(data, null, 2);
-  const truncatedJson = isLimit && !showFullText && formattedJson.length > maxChars 
-    ? `${formattedJson.substring(0, maxChars)}...` 
-    : formattedJson;
+  const truncatedJson =
+    isLimit && !showFullText && formattedJson.length > maxChars
+      ? `${formattedJson.substring(0, maxChars)}...`
+      : formattedJson;
 
   // Function to render nested objects and arrays with expandable sections
   const renderJsonObject = (obj: object, depth = 0) => {
@@ -48,7 +70,7 @@ export const ChakraJsonDisplay = ({
         {Object.entries(obj).map(([key, value], index) => {
           const isObject = value !== null && typeof value === 'object';
           let displayValue = value;
-          
+
           // Apply text limiting for string values
           if (isLimit && !isObject && typeof value === 'string' && value.length > maxChars) {
             displayValue = `${value.substring(0, maxChars)}...`;
@@ -80,7 +102,7 @@ export const ChakraJsonDisplay = ({
                       p={0}
                       pl={2}
                       justifyContent="flex-start"
-                      _hover={{ bg: "transparent" }}
+                      _hover={{ bg: 'transparent' }}
                     >
                       <AccordionIcon color="gray.500" />
                       <Text color="gray.600" fontSize="sm">
@@ -92,8 +114,16 @@ export const ChakraJsonDisplay = ({
                     </AccordionPanel>
                   </AccordionItem>
                 ) : (
-                  <Text ml={2} color={typeof value === 'number' ? 'blue.600' :
-                    typeof value === 'boolean' ? 'orange.600' : 'green.600'}>
+                  <Text
+                    ml={2}
+                    color={
+                      typeof value === 'number'
+                        ? 'blue.600'
+                        : typeof value === 'boolean'
+                        ? 'orange.600'
+                        : 'green.600'
+                    }
+                  >
                     {typeof value === 'string' ? `"${displayValue}"` : String(displayValue)}
                   </Text>
                 )}
@@ -130,6 +160,26 @@ export const ChakraJsonDisplay = ({
         {isExpanded ? 'Collapse' : 'View Raw JSON'}
       </Button>
 
+      {/* View Full button at the top if enabled */}
+      {enableViewFull && onViewFull && logId && (
+        <Flex justify="flex-start" align="center" mt={2} mb={2} overflowY="auto">
+          <Button
+            size="xs"
+            colorScheme="blue"
+            variant="outline"
+            leftIcon={<FiEye />}
+            onClick={() => onViewFull(logId)}
+          >
+            View Full Response
+          </Button>
+          {truncated && (
+            <Text fontSize="xs" color="orange.500" fontWeight="bold">
+              TRUNCATED
+            </Text>
+          )}
+        </Flex>
+      )}
+
       {/* Raw JSON view when expanded */}
       {isExpanded && (
         <Box>
@@ -147,13 +197,13 @@ export const ChakraJsonDisplay = ({
           >
             {truncatedJson}
           </Code>
-          
+
           {/* Show full text button for limited content */}
           {isLimit && formattedJson.length > maxChars && (
-            <Button 
-              size="xs" 
-              mt={1} 
-              colorScheme="teal" 
+            <Button
+              size="xs"
+              mt={1}
+              colorScheme="teal"
               variant="outline"
               onClick={() => setShowFullText(!showFullText)}
             >
