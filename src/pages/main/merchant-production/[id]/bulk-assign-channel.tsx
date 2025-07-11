@@ -13,6 +13,7 @@ import { XForm } from "@/components/form/XForm";
 import SelectChannel from "@/components/select-channel";
 import axios from "axios";
 import { MasterPG } from "data-design/src/entity/MasterPG.entity";
+import { useSearchParams } from "next/navigation";
 
 export const getServerSideProps = generateGetServerSideProps("Saldo Merchant");
 
@@ -43,6 +44,7 @@ export interface LabelValue {
 export default function (props: WithAdminPageProps) {
   const router = useRouter();
   const { id } = router.query;
+  const params: any = useSearchParams();
 
   const [dataPg, setDataPg] = useState<LabelValue[]>([]);
   const [selectedPg, setSelectedPg] = useState<LabelValue>({
@@ -88,7 +90,7 @@ export default function (props: WithAdminPageProps) {
   useEffect(() => {
     getPG();
   }, []);
-
+  console.log(params.get("type"))
   return (
     <TemplateAuth admin={props.admin}>
       <Flex
@@ -368,14 +370,19 @@ export default function (props: WithAdminPageProps) {
                     gap={"8px"}
                     forms={[
                       {
-                        label: "Thrid party Fixed (IDR)",
+                        label: "Thrid party Fixed (%)",
                         key: "tpa_idr",
-                        placeholder: `Type amount ...`,
+                        placeholder: `Type percentage ...`,
                         isRequired: true,
                         type: "number",
                         value: inputs.third_party_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
                           onInputChange("third_party_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
@@ -385,14 +392,19 @@ export default function (props: WithAdminPageProps) {
                     gap={"8px"}
                     forms={[
                       {
-                        label: "Onepay Fixed (IDR)",
+                        label: "Onepay Fixed (%)",
                         key: "of_idr",
-                        placeholder: `Type amount ...`,
+                        placeholder: `Type percentage ...`,
                         isRequired: true,
                         type: "number",
                         value: inputs.company_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
                           onInputChange("company_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
@@ -402,14 +414,19 @@ export default function (props: WithAdminPageProps) {
                     gap={"8px"}
                     forms={[
                       {
-                        label: "Team Fixed (IDR)",
+                        label: "Team Fixed (%)",
                         key: "tf_idr",
-                        placeholder: `Type amount ...`,
+                        placeholder: `Type percentage ...`,
                         isRequired: true,
                         type: "number",
                         value: inputs.team_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
                           onInputChange("team_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
@@ -419,14 +436,19 @@ export default function (props: WithAdminPageProps) {
                     gap={"8px"}
                     forms={[
                       {
-                        label: "Partner Fixed (IDR)",
+                        label: "Partner Fixed (%)",
                         key: "pf_idr",
-                        placeholder: `Type amount ...`,
+                        placeholder: `Type percentage ...`,
                         isRequired: true,
                         type: "number",
                         value: inputs.partner_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
                           onInputChange("partner_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
@@ -449,6 +471,11 @@ export default function (props: WithAdminPageProps) {
                         value: inputs.third_party_additional_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
                           onInputChange("third_party_additional_fee", numValue < 1 || isNaN(numValue) ? 0  : numValue);
                         },
                       },
@@ -466,6 +493,11 @@ export default function (props: WithAdminPageProps) {
                         value: inputs.company_additional_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
                           onInputChange("company_additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
@@ -483,6 +515,11 @@ export default function (props: WithAdminPageProps) {
                         value: inputs.team_additional_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
                           onInputChange("team_additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
@@ -500,6 +537,11 @@ export default function (props: WithAdminPageProps) {
                         value: inputs.partner_additional_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
                           onInputChange("partner_additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
@@ -517,6 +559,7 @@ export default function (props: WithAdminPageProps) {
               data={inputs}
               selectedPg={selectedPg}
               merchantId={id as string}
+              type={params.get("type")}
             />
           </ShadowContainer>
         </Flex>

@@ -252,7 +252,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
                 bgColor={'#0085E4'}
                  
                 onClick={() =>
-                  (window.location.href = `/main/merchant-production/${id}/bulk-assign-channel`)
+                  (window.location.href = `/main/merchant-production/${id}/bulk-assign-channel?type=TRANSFER`)
                 }
               >
                 Bulk Assign Channel

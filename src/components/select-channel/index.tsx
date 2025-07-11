@@ -16,6 +16,7 @@ interface Props {
   data: Inputs;
   selectedPg: LabelValue;
   merchantId?: string;
+  type: string;
 }
 
 enum TYPE {
@@ -23,7 +24,7 @@ enum TYPE {
   TRANSFER = "TRANSFER",
 }
 
-export default function SelectChannel({ data, selectedPg, merchantId }: Props) {
+export default function SelectChannel({ data, selectedPg, merchantId, type }: Props) {
   const toast = useToast();
   const router = useRouter();
 
@@ -90,6 +91,7 @@ export default function SelectChannel({ data, selectedPg, merchantId }: Props) {
   const getChannels = async () => {
     try {
       const params = {
+        group: type,
         limit: 500,
         offset: 0,
       };
