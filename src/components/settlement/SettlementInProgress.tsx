@@ -41,23 +41,25 @@ interface SettlementInProgressProps {
   refreshInterval?: number;
 }
 
-export function SettlementInProgress({ 
-  onRefresh, 
-  onCancel, 
-  autoRefresh = true, 
-  refreshInterval = 15000 
+export function SettlementInProgress({
+  onRefresh,
+  onCancel,
+  autoRefresh = true,
+  refreshInterval = 15000,
 }: SettlementInProgressProps) {
   const [progressData, setProgressData] = useState<SettlementProgress | null>(null);
   const [loading, setLoading] = useState(false);
   const [accordionIndex, setAccordionIndex] = useState<number | undefined>(undefined);
-  const [settlementStatus, setSettlementStatus] = useState<'loading' | 'processing' | 'completed' | 'failed' |'none'>('loading');
+  const [settlementStatus, setSettlementStatus] = useState<
+    'loading' | 'processing' | 'completed' | 'failed' | 'none'
+  >('loading');
   const toast = useToast();
 
   const fetchLatestProcessingSettlement = async () => {
     try {
       setLoading(true);
       console.log('Fetching latest processing settlement...');
-      
+
       // First, get the list of processing settlements to find the latest one
       const listResponse = await axios.get('/settlement/settlement', {
         params: {
@@ -65,27 +67,28 @@ export function SettlementInProgress({
           limit: 1,
           page: 1,
           sort_by: 'created_at',
-          sort_order: 'DESC'
-        }
+          sort_order: 'DESC',
+        },
       });
 
       if (listResponse.data.success && listResponse.data.data.length > 0) {
         const latestSettlement = listResponse.data.data[0];
         console.log('Found processing settlement:', latestSettlement.id);
-        
+
         // Get detailed progress information
         const detailResponse = await axios.get(`/settlement/${latestSettlement.id}`);
-        
+        console.log('Found processing settlement:', detailResponse.data);
+
         if (detailResponse.data.success) {
           const data = detailResponse.data.data;
           setProgressData(data);
-          
+
           // Check if settlement is completed (100% progress)
           if (data.progress_percentage >= 100 || data.status === 'DONE') {
             setSettlementStatus('completed');
-          } else if (data.progress_percentage > 0 && data.status === 'PROCESSING') {
+          } else if (data.progress_percentage > 0 && data.status.toLowerCase() === 'processing') {
             setSettlementStatus('processing');
-          } else if(data.status === 'FAILED') {
+          } else if (data.status === 'FAILED') {
             setSettlementStatus('failed');
           } else {
             setSettlementStatus('none');
@@ -93,7 +96,7 @@ export function SettlementInProgress({
         }
       } else {
         console.log('No processing settlements found');
-        
+
         // Check if there's any settlement today that's completed
         const todayResponse = await axios.get('/settlement/settlement', {
           params: {
@@ -102,10 +105,10 @@ export function SettlementInProgress({
             start_date: moment().startOf('day').format('YYYY-MM-DD'),
             end_date: moment().endOf('day').format('YYYY-MM-DD'),
             sort_by: 'created_at',
-            sort_order: 'DESC'
-          }
+            sort_order: 'DESC',
+          },
         });
-        
+
         if (todayResponse.data.success && todayResponse.data.data.length > 0) {
           const latestToday = todayResponse.data.data[0];
           if (latestToday.status === 'DONE') {
@@ -142,7 +145,7 @@ export function SettlementInProgress({
 
   const handleCancel = async () => {
     if (!progressData) return;
-    
+
     try {
       // Implement cancel logic here
       onCancel?.(progressData.id);
@@ -256,11 +259,11 @@ export function SettlementInProgress({
   //             </Flex>
   //           </AccordionButton>
   //         </Flex>
-          
+
   //         <AccordionPanel py={'12px'} px={0}>
   //           {renderStatusMessage()}
   //         </AccordionPanel>
-          
+
   //         <Flex
   //           direction={'row'}
   //           justifyContent={'space-between'}
@@ -291,16 +294,16 @@ export function SettlementInProgress({
   //               </Text>
   //             </Flex>
   //           )}
-            
-  //           <Flex 
-  //             hidden={accordionIndex !== 0} 
-  //             direction={'row'} 
+
+  //           <Flex
+  //             hidden={accordionIndex !== 0}
+  //             direction={'row'}
   //             gap={'8px'}
   //           >
-  //             <AButton 
-  //               bg={'white'} 
-  //               border={'1px'} 
-  //               borderColor={'#0085E4'} 
+  //             <AButton
+  //               bg={'white'}
+  //               border={'1px'}
+  //               borderColor={'#0085E4'}
   //               color={'#0085E4'}
   //               onClick={handleRefresh}
   //               isLoading={loading}
@@ -346,7 +349,7 @@ export function SettlementInProgress({
   // }
 
   // Show processing settlement with progress bar
-  if (settlementStatus === 'processing') {
+  if (settlementStatus === 'processing' && progressData) {
     return (
       <Accordion allowToggle index={accordionIndex} onChange={handleAccordionChange}>
         <AccordionItem
@@ -359,7 +362,12 @@ export function SettlementInProgress({
         >
           <Flex direction={'column'} w={'100%'} gap={'10px'} bgColor={'white'}>
             <AccordionButton _hover={{ background: 'white' }} p={0}>
-              <Flex direction={'row'} w={'100%'} justifyContent={'space-between'} alignItems={'center'}>
+              <Flex
+                direction={'row'}
+                w={'100%'}
+                justifyContent={'space-between'}
+                alignItems={'center'}
+              >
                 <Text fontSize={'1.2em'} fontWeight={900}>
                   Settlement in Progress
                 </Text>
@@ -367,7 +375,7 @@ export function SettlementInProgress({
               </Flex>
             </AccordionButton>
           </Flex>
-          
+
           <AccordionPanel py={'12px'} px={0}>
             <Flex direction={'row'} gap={'20px'} alignItems={'center'}>
               <Progress
@@ -381,12 +389,14 @@ export function SettlementInProgress({
                 bg="#EFF6F7"
               />
               <Flex direction={'row'} gap={'2px'}>
-                <Text color={'#555770'}>{progressData?.total_records_processed.toLocaleString()}</Text>
+                <Text color={'#555770'}>
+                  {progressData?.total_records_processed.toLocaleString()}
+                </Text>
                 <Text color={'#555770'}>/</Text>
                 <Text color={'#555770'}>{progressData?.total_records_all.toLocaleString()}</Text>
               </Flex>
             </Flex>
-            
+
             <Flex direction={'row'} gap={'8px'} mt={2}>
               <Text fontSize="sm" color="gray.600">
                 Progress: {progressData?.progress_percentage}%
@@ -395,7 +405,7 @@ export function SettlementInProgress({
                 • Method: {progressData?.method_type}
               </Text>
             </Flex>
-            
+
             <Flex
               direction={'row'}
               justifyContent={'space-between'}
@@ -425,15 +435,12 @@ export function SettlementInProgress({
                   {progressData?.pg_name}
                 </Text>
               </Flex>
-              
-              <Flex 
-                direction={'row'} 
-                gap={'8px'}
-              >
-                <AButton 
-                  bg={'white'} 
-                  border={'1px'} 
-                  borderColor={'#0085E4'} 
+
+              <Flex direction={'row'} gap={'8px'}>
+                <AButton
+                  bg={'white'}
+                  border={'1px'}
+                  borderColor={'#0085E4'}
                   color={'#0085E4'}
                   onClick={handleRefresh}
                   isLoading={loading}
@@ -471,11 +478,11 @@ export function SettlementInProgress({
                     </svg>
                   </Flex>
                 </AButton>
-                
-                <AButton 
-                  bg={'white'} 
-                  border={'1px'} 
-                  borderColor={'#FF3355'} 
+
+                <AButton
+                  bg={'white'}
+                  border={'1px'}
+                  borderColor={'#FF3355'}
                   color={'#FF3355'}
                   onClick={handleCancel}
                 >

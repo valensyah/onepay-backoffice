@@ -48,6 +48,7 @@ export namespace TransactionData {
     vol: number;
     vol_final: number;
   }
+
   export interface SummaryTransaction {
     volume_paid: detailSummary;
     volume_unpaid: detailSummary;
@@ -403,12 +404,12 @@ export default function (props: WithAdminPageProps) {
 
   const uploadAndProcessSettlement = async () => {
     setLoading(true);
-    
+
     try {
       const formData = new FormData();
       formData.append('end_date', moment(range_date[1]).format('YYYY-MM-DD'));
       formData.append('pg_name', queryPg);
-      
+
       if (!fileSelected) {
         toast({
           title: 'Failed to upload settlement file',
@@ -439,8 +440,9 @@ export default function (props: WithAdminPageProps) {
         '', // Some browsers don't set a type for .csv files
       ];
 
-      const isValidCSV = validCSVTypes.includes(fileSelected.type) || 
-                        fileSelected.name.toLowerCase().endsWith('.csv');
+      const isValidCSV =
+        validCSVTypes.includes(fileSelected.type) ||
+        fileSelected.name.toLowerCase().endsWith('.csv');
 
       if (!isValidCSV) {
         toast({
@@ -467,7 +469,9 @@ export default function (props: WithAdminPageProps) {
         toast({
           title: 'Settlement file uploaded',
           status: 'success',
-          description: response.data.message || 'Settlement file uploaded successfully, please wait for the process to complete',
+          description:
+            response.data.message ||
+            'Settlement file uploaded successfully, please wait for the process to complete',
           ...defaultSuccessToastProps,
         });
         setModalUploadIsOpen(false);
@@ -483,7 +487,7 @@ export default function (props: WithAdminPageProps) {
       }
     } catch (error: any) {
       let errorMessage = 'Failed to upload settlement file';
-      
+
       if (axios.isAxiosError(error)) {
         if (error.response) {
           // Server responded with error status
@@ -532,18 +536,21 @@ export default function (props: WithAdminPageProps) {
     setLoading(true);
 
     try {
-      const response = await axios.get('/settlement/settlement', {
+      const response = await axios.get('/transaction', {
         params: {
           limit,
           offset: page * limit,
+          type,
           start_date: moment(range_date[0]).format('YYYY-MM-DD'),
           end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+          id: q,
           merchant_id: queryMerchant,
           pg_name: queryPg,
           channel_name: queryChannel,
+          status: 'PAID',
+          status_except: '',
         },
       });
-      console.log(response.data)
 
       if (queryPg) {
         setListTransaction(response.data);
@@ -561,7 +568,7 @@ export default function (props: WithAdminPageProps) {
         });
       }
     } catch (err: any) {
-      console.log(err.response.data)
+      console.log(err.response.data);
       toast({
         description: err.response.data.toString(),
         ...defaultErrorToastProps,
@@ -738,10 +745,10 @@ export default function (props: WithAdminPageProps) {
             Settlement
           </Text>
           <Link href={'/main/settlement/records'}>
-            <AButton 
-              border={'1px'} 
-              borderColor={'#0085E4'} 
-              color={'#0085E4'} 
+            <AButton
+              border={'1px'}
+              borderColor={'#0085E4'}
+              color={'#0085E4'}
               borderRadius={'full'}
               bg={'white'}
             >
@@ -753,7 +760,7 @@ export default function (props: WithAdminPageProps) {
           </Link>
         </Flex>
         {/* Settlement in Progress Component */}
-        <SettlementInProgress 
+        <SettlementInProgress
           onRefresh={() => {
             getListTransaction();
           }}
