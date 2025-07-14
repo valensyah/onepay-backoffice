@@ -129,7 +129,7 @@ export default function (props: WithAdminPageProps) {
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
   const [q, setQ] = useState<string>('');
-  const [range_date, setRangeDate] = useState<Date[]>([moment().toDate(), moment().toDate()]);
+  const [range_date, setRangeDate] = useState<Date[]>([]); // Start with empty array
   const [callback_url, setCallbackUrl] = useState<string>('');
   const [checkedTransactions, setCheckedTransactions] = useState<Transaction[]>([]);
   const [progress, setProgress] = useState(0);
@@ -667,8 +667,14 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     if (!queryPg) {
-      const today = new Date();
-      setRangeDate([today, today]);
+      // Keep dates empty when no PG is selected
+      setRangeDate([]);
+    } else {
+      // Only set default dates when a PG is selected and dates are empty
+      if (range_date.length === 0) {
+        const today = new Date();
+        setRangeDate([today, today]);
+      }
     }
   }, [queryPg]);
 
@@ -806,6 +812,7 @@ export default function (props: WithAdminPageProps) {
                 options={optionsMerchant}
                 clearValue={queryMerchant === ''}
                 disabledDateFilter={true}
+                allowEmptyDates={true}
               />
               <DateFilter
                 date={range_date[0]}

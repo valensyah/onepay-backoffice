@@ -54,6 +54,7 @@ export function SettlementInProgress({
     'loading' | 'processing' | 'completed' | 'failed' | 'none'
   >('loading');
   const toast = useToast();
+  const [shouldPoll, setShouldPoll] = useState(true); // Add polling control
 
   const fetchLatestProcessingSettlement = async () => {
     try {
@@ -86,12 +87,16 @@ export function SettlementInProgress({
           // Check if settlement is completed (100% progress)
           if (data.progress_percentage >= 100 || data.status === 'DONE') {
             setSettlementStatus('completed');
+            setShouldPoll(false);
           } else if (data.progress_percentage > 0 && data.status.toLowerCase() === 'processing') {
             setSettlementStatus('processing');
+            setShouldPoll(true);
           } else if (data.status === 'FAILED') {
             setSettlementStatus('failed');
+            setShouldPoll(false);
           } else {
             setSettlementStatus('none');
+            setShouldPoll(false);
           }
         }
       } else {
@@ -114,13 +119,16 @@ export function SettlementInProgress({
           if (latestToday.status === 'DONE') {
             setProgressData(latestToday);
             setSettlementStatus('completed');
+            setShouldPoll(false);
           } else {
             setProgressData(null);
             setSettlementStatus('none');
+            setShouldPoll(false);
           }
         } else {
           setProgressData(null);
           setSettlementStatus('none');
+          setShouldPoll(false);
         }
       }
     } catch (error: any) {
@@ -169,7 +177,7 @@ export function SettlementInProgress({
   }, []);
 
   useEffect(() => {
-    if (!autoRefresh || settlementStatus === 'completed') return;
+    if (!autoRefresh || !shouldPoll || settlementStatus === 'completed') return;
 
     const interval = setInterval(() => {
       fetchLatestProcessingSettlement();
