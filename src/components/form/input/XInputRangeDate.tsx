@@ -1,27 +1,32 @@
-import { Input } from "@chakra-ui/react";
-import { RangeDatepicker } from "chakra-dayzed-datepicker";
-import moment from "moment";
-import { InputIconContainer } from "../InputIconContainer";
-import { XFormItem, XFormItemDate, XFormItemRangeDate } from "../interface";
-import { XFormLabel } from "../XFormLabel";
+import { Input } from '@chakra-ui/react';
+import { RangeDatepicker } from 'chakra-dayzed-datepicker';
+import moment from 'moment';
+import { InputIconContainer } from '../InputIconContainer';
+import { XFormItem, XFormItemDate, XFormItemRangeDate } from '../interface';
+import { XFormLabel } from '../XFormLabel';
 
-interface XInputRangeDateProps extends XFormItemRangeDate {}
+interface XInputRangeDateProps extends XFormItemRangeDate {
+  allowEmpty?: boolean; // New optional prop to allow empty dates
+}
 
 export function XInputRangeDate(props: XInputRangeDateProps) {
+  // When allowEmpty is true, override the dates prop to be empty if not explicitly set
+  const effectiveDates = props.allowEmpty ? [] : props.dates || [];
+
   return (
-    <InputIconContainer
-      leftItem={props.leftItem}
-      rightItem={props.rightItem}>
+    <InputIconContainer leftItem={props.leftItem} rightItem={props.rightItem}>
       <RangeDatepicker
         propsConfigs={{
           inputProps: {
             p: '14px',
-            ...(props.style as any)
-          }
+            placeholder: props.allowEmpty ? 'Select date range' : undefined,
+            ...(props.style as any),
+          },
         }}
         minDate={props.minDate && props.minDate}
-        selectedDates={props.dates}
-        onDateChange={props.onDateChange ?? (() => {})} />
+        selectedDates={effectiveDates}
+        onDateChange={props.onDateChange ?? (() => {})}
+      />
     </InputIconContainer>
   );
 }

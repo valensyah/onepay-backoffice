@@ -1,18 +1,18 @@
-import { AButton } from "@/components/button/AButton";
-import { XForm } from "@/components/form/XForm";
-import { currencyFormatter } from "@/components/input-number";
-import { PageStep } from "@/components/page-step/PageStep";
-import { Pagination } from "@/components/pagination/Pagination";
-import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
-import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
-import { XTable } from "@/components/table/XTable";
-import { TemplateAuth } from "@/template-auth";
+import { AButton } from '@/components/button/AButton';
+import { XForm } from '@/components/form/XForm';
+import { currencyFormatter } from '@/components/input-number';
+import { PageStep } from '@/components/page-step/PageStep';
+import { Pagination } from '@/components/pagination/Pagination';
+import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
+import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
+import { XTable } from '@/components/table/XTable';
+import { TemplateAuth } from '@/template-auth';
 import {
   IPagination,
   defaultErrorToastProps,
   defaultSuccessToastProps,
   openExcelBuffer,
-} from "@/util";
+} from '@/util';
 import {
   Badge,
   Flex,
@@ -38,29 +38,27 @@ import {
   Box,
   PopoverTrigger,
   Code,
-} from "@chakra-ui/react";
-import axios from "axios";
-import { Transaction as Trx } from "data-design/src/entity/Transaction.entity";
-import { CoreLog } from "data-design/src/entity/CoreLog.entity";
-import moment from "moment";
-import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
-import {
-  generateGetServerSideProps,
-  WithAdminPageProps,
-} from "../../../../cookies.util";
-import { OptionData } from "@/components/form/interface";
-import { Merchant } from "data-design/src/entity/Merchant.entity";
-import JSZip from "jszip";
-import { saveAs } from "file-saver";
-import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
-import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
-import { VoidRefundType } from "../../../../data-design/src/entity/VoidRefund.entity";
-import { ChakraJsonDisplay } from "@/components/json/json-formatter";
-import { MasterPG } from "data-design/src/entity/MasterPG.entity";
+  IconButton,
+} from '@chakra-ui/react';
+import { CopyIcon } from '@chakra-ui/icons';
+import axios from 'axios';
+import { Transaction as Trx } from 'data-design/src/entity/Transaction.entity';
+import { CoreLog } from 'data-design/src/entity/CoreLog.entity';
+import moment from 'moment';
+import { useRouter } from 'next/router';
+import { useEffect, useState } from 'react';
+import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
+import { OptionData } from '@/components/form/interface';
+import { Merchant } from 'data-design/src/entity/Merchant.entity';
+import JSZip from 'jszip';
+import { saveAs } from 'file-saver';
+import { ModalInfo, OnModalReady } from '@/components/modal/ModalInfo';
+import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
+import { VoidRefundType } from '../../../../data-design/src/entity/VoidRefund.entity';
+import { ChakraJsonDisplay } from '@/components/json/json-formatter';
+import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 
-export const getServerSideProps =
-  generateGetServerSideProps("Daftar Transaksi");
+export const getServerSideProps = generateGetServerSideProps('Daftar Transaksi');
 
 export namespace TransactionData {
   export interface detailSummary {
@@ -87,20 +85,15 @@ export default function (props: WithAdminPageProps) {
   const { type } = router.query;
   const [loading_download, setLoadingDownload] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
-  const [queryStatus, setQueryStatus] = useState<string>("");
-  const [loading_resend_webhook, setLoadingResendWebhook] =
-    useState<boolean>(false);
-  const [loading_update_status, setLoadingUpdateStatus] =
-    useState<boolean>(false);
-  const [loading_fraud_status, setLoadingFraudStatus] =
-    useState<boolean>(false);
+  const [queryStatus, setQueryStatus] = useState<string>('');
+  const [loading_resend_webhook, setLoadingResendWebhook] = useState<boolean>(false);
+  const [loading_update_status, setLoadingUpdateStatus] = useState<boolean>(false);
+  const [loading_fraud_status, setLoadingFraudStatus] = useState<boolean>(false);
   const [loading_log_status, setLoadingLogStatus] = useState<boolean>(false);
-  const [queryMerchant, setQueryMerchant] = useState<string>("");
-  const [callback_url, setCallbackUrl] = useState<string>("");
-  const [fraud_description, setFraudTransaction] = useState<string>("");
-  const [list_transaction, setListTransaction] = useState<
-    IPagination<Transaction>
-  >({
+  const [queryMerchant, setQueryMerchant] = useState<string>('');
+  const [callback_url, setCallbackUrl] = useState<string>('');
+  const [fraud_description, setFraudTransaction] = useState<string>('');
+  const [list_transaction, setListTransaction] = useState<IPagination<Transaction>>({
     total: 0,
     data: [],
   });
@@ -116,42 +109,40 @@ export default function (props: WithAdminPageProps) {
   const modalLog = useDisclosure();
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
-  const [pg, setPg] = useState<string>("");
+  const [pg, setPg] = useState<string>('');
   const [pgList, setPGList] = useState<{ label: string; value: string }[]>([]);
 
   const [optionsStatus] = useState<OptionData[]>([
     {
-      label: "PAID & SETTLED",
-      value: "SETTLED",
+      label: 'PAID & SETTLED',
+      value: 'SETTLED',
     },
     {
-      label: "PAID",
-      value: "PAID",
+      label: 'PAID',
+      value: 'PAID',
     },
     {
-      label: "UNPAID",
-      value: "UNPAID",
+      label: 'UNPAID',
+      value: 'UNPAID',
     },
     {
-      label: "EXPIRED",
-      value: "EXPIRED",
+      label: 'EXPIRED',
+      value: 'EXPIRED',
     },
     {
-      label: "FAILED",
-      value: "FAILED",
+      label: 'FAILED',
+      value: 'FAILED',
     },
     {
-      label: "VOIDED",
-      value: "VOIDED",
+      label: 'VOIDED',
+      value: 'VOIDED',
     },
     {
-      label: "REFUNDED",
-      value: "REFUNDED",
+      label: 'REFUNDED',
+      value: 'REFUNDED',
     },
   ]);
-  const [optionsMerchant, setOptionsMerchant] = useState<
-    { label: string; value: string }[]
-  >([]);
+  const [optionsMerchant, setOptionsMerchant] = useState<{ label: string; value: string }[]>([]);
   const DEFAULT_DETAIL_SUMMARY: TransactionData.detailSummary = {
     count: 0,
     vol: 0,
@@ -165,19 +156,19 @@ export default function (props: WithAdminPageProps) {
     volume_failed: { ...DEFAULT_DETAIL_SUMMARY },
   };
   const [summary, setSummary] = useState<TransactionData.SummaryTransaction>(
-    DEFAULT_SUMMARY_TRANSACTION,
+    DEFAULT_SUMMARY_TRANSACTION
   );
 
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
-  const [q, setQ] = useState<string>("");
+  const [q, setQ] = useState<string>('');
   const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf("month").toDate(),
-    moment().endOf("month").toDate(),
+    moment().startOf('month').toDate(),
+    moment().endOf('month').toDate(),
   ]);
   const total_page = Math.ceil(list_transaction.total / limit);
   const toast = useToast();
-  const [webhookType, setWebhookType] = useState<"PAID" | "SETTLED">("PAID");
+  const [webhookType, setWebhookType] = useState<'PAID' | 'SETTLED'>('PAID');
 
   const FRAUD_VARIABLE = {
     UP: 95,
@@ -195,22 +186,22 @@ export default function (props: WithAdminPageProps) {
       return;
     }
 
-    if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
+    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
       toast({
-        description: "Date cannot be over than 3 months",
+        description: 'Date cannot be over than 3 months',
         ...defaultErrorToastProps,
       });
       return;
     }
 
     try {
-      const response = await axios.get("/transaction", {
+      const response = await axios.get('/transaction', {
         params: {
           limit,
           offset: page * limit,
           type,
-          start_date: moment(range_date[0]).format("YYYY-MM-DD"),
-          end_date: moment(range_date[1]).format("YYYY-MM-DD"),
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
           id: q,
           merchant_name: queryMerchant,
           status: queryStatus,
@@ -222,7 +213,7 @@ export default function (props: WithAdminPageProps) {
 
       if (response.data.data.length === 0) {
         toast({
-          description: "Data tidak ditemukan atau tidak ada transaksi",
+          description: 'Data tidak ditemukan atau tidak ada transaksi',
           ...defaultErrorToastProps,
         });
       }
@@ -244,9 +235,9 @@ export default function (props: WithAdminPageProps) {
       return;
     }
 
-    if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
+    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
       toast({
-        description: "Date cannot be over than 3 months",
+        description: 'Date cannot be over than 3 months',
         ...defaultErrorToastProps,
       });
       return;
@@ -258,7 +249,7 @@ export default function (props: WithAdminPageProps) {
       if (totalData === 0) {
         console.log(process.env.LIMIT_EXPORT_DATA ?? 25000);
         toast({
-          description: "No transactions found for export.",
+          description: 'No transactions found for export.',
           ...defaultErrorToastProps,
         });
         return;
@@ -274,13 +265,13 @@ export default function (props: WithAdminPageProps) {
       const bufferList = [];
 
       for (let i = 1; i <= totalFile; i++) {
-        const data = await axios.get("/transaction/export", {
+        const data = await axios.get('/transaction/export', {
           params: {
             limit: take,
             offset: skip,
             type,
-            start_date: moment(range_date[0]).format("YYYY-MM-DD"),
-            end_date: moment(range_date[1]).format("YYYY-MM-DD"),
+            start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+            end_date: moment(range_date[1]).format('YYYY-MM-DD'),
             id: q,
             merchant_id: queryMerchant,
             status: queryStatus,
@@ -301,19 +292,14 @@ export default function (props: WithAdminPageProps) {
         i = i + 1;
       });
 
-      const content = await zip.generateAsync({ type: "blob" });
+      const content = await zip.generateAsync({ type: 'blob' });
       setTimeout(() => {
-        saveAs(
-          content,
-          `Transaction List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`,
-        );
+        saveAs(content, `Transaction List ${moment().format('DD-MM-YYYY HH-mm-ss')}.zip`);
       }, 1000);
     } catch (err: any) {
-      let errorDescription = "";
+      let errorDescription = '';
       if (err.response.data instanceof ArrayBuffer) {
-        const decodedString = new TextDecoder().decode(
-          new Uint8Array(err.response.data),
-        );
+        const decodedString = new TextDecoder().decode(new Uint8Array(err.response.data));
         errorDescription = decodedString;
       } else {
         errorDescription = err.response.data.toString();
@@ -339,7 +325,7 @@ export default function (props: WithAdminPageProps) {
         merchant_id: transaction.merchant.id,
       });
       toast({
-        description: "Update Status Success",
+        description: 'Update Status Success',
         ...defaultSuccessToastProps,
       });
       modalUpdate.onClose();
@@ -362,11 +348,11 @@ export default function (props: WithAdminPageProps) {
         merchant_id: transaction.merchant.id,
       });
       toast({
-        description: "Report fraud Success",
+        description: 'Report fraud Success',
         ...defaultSuccessToastProps,
       });
       modalFraud.onClose();
-      setFraudTransaction("");
+      setFraudTransaction('');
       getListTransaction();
     } catch (err: any) {
       toast({
@@ -387,7 +373,7 @@ export default function (props: WithAdminPageProps) {
         type: webhookType,
       });
       toast({
-        description: "Resend Webhook Success",
+        description: 'Resend Webhook Success',
         ...defaultSuccessToastProps,
       });
       modalResend.onClose();
@@ -401,7 +387,7 @@ export default function (props: WithAdminPageProps) {
       } else {
         // Handle the case where err.response or err.response.data is undefined
         toast({
-          description: "An error occurred",
+          description: 'An error occurred',
           ...defaultErrorToastProps,
         });
       }
@@ -419,15 +405,15 @@ export default function (props: WithAdminPageProps) {
         transaction_id: transaction.identifier_id,
         partner_reff: transaction.partner_reff,
       };
-      
-      const response = await axios.get("/core-log", { params });
+
+      const response = await axios.get('/core-log', { params });
       const logItems = response.data;
 
       setCoreLog(logItems);
 
       if (logItems.length === 0) {
         toast({
-          description: "Data tidak ditemukan atau tidak ada transaksi",
+          description: 'Data tidak ditemukan atau tidak ada transaksi',
           ...defaultErrorToastProps,
         });
       }
@@ -445,13 +431,13 @@ export default function (props: WithAdminPageProps) {
 
   async function getListMerchant() {
     try {
-      const response = await axios.get("/merchant", {
+      const response = await axios.get('/merchant', {
         params: {
           limit: 1000,
           offset: 0,
           only_production: true,
-          q: "",
-          menu: "TRANSACTION",
+          q: '',
+          menu: 'TRANSACTION',
         },
       });
 
@@ -463,9 +449,9 @@ export default function (props: WithAdminPageProps) {
             merchants.data.map((merchant: Merchant) => ({
               label: merchant.name,
               value: merchant.id,
-            })),
-          ),
-        ),
+            }))
+          )
+        )
       );
     } catch (err: any) {
       toast({
@@ -477,21 +463,21 @@ export default function (props: WithAdminPageProps) {
 
   async function getListPG() {
     try {
-      const response = await axios.get("/master-pg");
-      const options = response
+      const response = await axios.get('/master-pg');
+      const options = response;
       setPGList(
         Array.from(
           new Set(
             options.data.map((masterpg: MasterPG) => ({
               label: masterpg.name,
               value: masterpg.name,
-            })),
-          ),
-        ),
-      )
+            }))
+          )
+        )
+      );
       if (response.data.length === 0) {
         toast({
-          description: "Data list PG tidak ditemukan atau tidak ada transaksi",
+          description: 'Data list PG tidak ditemukan atau tidak ada transaksi',
           ...defaultErrorToastProps,
         });
       }
@@ -533,11 +519,11 @@ export default function (props: WithAdminPageProps) {
       const end_date = moment(range_date[1]);
       end_date.set({ h: 23, m: 59, s: 59 });
 
-      const diff_day = end_date.diff(start_date, "days");
+      const diff_day = end_date.diff(start_date, 'days');
 
       if (diff_day >= 90) {
         toast({
-          description: "Date cannot over than 3 month",
+          description: 'Date cannot over than 3 month',
           ...defaultErrorToastProps,
         });
         setPage(0);
@@ -575,18 +561,33 @@ export default function (props: WithAdminPageProps) {
     }
   }, [range_date]);
 
+  const copyToClipboard = async (text: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({
+        description: `${label} copied to clipboard`,
+        ...defaultSuccessToastProps,
+      });
+    } catch (err) {
+      toast({
+        description: `Failed to copy ${label}`,
+        ...defaultErrorToastProps,
+      });
+    }
+  };
+
   return (
     <TemplateAuth admin={props.admin}>
-      <Flex direction={"column"} gap={"20px"}>
+      <Flex direction={'column'} gap={'20px'}>
         <PageStep
           items={[
             {
-              label: "Transaction",
+              label: 'Transaction',
             },
           ]}
         />
-        <Flex justify={"space-between"}>
-          <Text fontSize={"1.9em"} fontWeight={900}>
+        <Flex justify={'space-between'}>
+          <Text fontSize={'1.9em'} fontWeight={900}>
             Transaction
           </Text>
         </Flex>
@@ -651,9 +652,9 @@ export default function (props: WithAdminPageProps) {
           </Grid>
         </Box> */}
         <ShadowContainer p={0}>
-          <Flex direction={"column"} w={"100%"} gap={"12px"}>
-            <Flex p={"12px"} justify={"space-between"}>
-              <Flex gap={"10px"} flexWrap={"wrap"} align={"center"}>
+          <Flex direction={'column'} w={'100%'} gap={'12px'}>
+            <Flex p={'12px'} justify={'space-between'}>
+              <Flex gap={'10px'} flexWrap={'wrap'} align={'center'}>
                 <TableSearchFilter
                   query={q}
                   onQueryChange={handleQueryChange}
@@ -670,10 +671,10 @@ export default function (props: WithAdminPageProps) {
                   onDatesChange={setRangeDate}
                   dates={range_date}
                   enabledDropdownFilter={true}
-                  placeholder={"Merchant"}
+                  placeholder={'Merchant'}
                   options={optionsMerchant}
                   disabledDateFilter={true}
-                  clearValue={queryMerchant === ""}
+                  clearValue={queryMerchant === ''}
                 />
                 <TableSearchFilter
                   query={queryStatus}
@@ -681,9 +682,9 @@ export default function (props: WithAdminPageProps) {
                   onDatesChange={setRangeDate}
                   dates={range_date}
                   enabledDropdownFilter={true}
-                  placeholder={"Status"}
+                  placeholder={'Status'}
                   options={optionsStatus}
-                  clearValue={queryStatus === ""}
+                  clearValue={queryStatus === ''}
                 />
                 <TableSearchFilter
                   query={pg}
@@ -691,29 +692,24 @@ export default function (props: WithAdminPageProps) {
                   onDatesChange={setRangeDate}
                   dates={range_date}
                   enabledDropdownFilter={true}
-                  placeholder={"Search by PG"}
+                  placeholder={'Search by PG'}
                   options={pgList}
                   disabledDateFilter={true}
-                  clearValue={pg === ""}
+                  clearValue={pg === ''}
                 />
               </Flex>
               <AButton
                 isLoading={loading}
                 onClick={exportList}
-                bgColor={"white"}
-                color={"#2394E5"}
-                borderWidth={"1px"}
-                borderColor={"#2394E5"}
+                bgColor={'white'}
+                color={'#2394E5'}
+                borderWidth={'1px'}
+                borderColor={'#2394E5'}
               >
                 Export
               </AButton>
             </Flex>
-            <Flex
-              borderRadius={"12px"}
-              bg={"#FFF"}
-              direction={"column"}
-              gap={"12px"}
-            >
+            <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
               <XTable
                 loading={loading}
                 data={{
@@ -760,21 +756,19 @@ export default function (props: WithAdminPageProps) {
                     }
                   }
                 },*/ {
-                      label: "Transaction ID",
-                      key: "id",
+                      label: 'Transaction ID',
+                      key: 'id',
                     },
                     {
-                      label: "Fraud Status",
-                      key: "fraud_status",
+                      label: 'Fraud Status',
+                      key: 'fraud_status',
                       renderValue(trx: Transaction) {
                         const getStatusStyle = (fraud_status: string) => {
                           switch (fraud_status) {
-                            case "NORMAL":
+                            case 'NORMAL':
                               return <Badge colorScheme="green">Normal</Badge>;
-                            case "FRAUD_DETECTED":
-                              return (
-                                <Badge colorScheme="red">Fraud Detected</Badge>
-                              );
+                            case 'FRAUD_DETECTED':
+                              return <Badge colorScheme="red">Fraud Detected</Badge>;
                             default:
                               return <Badge>UNKNOWN</Badge>;
                           }
@@ -784,150 +778,177 @@ export default function (props: WithAdminPageProps) {
                       },
                     },
                     {
-                      label: "Identifier ID",
-                      key: "identifier_id",
+                      label: 'Identifier ID',
+                      key: 'identifier_id',
                       renderValue(trx: Transaction) {
-                        return trx.identifier_id;
+                        return (
+                          <Flex align="center" gap={2}>
+                            <Text>{trx.identifier_id}</Text>
+                            {trx.identifier_id && (
+                              <Tooltip label="Copy Identifier ID">
+                                <IconButton
+                                  aria-label="Copy Identifier ID"
+                                  icon={<CopyIcon />}
+                                  size="xs"
+                                  variant="ghost"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    copyToClipboard(trx.identifier_id as string, 'Identifier ID');
+                                  }}
+                                />
+                              </Tooltip>
+                            )}
+                          </Flex>
+                        );
                       },
                     },
                     {
-                      label: "Partner Reff",
-                      key: "partner_reff",
+                      label: 'Partner Reff',
+                      key: 'partner_reff',
                       renderValue(trx: Transaction) {
-                        return trx.partner_reff ?? "-";
-                        // let dataJSON;
-
-                        // if (trx.data_qris.length > 0) {
-                        //   dataJSON =
-                        //     trx.data_qris[0].transaction_id_third_party;
-                        // } else if (trx.data_ewallet.length > 0) {
-                        //   dataJSON =
-                        //     trx.data_ewallet[0].transaction_id_third_party;
-                        // } else if (trx.data_virtual_account.length > 0) {
-                        //   dataJSON =
-                        //     trx.data_virtual_account[0]
-                        //       .transaction_id_third_party;
-                        // } else if (trx.data_ovo.length > 0) {
-                        //   dataJSON = trx.data_ovo[0].transaction_id_third_party;
-                        // }
-
-                        // let parseAfter = dataJSON
-                        //   ? JSON.parse(dataJSON)
-                        //   : null;
-                        // return parseAfter && parseAfter.partner_reff
-                        //   ? parseAfter.partner_reff
-                        //   : '-';
+                        const partnerReff = trx.partner_reff ?? '-';
+                        return (
+                          <Flex align="center" gap={2}>
+                            <Text>{partnerReff}</Text>
+                            {trx.partner_reff && (
+                              <Tooltip label="Copy Partner Reff">
+                                <IconButton
+                                  aria-label="Copy Partner Reff"
+                                  icon={<CopyIcon />}
+                                  size="xs"
+                                  variant="ghost"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    copyToClipboard(trx.partner_reff, 'Partner Reff');
+                                  }}
+                                />
+                              </Tooltip>
+                            )}
+                          </Flex>
+                        );
                       },
                     },
                     {
-                      label: "Reference ID Third Party",
-                      key: "reference_id_third_party",
+                      label: 'Reference ID Third Party',
+                      key: 'reference_id_third_party',
                       renderValue(trx: Transaction) {
-                        let dataJSON;
+                        let dataJSON: any;
 
                         if (trx.data_qris.length > 0) {
                           dataJSON = trx.data_qris[0].reference_id_third_party;
                         } else if (trx.data_ewallet.length > 0) {
-                          dataJSON =
-                            trx.data_ewallet[0].reference_id_third_party;
+                          dataJSON = trx.data_ewallet[0].reference_id_third_party;
                         } else if (trx.data_virtual_account.length > 0) {
-                          dataJSON =
-                            trx.data_virtual_account[0]
-                              .reference_id_third_party;
+                          dataJSON = trx.data_virtual_account[0].reference_id_third_party;
                         } else if (trx.data_ovo.length > 0) {
                           dataJSON = trx.data_ovo[0].reference_id_third_party;
                         }
 
-                        return dataJSON ?? "-";
+                        const referenceId = dataJSON ?? '-';
+                        return (
+                          <Flex align="center" gap={2}>
+                            <Text>{referenceId}</Text>
+                            {dataJSON && (
+                              <Tooltip label="Copy Reference ID Third Party">
+                                <IconButton
+                                  aria-label="Copy Reference ID Third Party"
+                                  icon={<CopyIcon />}
+                                  size="xs"
+                                  variant="ghost"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    copyToClipboard(dataJSON, 'Reference ID Third Party');
+                                  }}
+                                />
+                              </Tooltip>
+                            )}
+                          </Flex>
+                        );
                       },
                     },
                     {
-                      label: "Payment Type",
-                      key: "method",
+                      label: 'Payment Type',
+                      key: 'method',
                       renderValue(trx: Transaction) {
                         if (trx.data_qris.length > 0) {
-                          return "QRIS";
+                          return 'QRIS';
                         } else if (trx.data_ewallet.length > 0) {
-                          return "E-Wallet";
+                          return 'E-Wallet';
                         } else if (trx.data_ovo.length > 0) {
-                          return "OVO";
+                          return 'OVO';
                         } else if (trx.data_virtual_account.length > 0) {
-                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${trx.data_virtual_account[0].virtual_account_number
-                            }`;
+                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
+                            trx.data_virtual_account[0].virtual_account_number
+                          }`;
                         } else {
                           // Handle the case where the properties are undefined
-                          return "Data not available";
+                          return 'Data not available';
                         }
                       },
                     },
                     {
-                      label: "Amount",
-                      key: "amount",
+                      label: 'Amount',
+                      key: 'amount',
                       renderValue(trx: Transaction) {
                         return currencyFormatter.format(trx.amount);
                       },
                     },
                     {
-                      label: "Fee",
-                      key: "fee",
+                      label: 'Fee',
+                      key: 'fee',
                       renderValue(trx: Transaction) {
                         return currencyFormatter.format(trx.fee_final);
                       },
                     },
                     {
-                      label: "Aditional Fee",
-                      key: "aditional_fee",
+                      label: 'Aditional Fee',
+                      key: 'aditional_fee',
+                      renderValue(trx: Transaction) {
+                        return currencyFormatter.format(trx.aditional_fee_final);
+                      },
+                    },
+                    {
+                      label: 'Fee Final',
+                      key: 'total_fee',
                       renderValue(trx: Transaction) {
                         return currencyFormatter.format(
-                          trx.aditional_fee_final,
+                          Number(trx.fee_final) + Number(trx.aditional_fee_final)
                         );
                       },
                     },
                     {
-                      label: "Fee Final",
-                      key: "total_fee",
-                      renderValue(trx: Transaction) {
-                        return currencyFormatter.format(
-                          Number(trx.fee_final) +
-                          Number(trx.aditional_fee_final),
-                        );
-                      },
-                    },
-                    {
-                      label: "Merchant",
-                      key: "merchant",
+                      label: 'Merchant',
+                      key: 'merchant',
                       renderValue(trx: Transaction) {
                         return trx.merchant.name;
                       },
                     },
                     {
-                      label: "Date Created",
-                      key: "created_at",
+                      label: 'Date Created',
+                      key: 'created_at',
                       renderValue(trx: Transaction) {
-                        return moment(trx.created_at).format(
-                          "YYYY-MM-DD HH:mm",
-                        );
+                        return moment(trx.created_at).format('YYYY-MM-DD HH:mm');
                       },
                     },
                     {
-                      label: "Status",
-                      key: "status",
+                      label: 'Status',
+                      key: 'status',
                       renderValue(trx: Transaction) {
                         const getStatusStyle = (status: string) => {
                           switch (status) {
-                            case "EXPIRED":
+                            case 'EXPIRED':
                               return <Badge colorScheme="red">EXPIRED</Badge>;
-                            case "SETTLED":
+                            case 'SETTLED':
                               return <Badge colorScheme="green">SETTLED</Badge>;
-                            case "PAID":
+                            case 'PAID':
                               return <Badge colorScheme="green">PAID</Badge>;
-                            case "UNPAID":
+                            case 'UNPAID':
                               return <Badge>UNPAID</Badge>;
-                            case "FAILED":
+                            case 'FAILED':
                               return <Badge colorScheme="red">FAILED</Badge>;
-                            case "VOID":
+                            case 'VOID':
                               return <Badge colorScheme="purple">VOID</Badge>;
-                            case "REFUND":
+                            case 'REFUND':
                               return <Badge colorScheme="cyan">REFUND</Badge>;
                             default:
                               return <Badge>UNKNOWN</Badge>;
@@ -938,47 +959,35 @@ export default function (props: WithAdminPageProps) {
                           if (
                             moment.utc(moment()).isAfter(trx.expiry_date) &&
                             !trx.success &&
-                            data[0].status === "WAITING_FOR_PAYMENT"
+                            data[0].status === 'WAITING_FOR_PAYMENT'
                           ) {
-                            return "EXPIRED";
-                          } else if (
-                            trx.success &&
-                            data[0].status === "SETTLED"
-                          ) {
-                            return "SETTLED";
-                          } else if (
-                            !trx.success &&
-                            data[0].status === "PAID"
-                          ) {
-                            return "PAID";
-                          } else if (
-                            !trx.success &&
-                            data[0].status === "FAILED"
-                          ) {
-                            return "FAILED";
+                            return 'EXPIRED';
+                          } else if (trx.success && data[0].status === 'SETTLED') {
+                            return 'SETTLED';
+                          } else if (!trx.success && data[0].status === 'PAID') {
+                            return 'PAID';
+                          } else if (!trx.success && data[0].status === 'FAILED') {
+                            return 'FAILED';
                           } else {
-                            return "UNPAID";
+                            return 'UNPAID';
                           }
                         };
 
                         // Check for void_refund first (highest priority)
                         if (trx.void_refund && trx.void_refund.length > 0) {
                           // Directly determine status from void_refund type
-                          if (trx.void_refund[0].type === "VOID") {
-                            return getStatusStyle("VOID");
-                          } else if (trx.void_refund[0].type === "REFUND") {
-                            return getStatusStyle("REFUND");
+                          if (trx.void_refund[0].type === 'VOID') {
+                            return getStatusStyle('VOID');
+                          } else if (trx.void_refund[0].type === 'REFUND') {
+                            return getStatusStyle('REFUND');
                           }
                         }
 
                         // Then check other data types
-                        let status = "";
+                        let status = '';
                         if (trx.data_qris && trx.data_qris.length > 0) {
                           status = getStatus(trx.data_qris);
-                        } else if (
-                          trx.data_ewallet &&
-                          trx.data_ewallet.length > 0
-                        ) {
+                        } else if (trx.data_ewallet && trx.data_ewallet.length > 0) {
                           status = getStatus(trx.data_ewallet);
                         } else if (
                           trx.data_virtual_account &&
@@ -988,58 +997,49 @@ export default function (props: WithAdminPageProps) {
                         } else if (trx.data_ovo && trx.data_ovo.length > 0) {
                           status = getStatus(trx.data_ovo);
                         } else {
-                          status = "UNKNOWN";
+                          status = 'UNKNOWN';
                         }
 
                         return getStatusStyle(status);
                       },
                     },
                     {
-                      label: "Payment Gateway",
-                      key: "payment_gateway",
+                      label: 'Payment Gateway',
+                      key: 'payment_gateway',
                       renderValue(trx: Transaction) {
                         return (
                           trx?.pg_name?.toLocaleUpperCase() ||
                           trx?.type?.assign_payment_method?.pg?.name?.toLocaleUpperCase() ||
-                          "-"
+                          '-'
                         );
                       },
                     },
                     {
-                      label: "Action",
-                      key: "action",
+                      label: 'Action',
+                      key: 'action',
                       renderValue(trx: Transaction) {
                         const getStatus = (data: any) => {
                           if (
                             moment.utc(moment()).isAfter(trx.expiry_date) &&
                             !trx.success &&
-                            data[0].status === "WAITING_FOR_PAYMENT"
+                            data[0].status === 'WAITING_FOR_PAYMENT'
                           ) {
-                            return "EXPIRED";
-                          } else if (
-                            trx.success &&
-                            data[0].status === "SETTLED"
-                          ) {
-                            return "SETTLED";
-                          } else if (
-                            !trx.success &&
-                            data[0].status === "PAID"
-                          ) {
-                            return "PAID";
-                          } else if (
-                            !trx.success &&
-                            data[0].status === "FAILED"
-                          ) {
-                            return "FAILED";
+                            return 'EXPIRED';
+                          } else if (trx.success && data[0].status === 'SETTLED') {
+                            return 'SETTLED';
+                          } else if (!trx.success && data[0].status === 'PAID') {
+                            return 'PAID';
+                          } else if (!trx.success && data[0].status === 'FAILED') {
+                            return 'FAILED';
                           } else if (trx.void_refund && trx.void_refund.length > 0) {
-                            if (trx.void_refund[0].type === "VOID") {
-                              return "VOID";
-                            } else if (trx.void_refund[0].type === "REFUND") {
-                              console.log("REFUNDDDDDDDDDDDD")
-                              return "REFUND";
+                            if (trx.void_refund[0].type === 'VOID') {
+                              return 'VOID';
+                            } else if (trx.void_refund[0].type === 'REFUND') {
+                              console.log('REFUNDDDDDDDDDDDD');
+                              return 'REFUND';
                             }
                           } else {
-                            return "UNPAID";
+                            return 'UNPAID';
                           }
                         };
                         return action(trx, getStatus);
@@ -1049,7 +1049,7 @@ export default function (props: WithAdminPageProps) {
                   data: list_transaction.data,
                 }}
               />
-              <Flex p={"12px 18px"}>
+              <Flex p={'12px 18px'}>
                 <Pagination
                   page={page}
                   numberOfPages={total_page}
@@ -1062,10 +1062,7 @@ export default function (props: WithAdminPageProps) {
           </Flex>
         </ShadowContainer>
       </Flex>
-      <ModalExportLoading
-        setOnModalReady={setModalExport}
-        progressExport={progressExport}
-      />
+      <ModalExportLoading setOnModalReady={setModalExport} progressExport={progressExport} />
     </TemplateAuth>
   );
 
@@ -1081,139 +1078,142 @@ export default function (props: WithAdminPageProps) {
       paymentData = trx.data_ovo;
     }
 
-    const currentStatus = paymentData ? getStatus(paymentData) : "UNKNOWN";
+    const currentStatus = paymentData ? getStatus(paymentData) : 'UNKNOWN';
     return (
-      <Popover variant={"responsive"}>
+      <Popover variant={'responsive'}>
         <PopoverTrigger>
-          <Text ml={1} cursor={"pointer"} onClick={(e) => e.stopPropagation()}>
+          <Text ml={1} cursor={'pointer'} onClick={(e) => e.stopPropagation()}>
             ...
           </Text>
         </PopoverTrigger>
         <Portal>
           <PopoverContent maxWidth="200px" maxHeight="300px">
             <PopoverBody>
-              <Flex direction={"column"} gap={3} mr={2}>
-                <Flex align={"center"} position={"relative"} cursor={"pointer"}>
+              <Flex direction={'column'} gap={3} mr={2}>
+                <Flex align={'center'} position={'relative'} cursor={'pointer'}>
                   <Link href={`/main/transaction/${trx.id}`}>
-                    <Box position={"absolute"} zIndex={99}>
+                    <Box position={'absolute'} zIndex={99}>
                       <Image
                         ml={1}
-                        w={"20px"}
-                        h={"20px"}
-                        objectFit={"contain"}
-                        src={"/icons/eye.svg"}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/eye.svg'}
                       />
                     </Box>
                     <Text ml={8}>Detail Transaction</Text>
                   </Link>
                 </Flex>
                 <Flex
-                  align={"center"}
-                  position={"relative"}
-                  cursor={"pointer"}
+                  align={'center'}
+                  position={'relative'}
+                  cursor={'pointer'}
                   onClick={() => {
                     showLogStatus(trx);
-                    setCallbackUrl("");
+                    setCallbackUrl('');
                   }}
                 >
                   {/* <Link
                     href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}
                   > */}
-                  <Box position={"absolute"} zIndex={99}>
+                  <Box position={'absolute'} zIndex={99}>
                     <Image
                       ml={1}
-                      w={"20px"}
-                      h={"20px"}
-                      objectFit={"contain"}
-                      src={"/icons/icon-log-status.svg"}
+                      w={'20px'}
+                      h={'20px'}
+                      objectFit={'contain'}
+                      src={'/icons/icon-log-status.svg'}
                     />
                   </Box>
                   <Text ml={8}>Log Status</Text>
                   {/* </Link> */}
                 </Flex>
                 <Flex
-                  align={"center"}
-                  position={"relative"}
-                  cursor={"pointer"}
+                  align={'center'}
+                  position={'relative'}
+                  cursor={'pointer'}
                   onClick={() => {
                     setTransaction(trx);
                     modalUpdate.onOpen();
                   }}
                 >
-                  <Box position={"absolute"} zIndex={99}>
+                  <Box position={'absolute'} zIndex={99}>
                     <Image
                       ml={1}
-                      w={"20px"}
-                      h={"20px"}
-                      objectFit={"contain"}
-                      src={"/icons/repeat-circle-2.svg"}
+                      w={'20px'}
+                      h={'20px'}
+                      objectFit={'contain'}
+                      src={'/icons/repeat-circle-2.svg'}
                     />
                   </Box>
                   <Text ml={8}>Update Status</Text>
                 </Flex>
-                {(currentStatus === "PAID" || currentStatus === "SETTLED") && (
+                {(currentStatus === 'PAID' || currentStatus === 'SETTLED') && (
                   <Flex
-                    align={"center"}
-                    position={"relative"}
-                    cursor={"pointer"}
+                    align={'center'}
+                    position={'relative'}
+                    cursor={'pointer'}
                     onClick={() => {
                       setTransaction(trx);
-                      setWebhookType("PAID");
+                      setWebhookType('PAID');
                       modalResend.onOpen();
                     }}
                   >
-                    <Box position={"absolute"} zIndex={99}>
+                    <Box position={'absolute'} zIndex={99}>
                       <Image
                         ml={1}
-                        w={"20px"}
-                        h={"20px"}
-                        objectFit={"contain"}
-                        src={"/icons/send-2.svg"}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/send-2.svg'}
                       />
                     </Box>
                     <Text ml={8}>Resend Webhook Paid</Text>
                   </Flex>
                 )}
-                {currentStatus === "SETTLED" && (
+                {currentStatus === 'SETTLED' && (
                   <Flex
-                    align={"center"}
-                    position={"relative"}
-                    cursor={"pointer"}
+                    align={'center'}
+                    position={'relative'}
+                    cursor={'pointer'}
                     onClick={() => {
                       setTransaction(trx);
-                      setWebhookType("SETTLED");
+                      setWebhookType('SETTLED');
                       modalResend.onOpen();
                     }}
                   >
-                    <Box position={"absolute"} zIndex={99}>
+                    <Box position={'absolute'} zIndex={99}>
                       <Image
                         ml={1}
-                        w={"20px"}
-                        h={"20px"}
-                        objectFit={"contain"}
-                        src={"/icons/tick-circle.svg"}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/tick-circle.svg'}
                       />
                     </Box>
                     <Text ml={8}>Resend Webhook Settled</Text>
                   </Flex>
                 )}
-                {(currentStatus === "FAILED" || (trx.void_refund && trx.void_refund.length > 0 && trx.void_refund[0].type === "REFUND")) && (
+                {(currentStatus === 'FAILED' ||
+                  (trx.void_refund &&
+                    trx.void_refund.length > 0 &&
+                    trx.void_refund[0].type === 'REFUND')) && (
                   <Flex
-                    align={"center"}
-                    position={"relative"}
-                    cursor={"pointer"}
+                    align={'center'}
+                    position={'relative'}
+                    cursor={'pointer'}
                     onClick={() => {
                       setTransaction(trx);
                       modalFraud.onOpen();
                     }}
                   >
-                    <Box position={"absolute"} zIndex={99}>
+                    <Box position={'absolute'} zIndex={99}>
                       <Image
                         ml={1}
-                        w={"20px"}
-                        h={"20px"}
-                        objectFit={"contain"}
-                        src={"/icons/wallet-search.svg"}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/wallet-search.svg'}
                       />
                     </Box>
                     <Text ml={8}>Update Fraud</Text>
@@ -1233,20 +1233,15 @@ export default function (props: WithAdminPageProps) {
         isOpen={modalResend.isOpen}
         onClose={() => {
           modalResend.onClose();
-          setCallbackUrl("");
+          setCallbackUrl('');
         }}
         isCentered
       >
         <ModalOverlay />
         <ModalContent>
           <Flex py={6}>
-            <Image
-              src={"/icons/repeat-circle.svg"}
-              mr={3}
-              width={"80px"}
-              pl={6}
-            ></Image>
-            <Text my={"auto"} fontWeight={"bold"} fontSize={"xl"}>
+            <Image src={'/icons/repeat-circle.svg'} mr={3} width={'80px'} pl={6}></Image>
+            <Text my={'auto'} fontWeight={'bold'} fontSize={'xl'}>
               Resend Webhook {webhookType} to Merchant
             </Text>
           </Flex>
@@ -1256,10 +1251,10 @@ export default function (props: WithAdminPageProps) {
               <XForm
                 forms={[
                   {
-                    type: "text",
-                    key: "callback_url",
-                    placeholder: "If you want to change the callback url",
-                    label: "URL Webhook (Optional)",
+                    type: 'text',
+                    key: 'callback_url',
+                    placeholder: 'If you want to change the callback url',
+                    label: 'URL Webhook (Optional)',
                     required: false,
                     value: callback_url,
                     onChange(url_webhook: string) {
@@ -1275,22 +1270,22 @@ export default function (props: WithAdminPageProps) {
             <Button
               onClick={() => {
                 modalResend.onClose();
-                setCallbackUrl("");
+                setCallbackUrl('');
               }}
-              color={"white"}
-              bgColor={"#0085E4"}
+              color={'white'}
+              bgColor={'#0085E4'}
               mr={3}
             >
               Cancel
             </Button>
             <Button
               isLoading={loading_resend_webhook}
-              bgColor={"white"}
-              color={"#0085E4"}
-              border={"solid 1px #0085E4"}
+              bgColor={'white'}
+              color={'#0085E4'}
+              border={'solid 1px #0085E4'}
               onClick={() => {
                 resendWebhookTransaction(transaction);
-                setCallbackUrl("");
+                setCallbackUrl('');
               }}
             >
               Send Webhook
@@ -1307,20 +1302,15 @@ export default function (props: WithAdminPageProps) {
         isOpen={modalUpdate.isOpen}
         onClose={() => {
           modalUpdate.onClose();
-          setCallbackUrl("");
+          setCallbackUrl('');
         }}
         isCentered
       >
         <ModalOverlay />
         <ModalContent>
           <Flex py={6}>
-            <Image
-              src={"/icons/icon-popup-url-circle.svg"}
-              mr={3}
-              width={"80px"}
-              pl={6}
-            ></Image>
-            <Text my={"auto"} fontWeight={"bold"} fontSize={"xl"}>
+            <Image src={'/icons/icon-popup-url-circle.svg'} mr={3} width={'80px'} pl={6}></Image>
+            <Text my={'auto'} fontWeight={'bold'} fontSize={'xl'}>
               Update Status
             </Text>
           </Flex>
@@ -1330,10 +1320,10 @@ export default function (props: WithAdminPageProps) {
               <XForm
                 forms={[
                   {
-                    type: "text",
-                    key: "callback_url",
-                    placeholder: "If you want to change the callback url",
-                    label: "URL Webhook (Optional)",
+                    type: 'text',
+                    key: 'callback_url',
+                    placeholder: 'If you want to change the callback url',
+                    label: 'URL Webhook (Optional)',
                     required: false,
                     value: callback_url,
                     onChange(url_webhook: string) {
@@ -1346,22 +1336,17 @@ export default function (props: WithAdminPageProps) {
           </ModalBody>
 
           <ModalFooter>
-            <Button
-              onClick={modalUpdate.onClose}
-              color={"white"}
-              bgColor={"#0085E4"}
-              mr={3}
-            >
+            <Button onClick={modalUpdate.onClose} color={'white'} bgColor={'#0085E4'} mr={3}>
               Cancel
             </Button>
             <Button
               isLoading={loading_update_status}
-              bgColor={"white"}
-              color={"#0085E4"}
-              border={"solid 1px #0085E4"}
+              bgColor={'white'}
+              color={'#0085E4'}
+              border={'solid 1px #0085E4'}
               onClick={() => {
                 updateStatusTransaction(transaction);
-                setCallbackUrl("");
+                setCallbackUrl('');
               }}
             >
               Update Status
@@ -1374,52 +1359,42 @@ export default function (props: WithAdminPageProps) {
 
   function modalFraudReport(transaction: Transaction) {
     return (
-      <Modal
-        isOpen={modalFraud.isOpen}
-        onClose={modalFraud.onClose}
-        isCentered
-        size={"lg"}
-      >
+      <Modal isOpen={modalFraud.isOpen} onClose={modalFraud.onClose} isCentered size={'lg'}>
         <ModalOverlay />
         <ModalContent>
           <Flex pt={10} pb={5}>
-            <Image
-              src={"/icons/money-remove.svg"}
-              mr={4}
-              width={"80px"}
-              pl={6}
-            ></Image>
-            <Text my={"auto"} fontWeight={"bold"} fontSize={"xl"}>
+            <Image src={'/icons/money-remove.svg'} mr={4} width={'80px'} pl={6}></Image>
+            <Text my={'auto'} fontWeight={'bold'} fontSize={'xl'}>
               Transaction Failed
             </Text>
           </Flex>
           <ModalCloseButton />
           <ModalBody pb={6}>
             <FormControl>
-              <Text fontWeight={"400"} fontSize={"18px"}>
+              <Text fontWeight={'400'} fontSize={'18px'}>
                 Has the recent transaction with reference number
               </Text>
-              <Flex direction={"row"}>
-                <Text fontSize={"18px"}>
+              <Flex direction={'row'}>
+                <Text fontSize={'18px'}>
                   <b>{transaction.identifier_id} </b>
                   been detected as suspicious activity?
                 </Text>
               </Flex>
-              <Flex direction={"row"} mt={"24px"}>
-                <Text fontWeight={"700"} fontSize={"18px"}>
+              <Flex direction={'row'} mt={'24px'}>
+                <Text fontWeight={'700'} fontSize={'18px'}>
                   Description
                 </Text>
-                <Text fontWeight={"400"} fontSize={"18px"} ml={"4px"}>
+                <Text fontWeight={'400'} fontSize={'18px'} ml={'4px'}>
                   (Optional)
                 </Text>
               </Flex>
               <XForm
                 forms={[
                   {
-                    type: "text",
-                    key: "fraud_description",
-                    placeholder: "type description",
-                    label: "",
+                    type: 'text',
+                    key: 'fraud_description',
+                    placeholder: 'type description',
+                    label: '',
                     required: false,
                     value: fraud_description,
                     onChange(fraud_description: string) {
@@ -1431,22 +1406,17 @@ export default function (props: WithAdminPageProps) {
             </FormControl>
           </ModalBody>
           <ModalFooter>
-            <Button
-              onClick={modalFraud.onClose}
-              color={"white"}
-              bgColor={"#0085E4"}
-              mr={3}
-            >
+            <Button onClick={modalFraud.onClose} color={'white'} bgColor={'#0085E4'} mr={3}>
               Cancel
             </Button>
             <Button
               isLoading={loading_fraud_status}
-              bgColor={"white"}
-              color={"#0085E4"}
-              border={"solid 1px #0085E4"}
+              bgColor={'white'}
+              color={'#0085E4'}
+              border={'solid 1px #0085E4'}
               onClick={() => {
                 updateFraudStatus(transaction);
-                setFraudTransaction("");
+                setFraudTransaction('');
               }}
             >
               Fraud
@@ -1467,17 +1437,17 @@ export default function (props: WithAdminPageProps) {
         <ModalOverlay />
         <ModalContent>
           <Flex pt={10} pb={5}>
-            <Text my={"auto"} fontWeight={"bold"} fontSize={"3xl"} pl={5}>
+            <Text my={'auto'} fontWeight={'bold'} fontSize={'3xl'} pl={5}>
               Log Status
             </Text>
             <Flex direction="column" ml={4}>
-              <Text fontSize={"sm"} color="gray.600">
+              <Text fontSize={'sm'} color="gray.600">
                 {`Partner Ref: ${transaction.partner_reff || 'N/A'}`}
               </Text>
-              <Text fontSize={"sm"} color="gray.600">
+              <Text fontSize={'sm'} color="gray.600">
                 {`Transaction ID: ${transaction.identifier_id || 'N/A'}`}
               </Text>
-              <Text fontSize={"xs"} color="gray.500" mt={1}>
+              <Text fontSize={'xs'} color="gray.500" mt={1}>
                 Shows logs containing either value
               </Text>
             </Flex>
@@ -1489,60 +1459,58 @@ export default function (props: WithAdminPageProps) {
               data={{
                 header: [
                   {
-                    label: "To",
-                    key: "from",
+                    label: 'To',
+                    key: 'from',
                     renderValue(log: CoreLog) {
-                      if (log.url.includes("oyindonesia")) {
-                        return "OY";
-                      } else if (log.url.includes("paylabs")) {
-                        return "PAYLABS";
-                      } else if (log.url.includes("onebrick")) {
-                        return "ONEBRICK";
-                      } else if (log.url.includes("1-pay")) {
-                        return "ONEPAY";
+                      if (log.url.includes('oyindonesia')) {
+                        return 'OY';
+                      } else if (log.url.includes('paylabs')) {
+                        return 'PAYLABS';
+                      } else if (log.url.includes('onebrick')) {
+                        return 'ONEBRICK';
+                      } else if (log.url.includes('1-pay')) {
+                        return 'ONEPAY';
                       } else {
-                        return "MERCHANT";
+                        return 'MERCHANT';
                       }
                     },
                   },
                   {
-                    label: "Date Created",
-                    key: "id",
+                    label: 'Date Created',
+                    key: 'id',
                     renderValue(log: CoreLog) {
-                      return moment(log.created_at).format("DD MMMM YYYY, HH:mm");
+                      return moment(log.created_at).format('DD MMMM YYYY, HH:mm');
                     },
                   },
-              {
-                label: "Method",
-                key: "method",
-                renderValue(log: CoreLog) {
-                  switch (log.method?.toUpperCase()) {
-                    case 'GET':
-                      return <Badge colorScheme="blue">{log.method}</Badge>;
-                    case 'POST':
-                      return <Badge colorScheme="green">{log.method}</Badge>; 
-                    case 'PUT':
-                      return <Badge colorScheme="orange">{log.method}</Badge>;
-                    case 'DELETE':
-                      return <Badge colorScheme="red">{log.method}</Badge>;
-                    case 'PATCH':
-                      return <Badge colorScheme="purple">{log.method}</Badge>;
-                    default:
-                      return <Badge>{log.method || 'UNKNOWN'}</Badge>;
-                  }
-                },
-                },
-                {
-                  label: "Request Body", 
-                  key: "request_body",
+                  {
+                    label: 'Method',
+                    key: 'method',
                     renderValue(log: CoreLog) {
-                      if (!log?.request_body) return "-";
-                      
+                      switch (log.method?.toUpperCase()) {
+                        case 'GET':
+                          return <Badge colorScheme="blue">{log.method}</Badge>;
+                        case 'POST':
+                          return <Badge colorScheme="green">{log.method}</Badge>;
+                        case 'PUT':
+                          return <Badge colorScheme="orange">{log.method}</Badge>;
+                        case 'DELETE':
+                          return <Badge colorScheme="red">{log.method}</Badge>;
+                        case 'PATCH':
+                          return <Badge colorScheme="purple">{log.method}</Badge>;
+                        default:
+                          return <Badge>{log.method || 'UNKNOWN'}</Badge>;
+                      }
+                    },
+                  },
+                  {
+                    label: 'Request Body',
+                    key: 'request_body',
+                    renderValue(log: CoreLog) {
+                      if (!log?.request_body) return '-';
+
                       try {
-                        const data = JSON.parse(log.request_body || "{}");
-                        return (
-                          <ChakraJsonDisplay data={data} />
-                        );
+                        const data = JSON.parse(log.request_body || '{}');
+                        return <ChakraJsonDisplay data={data} />;
                       } catch (error) {
                         return (
                           <Box color="red.500" p={2} fontSize="sm">
@@ -1567,29 +1535,27 @@ export default function (props: WithAdminPageProps) {
                     },
                   },
                   {
-                    label: "Response Data",
-                    key: "response_data",
+                    label: 'Response Data',
+                    key: 'response_data',
                     renderValue(log: CoreLog) {
-                      if (!log?.response_data) return "-";
-                      
+                      if (!log?.response_data) return '-';
+
                       try {
                         let data;
-                        
+
                         // Parse and format JSON data based on source
-                        if (log.url.includes("onebrick")) {
-                          const rawData = JSON.parse(log.response_data || "{}");
+                        if (log.url.includes('onebrick')) {
+                          const rawData = JSON.parse(log.response_data || '{}');
                           // Structure the data for better readability
                           data = {
                             status: rawData.status,
-                            data: rawData.data
+                            data: rawData.data,
                           };
                         } else {
-                          data = JSON.parse(log.response_data || "{}");
+                          data = JSON.parse(log.response_data || '{}');
                         }
-                        
-                        return (
-                          <ChakraJsonDisplay data={data} isLimit maxChars={50}/>
-                        );
+
+                        return <ChakraJsonDisplay data={data} isLimit maxChars={50} />;
                       } catch (error) {
                         return (
                           <Box color="red.500" p={2} fontSize="sm">
@@ -1614,21 +1580,21 @@ export default function (props: WithAdminPageProps) {
                     },
                   },
                   {
-                    label: "URL",
-                    key: "url",
+                    label: 'URL',
+                    key: 'url',
                     renderValue(log: CoreLog) {
                       return (
                         <Box maxW="250px" overflow="hidden" textOverflow="ellipsis">
-                          <Tooltip label={log?.url || ""}>
-                            <Text>{log?.url || ""}</Text>
+                          <Tooltip label={log?.url || ''}>
+                            <Text>{log?.url || ''}</Text>
                           </Tooltip>
                         </Box>
                       );
                     },
                   },
                   {
-                    label: "Status",
-                    key: "status",
+                    label: 'Status',
+                    key: 'status',
                     renderValue(log: CoreLog) {
                       if (log?.status === 'success') {
                         return <Badge colorScheme="green">SUCCESS</Badge>;
@@ -1639,7 +1605,11 @@ export default function (props: WithAdminPageProps) {
                       } else if (log?.status === 'error') {
                         return <Badge colorScheme="red">ERROR</Badge>;
                       } else {
-                        return <Badge colorScheme="red">{(log?.status ?? 'UNKNOWN').toUpperCase()}</Badge>;
+                        return (
+                          <Badge colorScheme="red">
+                            {(log?.status ?? 'UNKNOWN').toUpperCase()}
+                          </Badge>
+                        );
                       }
                     },
                   },
@@ -1649,12 +1619,7 @@ export default function (props: WithAdminPageProps) {
             />
           </ModalBody>
           <ModalFooter>
-            <Button
-              onClick={modalLog.onClose}
-              color={"white"}
-              bgColor={"grey"}
-              mx={"auto"}
-            >
+            <Button onClick={modalLog.onClose} color={'white'} bgColor={'grey'} mx={'auto'}>
               Close
             </Button>
           </ModalFooter>
