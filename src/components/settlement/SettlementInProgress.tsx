@@ -378,50 +378,6 @@ export function SettlementInProgress({
                 </Text>
               </Flex>
             )}
-
-            <Flex hidden={accordionIndex !== 0} direction={'row'} gap={'8px'}>
-              <AButton
-                bg={'white'}
-                border={'1px'}
-                borderColor={'#0085E4'}
-                color={'#0085E4'}
-                onClick={handleRefresh}
-                isLoading={loading}
-              >
-                <Flex gap={'4px'}>
-                  <Text>Refresh</Text>
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M9.33438 3.675C8.79063 3.5125 8.19063 3.40625 7.52813 3.40625C4.53438 3.40625 2.10938 5.83125 2.10938 8.825C2.10938 11.825 4.53438 14.25 7.52813 14.25C10.5219 14.25 12.9469 11.825 12.9469 8.83125C12.9469 7.71875 12.6094 6.68125 12.0344 5.81875"
-                      stroke="#0085E4"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <path
-                      d="M10.1109 3.825L8.30469 1.75"
-                      stroke="#0085E4"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <path
-                      d="M10.1141 3.82507L8.00781 5.36257"
-                      stroke="#0085E4"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </Flex>
-              </AButton>
-            </Flex>
           </Flex>
         </AccordionItem>
       </Accordion>
