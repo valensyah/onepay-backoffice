@@ -49,7 +49,7 @@ export function SettlementInProgress({
 }: SettlementInProgressProps) {
   const [progressData, setProgressData] = useState<SettlementProgress | null>(null);
   const [loading, setLoading] = useState(false);
-  const [accordionIndex, setAccordionIndex] = useState<number | undefined>(undefined);
+  const [accordionIndex, setAccordionIndex] = useState<number[]>([]);
   const [settlementStatus, setSettlementStatus] = useState<
     'loading' | 'processing' | 'completed' | 'failed' | 'none'
   >('loading');
@@ -207,8 +207,13 @@ export function SettlementInProgress({
   };
 
   const handleAccordionChange = (expandedIndex: number | number[]) => {
-    const newIndex = Array.isArray(expandedIndex) ? expandedIndex[0] : expandedIndex;
-    setAccordionIndex(newIndex === -1 ? undefined : newIndex);
+    // For allowToggle, expandedIndex is a number or -1 when closed
+    if (typeof expandedIndex === 'number') {
+      setAccordionIndex(expandedIndex === -1 ? [] : [expandedIndex]);
+    } else {
+      // For allowMultiple, expandedIndex would be an array
+      setAccordionIndex(expandedIndex);
+    }
   };
 
   useEffect(() => {
@@ -251,7 +256,7 @@ export function SettlementInProgress({
               />
             </svg>
             <Text color="green.600" fontWeight="600">
-              Settlement Completed Today
+              Settlement Completed Today at {moment(progressData.updated_at).format('h:mm A')}
             </Text>
           </Flex>
           <Flex direction="row" gap={4} fontSize="sm" color="gray.600">
