@@ -17,6 +17,32 @@ import { useSearchParams } from "next/navigation";
 
 export const getServerSideProps = generateGetServerSideProps("Saldo Merchant");
 
+// Helper functions for number formatting
+function ParseFloat(str: string) {
+  str = str.replace(/[^\d.]+/g, "").replace(/(\.\d*?[1-9])0*$/, '$1');
+  const decimalIndex = str.indexOf(".");
+  str = str.slice(0, decimalIndex + 6);
+  str = str.replace(/(\.\d*?[1-9])0*$/, '$1');
+  if (isNaN(parseFloat(str)) || parseFloat(str) < 0) {
+    return "0";
+  } else {
+    return str;
+  }
+}
+
+function formatNumber(data: string | number) {
+  const value = Number(String(data).replace(/[^\d.]/g, ''));
+  return (value < 0) ? "0" : value.toLocaleString();
+}
+
+function dynamicFormatValue(amount: number | string, type: string) {
+  if (type == 'AMOUNT') {
+    return formatNumber(amount)
+  } else {
+    return ParseFloat(String(amount))
+  }
+}
+
 export interface Inputs {
   fee: number;
   additional_fee: number;
@@ -71,7 +97,7 @@ export default function (props: WithAdminPageProps) {
     base_fee_type: "AMOUNT",
   });
 
-  const onInputChange = (name: string, value: number) => {
+  const onInputChange = (name: string, value: any) => {
     setInputs((prevState) => ({
       ...prevState,
       [name]: value,
@@ -196,10 +222,9 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "number",
-                        value: inputs.fee,
+                        value: inputs.fee != 0 ? formatNumber(inputs.fee) : 0,
                         onChange: (value) => {
-                          const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
+                          onInputChange("fee", value);
                         },
                       },
                     ]}
@@ -231,9 +256,9 @@ export default function (props: WithAdminPageProps) {
                         placeholder: inputs.base_system_fee_type == 'AMOUNT' ? 'Type amount ...' : 'Type percentage ...',
                         type: 'number',
                         isRequired: true,
-                        value: inputs.base_system_fee,
+                        value: dynamicFormatValue(inputs.base_system_fee, inputs.base_system_fee_type),
                         onChange: (value) => {
-                          if (inputs.base_system_fee_type  == 'AMOUNT') {
+                          if (inputs.base_system_fee_type == 'AMOUNT') {
                             onInputChange('base_system_fee', value)
                           } else {
                             const numValue = parseFloat(value.replace(/,/g, ''));
@@ -242,8 +267,7 @@ export default function (props: WithAdminPageProps) {
                               onInputChange('base_system_fee', 100)
                               return;
                             }
-    
-                            // @ts-ignore
+
                             onInputChange('base_system_fee', value)
                           }
                         }
@@ -273,12 +297,12 @@ export default function (props: WithAdminPageProps) {
                         {
                           label: "Harga Dasar",
                           key: "hd",
-                          placeholder: `Type amount ...`,
+                          placeholder: inputs.base_fee_type == 'AMOUNT' ? 'Type amount ...' : 'Type percentage ...',
                           isRequired: true,
                           type: "number",
-                          value: inputs.base_fee,
+                          value: dynamicFormatValue(inputs.base_fee, inputs.base_fee_type),
                           onChange: (value) => {
-                            if (inputs.base_fee_type  == 'AMOUNT') {
+                            if (inputs.base_fee_type == 'AMOUNT') {
                               onInputChange('base_fee', value)
                             } else {
                               const numValue = parseFloat(value.replace(/,/g, ''));
@@ -287,8 +311,7 @@ export default function (props: WithAdminPageProps) {
                                 onInputChange('base_fee', 100)
                                 return;
                               }
-      
-                              // @ts-ignore
+
                               onInputChange('base_fee', value)
                             }
                           },
@@ -323,10 +346,9 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: "number",
-                        value: inputs.aggregator_fee,
+                        value: inputs.aggregator_fee != 0 ? formatNumber(inputs.aggregator_fee) : 0,
                         onChange: (value) => {
-                          const numValue = parseFloat(value.replace(/,/g, ""));
-                          onInputChange("aggregator_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
+                          onInputChange("aggregator_fee", value);
                         },
                       },
                     ]}
@@ -476,7 +498,7 @@ export default function (props: WithAdminPageProps) {
                             onInputChange('base_fee', 100)
                             return;
                           }
-                          onInputChange("third_party_additional_fee", numValue < 1 || isNaN(numValue) ? 0  : numValue);
+                          onInputChange("third_party_additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
                     ]}
