@@ -76,67 +76,6 @@ export default function (props: WithAdminPageProps) {
   const toast = useToast();
   const pathname = usePathname();
 
-  const handleError = (error: any) => {
-    let errorMessage = 'An unexpected error occurred. Please try again later.';
-
-    if (axios.isAxiosError(error)) {
-      if (error.response) {
-        const errorData = error.response.data;
-
-        const errorFiles = errorData.details?.files;
-        if (errorFiles?.length) {
-          errorFiles.forEach(async (fileUrl: string, index: number) => {
-            try {
-              const fileResponse = await axios.get(fileUrl, {
-                responseType: 'blob',
-                timeout: 30000,
-              });
-
-              const url = window.URL.createObjectURL(new Blob([fileResponse.data]));
-              const link = document.createElement('a');
-              link.href = url;
-              const filename =
-                fileUrl.split('/').pop()?.split('?')[0] || `settlement-${index + 1}.zip`;
-              link.setAttribute('download', filename);
-              document.body.appendChild(link);
-              link.click();
-              link.parentNode?.removeChild(link);
-              window.URL.revokeObjectURL(url);
-            } catch (downloadError) {
-              console.error(`Error downloading file ${index + 1}:`, downloadError);
-            }
-          });
-        }
-
-        if (errorData.code === 'ERROR') {
-          errorMessage = errorData.message;
-          if (errorData.details) {
-            if (typeof errorData.details === 'string') {
-              errorMessage += `: ${errorData.details}`;
-            } else if (errorData.details.totalProcessed) {
-              errorMessage += ` (${errorData.details.successCount} succeeded, ${errorData.details.failedCount} failed)`;
-            }
-          }
-        } else {
-          errorMessage = errorData.message || error.response.statusText;
-        }
-      } else if (error.request) {
-        errorMessage =
-          'No response received from the server. Please check your network connection.';
-      } else {
-        errorMessage = error.message;
-      }
-    } else if (error instanceof Error) {
-      errorMessage = error.message;
-    }
-
-    console.error(`Error: ${errorMessage}`);
-    toast({
-      description: errorMessage,
-      ...defaultErrorToastProps,
-    });
-  };
-
   const getListPg = async () => {
     try {
       const response = await axios.get('/assign-payment-method-pg', {

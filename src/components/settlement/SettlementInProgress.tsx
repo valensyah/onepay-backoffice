@@ -108,7 +108,7 @@ export function SettlementInProgress({
           if (data.progress_percentage >= 100 || data.status === 'DONE') {
             setSettlementStatus('completed');
             setShouldPoll(false);
-          } else if (data.progress_percentage > 0 && data.status.toLowerCase() === 'processing') {
+          } else if (data.status.toLowerCase() === 'processing') {
             setSettlementStatus('processing');
             setShouldPoll(true);
           } else if (data.status === 'FAILED') {
