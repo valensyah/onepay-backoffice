@@ -16,6 +16,7 @@ import {
 import {
   Badge,
   Flex,
+  Grid,
   GridItem,
   Modal,
   ModalContent,
@@ -57,6 +58,26 @@ import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
 import { VoidRefundType } from '../../../../data-design/src/entity/VoidRefund.entity';
 import { ChakraJsonDisplay } from '@/components/json/json-formatter';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
+import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
+
+// TransactionGridItem component
+interface TransactionGridItemProps {
+  text: string;
+  count: number | undefined;
+}
+
+const TransactionGridItem = ({ text, count }: TransactionGridItemProps) => (
+  <GridItem>
+    <Flex direction="row" align="center" justify="center" p={2} gap="5px">
+      <Text fontSize="sm" fontWeight="medium">
+      {text}
+      </Text>
+      <Text fontSize="25px" fontWeight="bold">
+      {count?.toLocaleString() ?? 0}
+      </Text>
+    </Flex>
+  </GridItem>
+);
 
 export const getServerSideProps = generateGetServerSideProps('Daftar Transaksi');
 
@@ -597,7 +618,7 @@ export default function (props: WithAdminPageProps) {
           {modalFraudReport(transaction)}
           {modalLogStatus(transaction)}
         </Portal>
-        {/* <Box bgColor={'white'} borderRadius={10}>
+        <Box bgColor={'white'} borderRadius={10}>
           <Flex gap={'18px'}>
             <DashboardCard
               leftAlign
@@ -618,17 +639,18 @@ export default function (props: WithAdminPageProps) {
               color="black"
             />
           </Flex>
-          <Grid
+            <Grid
             margin={0}
             templateColumns="repeat(6, 1fr)"
-             
+            bgColor={'blue.500'}
             color={'white'}
             borderBottomLeftRadius={10}
             borderBottomRightRadius={10}
-            padding={2}
             textAlign={'center'}
-          >
-            <TransactionGridItem text="Total" count={list_transaction.total} />
+            >
+            <TransactionGridItem
+              text="Total"
+              count={list_transaction.total} />
             <TransactionGridItem
               text="Paid"
               count={summary.volume_paid.count}
@@ -649,8 +671,8 @@ export default function (props: WithAdminPageProps) {
               text="Failed"
               count={summary.volume_failed?.count}
             />
-          </Grid>
-        </Box> */}
+            </Grid>
+        </Box>
         <ShadowContainer p={0}>
           <Flex direction={'column'} w={'100%'} gap={'12px'}>
             <Flex p={'12px'} justify={'space-between'}>
@@ -877,9 +899,8 @@ export default function (props: WithAdminPageProps) {
                         } else if (trx.data_ovo.length > 0) {
                           return 'OVO';
                         } else if (trx.data_virtual_account.length > 0) {
-                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
-                            trx.data_virtual_account[0].virtual_account_number
-                          }`;
+                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${trx.data_virtual_account[0].virtual_account_number
+                            }`;
                         } else {
                           // Handle the case where the properties are undefined
                           return 'Data not available';
@@ -1198,27 +1219,27 @@ export default function (props: WithAdminPageProps) {
                   (trx.void_refund &&
                     trx.void_refund.length > 0 &&
                     trx.void_refund[0].type === 'REFUND')) && (
-                  <Flex
-                    align={'center'}
-                    position={'relative'}
-                    cursor={'pointer'}
-                    onClick={() => {
-                      setTransaction(trx);
-                      modalFraud.onOpen();
-                    }}
-                  >
-                    <Box position={'absolute'} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={'20px'}
-                        h={'20px'}
-                        objectFit={'contain'}
-                        src={'/icons/wallet-search.svg'}
-                      />
-                    </Box>
-                    <Text ml={8}>Update Fraud</Text>
-                  </Flex>
-                )}
+                    <Flex
+                      align={'center'}
+                      position={'relative'}
+                      cursor={'pointer'}
+                      onClick={() => {
+                        setTransaction(trx);
+                        modalFraud.onOpen();
+                      }}
+                    >
+                      <Box position={'absolute'} zIndex={99}>
+                        <Image
+                          ml={1}
+                          w={'20px'}
+                          h={'20px'}
+                          objectFit={'contain'}
+                          src={'/icons/wallet-search.svg'}
+                        />
+                      </Box>
+                      <Text ml={8}>Update Fraud</Text>
+                    </Flex>
+                  )}
               </Flex>
             </PopoverBody>
           </PopoverContent>
