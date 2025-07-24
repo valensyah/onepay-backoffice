@@ -70,10 +70,10 @@ const TransactionGridItem = ({ text, count }: TransactionGridItemProps) => (
   <GridItem>
     <Flex direction="row" align="center" justify="center" p={2} gap="5px">
       <Text fontSize="sm" fontWeight="medium">
-      {text}
+        {text}
       </Text>
       <Text fontSize="25px" fontWeight="bold">
-      {count?.toLocaleString() ?? 0}
+        {count?.toLocaleString() ?? 0}
       </Text>
     </Flex>
   </GridItem>
@@ -200,6 +200,30 @@ export default function (props: WithAdminPageProps) {
     setQ(newQuery.trim());
   };
 
+  async function getSummaryTransaction() {
+    if (!range_date[0] || !range_date[1]) {
+      return;
+    }
+
+    try {
+      const response = await axios.get('/summary/transaction', {
+        params: {
+          type,
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+          id: q,
+          merchant_name: queryMerchant,
+          pg_name: pg,
+        },
+      });
+
+      setSummary(response.data);
+    } catch (err: any) {
+      console.error('Error fetching summary:', err);
+      setSummary(DEFAULT_SUMMARY_TRANSACTION);
+    }
+  }
+
   async function getListTransaction() {
     setLoading(true);
 
@@ -216,23 +240,27 @@ export default function (props: WithAdminPageProps) {
     }
 
     try {
-      const response = await axios.get('/transaction', {
-        params: {
-          limit,
-          offset: page * limit,
-          type,
-          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-          id: q,
-          merchant_name: queryMerchant,
-          status: queryStatus,
-          pg_name: pg,
-        },
-      });
+      // Get both list and summary in parallel
+      const [listResponse] = await Promise.all([
+        axios.get('/transaction', {
+          params: {
+            limit,
+            offset: page * limit,
+            type,
+            start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+            end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            id: q,
+            merchant_name: queryMerchant,
+            status: queryStatus,
+            pg_name: pg,
+          },
+        }),
+        getSummaryTransaction()
+      ]);
 
-      setListTransaction(response.data);
+      setListTransaction(listResponse.data);
 
-      if (response.data.data.length === 0) {
+      if (listResponse.data.data.length === 0) {
         toast({
           description: 'Data tidak ditemukan atau tidak ada transaksi',
           ...defaultErrorToastProps,
@@ -639,7 +667,7 @@ export default function (props: WithAdminPageProps) {
               color="black"
             />
           </Flex>
-            <Grid
+          <Grid
             margin={0}
             templateColumns="repeat(6, 1fr)"
             bgColor={'blue.500'}
@@ -647,7 +675,7 @@ export default function (props: WithAdminPageProps) {
             borderBottomLeftRadius={10}
             borderBottomRightRadius={10}
             textAlign={'center'}
-            >
+          >
             <TransactionGridItem
               text="Total"
               count={list_transaction.total} />
@@ -671,7 +699,7 @@ export default function (props: WithAdminPageProps) {
               text="Failed"
               count={summary.volume_failed?.count}
             />
-            </Grid>
+          </Grid>
         </Box>
         <ShadowContainer p={0}>
           <Flex direction={'column'} w={'100%'} gap={'12px'}>
