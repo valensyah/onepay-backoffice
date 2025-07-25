@@ -10,7 +10,7 @@ import { TemplateAuth } from '@/template-auth';
 import { defaultErrorToastProps, IPagination } from '@/util';
 import { RecordsIcon } from '@/components/icons/RecordsIcon';
 import { SettlementInProgress } from '@/components/settlement/SettlementInProgress';
-import { Badge, Flex, Text, useToast } from '@chakra-ui/react';
+import { Badge, Flex, Text, useToast, Tag } from '@chakra-ui/react';
 import axios from 'axios';
 import { Settlement } from 'data-design/src/entity/Settlement.entity';
 import { MasterPG, PGStatus } from 'data-design/src/entity/MasterPG.entity';
@@ -407,7 +407,22 @@ export default function (props: WithAdminPageProps) {
                       label: 'Note',
                       key: 'note',
                       renderValue(trx: Settlement) {
-                        return trx.notes;
+                        const maxLength = 150; // Set your desired max length
+                        const description = trx.notes || ''; // Assuming `notes` is the field you want to display
+                        // If description length is greater than maxLength, insert a line break
+                        if (description.length > maxLength) {
+                          const part1 = description.slice(0, maxLength);
+                          const part2 = description.slice(maxLength);
+                          // If you're setting this in JSX, you might need to use an array or React.Fragment
+                          return (
+                            <Tag>
+                              {part1}
+                              <br />
+                              {part2}
+                            </Tag>
+                          ); // Use appropriate JSX tags for line breaks
+                        }
+                        return <Tag>{description}</Tag>; // No need to wrap in a Tag if it's short enough
                       },
                     },
                   ],
