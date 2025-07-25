@@ -10,11 +10,32 @@ import {
   Progress,
   Text,
   useToast,
+  HStack,
+  Button,
 } from '@chakra-ui/react';
 import axios from 'axios';
 import moment from 'moment';
-import { format } from 'node:path/win32';
 import { useEffect, useState } from 'react';
+import { SettlementManagementModal } from './SettlementManagementModal';
+
+/**
+ * SettlementInProgress Component
+ * 
+ * Features:
+ * - Real-time settlement progress tracking
+ * - Auto-refresh functionality with polling control
+ * - Settlement cancellation capability
+ * - Stuck settlement detection and alerts
+ * - Support for multiple settlement states: loading, processing, completed, failed, cancelled
+ * - Visual progress indicators and status messages
+ * 
+ * Props:
+ * - onRefresh: Callback when refresh is triggered
+ * - onCancel: Callback when settlement is cancelled
+ * - autoRefresh: Enable/disable automatic polling (default: true)
+ * - refreshInterval: Polling interval in milliseconds (default: 15000)
+ * - showStuckCheck: Enable/disable stuck settlement checking (default: true)
+ */
 
 interface SettlementProgress {
   id: number;
@@ -39,6 +60,7 @@ interface SettlementInProgressProps {
   onCancel?: (settlementId: number) => void;
   autoRefresh?: boolean;
   refreshInterval?: number;
+  showStuckCheck?: boolean;
 }
 
 export function SettlementInProgress({
@@ -46,15 +68,18 @@ export function SettlementInProgress({
   onCancel,
   autoRefresh = true,
   refreshInterval = 15000,
+  showStuckCheck = true,
 }: SettlementInProgressProps) {
   const [progressData, setProgressData] = useState<SettlementProgress | null>(null);
   const [loading, setLoading] = useState(false);
   const [accordionIndex, setAccordionIndex] = useState<number[]>([]);
   const [settlementStatus, setSettlementStatus] = useState<
-    'loading' | 'processing' | 'completed' | 'failed' | 'none'
+    'loading' | 'processing' | 'completed' | 'failed' | 'cancelled' | 'none'
   >('loading');
   const toast = useToast();
   const [shouldPoll, setShouldPoll] = useState(true); // Add polling control
+  const [isManagementModalOpen, setIsManagementModalOpen] = useState(false);
+  const [modalFocusAction, setModalFocusAction] = useState<'cancel' | 'stuck' | 'view'>('view');
 
   const fetchLatestProcessingSettlement = async () => {
     try {
@@ -108,6 +133,9 @@ export function SettlementInProgress({
           if (data.progress_percentage >= 100 || data.status === 'DONE') {
             setSettlementStatus('completed');
             setShouldPoll(false);
+          } else if (data.status === 'CANCELLED') {
+            setSettlementStatus('cancelled');
+            setShouldPoll(false);
           } else if (data.status.toLowerCase() === 'processing') {
             setSettlementStatus('processing');
             setShouldPoll(true);
@@ -160,6 +188,10 @@ export function SettlementInProgress({
             setProgressData(latestToday);
             setSettlementStatus('completed');
             setShouldPoll(false);
+          } else if (latestToday.status === 'CANCELLED') {
+            setProgressData(latestToday);
+            setSettlementStatus('cancelled');
+            setShouldPoll(false);
           } else {
             setProgressData(null);
             setSettlementStatus('none');
@@ -191,19 +223,16 @@ export function SettlementInProgress({
     onRefresh?.();
   };
 
-  const handleCancel = async () => {
-    if (!progressData) return;
+  const handleCancel = () => {
+    // Open the management modal for cancellation
+    setModalFocusAction('cancel');
+    setIsManagementModalOpen(true);
+  };
 
-    try {
-      // Implement cancel logic here
-      onCancel?.(progressData.id);
-      await fetchLatestProcessingSettlement();
-    } catch (error) {
-      toast({
-        description: 'Failed to cancel settlement',
-        ...defaultErrorToastProps,
-      });
-    }
+  const checkStuckSettlements = () => {
+    // Open the management modal to show stuck settlements
+    setModalFocusAction('stuck');
+    setIsManagementModalOpen(true);
   };
 
   const handleAccordionChange = (expandedIndex: number | number[]) => {
@@ -229,7 +258,7 @@ export function SettlementInProgress({
     }, refreshInterval);
 
     return () => clearInterval(interval);
-  }, [autoRefresh, refreshInterval, settlementStatus]);
+  }, [autoRefresh, refreshInterval, settlementStatus, showStuckCheck]);
 
   //Helper function to render status message
   const renderStatusMessage = () => {
@@ -323,19 +352,66 @@ export function SettlementInProgress({
       );
     }
 
+    if (settlementStatus === 'cancelled') {
+      return (
+        <Flex direction="column" align="center" gap={2} py={4}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="#FF9500" strokeWidth="2" />
+            <path
+              d="M12 8v4m0 4h.01"
+              stroke="#FF9500"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <Text color="#FF9500" fontWeight="600">
+            Settlement Cancelled
+          </Text>
+          <Text color="gray.400" fontSize="sm">
+            Settlement processing was cancelled by user request
+          </Text>
+          {progressData && (
+            <Flex direction="row" gap={4} fontSize="sm" color="gray.600" mt={2}>
+              <Text>
+                Processed: {progressData.total_records_processed?.toLocaleString() || 'N/A'} of{' '}
+                {progressData.total_records_all?.toLocaleString() || 'N/A'} records
+              </Text>
+              <Text>
+                • Cancelled at: {moment(progressData.updated_at).format('h:mm A')}
+              </Text>
+            </Flex>
+          )}
+        </Flex>
+      );
+    }
+
     return null;
   };
 
   // Show status message for non-processing states
   if (settlementStatus !== 'processing') {
     return (
+      <>
       <Accordion allowToggle index={accordionIndex} onChange={handleAccordionChange}>
         <AccordionItem
           marginBottom={'24px'}
           p={'20px 16px'}
-          borderColor={settlementStatus === 'completed' ? '#10B981' : '#D9DBE9'}
+          borderColor={
+            settlementStatus === 'completed' 
+              ? '#10B981' 
+              : settlementStatus === 'cancelled'
+              ? '#FF9500'
+              : '#D9DBE9'
+          }
           bg={'#FFF'}
-          border={`1px solid ${settlementStatus === 'completed' ? '#10B981' : '#D9DBE9'}`}
+          border={`1px solid ${
+            settlementStatus === 'completed' 
+              ? '#10B981' 
+              : settlementStatus === 'cancelled'
+              ? '#FF9500'
+              : '#D9DBE9'
+          }`}
           borderRadius={'xl'}
         >
           <Flex direction={'column'} w={'100%'} gap={'10px'} bgColor={'white'}>
@@ -359,7 +435,7 @@ export function SettlementInProgress({
           </AccordionPanel>
 
           <Flex direction={'row'} justifyContent={'space-between'} w={'100%'} alignItems={'center'}>
-            {settlementStatus === 'completed' && progressData && (
+            {(settlementStatus === 'completed' || settlementStatus === 'cancelled') && progressData && (
               <Flex direction={'row'} gap={'12px'} w={'100%'} alignItems={'center'}>
                 <Flex direction={'row'} gap={'8px'}>
                   <Text>Date:</Text>
@@ -386,38 +462,54 @@ export function SettlementInProgress({
           </Flex>
         </AccordionItem>
       </Accordion>
+      
+      {/* Management Modal */}
+      <SettlementManagementModal
+        isOpen={isManagementModalOpen}
+        onClose={() => setIsManagementModalOpen(false)}
+        onRefresh={handleRefresh}
+        currentSettlement={progressData ? {
+          id: progressData.id,
+          pgName: progressData.pg_name,
+          fileName: 'Current Settlement',
+          adminName: progressData.admin_name,
+        } : null}
+        focusAction={modalFocusAction}
+      />
+      </>
     );
   }
 
   // Show processing settlement with progress bar
   if (settlementStatus === 'processing' && progressData) {
     return (
-      <Accordion allowToggle index={accordionIndex} onChange={handleAccordionChange}>
-        <AccordionItem
-          marginBottom={'24px'}
-          p={'20px 16px'}
-          borderColor={'#D9DBE9'}
-          bg={'#FFF'}
-          border={'1px solid #D9DBE9'}
-          borderRadius={'xl'}
-        >
-          <Flex direction={'column'} w={'100%'} gap={'10px'} bgColor={'white'}>
-            <AccordionButton _hover={{ background: 'white' }} p={0}>
-              <Flex
-                direction={'row'}
-                w={'100%'}
-                justifyContent={'space-between'}
-                alignItems={'center'}
-              >
-                <Text fontSize={'1.2em'} fontWeight={900}>
-                  Settlement in Progress
-                </Text>
-                <AccordionIcon />
-              </Flex>
-            </AccordionButton>
-          </Flex>
+      <>
+        <Accordion allowToggle index={accordionIndex} onChange={handleAccordionChange}>
+          <AccordionItem
+            marginBottom={'24px'}
+            p={'20px 16px'}
+            borderColor={'#D9DBE9'}
+            bg={'#FFF'}
+            border={'1px solid #D9DBE9'}
+            borderRadius={'xl'}
+          >
+            <Flex direction={'column'} w={'100%'} gap={'10px'} bgColor={'white'}>
+              <AccordionButton _hover={{ background: 'white' }} p={0}>
+                <Flex
+                  direction={'row'}
+                  w={'100%'}
+                  justifyContent={'space-between'}
+                  alignItems={'center'}
+                >
+                  <Text fontSize={'1.2em'} fontWeight={900}>
+                    Settlement in Progress
+                  </Text>
+                  <AccordionIcon />
+                </Flex>
+              </AccordionButton>
+            </Flex>
 
-          <AccordionPanel py={'12px'} px={0}>
+            <AccordionPanel py={'12px'} px={0}>
             <Flex direction={'row'} gap={'20px'} alignItems={'center'}>
               <Progress
                 w={'100%'}
@@ -520,6 +612,31 @@ export function SettlementInProgress({
                   </Flex>
                 </AButton>
 
+                {showStuckCheck && (
+                  <AButton
+                    bg={'white'}
+                    border={'1px'}
+                    borderColor={'#FF9500'}
+                    color={'#FF9500'}
+                    onClick={checkStuckSettlements}
+                    title="Check for stuck settlements"
+                  >
+                    <Flex gap={'4px'}>
+                      <Text>Check Stuck</Text>
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <circle cx="8" cy="8" r="6" stroke="#FF9500" strokeWidth="1.5"/>
+                        <path d="M8 5v3l2 2" stroke="#FF9500" strokeWidth="1.5" strokeLinecap="round"/>
+                      </svg>
+                    </Flex>
+                  </AButton>
+                )}
+
                 <AButton
                   bg={'white'}
                   border={'1px'}
@@ -558,9 +675,35 @@ export function SettlementInProgress({
           </AccordionPanel>
         </AccordionItem>
       </Accordion>
+      
+      {/* Management Modal */}
+      <SettlementManagementModal
+        isOpen={isManagementModalOpen}
+        onClose={() => setIsManagementModalOpen(false)}
+        onRefresh={handleRefresh}
+        currentSettlement={progressData ? {
+          id: progressData.id,
+          pgName: progressData.pg_name,
+          fileName: 'Current Settlement',
+          adminName: progressData.admin_name,
+        } : null}
+        focusAction={modalFocusAction}
+      />
+      </>
     );
   }
 
   // Fallback for any other state
-  return null;
+  return (
+    <>
+      {/* Management Modal */}
+      <SettlementManagementModal
+        isOpen={isManagementModalOpen}
+        onClose={() => setIsManagementModalOpen(false)}
+        onRefresh={handleRefresh}
+        currentSettlement={null}
+        focusAction={modalFocusAction}
+      />
+    </>
+  );
 }
