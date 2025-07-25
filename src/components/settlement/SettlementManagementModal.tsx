@@ -207,6 +207,7 @@ export function SettlementManagementModal({
           status: 'success',
           duration: 5000,
           isClosable: true,
+          position: 'top',
         });
 
         // Reset state and refresh data
@@ -216,6 +217,9 @@ export function SettlementManagementModal({
         setPgNameConfirmation('');
         await fetchStuckSettlements();
         onRefresh?.();
+        
+        // Close the entire modal after successful cancellation
+        onClose();
       } else {
         throw new Error(response.data.message || 'Failed to cancel settlement');
       }
