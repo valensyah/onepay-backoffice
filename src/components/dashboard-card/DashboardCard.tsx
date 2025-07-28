@@ -41,6 +41,7 @@ export function DashboardCard(props: DashboardCardProps) {
         align={props.leftAlign ? 'flex-start' : 'center'}
         color={props.cleanBg ? '#4E4B66' : '#FFF'}>
         <Text 
+          color={'grey'}
           fontSize={'.8em'}
           fontWeight={700}>
           { props.title }
