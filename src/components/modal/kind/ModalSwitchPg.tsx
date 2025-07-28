@@ -16,11 +16,15 @@ import {
   ModalFooter,
   Divider,
   useToast,
+  Input,
+  InputGroup,
+  InputLeftElement,
 } from '@chakra-ui/react';
 import axios from 'axios';
 import { AButton } from '@/components/button/AButton';
 import { XForm } from '@/components/form/XForm';
 import { useRouter } from 'next/navigation';
+import { SearchIcon } from '@chakra-ui/icons';
 
 interface ModalSwitchPgProps {
   type: 'bulk' | 'single';
@@ -66,6 +70,7 @@ export default function ModalSwitchPg({
   const [pgOptions, setPgOptions] = React.useState<MasterPG[]>([]);
   const [selectedPg, setSelectedPg] = React.useState<MasterPG | null>(null);
   const [confirmationText, setConfirmationText] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const router = useRouter();
   const toast = useToast();
 
@@ -104,6 +109,7 @@ export default function ModalSwitchPg({
     setStep(SwitchStep.SELECT_PG);
     setSelectedPg(null);
     setConfirmationText('');
+    setSearchQuery('');
   };
 
   const handleConfirm = async () => {
@@ -221,30 +227,25 @@ export default function ModalSwitchPg({
         </ModalHeader>
         <Divider></Divider>
         <ModalBody>
-          {step === SwitchStep.SELECT_PG && !selectedPg && (
+          {step === SwitchStep.SELECT_PG && (
             <Flex
-              bg={'rgba(35, 148, 229, 0.1)'}
+              direction={'column'}
               p={'12px 16px'}
               borderRadius={'8px'}
               mb={'16px'}
               align={'center'}
               gap={'8px'}
             >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M8 0C3.6 0 0 3.6 0 8s3.6 8 8 8 8-3.6 8-8-3.6-8-8-8zm0 12c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zm1-3H7V4h2v5z"
-                  fill="#2394E5"
+              <InputGroup>
+                <InputLeftElement pointerEvents="none" color="gray.300" fontSize="1.2em">
+                  <SearchIcon />
+                </InputLeftElement>
+                <Input 
+                  placeholder="Search PG..." 
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                 />
-              </svg>
-              <Text color={'#2394E5'} fontSize={'14px'} fontWeight={'medium'}>
-                Let's continue! Please select a PG to proceed
-              </Text>
+              </InputGroup>
             </Flex>
           )}
           {step === SwitchStep.SELECT_PG && !loadPgOptions ? (
@@ -253,6 +254,7 @@ export default function ModalSwitchPg({
               currentPg={currentPg}
               bulkData={bulkData}
               type={type}
+              searchQuery={searchQuery}
               onSelect={(pg) => {
                 setSelectedPg(pg);
               }}
@@ -313,12 +315,14 @@ function SwitchPgSelectPg({
   currentPg,
   bulkData,
   type,
+  searchQuery,
 }: {
   pgOptions: MasterPG[];
   onSelect: (pg: MasterPG) => void;
   currentPg?: AssignPaymentMethod | null;
   bulkData?: AssignPaymentMethod[];
   type: 'bulk' | 'single';
+  searchQuery?: string;
 }) {
   const [selectedPg, setSelectedPg] = useState<MasterPG | null>(null);
 
@@ -333,57 +337,86 @@ function SwitchPgSelectPg({
     return result;
   };
 
+  // Filter PG options based on search query
+  const filteredPgOptions = pgOptions.filter((pg) => {
+    if (!searchQuery) return true;
+    
+    const query = searchQuery.toLowerCase();
+    return (
+      pg.name.toLowerCase().includes(query) ||
+      pg.pg_code.toLowerCase().includes(query) ||
+      pg.status.toLowerCase().includes(query)
+    );
+  });
+
   return (
     <Flex direction={'column'} gap={'16px'} maxH={'600px'} overflowY={'auto'}>
-      {pgOptions.map((pg, i) => {
-        const isDisabled = isCurrentPg(pg);
-        return (
-          <Card
-            key={pg.id}
-            padding={'0px'}
-            cursor={isDisabled ? 'not-allowed' : 'pointer'}
-            border={selectedPg?.id === pg.id ? '1px' : 'none'}
-            color={selectedPg?.id === pg.id ? '#2394E5' : 'initial'}
-            opacity={isDisabled ? 0.5 : 1}
-            position={'relative'}
-            onClick={() => {
-              if (!isDisabled) {
-                setSelectedPg(pg);
-                onSelect(pg);
-              }
-            }}
-          >
-            <CardBody padding={'16px'} border={'1px'} borderColor={'#E5E5E5'} borderRadius={'8px'}>
-              <Flex direction={'row'} justify={'space-between'} alignItems={'center'}>
-                <Flex direction={'column'}>
-                  <Flex align={'center'} gap={'8px'}>
-                    <Text fontWeight={'semibold'} fontSize={'17px'} mb={'4px'}>
-                      {pg.name}
+      {filteredPgOptions.length === 0 ? (
+        <Flex 
+          direction={'column'} 
+          align={'center'} 
+          justify={'center'} 
+          py={'40px'}
+          gap={'8px'}
+        >
+          <Text color={'#7E8587'} fontSize={'16px'} fontWeight={'semibold'}>
+            No Payment Gateways Found
+          </Text>
+          <Text color={'#7E8587'} fontSize={'14px'} textAlign={'center'}>
+            Try adjusting your search query or check if the payment gateway exists.
+          </Text>
+        </Flex>
+      ) : (
+        filteredPgOptions.map((pg, i) => {
+          const isDisabled = isCurrentPg(pg);
+          return (
+            <Card
+              key={pg.id}
+              padding={'0px'}
+              cursor={isDisabled ? 'not-allowed' : 'pointer'}
+              border={selectedPg?.id === pg.id ? '1px' : 'none'}
+              color={selectedPg?.id === pg.id ? '#2394E5' : 'initial'}
+              opacity={isDisabled ? 0.5 : 1}
+              position={'relative'}
+              onClick={() => {
+                if (!isDisabled) {
+                  setSelectedPg(pg);
+                  onSelect(pg);
+                }
+              }}
+            >
+              <CardBody padding={'16px'} border={'1px'} borderColor={'#E5E5E5'} borderRadius={'8px'}>
+                <Flex direction={'row'} justify={'space-between'} alignItems={'center'}>
+                  <Flex direction={'column'}>
+                    <Flex align={'center'} gap={'8px'}>
+                      <Text fontWeight={'semibold'} fontSize={'17px'} mb={'4px'}>
+                        {pg.name}
+                      </Text>
+                      {isDisabled && (
+                        <Badge
+                          bg={'rgba(126, 133, 135, 0.1)'}
+                          color={'#7E8587'}
+                          height={'fit-content'}
+                          fontSize={'10px'}
+                        >
+                          Current PG
+                        </Badge>
+                      )}
+                    </Flex>
+                    <Text fontWeight={'light'} color={'#555770'} fontSize={'12px'}>
+                      {pg.pg_code}
                     </Text>
-                    {isDisabled && (
-                      <Badge
-                        bg={'rgba(126, 133, 135, 0.1)'}
-                        color={'#7E8587'}
-                        height={'fit-content'}
-                        fontSize={'10px'}
-                      >
-                        Current PG
-                      </Badge>
-                    )}
                   </Flex>
-                  <Text fontWeight={'light'} color={'#555770'} fontSize={'12px'}>
-                    {pg.pg_code}
-                  </Text>
-                </Flex>
 
-                <Badge bg={'#15C59314'} color={'#15C593'} height={'fit-content'}>
-                  {pg.status}
-                </Badge>
-              </Flex>
-            </CardBody>
-          </Card>
-        );
-      })}
+                  <Badge bg={'#15C59314'} color={'#15C593'} height={'fit-content'}>
+                    {pg.status}
+                  </Badge>
+                </Flex>
+              </CardBody>
+            </Card>
+          );
+        })
+      )}
     </Flex>
   );
 }
