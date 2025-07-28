@@ -413,9 +413,7 @@ function SwitchPgConfirm({
               textAlign={'center'}
               flex={1}
             >
-              {type === 'bulk' && bulkData && bulkData.length > 0
-                ? `${bulkData.length} Payment Methods`
-                : currentPg?.pg.name}
+              {currentPg?.pg.name}
             </Text>
             <Text
               fontWeight={'light'}
