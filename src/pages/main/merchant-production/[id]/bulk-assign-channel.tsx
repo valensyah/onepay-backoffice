@@ -1,7 +1,7 @@
 import { PageStep } from "@/components/page-step/PageStep";
 import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
 import { TemplateAuth } from "@/template-auth";
-import { Flex, Text, useDisclosure } from "@chakra-ui/react";
+import { Flex, Text, useDisclosure, useToast } from "@chakra-ui/react";
 
 import { XInputSelect } from "@/components/form/input/XInputSelect";
 import { useRouter } from "next/router";
@@ -14,6 +14,7 @@ import SelectChannel from "@/components/select-channel";
 import axios from "axios";
 import { MasterPG } from "data-design/src/entity/MasterPG.entity";
 import { useSearchParams } from "next/navigation";
+import { defaultErrorToastProps } from "@/util";
 
 export const getServerSideProps = generateGetServerSideProps("Saldo Merchant");
 
@@ -71,6 +72,7 @@ export default function (props: WithAdminPageProps) {
   const router = useRouter();
   const { id } = router.query;
   const params: any = useSearchParams();
+  const toast = useToast();
 
   const [dataPg, setDataPg] = useState<LabelValue[]>([]);
   const [selectedPg, setSelectedPg] = useState<LabelValue>({
@@ -109,7 +111,10 @@ export default function (props: WithAdminPageProps) {
       const response = await axios.get("/master-pg");
       setDataPg(response.data.map((el: MasterPG) => ({ label: el.name, value: el.id })));
     } catch (err: any) {
-      alert(err.response.data.toString());
+      toast({
+        description: err.response?.data?.toString() || "Error fetching payment gateways",
+        ...defaultErrorToastProps,
+      });
     }
   }
 
@@ -592,6 +597,7 @@ export default function (props: WithAdminPageProps) {
               selectedPg={selectedPg}
               merchantId={id as string}
               type={params.get("type")}
+              loading={false}
             />
           </ShadowContainer>
         </Flex>

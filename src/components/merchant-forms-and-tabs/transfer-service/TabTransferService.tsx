@@ -211,7 +211,6 @@ export function TabTransferService(props: TabTransferServiceProps) {
           </AButton>
           <AButton
             bgColor={'#0085E4'}
-             
             onClick={() =>
               (window.location.href = `/main/merchant-production/${id}/setup-transfer`)
             }
@@ -245,25 +244,26 @@ export function TabTransferService(props: TabTransferServiceProps) {
                 w={'50%'}
                 color={'#7E8587'}
               >
-                No channels have been assigned for Transfer yet. You can perform a bulk assignment
-                by clicking the 'Bulk Assign Channel' button
+                No channels have been assigned for Transfer yet. Please set up Transfer Service to
+                continue.
               </Text>
-              <AButton
-                bgColor={'#0085E4'}
-                 
-                onClick={() =>
+                { items.length == 0 && !loading && !search && (
+                <AButton
+                  bgColor={'#0085E4'}
+                  onClick={() =>
                   (window.location.href = `/main/merchant-production/${id}/bulk-assign-channel?type=TRANSFER`)
-                }
-              >
-                Bulk Assign Channel
-                <Image
+                  }
+                >
+                  Bulk Assign Channel
+                  <Image
                   src={'/icons/clipboard.svg'}
                   w={'40px'}
                   h={'40px'}
                   p={'8px'}
                   transform={'rotate(90deg)'}
-                />
-              </AButton>
+                  />
+                </AButton>
+              )}
             </Flex>
           ) : (
             <Flex direction={'column'}>
