@@ -241,6 +241,11 @@ export default function (props: WithAdminPageProps) {
                         value: inputs.additional_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
                           onInputChange("additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
@@ -365,6 +370,11 @@ export default function (props: WithAdminPageProps) {
                         value: inputs.aggregator_additional_fee,
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
+                          if (numValue > 100) {
+                            alert("Maximal is 100%");
+                            onInputChange('base_fee', 100)
+                            return;
+                          }
                           onInputChange("aggregator_additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
                         },
                       },
