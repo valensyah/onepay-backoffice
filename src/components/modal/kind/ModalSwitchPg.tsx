@@ -255,6 +255,7 @@ export default function ModalSwitchPg({
               type={type}
               onSelect={(pg) => {
                 setSelectedPg(pg);
+                console.log(pg, currentPg)
               }}
             />
           ) : (
@@ -401,20 +402,56 @@ function SwitchPgConfirm({
   onFillConfirmationText: (text: string) => void;
   type: 'bulk' | 'single';
 }) {
+  const listPgName = () => {
+    const names = bulkData?.map((item: any) => item.pg.name);
+    const removeDuplicate = [ ...new Set(names) ];
+    return removeDuplicate
+  }
   return (
     <Flex direction={'column'} gap={'16px'}>
       <Card marginTop={'20px'} marginBottom={'20px'}>
         <CardBody>
           <Flex width={'full'} direction={'row'} justify={'space-between'} alignItems={'center'}>
-            <Text
-              color={'#555770'}
-              fontWeight={'semibold'}
-              fontSize={'17px'}
-              textAlign={'center'}
-              flex={1}
-            >
-              {currentPg?.pg.name}
-            </Text>
+            {
+              type === "bulk" && bulkData && bulkData.length > 0 ? <Flex direction={'column'} gap={1} alignItems={"start"}>
+                {
+                  listPgName().map((item: string, key: number) => {
+                    if (key <= 2) {
+                      return <Text
+                      key={key}
+                      color={'#555770'}
+                      fontWeight={'semibold'}
+                      fontSize={'17px'}
+                      textAlign={'center'}
+                      flex={1}
+                    >
+                      { item }
+                    </Text>
+                    }
+                  })
+                }
+                {
+                  listPgName().length > 3 && <Text
+                    color={'#555770'}
+                    fontWeight={'semibold'}
+                    fontSize={'17px'}
+                    textAlign={'center'}
+                    flex={1}
+                  >
+                    Etc ....
+                  </Text>
+                }
+              </Flex> : <Text
+                color={'#555770'}
+                fontWeight={'semibold'}
+                fontSize={'17px'}
+                textAlign={'center'}
+                flex={1}
+              >
+                {currentPg?.pg.name}
+              </Text>
+            }
+            
             <Text
               fontWeight={'light'}
               color={'#555770'}
