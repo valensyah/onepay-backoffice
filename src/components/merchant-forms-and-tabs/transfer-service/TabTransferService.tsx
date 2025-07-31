@@ -77,8 +77,14 @@ export function TabTransferService(props: TabTransferServiceProps) {
     list_pra_disburs ?? [],
     (x) => x.assign_payment_method.channel.group
   );
-  const [bulkData, setBulkData] = useState<AssignPaymentMethod[]>(
-    Object.values(group_payment_resources_disbursement).map((x) => x[0].assign_payment_method)
+  const [bulkData, setBulkData] = useState<{
+      assign_payment_method: AssignPaymentMethod;
+      payment_resource_access_id: number;
+    }[]>(
+    Object.values(group_payment_resources_disbursement).map((x: PaymentResourceDisbursement[]) => ({
+      assign_payment_method: x[0].assign_payment_method,
+      payment_resource_access_id: x[0].id, // This is the PaymentResourceAccess ID
+    }))
   );
 
   const fetchMoreData = () => {
@@ -179,7 +185,10 @@ export function TabTransferService(props: TabTransferServiceProps) {
       (x) => x.assign_payment_method.channel.group
     );
     setBulkData(
-      Object.values(group_payment_resources_disbursement).map((x) => x[0].assign_payment_method)
+      Object.values(group_payment_resources_disbursement).map((x: PaymentResourceDisbursement[]) => ({
+        assign_payment_method: x[0].assign_payment_method,
+        payment_resource_access_id: x[0].id, // This is the PaymentResourceAccess ID
+      }))
     );
   }, [list_pra_disburs]);
 
@@ -331,11 +340,13 @@ export function TabTransferService(props: TabTransferServiceProps) {
         }}
         merchant={props.merchant}
         currentPg={selectedToSwitchPg?.assign_payment_method}
+        currentPraId={selectedToSwitchPg?.id} // Pass the Payment
         type={type}
         onRefresh={() => {
           props.onRefresh && props.onRefresh();
         }}
         bulkData={bulkData}
+        typeTransaction={'TRANSFER'} // Specify the type of transaction
       />
     </Flex>
   );

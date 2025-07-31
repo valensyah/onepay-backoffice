@@ -38,6 +38,7 @@ interface ModalSwitchPgProps {
   isOpen: boolean;
   onClose: () => void;
   onRefresh?: () => void;
+  typeTransaction?: 'TRANSACTION' | 'TOPUP' | 'WITHDRAW' | 'TRANSFER'; // Optional, can be used to specify the type of transaction
 }
 
 enum SwitchStep {
@@ -57,6 +58,7 @@ interface SwitchPgRequest {
     payment_resource_access_id?: number;
     channel_code?: string;
   }[];
+  type?: 'TRANSACTION' | 'TOPUP' | 'WITHDRAW' | 'TRANSFER'; // Optional, can be used to specify the type of transaction
 }
 
 interface SwitchhPgResponse {
@@ -78,6 +80,7 @@ export default function ModalSwitchPg({
   isOpen,
   onClose,
   onRefresh,
+  typeTransaction
 }: ModalSwitchPgProps) {
   const [step, setStep] = React.useState<SwitchStep>(SwitchStep.SELECT_PG);
   const [loadPgOptions, setLoadPgOptions] = React.useState<boolean>(false);
@@ -177,6 +180,7 @@ export default function ModalSwitchPg({
       payment_resource_access_id: type === 'bulk' ? undefined : currentPraId,
       is_bulk: type === 'bulk' ? true : false,
       bulk_data: bulk_data,
+      type: typeTransaction
     };
 
     try {
