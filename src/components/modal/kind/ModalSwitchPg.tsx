@@ -29,7 +29,11 @@ import { SearchIcon } from '@chakra-ui/icons';
 interface ModalSwitchPgProps {
   type: 'bulk' | 'single';
   currentPg?: AssignPaymentMethod | null;
-  bulkData?: AssignPaymentMethod[];
+  currentPraId?: number; // Add this for single mode
+  bulkData?: {
+    assign_payment_method: AssignPaymentMethod;
+    payment_resource_access_id: number;
+  }[];
   merchant?: Merchant;
   isOpen: boolean;
   onClose: () => void;
@@ -44,21 +48,31 @@ enum SwitchStep {
 interface SwitchPgRequest {
   pg_id: number;
   merchant_id?: number;
+  channel_code?: string;
   is_bulk: boolean;
   assign_payment_method_id?: number;
+  payment_resource_access_id?: number; // Add this field for single mode
   bulk_data: {
     assign_payment_method_id?: number;
+    payment_resource_access_id?: number;
+    channel_code?: string;
   }[];
 }
 
 interface SwitchhPgResponse {
   message: string;
-  data: any;
+  data: any; // For single mode: direct object, for bulk mode: { successful: [], failed: [] }
+  summary?: { // Only for bulk mode
+    total: number;
+    successful: number;
+    failed: number;
+  };
 }
 
 export default function ModalSwitchPg({
   type = 'single',
   currentPg,
+  currentPraId,
   bulkData,
   merchant,
   isOpen,
@@ -135,17 +149,21 @@ export default function ModalSwitchPg({
       setStep(SwitchStep.SELECT_PG);
       return;
     }
-    let bulk_data: { assign_payment_method_id?: number }[] = [];
+    let bulk_data: { assign_payment_method_id?: number; payment_resource_access_id?: number; channel_code?: string }[] = [];
     if (type === 'bulk') {
       bulk_data = bulkData!.map((item) => {
         return {
-          assign_payment_method_id: item.id,
+          assign_payment_method_id: item.assign_payment_method.id,
+          payment_resource_access_id: item.payment_resource_access_id,
+          channel_code: item.assign_payment_method.channel.channel_code,
         };
       });
     } else {
       bulk_data = [
         {
           assign_payment_method_id: currentPg?.id,
+          payment_resource_access_id: currentPraId, // Use the PRA ID passed for single mode
+          channel_code: currentPg?.channel_code,
         },
       ];
     }
@@ -153,7 +171,10 @@ export default function ModalSwitchPg({
     const request: SwitchPgRequest = {
       pg_id: selectedPg?.id,
       merchant_id: merchant?.id,
+      // For single mode, these fields are required at top level
       assign_payment_method_id: type === 'bulk' ? undefined : currentPg?.id,
+      channel_code: type === 'bulk' ? undefined : currentPg?.channel_code,
+      payment_resource_access_id: type === 'bulk' ? undefined : currentPraId,
       is_bulk: type === 'bulk' ? true : false,
       bulk_data: bulk_data,
     };
@@ -165,21 +186,35 @@ export default function ModalSwitchPg({
       );
 
       let message = 'Switching Payment Gateway.';
-      if (response.data.data.failed.length > 0) {
-        message += '\n' + response.data.data.failed[0].error;
-        toast({
-          title: 'Failed',
-          description: message,
-          status: 'error',
-          duration: 3000,
-          isClosable: true,
-          position: 'top',
-        });
-      } else if (response.data.data.successful.length > 0) {
-        message += `\n${response.data.data.successful.length} payment methods updated successfully`;
+      
+      if (type === 'bulk') {
+        // Handle bulk response structure
+        if (response.data.data.failed && response.data.data.failed.length > 0) {
+          message += '\n' + response.data.data.failed[0].error;
+          toast({
+            title: 'Failed',
+            description: message,
+            status: 'error',
+            duration: 3000,
+            isClosable: true,
+            position: 'top',
+          });
+        } else if (response.data.data.successful && response.data.data.successful.length > 0) {
+          message += `\n${response.data.data.successful.length} payment methods updated successfully`;
+          toast({
+            title: 'Success',
+            description: message,
+            status: 'success',
+            duration: 3000,
+            isClosable: true,
+            position: 'top',
+          });
+        }
+      } else {
+        // Handle single response structure
         toast({
           title: 'Success',
-          description: message,
+          description: response.data.message || 'Payment gateway switched successfully',
           status: 'success',
           duration: 3000,
           isClosable: true,
@@ -188,10 +223,10 @@ export default function ModalSwitchPg({
       }
       onClose();
       onRefresh && onRefresh();
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: 'Error',
-        description: 'Failed to switch payment gateway',
+        description: error.response?.data?.message,
         status: 'error',
         duration: 3000,
         isClosable: true,
@@ -320,7 +355,10 @@ function SwitchPgSelectPg({
   pgOptions: MasterPG[];
   onSelect: (pg: MasterPG) => void;
   currentPg?: AssignPaymentMethod | null;
-  bulkData?: AssignPaymentMethod[];
+  bulkData?: {
+    assign_payment_method: AssignPaymentMethod;
+    payment_resource_access_id: number;
+  }[];
   type: 'bulk' | 'single';
   searchQuery?: string;
 }) {
@@ -328,7 +366,7 @@ function SwitchPgSelectPg({
 
   const isCurrentPg = (pg: MasterPG) => {
     if (type === 'bulk' && bulkData && bulkData.length > 0) {
-      const result = bulkData.some((item) => item.pg.id === pg.id);
+      const result = bulkData.some((item) => item.assign_payment_method.pg.id === pg.id);
       return result;
     }
 
@@ -430,7 +468,11 @@ function SwitchPgConfirm({
 }: {
   currentPg?: AssignPaymentMethod | null;
   selectedPg?: MasterPG | null;
-  bulkData?: AssignPaymentMethod[] | null;
+  bulkData?: {
+    assign_payment_method: AssignPaymentMethod;
+    payment_resource_access_id: number;
+    channel_code?: string;
+  }[] | null;
   onFillConfirmationText: (text: string) => void;
   type: 'bulk' | 'single';
 }) {
