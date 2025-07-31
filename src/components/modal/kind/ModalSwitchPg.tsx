@@ -49,16 +49,20 @@ enum SwitchStep {
 interface SwitchPgRequest {
   pg_id: number;
   merchant_id?: number;
-  channel_code?: string;
   is_bulk: boolean;
+  type?: 'TRANSACTION' | 'TOPUP' | 'WITHDRAW' | 'TRANSFER';
+  
+  // Fields for single operations (required when is_bulk = false)
   assign_payment_method_id?: number;
-  payment_resource_access_id?: number; // Add this field for single mode
-  bulk_data: {
+  channel_code?: string;
+  payment_resource_access_id?: number;
+  
+  // Fields for bulk operations (required when is_bulk = true)
+  bulk_data?: {
     assign_payment_method_id?: number;
     payment_resource_access_id?: number;
     channel_code?: string;
   }[];
-  type?: 'TRANSACTION' | 'TOPUP' | 'WITHDRAW' | 'TRANSFER'; // Optional, can be used to specify the type of transaction
 }
 
 interface SwitchhPgResponse {
@@ -69,6 +73,35 @@ interface SwitchhPgResponse {
     successful: number;
     failed: number;
   };
+}
+
+interface BulkOperationResult {
+  successful: Array<{
+    assign_payment_method_id: number;
+    old_pg_id: number;
+    new_pg_id: number;
+    updated_at: string;
+    data: any;
+  }>;
+  failed: Array<{
+    assign_payment_method_id: number;
+    error: string;
+  }>;
+}
+
+interface BulkSwitchPgResponse {
+  message: string;
+  summary: {
+    total: number;
+    successful: number;
+    failed: number;
+  };
+  data: BulkOperationResult;
+}
+
+interface SingleSwitchPgResponse {
+  message: string;
+  data: any;
 }
 
 export default function ModalSwitchPg({
@@ -152,93 +185,156 @@ export default function ModalSwitchPg({
       setStep(SwitchStep.SELECT_PG);
       return;
     }
-    let bulk_data: { assign_payment_method_id?: number; payment_resource_access_id?: number; channel_code?: string }[] = [];
+    // Prepare request data based on operation type
+    let request: SwitchPgRequest;
+
     if (type === 'bulk') {
-      bulk_data = bulkData!.map((item) => {
-        return {
-          assign_payment_method_id: item.assign_payment_method.id,
-          payment_resource_access_id: item.payment_resource_access_id,
-          channel_code: item.assign_payment_method.channel.channel_code,
-        };
-      });
+      // Bulk operation - include bulk_data, exclude single operation fields
+      const bulk_data = bulkData!.map((item) => ({
+        assign_payment_method_id: item.assign_payment_method.id,
+        payment_resource_access_id: item.payment_resource_access_id,
+        channel_code: item.assign_payment_method.channel.channel_code,
+      }));
+
+      request = {
+        pg_id: selectedPg?.id,
+        merchant_id: merchant?.id,
+        is_bulk: true,
+        bulk_data: bulk_data,
+        type: typeTransaction
+      };
     } else {
-      bulk_data = [
-        {
-          assign_payment_method_id: currentPg?.id,
-          payment_resource_access_id: currentPraId, // Use the PRA ID passed for single mode
-          channel_code: currentPg?.channel_code,
-        },
-      ];
+      // Single operation - include single operation fields, exclude bulk_data
+      request = {
+        pg_id: selectedPg?.id,
+        merchant_id: merchant?.id,
+        assign_payment_method_id: currentPg?.id,
+        channel_code: currentPg?.channel_code,
+        payment_resource_access_id: currentPraId,
+        is_bulk: false,
+        type: typeTransaction
+      };
     }
 
-    const request: SwitchPgRequest = {
-      pg_id: selectedPg?.id,
-      merchant_id: merchant?.id,
-      // For single mode, these fields are required at top level
-      assign_payment_method_id: type === 'bulk' ? undefined : currentPg?.id,
-      channel_code: type === 'bulk' ? undefined : currentPg?.channel_code,
-      payment_resource_access_id: type === 'bulk' ? undefined : currentPraId,
-      is_bulk: type === 'bulk' ? true : false,
-      bulk_data: bulk_data,
-      type: typeTransaction
-    };
-
     try {
-      const response = await axios.post<SwitchhPgResponse>(
+      const response = await axios.post<BulkSwitchPgResponse | SingleSwitchPgResponse>(
         '/payment-resources-access/switch-pg',
         request
       );
 
-      let message = 'Switching Payment Gateway.';
+      // Dynamic success/error handling based on operation type and response
+      handleResponse(response, type);
       
-      if (type === 'bulk') {
-        // Handle bulk response structure
-        if (response.data.data.failed && response.data.data.failed.length > 0) {
-          message += '\n' + response.data.data.failed[0].error;
-          toast({
-            title: 'Failed',
-            description: message,
-            status: 'error',
-            duration: 3000,
-            isClosable: true,
-            position: 'top',
-          });
-        } else if (response.data.data.successful && response.data.data.successful.length > 0) {
-          message += `\n${response.data.data.successful.length} payment methods updated successfully`;
-          toast({
-            title: 'Success',
-            description: message,
-            status: 'success',
-            duration: 3000,
-            isClosable: true,
-            position: 'top',
-          });
-        }
-      } else {
-        // Handle single response structure
+      onClose();
+      onRefresh && onRefresh();
+    } catch (error: any) {
+      // Dynamic error handling for both bulk and single operations
+      handleError(error, type);
+    } finally {
+      resetState();
+    }
+  };
+
+  // Dynamic response handler for success cases
+  const handleResponse = (response: any, operationType: 'bulk' | 'single') => {
+    if (operationType === 'bulk') {
+      const { data, summary } = response.data;
+      const { successful = [], failed = [] } = data || {};
+      const { total = 0 } = summary || {};
+
+      if (failed.length === 0) {
+        // All successful
         toast({
           title: 'Success',
-          description: response.data.message || 'Payment gateway switched successfully',
+          description: `All ${successful.length} payment methods switched successfully to ${selectedPg?.name}`,
           status: 'success',
-          duration: 3000,
+          duration: 4000,
+          isClosable: true,
+          position: 'top',
+        });
+      } else if (successful.length === 0) {
+        // All failed
+        const errorMessages = failed.slice(0, 3).map((f: any) => f.error).join('\n• ');
+        const moreErrors = failed.length > 3 ? `\n• ...and ${failed.length - 3} more errors` : '';
+        
+        toast({
+          title: 'All Operations Failed',
+          description: `Failed to switch ${failed.length} payment methods:\n• ${errorMessages}${moreErrors}`,
+          status: 'error',
+          duration: 6000,
+          isClosable: true,
+          position: 'top',
+        });
+      } else {
+        // Partial success
+        const errorMessages = failed.slice(0, 2).map((f: any) => f.error).join('\n• ');
+        const moreErrors = failed.length > 2 ? `\n• ...and ${failed.length - 2} more errors` : '';
+        
+        toast({
+          title: 'Partial Success',
+          description: `${successful.length} succeeded, ${failed.length} failed:\n• ${errorMessages}${moreErrors}`,
+          status: 'warning',
+          duration: 6000,
           isClosable: true,
           position: 'top',
         });
       }
-      onClose();
-      onRefresh && onRefresh();
-    } catch (error: any) {
+    } else {
+      // Single operation success
       toast({
-        title: 'Error',
-        description: error.response?.data?.message,
-        status: 'error',
+        title: 'Success',
+        description: response.data.message || `Payment gateway switched successfully to ${selectedPg?.name}`,
+        status: 'success',
         duration: 3000,
         isClosable: true,
         position: 'top',
       });
-    } finally {
-      resetState();
     }
+  };
+
+  // Dynamic error handler for catch block
+  const handleError = (error: any, operationType: 'bulk' | 'single') => {
+    const errorResponse = error.response?.data;
+    let title = 'Error';
+    let description = 'An unexpected error occurred';
+
+    if (errorResponse) {
+      // Handle different error response formats
+      if (typeof errorResponse === 'string') {
+        // Simple string error (like validation errors)
+        description = errorResponse;
+      } else if (errorResponse.message) {
+        // Structured error with message
+        description = errorResponse.message;
+      } else if (errorResponse.data && operationType === 'bulk') {
+        // Bulk operation with structured error data
+        const { failed = [] } = errorResponse.data || {};
+        if (failed.length > 0) {
+          const errorMessages = failed.slice(0, 2).map((f: any) => f.error).join('\n• ');
+          const moreErrors = failed.length > 2 ? `\n• ...and ${failed.length - 2} more errors` : '';
+          description = `Bulk operation failed:\n• ${errorMessages}${moreErrors}`;
+        }
+      }
+    } else if (error.message) {
+      // Network or other errors
+      description = error.message;
+    }
+
+    // Set appropriate title based on operation type
+    if (operationType === 'bulk') {
+      title = 'Bulk Operation Failed';
+    } else {
+      title = 'Switch PG Failed';
+    }
+
+    toast({
+      title,
+      description,
+      status: 'error',
+      duration: 5000,
+      isClosable: true,
+      position: 'top',
+    });
   };
 
   const isButtonDisabled = () => {
