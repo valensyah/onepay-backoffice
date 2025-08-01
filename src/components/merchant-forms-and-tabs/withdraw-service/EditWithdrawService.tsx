@@ -18,36 +18,16 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import { useDebounce } from "use-debounce";
 import { WithdrawServiceAcordionItemSelect } from "./WithdrawServiceAcordionItemSelect";
 import { GroupChannel } from "data-design/src/entity/MasterChannel.entity";
+import { WithdrawServiceItemRequest } from "./TabWithdrawService";
 
 interface EditTopupServiceProps {
   loading?: boolean
   loading_submit?: boolean
-  data_pra_topup: TopupServiceItemRequest[]
+  data_pra_withdraw: WithdrawServiceItemRequest[]
   onSubmit?(): void
   selectedIds?: number[]
   merchant_base_url?: string
-  onSelected?(transferItem: TopupServiceItemRequest, selected: boolean): void;
-}
-
-export interface TopupServiceItemRequest {
-  assign_payment_method_id: number
-  channel_id: number
-  fee: number
-  additional_fee: number
-  base_system_fee: number
-  base_system_fee_type: FeeType
-  base_fee: number
-  base_fee_type: FeeType
-  aggregator_fee: number
-  aggregator_additional_fee: number
-  third_party_fee: number
-  third_party_additional_fee: number
-  company_fee: number
-  company_additional_fee: number
-  team_fee: number
-  team_additional_fee: number
-  partner_fee: number
-  partner_additional_fee: number
+  onSelected?(transferItem: WithdrawServiceItemRequest, selected: boolean): void;
 }
 
 export function EditWithdrawService(props: EditTopupServiceProps) {
@@ -264,11 +244,11 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
                           <WithdrawServiceAcordionItemSelect
                             data={assign_pr}
                             merchant_base_url={props.merchant_base_url}
-                            pra_topup={props.data_pra_topup.find((pra: TopupServiceItemRequest) => pra.assign_payment_method_id === assign_pr.id)}
+                            pra_withdraw={props.data_pra_withdraw.find((pra: WithdrawServiceItemRequest) => pra.assign_payment_method_id === assign_pr.id)}
                             key={assign_pr.id}
                             onSubmit={props.onSubmit}
                             selected={props.selectedIds?.includes(assign_pr.id)}
-                            onSelect={(transferItem: TopupServiceItemRequest, selected: boolean) => {
+                            onSelect={(transferItem: WithdrawServiceItemRequest, selected: boolean) => {
                               props.onSelected && props.onSelected(transferItem, selected);
                             }}
                           />

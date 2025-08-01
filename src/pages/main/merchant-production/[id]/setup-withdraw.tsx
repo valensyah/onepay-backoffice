@@ -186,11 +186,11 @@ export default function (props: WithAdminPageProps) {
           gap={'16px'}>
           <EditWithdrawService
             onSubmit={submit}
-            data_pra_topup={list_req_item}
+            loading_submit={loading_submit}
+            data_pra_withdraw={list_req_item}
             selectedIds={list_req_item.map(x => x.assign_payment_method_id)}
             onSelected={onSelected}
-            loading={loading}
-            loading_submit={loading_submit}
+            loading={loading}  
             merchant_base_url={props.merchant_base_url}
           />
         </Flex>
