@@ -59,14 +59,23 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
   const [hasMore, setHasMore] = useState(
     (sortedDataAvailablePR?.length ?? 0) > 10
   );
+  const [loadingMore, setLoadingMore] = useState<boolean>(false);
 
   const fetchMoreData = () => {
-    let data = sortedDataAvailablePR ?? []; // Provide a default empty array if data is undefined
-    if (items.length >= data.length) {
-      setHasMore(false); // No more data to load
-      return;
-    }
-    setItems((prevItems: any) => [...prevItems, ...data.slice(prevItems.length, prevItems.length + 10)]);
+    setLoadingMore(true);
+    setTimeout(() => {
+      let data = sortedDataAvailablePR ?? [];
+      if (items.length >= data.length) {
+        setHasMore(false);
+        setLoadingMore(false);
+        return;
+      }
+      setItems((prevItems: any) => {
+        const newItems = [...prevItems, ...data.slice(prevItems.length, prevItems.length + 10)];
+        setLoadingMore(false);
+        return newItems;
+      });
+    }, 500); // Simulasi delay agar spinner terlihat
   };
 
   async function getListBillerPG() {
@@ -188,7 +197,7 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
               key: 'selecy_pg',
               type: 'dropdown',
               value: pg,
-              placeholder:'Select PG...',
+              placeholder: 'Select PG...',
               isClearable: true,
               options: optionsDataPaymentGateway,
               onChange: setPg
@@ -202,7 +211,7 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
           <Text mr={2}>
             Submit Channel
           </Text>
-          { (props.loading || props.loading_submit) && <Spinner />}
+          {(props.loading || props.loading_submit) && <Spinner />}
         </AButton>
       </Flex>
 
@@ -212,7 +221,8 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
         direction={'column'}
         maxHeight={"calc(70vh)"}
         overflow={'auto'}
-        gap={'16px'}>
+        gap={'16px'}
+        position="relative">
 
         {
           (loading || props.loading || loading_search) ? (
@@ -226,7 +236,7 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
                 next={fetchMoreData}
                 hasMore={hasMore}
                 height={hasMore ? '60vh' : 0}
-                loader={<h4>Loading...</h4>}
+                loader={null}
               >
                 <Accordion allowToggle>
                   {
@@ -258,6 +268,11 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
                   }
                 </Accordion>
               </InfiniteScroll>
+              {loadingMore && (
+                <Flex position="absolute" left={0} right={0} bottom={0} justify="center" align="center" py={4} zIndex={10} pointerEvents="none">
+                  <Spinner boxSize="32px" color="blue.500" />
+                </Flex>
+              )}
             </Flex>
           )
         }
