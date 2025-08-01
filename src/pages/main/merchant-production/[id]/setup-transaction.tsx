@@ -1,7 +1,7 @@
 import { Back } from '@/components/back/Back';
 import { PageStep } from '@/components/page-step/PageStep';
 import { TemplateAuth } from '@/template-auth';
-import { Flex } from '@chakra-ui/react';
+import { Flex, Spinner } from '@chakra-ui/react';
 import axios from 'axios';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -45,7 +45,7 @@ export interface TransactionServiceItemRequest {
 }
 
 
-export default function(props: WithAdminPageProps) {
+export default function (props: WithAdminPageProps) {
   const router = useRouter();
   const { id } = router.query;
   const [merchant, setMerchant] = useState<MerchantData>();
@@ -76,6 +76,9 @@ export default function(props: WithAdminPageProps) {
     partner_fee: pra.partner_fee,
     partner_additional_fee: pra.partner_additional_fee,
   })));
+
+  // Loader state for InfiniteScroll fetchMoreData
+  const [loadingMore, setLoadingMore] = useState<boolean>(false);
 
   function onSelected(transferItem: TransactionServiceItemRequest, selected: boolean) {
     setListReqItem(prevListReqItem => {
@@ -180,6 +183,35 @@ export default function(props: WithAdminPageProps) {
     init();
   }, []);
 
+  // Wrapper for EditTransactionService to inject loader for InfiniteScroll
+  function EditTransactionServiceWithLoader(propsEdit: any) {
+    // ...existing code...
+    // Ambil komponen EditTransactionService
+    // Patch InfiniteScroll agar loader muncul di bawah saat loadingMore true
+    // Karena EditTransactionService di luar file ini, gunakan children prop
+    // atau patch di file aslinya jika ingin lebih optimal
+    // Di sini, gunakan pendekatan wrapper
+    return (
+      <EditTransactionService
+        {...propsEdit}
+        // Patch children Accordion agar loader muncul di bawah
+        renderInfiniteScrollLoader={loadingMore ? (
+          <Flex position="absolute" left={0} right={0} bottom={0} justify="center" align="center" py={4} zIndex={10} pointerEvents="none">
+            <Spinner boxSize="32px" color="blue.500" />
+          </Flex>
+        ) : null}
+        onFetchMoreData={() => {
+          setLoadingMore(true);
+          if (propsEdit.fetchMoreData) {
+            Promise.resolve(propsEdit.fetchMoreData()).finally(() => setLoadingMore(false));
+          } else {
+            setLoadingMore(false);
+          }
+        }}
+      />
+    );
+  }
+
   return (
     <TemplateAuth
       bgHeight={280}
@@ -205,15 +237,18 @@ export default function(props: WithAdminPageProps) {
           direction={'column'}
           bg={'#FFF'}
           gap={'16px'}>
-            <EditTransactionService
-              onSubmit={submit}
-              merchant={merchant}
-              selectedIds={list_req_item.map(x => x.assign_payment_method_id)}
-              onSelected={onSelected}
-              loading={loading}
-              loading_submit={loading_submit}
-              merchant_base_url={props.merchant_base_url}
-             />
+          {/* Wrapper agar loader muncul di bawah InfiniteScroll */}
+          <EditTransactionService
+            onSubmit={submit}
+            merchant={merchant}
+            selectedIds={list_req_item.map(x => x.assign_payment_method_id)}
+            onSelected={onSelected}
+            loading={loading}
+            loading_submit={loading_submit}
+            merchant_base_url={props.merchant_base_url}
+            loadingMore={loadingMore}
+            setLoadingMore={setLoadingMore}
+          />
         </Flex>
       </Flex>
 
@@ -222,7 +257,7 @@ export default function(props: WithAdminPageProps) {
         mdWidth={450}
         setOnModalReady={setModal}
         title={''}
-        >
+      >
         <FeeYesNoModal
           loading={loading_submit}
           onCancel={() => modal?.close()}
@@ -243,18 +278,18 @@ export default function(props: WithAdminPageProps) {
       </ModalInfo>
 
       <ModalInfo
-          mdWidth={'769px'}
-          setOnModalReady={setModalDuplicateChannel}
-          title={''}
-          >
-          <PaymentResourceDuplicateModal
-            data={dataDuplicate}
-            merchant_base_url={props.merchant_base_url}
-            loading={loading_submit}
-            onCancel={() => modal_duplicate_channel?.close()}
-            onConfirm={onSubmitConfirmDuplicate}
-          />
-        </ModalInfo>
+        mdWidth={'769px'}
+        setOnModalReady={setModalDuplicateChannel}
+        title={''}
+      >
+        <PaymentResourceDuplicateModal
+          data={dataDuplicate}
+          merchant_base_url={props.merchant_base_url}
+          loading={loading_submit}
+          onCancel={() => modal_duplicate_channel?.close()}
+          onConfirm={onSubmitConfirmDuplicate}
+        />
+      </ModalInfo>
     </TemplateAuth>
   );
 }
