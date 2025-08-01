@@ -36,6 +36,7 @@ import {
   Portal,
   PopoverContent,
   Link,
+  Card,
 } from "@chakra-ui/react";
 import axios from "axios";
 import { SendMoneyTransaction as Trx } from "data-design/src/entity/SendMoneyTransaction.entity";
@@ -67,6 +68,20 @@ export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {
     total: number;
     volume: number;
+  }
+}
+
+export namespace TransactionData {
+  export interface detailSummary {
+    count: number;
+    vol: number;
+    vol_final: number;
+  }
+  export interface SummaryTransaction {
+    volume_total: detailSummary;
+    volume_success: detailSummary;
+    volume_on_process: detailSummary;
+    volume_failed: detailSummary;
   }
 }
 
@@ -114,11 +129,6 @@ export default function (props: WithAdminPageProps) {
     total: 0,
     data: [],
   });
-  const [summary, setSummary] =
-    useState<SendMoneyTransactionData.SummaryTransfer>({
-      total: 0,
-      volume: 0,
-    });
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
   const [q, setQ] = useState<string>("");
@@ -149,9 +159,9 @@ export default function (props: WithAdminPageProps) {
       value: "SUCCESS",
     },
   ]);
-
+  
   const [optionsMerchant, setOptionsMerchant] = useState<
-    { label: string; value: string }[]
+  { label: string; value: string }[]
   >([]);
   const [showFilters, setShowFilters] = useState<boolean>(false);
   const [range_date, setRangeDate] = useState<Date[]>([
@@ -160,6 +170,20 @@ export default function (props: WithAdminPageProps) {
   ]);
   const total_page = Math.ceil(list_transaction.total / limit);
   const toast = useToast();
+  const DEFAULT_DETAIL_SUMMARY: TransactionData.detailSummary = {
+    count: 0,
+    vol: 0,
+    vol_final: 0,
+  };
+  const DEFAULT_SUMMARY_TRANSACTION: TransactionData.SummaryTransaction = {
+    volume_total: { ...DEFAULT_DETAIL_SUMMARY },
+    volume_success: { ...DEFAULT_DETAIL_SUMMARY },
+    volume_on_process: { ...DEFAULT_DETAIL_SUMMARY },
+    volume_failed: { ...DEFAULT_DETAIL_SUMMARY },
+  };
+  const [summary, setSummary] = useState<TransactionData.SummaryTransaction>(
+    DEFAULT_SUMMARY_TRANSACTION
+  );
 
   const FRAUD_VARIABLE = {
     UP: 95,
@@ -196,6 +220,7 @@ export default function (props: WithAdminPageProps) {
     try {
       const response = await axios.get("/send-money", { params });
       setListTransaction(response.data);
+      setSummary(response.data.summary);
       if (response.data.data.length === 0) {
         toast({
           description: "Data tidak ditemukan atau tidak ada transaksi",
@@ -501,10 +526,7 @@ export default function (props: WithAdminPageProps) {
           total: 0,
           data: [],
         });
-        setSummary({
-          total: 0,
-          volume: 0,
-        });
+        setSummary(DEFAULT_SUMMARY_TRANSACTION);
         return;
       }
 
@@ -525,7 +547,7 @@ export default function (props: WithAdminPageProps) {
       ).map((bank_name) => ({ label: bank_name, value: bank_name })),
     );
   }, [list_transaction]);
-
+  console.log(summary)
   return (
     <TemplateAuth admin={props.admin}>
       <Flex direction={"column"} gap={"20px"}>
@@ -542,9 +564,49 @@ export default function (props: WithAdminPageProps) {
           ]}
         />
         <Flex justify={"space-between"}>
-          <Text fontSize={"1.9em"} fontWeight={900}>
-            Histori Transfer Merchant
-          </Text>
+          <Flex w={'100%'} direction={"column"} gap={'24px'}>
+            <Text fontSize={"1.9em"} fontWeight={900}>
+              Histori Transfer Merchant
+            </Text>
+            <Card w={'100%'} h={'154px'} bg={"white"} borderRadius={'8px'}>
+              <Flex w={'100%'} h={'100%'} direction={'column'} justifyContent={'space-between'}>
+                <Flex direction={'row'} w={'100%'} h={'82px'} py={'16px'} px={'30px'}>
+                  <Box w={'100%'} h={'100%'}>
+                    <Flex direction={'row'} gap={'8px'} mb={'6px'}>
+                      { iconSuccessTransfer() }
+                      <Text color={"gray.400"} fontWeight={'bold'}>Total Volume Success Transfer</Text>
+                    </Flex>
+                    <Text color={'black'} fontSize={'26px'} fontWeight={'bold'}>{ currencyFormatter.format(summary?.volume_success.vol) }</Text>
+                  </Box>
+                  <Box w={'100%'} h={'100%'}>
+                    <Flex direction={'row'} gap={'8px'} mb={'6px'}>
+                      { iconProcessTransfer() }
+                      <Text color={"gray.400"} fontWeight={'bold'}>Total Volume Process Transfer</Text>
+                    </Flex>
+                    <Text color={'black'} fontSize={'26px'} fontWeight={'bold'}>{ currencyFormatter.format(summary?.volume_on_process.vol) }</Text>
+                  </Box>
+                </Flex>
+                <Flex direction={'row'} w={'100%'} h={'46px'} bg={'#0085E4'} borderBottomRadius={'8px'}>
+                  <Flex justifyContent={"center"} alignItems={'center'} w={'100%'} h={'100%'} gap={'8px'}>
+                    <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>Total</Text>
+                    <Text fontWeight={'semibold'} color={'#FFFFFF'}>{summary?.volume_total.count}</Text>
+                  </Flex>
+                  <Flex justifyContent={"center"} alignItems={'center'} w={'100%'} h={'100%'} gap={'8px'}>
+                    <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>Success</Text>
+                    <Text fontWeight={'semibold'} color={'#FFFFFF'}>{summary?.volume_success.count}</Text>
+                  </Flex>
+                  <Flex justifyContent={"center"} alignItems={'center'} w={'100%'} h={'100%'} gap={'8px'}>
+                    <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>On Process</Text>
+                    <Text fontWeight={'semibold'} color={'#FFFFFF'}>{summary?.volume_on_process.count}</Text>
+                  </Flex>
+                  <Flex justifyContent={"center"} alignItems={'center'} w={'100%'} h={'100%'} gap={'8px'}>
+                    <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>Failed</Text>
+                    <Text fontWeight={'semibold'} color={'#FFFFFF'}>{summary?.volume_failed.count}</Text>
+                  </Flex>
+                </Flex>
+              </Flex>
+            </Card>
+          </Flex>
           <Portal>
             {modalResendWebhook(transaction)}
             {modalUpdateStatus(transaction)}
@@ -1502,5 +1564,21 @@ export default function (props: WithAdminPageProps) {
         </ModalContent>
       </Modal>
     );
+  }
+
+  function iconSuccessTransfer() {
+    return <svg width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path opacity="0.4" d="M7.11039 6.46003L16.1304 3.45003C20.1804 2.10003 22.3804 4.31003 21.0404 8.36003L18.0304 17.38C16.0104 23.45 12.6904 23.45 10.6704 17.38L9.78039 14.7L7.10039 13.81C1.04039 11.8 1.04039 8.49003 7.11039 6.46003Z" fill="#0085E4"/>
+      <path d="M12.1201 12.1301L15.9301 8.31006L12.1201 12.1301Z" fill="#0085E4"/>
+      <path d="M12.1196 12.88C11.9296 12.88 11.7396 12.81 11.5896 12.66C11.2996 12.37 11.2996 11.89 11.5896 11.6L15.3896 7.78C15.6796 7.49 16.1596 7.49 16.4496 7.78C16.7396 8.07 16.7396 8.55 16.4496 8.84L12.6496 12.66C12.4996 12.8 12.3096 12.88 12.1196 12.88Z" fill="#0085E4"/>
+    </svg>
+  }
+
+  function iconProcessTransfer() {
+    return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path opacity="0.4" d="M18.3505 19.68C17.8005 21.09 16.4605 22 14.9505 22H9.05047C7.53047 22 6.20047 21.09 5.65047 19.68C5.10047 18.26 5.48047 16.69 6.60047 15.67L10.6505 12H13.3605L17.4005 15.67C18.5205 16.69 18.8905 18.26 18.3505 19.68Z" fill="#FE6A32"/>
+      <path d="M13.82 18.14H10.18C9.8 18.14 9.5 17.83 9.5 17.46C9.5 17.08 9.81 16.78 10.18 16.78H13.82C14.2 16.78 14.5 17.09 14.5 17.46C14.5 17.83 14.19 18.14 13.82 18.14Z" fill="#FE6A32"/>
+      <path d="M18.3497 4.32C17.7997 2.91 16.4597 2 14.9497 2H9.04967C7.53967 2 6.19967 2.91 5.64967 4.32C5.10967 5.74 5.47967 7.31 6.60967 8.33L10.6497 12H13.3597L17.3997 8.33C18.5197 7.31 18.8897 5.74 18.3497 4.32ZM13.8197 7.23H10.1797C9.79967 7.23 9.49967 6.92 9.49967 6.55C9.49967 6.18 9.80967 5.87 10.1797 5.87H13.8197C14.1997 5.87 14.4997 6.18 14.4997 6.55C14.4997 6.92 14.1897 7.23 13.8197 7.23Z" fill="#FE6A32"/>
+    </svg>    
   }
 }
