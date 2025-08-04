@@ -20,7 +20,7 @@ import { SettlementManagementModal } from './SettlementManagementModal';
 
 /**
  * SettlementInProgress Component
- * 
+ *
  * Features:
  * - Real-time settlement progress tracking
  * - Auto-refresh functionality with polling control
@@ -28,7 +28,7 @@ import { SettlementManagementModal } from './SettlementManagementModal';
  * - Stuck settlement detection and alerts
  * - Support for multiple settlement states: loading, processing, completed, failed, cancelled
  * - Visual progress indicators and status messages
- * 
+ *
  * Props:
  * - onRefresh: Callback when refresh is triggered
  * - onCancel: Callback when settlement is cancelled
@@ -377,9 +377,7 @@ export function SettlementInProgress({
                 Processed: {progressData.total_records_processed?.toLocaleString() || 'N/A'} of{' '}
                 {progressData.total_records_all?.toLocaleString() || 'N/A'} records
               </Text>
-              <Text>
-                • Cancelled at: {moment(progressData.updated_at).format('h:mm A')}
-              </Text>
+              <Text>• Cancelled at: {moment(progressData.updated_at).format('h:mm A')}</Text>
             </Flex>
           )}
         </Flex>
@@ -393,89 +391,99 @@ export function SettlementInProgress({
   if (settlementStatus !== 'processing') {
     return (
       <>
-      <Accordion allowToggle index={accordionIndex} onChange={handleAccordionChange}>
-        <AccordionItem
-          marginBottom={'24px'}
-          p={'20px 16px'}
-          borderColor={
-            settlementStatus === 'completed' 
-              ? '#10B981' 
-              : settlementStatus === 'cancelled'
-              ? '#FF9500'
-              : '#D9DBE9'
-          }
-          bg={'#FFF'}
-          border={`1px solid ${
-            settlementStatus === 'completed' 
-              ? '#10B981' 
-              : settlementStatus === 'cancelled'
-              ? '#FF9500'
-              : '#D9DBE9'
-          }`}
-          borderRadius={'xl'}
-        >
-          <Flex direction={'column'} w={'100%'} gap={'10px'} bgColor={'white'}>
-            <AccordionButton _hover={{ background: 'white' }} p={0}>
-              <Flex
-                direction={'row'}
-                w={'100%'}
-                justifyContent={'space-between'}
-                alignItems={'center'}
-              >
-                <Text fontSize={'1.2em'} fontWeight={900}>
-                  Settlement Status
-                </Text>
-                <AccordionIcon />
-              </Flex>
-            </AccordionButton>
-          </Flex>
-
-          <AccordionPanel py={'12px'} px={0}>
-            {renderStatusMessage()}
-          </AccordionPanel>
-
-          <Flex direction={'row'} justifyContent={'space-between'} w={'100%'} alignItems={'center'}>
-            {(settlementStatus === 'completed' || settlementStatus === 'cancelled') && progressData && (
-              <Flex direction={'row'} gap={'12px'} w={'100%'} alignItems={'center'}>
-                <Flex direction={'row'} gap={'8px'}>
-                  <Text>Date:</Text>
-                  <Text color={'black'}>
-                    {moment(progressData.created_at).format('DD MMM YYYY')}
-                  </Text>
-                </Flex>
-                <Flex direction={'row'} gap={'8px'}>
-                  <Text>Order by:</Text>
-                  <Text color={'black'}>{progressData.admin_name}</Text>
-                </Flex>
-                <Text
-                  paddingX={'16px'}
-                  paddingY={'4px'}
-                  bgColor={'#EFEFF0'}
-                  color={'#14142B'}
-                  borderRadius={'md'}
-                  fontWeight={700}
+        <Accordion allowToggle index={accordionIndex} onChange={handleAccordionChange}>
+          <AccordionItem
+            marginBottom={'24px'}
+            p={'20px 16px'}
+            borderColor={
+              settlementStatus === 'completed'
+                ? '#10B981'
+                : settlementStatus === 'cancelled'
+                ? '#FF9500'
+                : '#D9DBE9'
+            }
+            bg={'#FFF'}
+            border={`1px solid ${
+              settlementStatus === 'completed'
+                ? '#10B981'
+                : settlementStatus === 'cancelled'
+                ? '#FF9500'
+                : '#D9DBE9'
+            }`}
+            borderRadius={'xl'}
+          >
+            <Flex direction={'column'} w={'100%'} gap={'10px'} bgColor={'white'}>
+              <AccordionButton _hover={{ background: 'white' }} p={0}>
+                <Flex
+                  direction={'row'}
+                  w={'100%'}
+                  justifyContent={'space-between'}
+                  alignItems={'center'}
                 >
-                  {progressData.pg_name}
-                </Text>
-              </Flex>
-            )}
-          </Flex>
-        </AccordionItem>
-      </Accordion>
-      
-      {/* Management Modal */}
-      <SettlementManagementModal
-        isOpen={isManagementModalOpen}
-        onClose={() => setIsManagementModalOpen(false)}
-        onRefresh={handleRefresh}
-        currentSettlement={progressData ? {
-          id: progressData.id,
-          pgName: progressData.pg_name,
-          fileName: 'Current Settlement',
-          adminName: progressData.admin_name,
-        } : null}
-        focusAction={modalFocusAction}
-      />
+                  <Text fontSize={'1.2em'} fontWeight={900}>
+                    Settlement Status
+                  </Text>
+                  <AccordionIcon />
+                </Flex>
+              </AccordionButton>
+            </Flex>
+
+            <AccordionPanel py={'12px'} px={0}>
+              {renderStatusMessage()}
+            </AccordionPanel>
+
+            <Flex
+              direction={'row'}
+              justifyContent={'space-between'}
+              w={'100%'}
+              alignItems={'center'}
+            >
+              {(settlementStatus === 'completed' || settlementStatus === 'cancelled') &&
+                progressData && (
+                  <Flex direction={'row'} gap={'12px'} w={'100%'} alignItems={'center'}>
+                    <Flex direction={'row'} gap={'8px'}>
+                      <Text>Date:</Text>
+                      <Text color={'black'}>
+                        {moment(progressData.created_at).format('DD MMM YYYY')}
+                      </Text>
+                    </Flex>
+                    <Flex direction={'row'} gap={'8px'}>
+                      <Text>Order by:</Text>
+                      <Text color={'black'}>{progressData.admin_name}</Text>
+                    </Flex>
+                    <Text
+                      paddingX={'16px'}
+                      paddingY={'4px'}
+                      bgColor={'#EFEFF0'}
+                      color={'#14142B'}
+                      borderRadius={'md'}
+                      fontWeight={700}
+                    >
+                      {progressData.pg_name}
+                    </Text>
+                  </Flex>
+                )}
+            </Flex>
+          </AccordionItem>
+        </Accordion>
+
+        {/* Management Modal */}
+        <SettlementManagementModal
+          isOpen={isManagementModalOpen}
+          onClose={() => setIsManagementModalOpen(false)}
+          onRefresh={handleRefresh}
+          currentSettlement={
+            progressData
+              ? {
+                  id: progressData.id,
+                  pgName: progressData.pg_name,
+                  fileName: 'Current Settlement',
+                  adminName: progressData.admin_name,
+                }
+              : null
+          }
+          focusAction={modalFocusAction}
+        />
       </>
     );
   }
@@ -510,119 +518,76 @@ export function SettlementInProgress({
             </Flex>
 
             <AccordionPanel py={'12px'} px={0}>
-            <Flex direction={'row'} gap={'20px'} alignItems={'center'}>
-              <Progress
-                w={'100%'}
-                hasStripe={false}
-                value={progressData?.total_records_processed}
-                max={progressData?.total_records_all}
-                isAnimated={true}
-                borderRadius={'full'}
-                colorScheme="green"
-                bg="#EFF6F7"
-              />
-              <Flex direction={'row'} gap={'2px'}>
-                <Text color={'#555770'}>
-                  {progressData?.total_records_processed.toLocaleString()}
-                </Text>
-                <Text color={'#555770'}>/</Text>
-                <Text color={'#555770'}>{progressData?.total_records_all.toLocaleString()}</Text>
+              <Flex direction={'row'} gap={'20px'} alignItems={'center'}>
+                <Progress
+                  w={'100%'}
+                  hasStripe={false}
+                  value={progressData?.total_records_processed}
+                  max={progressData?.total_records_all}
+                  isAnimated={true}
+                  borderRadius={'full'}
+                  colorScheme="green"
+                  bg="#EFF6F7"
+                />
+                <Flex direction={'row'} gap={'2px'}>
+                  <Text color={'#555770'}>
+                    {progressData?.total_records_processed.toLocaleString()}
+                  </Text>
+                  <Text color={'#555770'}>/</Text>
+                  <Text color={'#555770'}>{progressData?.total_records_all.toLocaleString()}</Text>
+                </Flex>
               </Flex>
-            </Flex>
 
-            <Flex direction={'row'} gap={'8px'} mt={2}>
-              <Text fontSize="sm" color="gray.600">
-                Progress: {progressData?.progress_percentage}%
-              </Text>
-              <Text fontSize="sm" color="gray.600">
-                • Method: {progressData?.method_type}
-              </Text>
-            </Flex>
+              <Flex direction={'row'} gap={'8px'} mt={2}>
+                <Text fontSize="sm" color="gray.600">
+                  Progress: {progressData?.progress_percentage}%
+                </Text>
+                <Text fontSize="sm" color="gray.600">
+                  • Method: {progressData?.method_type}
+                </Text>
+              </Flex>
 
-            <Flex
-              direction={'row'}
-              justifyContent={'space-between'}
-              w={'100%'}
-              alignItems={'center'}
-              mt={4}
-            >
-              <Flex direction={'row'} gap={'12px'} w={'100%'} alignItems={'center'}>
-                <Flex direction={'row'} gap={'8px'}>
-                  <Text>Date:</Text>
-                  <Text color={'black'}>
-                    {moment(progressData?.created_at).format('DD MMM YYYY')}
+              <Flex
+                direction={'row'}
+                justifyContent={'space-between'}
+                w={'100%'}
+                alignItems={'center'}
+                mt={4}
+              >
+                <Flex direction={'row'} gap={'12px'} w={'100%'} alignItems={'center'}>
+                  <Flex direction={'row'} gap={'8px'}>
+                    <Text>Date:</Text>
+                    <Text color={'black'}>
+                      {moment(progressData?.created_at).format('DD MMM YYYY')}
+                    </Text>
+                  </Flex>
+                  <Flex direction={'row'} gap={'8px'}>
+                    <Text>Order by:</Text>
+                    <Text color={'black'}>{progressData?.admin_name}</Text>
+                  </Flex>
+                  <Text
+                    paddingX={'16px'}
+                    paddingY={'4px'}
+                    bgColor={'#EFEFF0'}
+                    color={'#14142B'}
+                    borderRadius={'md'}
+                    fontWeight={700}
+                  >
+                    {progressData?.pg_name}
                   </Text>
                 </Flex>
+
                 <Flex direction={'row'} gap={'8px'}>
-                  <Text>Order by:</Text>
-                  <Text color={'black'}>{progressData?.admin_name}</Text>
-                </Flex>
-                <Text
-                  paddingX={'16px'}
-                  paddingY={'4px'}
-                  bgColor={'#EFEFF0'}
-                  color={'#14142B'}
-                  borderRadius={'md'}
-                  fontWeight={700}
-                >
-                  {progressData?.pg_name}
-                </Text>
-              </Flex>
-
-              <Flex direction={'row'} gap={'8px'}>
-                <AButton
-                  bg={'white'}
-                  border={'1px'}
-                  borderColor={'#0085E4'}
-                  color={'#0085E4'}
-                  onClick={handleRefresh}
-                  isLoading={loading}
-                >
-                  <Flex gap={'4px'}>
-                    <Text>Refresh</Text>
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M9.33438 3.675C8.79063 3.5125 8.19063 3.40625 7.52813 3.40625C4.53438 3.40625 2.10938 5.83125 2.10938 8.825C2.10938 11.825 4.53438 14.25 7.52813 14.25C10.5219 14.25 12.9469 11.825 12.9469 8.83125C12.9469 7.71875 12.6094 6.68125 12.0344 5.81875"
-                        stroke="#0085E4"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d="M10.1109 3.825L8.30469 1.75"
-                        stroke="#0085E4"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d="M10.1141 3.82507L8.00781 5.36257"
-                        stroke="#0085E4"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </Flex>
-                </AButton>
-
-                {showStuckCheck && (
                   <AButton
                     bg={'white'}
                     border={'1px'}
-                    borderColor={'#FF9500'}
-                    color={'#FF9500'}
-                    onClick={checkStuckSettlements}
-                    title="Check for stuck settlements"
+                    borderColor={'#0085E4'}
+                    color={'#0085E4'}
+                    onClick={handleRefresh}
+                    isLoading={loading}
                   >
                     <Flex gap={'4px'}>
-                      <Text>Check Stuck</Text>
+                      <Text>Refresh</Text>
                       <svg
                         width="16"
                         height="16"
@@ -630,65 +595,83 @@ export function SettlementInProgress({
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"
                       >
-                        <circle cx="8" cy="8" r="6" stroke="#FF9500" strokeWidth="1.5"/>
-                        <path d="M8 5v3l2 2" stroke="#FF9500" strokeWidth="1.5" strokeLinecap="round"/>
+                        <path
+                          d="M9.33438 3.675C8.79063 3.5125 8.19063 3.40625 7.52813 3.40625C4.53438 3.40625 2.10938 5.83125 2.10938 8.825C2.10938 11.825 4.53438 14.25 7.52813 14.25C10.5219 14.25 12.9469 11.825 12.9469 8.83125C12.9469 7.71875 12.6094 6.68125 12.0344 5.81875"
+                          stroke="#0085E4"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M10.1109 3.825L8.30469 1.75"
+                          stroke="#0085E4"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M10.1141 3.82507L8.00781 5.36257"
+                          stroke="#0085E4"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
                       </svg>
                     </Flex>
                   </AButton>
-                )}
 
-                <AButton
-                  bg={'white'}
-                  border={'1px'}
-                  borderColor={'#FF3355'}
-                  color={'#FF3355'}
-                  onClick={handleCancel}
-                >
-                  <Flex gap={'4px'}>
-                    <Text>Cancel</Text>
-                    <svg
-                      width="17"
-                      height="18"
-                      viewBox="0 0 17 18"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
+                  {showStuckCheck && (
+                    <AButton
+                      bg={'white'}
+                      border={'1px'}
+                      borderColor={'#FF9500'}
+                      color={'#FF9500'}
+                      onClick={checkStuckSettlements}
+                      title="Check for stuck settlements"
                     >
-                      <path
-                        d="M4.27344 4.75696L12.7587 13.2422"
-                        stroke="#FF3355"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d="M4.27253 13.2422L12.7578 4.75696"
-                        stroke="#FF3355"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </Flex>
-                </AButton>
+                      <Flex gap={'4px'}>
+                        <Text>Check Stuck</Text>
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <circle cx="8" cy="8" r="6" stroke="#FF9500" strokeWidth="1.5" />
+                          <path
+                            d="M8 5v3l2 2"
+                            stroke="#FF9500"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                      </Flex>
+                    </AButton>
+                  )}
+                </Flex>
               </Flex>
-            </Flex>
-          </AccordionPanel>
-        </AccordionItem>
-      </Accordion>
-      
-      {/* Management Modal */}
-      <SettlementManagementModal
-        isOpen={isManagementModalOpen}
-        onClose={() => setIsManagementModalOpen(false)}
-        onRefresh={handleRefresh}
-        currentSettlement={progressData ? {
-          id: progressData.id,
-          pgName: progressData.pg_name,
-          fileName: 'Current Settlement',
-          adminName: progressData.admin_name,
-        } : null}
-        focusAction={modalFocusAction}
-      />
+            </AccordionPanel>
+          </AccordionItem>
+        </Accordion>
+
+        {/* Management Modal */}
+        <SettlementManagementModal
+          isOpen={isManagementModalOpen}
+          onClose={() => setIsManagementModalOpen(false)}
+          onRefresh={handleRefresh}
+          currentSettlement={
+            progressData
+              ? {
+                  id: progressData.id,
+                  pgName: progressData.pg_name,
+                  fileName: 'Current Settlement',
+                  adminName: progressData.admin_name,
+                }
+              : null
+          }
+          focusAction={modalFocusAction}
+        />
       </>
     );
   }
