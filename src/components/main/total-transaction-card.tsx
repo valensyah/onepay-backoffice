@@ -28,13 +28,32 @@ interface Props {
   };
 }
 
-const StatItem = ({ label, value }: { label: string; value: number }) => (
-  <Flex justify="space-between" width="100%">
-    <Text color="gray.600">{label}</Text>
-    <Text fontWeight="600" color="gray.700">
-      {value || 0}
+const StatItem = ({
+  label,
+  value,
+  percentage,
+  color
+}: {
+  label: string;
+  value: number;
+  percentage?: string;
+  color?: string;
+}) => (
+  <VStack spacing={1} align="flex-start">
+    <Text fontSize="sm" color="gray.500" fontWeight="500">
+      {label}
     </Text>
-  </Flex>
+    <HStack spacing={2} align="baseline">
+      <Text fontSize="xl" fontWeight="700" color="gray.800">
+        {value?.toLocaleString() || 0}
+      </Text>
+      {percentage && (
+        <Text fontSize="sm" color={color || "gray.500"} fontWeight="600">
+          {percentage}
+        </Text>
+      )}
+    </HStack>
+  </VStack>
 );
 
 const StatSection = ({
@@ -96,66 +115,126 @@ const TransactionCard = ({ data, filterDate }: Props) => {
       value_cash_out: Number(item.value_cash_out) || 0,
     }));
 
+  // Calculate totals and percentages for transactions
+  const totalTransactions =
+    data.count_transaction.count_settled_transaction +
+    data.count_transaction.count_paid_transaction +
+    data.count_transaction.count_unpaid_transaction +
+    data.count_transaction.count_failed_transaction;
+
+  const settledPercentage = totalTransactions > 0
+    ? ((data.count_transaction.count_settled_transaction / totalTransactions) * 100).toFixed(0) + '%'
+    : '0%';
+  const paidPercentage = totalTransactions > 0
+    ? ((data.count_transaction.count_paid_transaction / totalTransactions) * 100).toFixed(0) + '%'
+    : '0%';
+  const unpaidPercentage = totalTransactions > 0
+    ? ((data.count_transaction.count_unpaid_transaction / totalTransactions) * 100).toFixed(1) + '%'
+    : '0%';
+  const failedPercentage = totalTransactions > 0
+    ? ((data.count_transaction.count_failed_transaction / totalTransactions) * 100).toFixed(2) + '%'
+    : '0%';
+
+  // Calculate totals and percentages for transfers
+  const totalTransfers =
+    data.count_transfer.count_send_money_success +
+    data.count_transfer.count_send_money_on_process +
+    data.count_transfer.count_send_money_failed;
+
+  const successPercentage = totalTransfers > 0
+    ? ((data.count_transfer.count_send_money_success / totalTransfers) * 100).toFixed(0) + '%'
+    : '0%';
+  const processPercentage = totalTransfers > 0
+    ? ((data.count_transfer.count_send_money_on_process / totalTransfers) * 100).toFixed(0) + '%'
+    : '0%';
+  const transferFailedPercentage = totalTransfers > 0
+    ? ((data.count_transfer.count_send_money_failed / totalTransfers) * 100).toFixed(0) + '%'
+    : '0%';
+
   return (
     <>
       {/* Total Cashflow Card */}
       <Box bg="white" p={6} borderRadius="xl" shadow="lg" boxShadow="lg" mb={4}>
-        <StatSection
-          title="Total Cashflow"
-          date={`${filterDate.startDate} - ${filterDate.endDate}`}
-        >
-          <Grid templateColumns="1fr 1fr" gap={8}>
-            <Box>
-              <Text fontSize="lg" fontWeight="700" color="#0066CC" mb={3}>
-                1.500
+        <Text fontSize="xl" fontWeight="500" color="gray.700" mb={1}>
+          Total Cashflow
+        </Text>
+        <Text fontSize="sm" color="gray.500" mb={6}>
+          {filterDate.startDate} - {filterDate.endDate}
+        </Text>
+
+        <Grid templateColumns="1fr 1fr" gap={12}>
+          {/* Total Transaction Section */}
+          <Box>
+            <HStack spacing={3} mb={6} align="baseline">
+              <Text fontSize="3xl" fontWeight="700" color="#0066CC">
+                {totalTransactions.toLocaleString()}
               </Text>
-              <Text fontSize="md" fontWeight="600" color="gray.700" mb={3}>
+              <Text fontSize="lg" fontWeight="500" color="gray.600">
                 Total Transaction
               </Text>
-              <VStack spacing={2} align="stretch">
-                <StatItem
-                  label="Settled"
-                  value={data.count_transaction.count_settled_transaction}
-                />
-                <StatItem
-                  label="Paid"
-                  value={data.count_transaction.count_paid_transaction}
-                />
-                <StatItem
-                  label="Unpaid"
-                  value={data.count_transaction.count_unpaid_transaction}
-                />
-                <StatItem
-                  label="Failed"
-                  value={data.count_transaction.count_failed_transaction}
-                />
-              </VStack>
-            </Box>
+            </HStack>
 
-            <Box>
-              <Text fontSize="lg" fontWeight="700" color="#DC3545" mb={3}>
-                400
+            <Grid templateColumns="repeat(4, 1fr)" gap={4}>
+              <StatItem
+                label="Settled"
+                value={data.count_transaction.count_settled_transaction}
+                percentage={settledPercentage}
+                color="#10B981"
+              />
+              <StatItem
+                label="Paid"
+                value={data.count_transaction.count_paid_transaction}
+                percentage={paidPercentage}
+                color="#3B82F6"
+              />
+              <StatItem
+                label="Unpaid"
+                value={data.count_transaction.count_unpaid_transaction}
+                percentage={unpaidPercentage}
+                color="#F59E0B"
+              />
+              <StatItem
+                label="Failed"
+                value={data.count_transaction.count_failed_transaction}
+                percentage={failedPercentage}
+                color="#EF4444"
+              />
+            </Grid>
+          </Box>
+
+          {/* Total Transfer Section */}
+          <Box>
+            <HStack spacing={3} mb={6} align="baseline">
+              <Text fontSize="3xl" fontWeight="700" color="#DC3545">
+                {totalTransfers.toLocaleString()}
               </Text>
-              <Text fontSize="md" fontWeight="600" color="gray.700" mb={3}>
+              <Text fontSize="lg" fontWeight="500" color="gray.600">
                 Total Transfer
               </Text>
-              <VStack spacing={2} align="stretch">
-                <StatItem
-                  label="Success"
-                  value={data.count_transfer.count_send_money_success}
-                />
-                <StatItem
-                  label="Process"
-                  value={data.count_transfer.count_send_money_on_process}
-                />
-                <StatItem
-                  label="Failed"
-                  value={data.count_transfer.count_send_money_failed}
-                />
-              </VStack>
-            </Box>
-          </Grid>
-        </StatSection>
+            </HStack>
+
+            <Grid templateColumns="repeat(3, 1fr)" gap={4}>
+              <StatItem
+                label="Success"
+                value={data.count_transfer.count_send_money_success}
+                percentage={successPercentage}
+                color="#10B981"
+              />
+              <StatItem
+                label="Process"
+                value={data.count_transfer.count_send_money_on_process}
+                percentage={processPercentage}
+                color="#F59E0B"
+              />
+              <StatItem
+                label="Failed"
+                value={data.count_transfer.count_send_money_failed}
+                percentage={transferFailedPercentage}
+                color="#EF4444"
+              />
+            </Grid>
+          </Box>
+        </Grid>
       </Box>
 
       {/* Total Volume Transaction Chart */}

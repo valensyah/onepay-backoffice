@@ -7,7 +7,7 @@ import moment from 'moment';
 import { DashboardData } from '@/components/main/interface';
 import TotalRecordCard from '@/components/main/total-report-card';
 import TransactionCard from '@/components/main/total-transaction-card';
-import TotalCashflowCard from '@/components/main/total-cashflow-card';
+import TotalCashflowCard from '@/components/main/total-cashflow-card.dummy';
 import TotalVolumeTransactionChart from '@/components/main/total-volume-transaction-chart';
 import PaymentStatCard from '@/components/main/payment-stat-card';
 import SharingProfitCard from '@/components/main/sharing-profit-card';
@@ -172,7 +172,8 @@ export default function (props: WithAdminPageProps) {
               )
             ))}
             <TotalRecordCard summaryData={data} filterDate={range_date} />
-            <TotalCashflowCard data={data} filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} />
+            {/* <TotalCashflowCard data={data} filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} /> */}
+            <TransactionCard data={data} filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} />
             <SharingProfitCard filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} />
             <TotalVolumeTransactionChart data={data} filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} />
             {/* Commented out as requested - Monitoring Payment Thresholds and Top Payment Type */}
