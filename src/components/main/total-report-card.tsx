@@ -47,10 +47,10 @@ const TransactionCard = ({
       opacity={0.1}
     />
 
-    <Text color="white" fontSize="lg" mb={2}>
+    <Text color="white" fontSize="lg" mb={2} textAlign={'center'}>
       {title}
     </Text>
-    <Text color="white" fontSize="2xl" fontWeight="bold">
+    <Text color="white" fontSize="2xl" fontWeight="bold" textAlign="center">
       {amount || 0}
     </Text>
   </Box>
@@ -58,10 +58,10 @@ const TransactionCard = ({
 
 const formatAmount = (value: string | null) => {
   if (!value) return "IDR 0";
-  
+
   // Konversi string ke number dan hapus digit nol yang tidak perlu
   const numAmount = parseFloat(value);
-  
+
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
     currency: 'IDR',
@@ -103,7 +103,7 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
           flex={1}
         >
           <Flex align={'center'} gap={'10px'}>
-            <Image src='/icons/icon-shop.svg' borderRadius={'4px'} boxSize={'32px'}/>
+            <Image src='/icons/icon-shop.svg' borderRadius={'4px'} boxSize={'32px'} />
             <Text color="#252525" fontSize="15px" fontWeight="400">Total Active Merchant</Text>
           </Flex>
           <Text color="#555770" fontSize="32px" fontWeight="800">
