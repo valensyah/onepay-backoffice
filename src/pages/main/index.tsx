@@ -8,6 +8,7 @@ import { DashboardData } from '@/components/main/interface';
 import TotalRecordCard from '@/components/main/total-report-card';
 import TransactionCard from '@/components/main/total-transaction-card';
 import PaymentStatCard from '@/components/main/payment-stat-card';
+import SharingProfitCard from '@/components/main/sharing-profit-card';
 import WarningAccordion from '@/components/main/warning-accordion';
 export const getServerSideProps = generateGetServerSideProps('Dashboard Admin');
 import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
@@ -170,13 +171,16 @@ export default function (props: WithAdminPageProps) {
             ))}
             <TotalRecordCard summaryData={data} filterDate={range_date} />
             <TransactionCard data={data} filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} />
-            <PaymentStatCard
+            <SharingProfitCard filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} />
+            {/* Commented out as requested - Monitoring Payment Thresholds and Top Payment Type */}
+            {/* <PaymentStatCard
               data={pgThreshold}
               selectedPgTresholdDate={selectedPgTresholdDate}
               selectedPgTreshold={initialPgTreshold}
               onSelectedPgTresholdChange={(value) => setSelectedPgTreshold(value)}
               onSelectedPgTresholdDateChange={(value) => setSelectedPgTresholdDate(value)}
-            /></>
+            /> */}
+          </>
         )}
       </Flex>
     </TemplateAuth>
