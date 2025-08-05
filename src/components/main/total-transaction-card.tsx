@@ -39,20 +39,28 @@ const StatItem = ({
   percentage?: string;
   color?: string;
 }) => (
-  <VStack spacing={1} align="flex-start">
+  <VStack spacing={2} align="flex-start">
     <Text fontSize="sm" color="gray.500" fontWeight="500">
       {label}
     </Text>
-    <HStack spacing={2} align="baseline">
+    <VStack spacing={2} align="flex-start">
       <Text fontSize="xl" fontWeight="700" color="gray.800">
         {value?.toLocaleString() || 0}
       </Text>
       {percentage && (
-        <Text fontSize="sm" color={color || "gray.500"} fontWeight="600">
-          {percentage}
-        </Text>
+        <VStack spacing={1} align="flex-start">
+          <Box
+            height="2px"
+            width="20px"
+            bg={color || "gray.300"}
+            borderRadius="1px"
+          />
+            <Text fontSize="2xs" color={color || "gray.500"} fontWeight="600">
+            {percentage}
+          </Text>
+        </VStack>
       )}
-    </HStack>
+    </VStack>
   </VStack>
 );
 
@@ -169,9 +177,18 @@ const TransactionCard = ({ data, filterDate }: Props) => {
               <Text fontSize="lg" fontWeight="500" color="gray.600">
                 Total Transaction
               </Text>
-              <Text fontSize="3xl" fontWeight="700" color="#0066CC">
-                {totalTransactions.toLocaleString()}
-              </Text>
+                <Box
+                bg="#E6F0FA"
+                px={4}
+                py={2}
+                borderRadius="md"
+                display="flex"
+                alignItems="center"
+                >
+                <Text fontSize="3xl" fontWeight="700" color="#0066CC">
+                  {totalTransactions.toLocaleString()}
+                </Text>
+                </Box>
             </Flex>
 
             <Grid templateColumns="repeat(4, 1fr)" gap={4}>
@@ -208,9 +225,18 @@ const TransactionCard = ({ data, filterDate }: Props) => {
               <Text fontSize="lg" fontWeight="500" color="gray.600">
                 Total Transfer
               </Text>
-              <Text fontSize="3xl" fontWeight="700" color="#DC3545">
-                {totalTransfers.toLocaleString()}
-              </Text>
+              <Box
+                bg="#FDE8EA"
+                px={4}
+                py={2}
+                borderRadius="md"
+                display="flex"
+                alignItems="center"
+              >
+                <Text fontSize="3xl" fontWeight="700" color="#DC3545">
+                  {totalTransfers.toLocaleString()}
+                </Text>
+              </Box>
             </Flex>
 
             <Grid templateColumns="repeat(3, 1fr)" gap={4}>
