@@ -28,17 +28,25 @@ const ProfitItem = ({
         flexDirection="column"
         justifyContent="center"
         p={4}
+        bg={isFirst ? "transparent" : "gray.100"}
+        borderRadius="lg"
     >
         <Text
-            color={isFirst ? "#0066CC" : "gray.600"}
+            color={isFirst ? "#0066CC" : "black"}
             fontSize="sm"
             mb={1}
-            fontWeight={isFirst ? "600" : "400"}
+            fontWeight="600"
+            bg={isFirst ? "#c5e4f2ff" : "transparent"} // biru muda
+            px={isFirst ? 3 : 0}
+            py={isFirst ? 1 : 0}
+            borderRadius={isFirst ? "md" : "none"}
+            display="inline-block"
+            width="fit-content"
         >
             {title}
         </Text>
         <Text
-            color={isFirst ? "#0066CC" : "gray.700"}
+            color={isFirst ? "gray.700" : "gray.700"}
             fontSize="lg"
             fontWeight="700"
         >
