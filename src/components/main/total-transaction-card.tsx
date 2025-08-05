@@ -165,14 +165,14 @@ const TransactionCard = ({ data, filterDate }: Props) => {
         <Grid templateColumns="1fr 1fr" gap={12}>
           {/* Total Transaction Section */}
           <Box>
-            <HStack spacing={3} mb={6} align="baseline">
-              <Text fontSize="3xl" fontWeight="700" color="#0066CC">
-                {totalTransactions.toLocaleString()}
-              </Text>
+            <Flex justify="space-between" align="baseline" mb={6}>
               <Text fontSize="lg" fontWeight="500" color="gray.600">
                 Total Transaction
               </Text>
-            </HStack>
+              <Text fontSize="3xl" fontWeight="700" color="#0066CC">
+                {totalTransactions.toLocaleString()}
+              </Text>
+            </Flex>
 
             <Grid templateColumns="repeat(4, 1fr)" gap={4}>
               <StatItem
@@ -204,14 +204,14 @@ const TransactionCard = ({ data, filterDate }: Props) => {
 
           {/* Total Transfer Section */}
           <Box>
-            <HStack spacing={3} mb={6} align="baseline">
-              <Text fontSize="3xl" fontWeight="700" color="#DC3545">
-                {totalTransfers.toLocaleString()}
-              </Text>
+            <Flex justify="space-between" align="baseline" mb={6}>
               <Text fontSize="lg" fontWeight="500" color="gray.600">
                 Total Transfer
               </Text>
-            </HStack>
+              <Text fontSize="3xl" fontWeight="700" color="#DC3545">
+                {totalTransfers.toLocaleString()}
+              </Text>
+            </Flex>
 
             <Grid templateColumns="repeat(3, 1fr)" gap={4}>
               <StatItem
