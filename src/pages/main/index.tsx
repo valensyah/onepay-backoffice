@@ -174,7 +174,7 @@ export default function (props: WithAdminPageProps) {
             <TotalRecordCard summaryData={data} filterDate={range_date} />
             {/* <TotalCashflowCard data={data} filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} /> */}
             <TransactionCard data={data} filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} />
-            <SharingProfitCard filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} />
+            <SharingProfitCard filterDate={{ startDate: moment(range_date[0]).format('YYYY-MM-DD'), endDate: moment(range_date[1]).format('YYYY-MM-DD') }} />
             <TotalVolumeTransactionChart data={data} filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} />
             {/* Commented out as requested - Monitoring Payment Thresholds and Top Payment Type */}
             {/* <PaymentStatCard

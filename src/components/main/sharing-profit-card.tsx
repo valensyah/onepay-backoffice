@@ -1,16 +1,33 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     Box,
     Grid,
     Text,
     Flex,
+    useToast,
+    Spinner,
 } from '@chakra-ui/react';
+import axios from 'axios';
+import moment from 'moment';
+import { defaultErrorToastProps } from '@/util';
 
 interface SharingProfitCardProps {
     filterDate: {
         startDate: string;
         endDate: string;
     };
+}
+
+interface ProfitData {
+    profit_company: number;
+    profit_partner: number;
+    profit_third_party: number;
+    profit_aggregator: number;
+    profit_team: number;
+    cashback_third_party: number;
+    cash_in: number;
+    cash_out: number;
+    total_profit: number;
 }
 
 const ProfitItem = ({
@@ -55,15 +72,46 @@ const ProfitItem = ({
     </Box>
 );
 
+const formatCurrency = (amount: number): string => {
+    return `IDR ${amount.toLocaleString('id-ID')}`;
+};
+
 const SharingProfitCard = ({ filterDate }: SharingProfitCardProps) => {
-    // Dummy data for sharing profit matching the design
-    const profitData = [
-        { title: "Onepay", amount: "IDR 120.000.000" },
-        { title: "Aggregator", amount: "IDR 120.000.000" },
-        { title: "Third party • Biller", amount: "IDR 120.000.000" },
-        { title: "Team", amount: "IDR 120.000.000" },
-        { title: "Partner", amount: "IDR 120.000.000" },
-    ];
+    const [loading, setLoading] = useState<boolean>(false);
+    const [profitData, setProfitData] = useState<ProfitData | null>(null);
+    const toast = useToast();
+
+    useEffect(() => {
+        const fetchProfitData = async () => {
+            setLoading(true);
+            try {
+                const response = await axios.get('/profit-total', {
+                    params: {
+                        start_date: filterDate.startDate,
+                        end_date: filterDate.endDate
+                    }
+                });
+                setProfitData(response.data);
+            } catch (err: any) {
+                toast({
+                    ...defaultErrorToastProps,
+                    description: err.response?.data?.toString() || 'Failed to fetch profit data'
+                });
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchProfitData();
+    }, [filterDate, toast]);
+
+    const displayData = profitData ? [
+        { title: "Onepay", amount: formatCurrency(profitData.profit_company) },
+        { title: "Aggregator", amount: formatCurrency(profitData.profit_aggregator) },
+        { title: "Third party • Biller", amount: formatCurrency(profitData.profit_third_party) },
+        { title: "Team", amount: formatCurrency(profitData.profit_team) },
+        { title: "Partner", amount: formatCurrency(profitData.profit_partner) },
+    ] : [];
 
     return (
         <Box
@@ -78,7 +126,7 @@ const SharingProfitCard = ({ filterDate }: SharingProfitCardProps) => {
                     Sharing Profit
                 </Text>
                 <Text fontSize="sm" color="gray.500">
-                    {filterDate.startDate} - {filterDate.endDate}
+                    {moment(filterDate.startDate).format('DD MMM YYYY')} - {moment(filterDate.endDate).format('DD MMM YYYY')}
                 </Text>
             </Flex>
 
@@ -86,16 +134,22 @@ const SharingProfitCard = ({ filterDate }: SharingProfitCardProps) => {
                 Sharing Profit is the remaining income after margin calculation and deduction of all expenses.
             </Text>
 
-            <Flex direction="row" gap={0}>
-                {profitData.map((item, index) => (
-                    <ProfitItem
-                        key={index}
-                        title={item.title}
-                        amount={item.amount}
-                        isFirst={index === 0}
-                    />
-                ))}
-            </Flex>
+            {loading ? (
+                <Flex justify="center" align="center" h="120px">
+                    <Spinner size="lg" />
+                </Flex>
+            ) : (
+                <Flex direction="row" gap={0}>
+                    {displayData.map((item, index) => (
+                        <ProfitItem
+                            key={index}
+                            title={item.title}
+                            amount={item.amount}
+                            isFirst={index === 0}
+                        />
+                    ))}
+                </Flex>
+            )}
         </Box>
     );
 };
