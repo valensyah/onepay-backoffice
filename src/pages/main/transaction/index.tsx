@@ -88,6 +88,7 @@ export namespace TransactionData {
     vol_final: number;
   }
   export interface SummaryTransaction {
+    total: detailSummary;
     volume_paid: detailSummary;
     volume_unpaid: detailSummary;
     volume_settled: detailSummary;
@@ -170,6 +171,7 @@ export default function (props: WithAdminPageProps) {
     vol_final: 0,
   };
   const DEFAULT_SUMMARY_TRANSACTION: TransactionData.SummaryTransaction = {
+    total: { ...DEFAULT_DETAIL_SUMMARY },
     volume_paid: { ...DEFAULT_DETAIL_SUMMARY },
     volume_unpaid: { ...DEFAULT_DETAIL_SUMMARY },
     volume_settled: { ...DEFAULT_DETAIL_SUMMARY },
@@ -214,6 +216,7 @@ export default function (props: WithAdminPageProps) {
           id: q,
           merchant_name: queryMerchant,
           pg_name: pg,
+          status: queryStatus,
         },
       });
 
@@ -581,6 +584,11 @@ export default function (props: WithAdminPageProps) {
           data: [],
         });
         setSummary({
+          total: {
+            count: 0,
+            vol: 0,
+            vol_final: 0,
+          },
           volume_paid: {
             count: 0,
             vol: 0,
@@ -625,6 +633,44 @@ export default function (props: WithAdminPageProps) {
     }
   };
 
+  // Function to get appropriate volume data based on selected status
+  const getVolumeDataByStatus = () => {
+    switch (queryStatus) {
+      case 'PAID':
+        return {
+          title: 'Total Volume Paid Transaction',
+          value: summary.volume_paid.vol_final,
+        };
+      case 'SETTLED':
+        return {
+          title: 'Total Volume Settled Transaction',
+          value: summary.volume_settled.vol_final,
+        };
+      case 'UNPAID':
+        return {
+          title: 'Total Volume Unpaid Transaction',
+          value: summary.volume_unpaid.vol_final,
+        };
+      case 'EXPIRED':
+        return {
+          title: 'Total Volume Expired Transaction',
+          value: summary.volume_expired?.vol_final || 0,
+        };
+      case 'FAILED':
+        return {
+          title: 'Total Volume Failed Transaction',
+          value: summary.volume_failed.vol_final,
+        };
+      default:
+        return {
+          title: 'Total Volume All Transaction',
+          value: summary.total.vol_final,
+        };
+    }
+  };
+
+  const volumeData = getVolumeDataByStatus();
+
   return (
     <TemplateAuth admin={props.admin}>
       <Flex direction={'column'} gap={'20px'}>
@@ -650,22 +696,22 @@ export default function (props: WithAdminPageProps) {
           <Flex gap={'18px'}>
             <DashboardCard
               leftAlign
-              title={'Total Volume Paid Transaction'}
-              description={currencyFormatter.format(
-                summary.volume_paid.vol_final,
-              )}
+              title={volumeData.title}
+              description={currencyFormatter.format(volumeData.value)}
               cleanBg
               color="black"
             />
-            <DashboardCard
-              leftAlign
-              title={'Total Volume Settled Transaction'}
-              description={currencyFormatter.format(
-                summary.volume_settled.vol_final,
-              )}
-              cleanBg
-              color="black"
-            />
+            {!queryStatus && (
+              <DashboardCard
+                leftAlign
+                title={'Total Volume Settled Transaction'}
+                description={currencyFormatter.format(
+                  summary.volume_settled.vol_final,
+                )}
+                cleanBg
+                color="black"
+              />
+            )}
           </Flex>
           <Grid
             margin={0}
@@ -678,7 +724,7 @@ export default function (props: WithAdminPageProps) {
           >
             <TransactionGridItem
               text="Total"
-              count={list_transaction.total} />
+              count={summary.total.count} />
             <TransactionGridItem
               text="Paid"
               count={summary.volume_paid.count}
