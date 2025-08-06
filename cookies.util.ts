@@ -85,6 +85,7 @@ export function useTokenCookie() {
 }
 
 const page_permission = [
+  { page: "account-binding", perm: "account-binding" },
   { page: "Daftar Admin Log", perm: "user" },
   { page: "Daftar Admin", perm: "user" },
   { page: "Daftar AvailablePaymentMethod", perm: "fee-management" },
