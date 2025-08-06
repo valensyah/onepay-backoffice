@@ -9,7 +9,8 @@ import { GeneralConstantType } from 'data-design/src/entity/GeneralConstant.enti
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, initAuthorizationToken, useTokenCookie, WithAdminPageProps } from '../../../../cookies.util';
-export const getServerSideProps = generateGetServerSideProps('Tambah Konstanta');
+
+export const getServerSideProps = generateGetServerSideProps('constants');
 
 export namespace GeneralConstantCreateDTO {
   export interface GeneralConstantCreateRequestData {

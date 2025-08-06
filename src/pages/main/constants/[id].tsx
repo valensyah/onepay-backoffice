@@ -10,7 +10,8 @@ import { Role } from 'data-design/src/entity/Role.entity';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, initAuthorizationToken, useTokenCookie, WithAdminPageProps } from '../../../../cookies.util';
-export const getServerSideProps = generateGetServerSideProps('Detail Konstanta');
+
+export const getServerSideProps = generateGetServerSideProps('constants');
 
 export namespace GeneralConstantUpdateDTO {
   export interface GeneralConstantUpdateRequestData {
