@@ -66,7 +66,6 @@ export namespace TransactionData {
   export interface detailSummary {
     count: number;
     vol: number;
-    vol_final: number;
     fee_final: number;
   }
   export interface SummaryTransaction {
@@ -152,7 +151,6 @@ export default function (props: WithAdminPageProps) {
   const DEFAULT_DETAIL_SUMMARY: TransactionData.detailSummary = {
     count: 0,
     vol: 0,
-    vol_final: 0,
     fee_final: 0,
   };
   const DEFAULT_SUMMARY_TRANSACTION: TransactionData.SummaryTransaction = {
