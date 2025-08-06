@@ -12,7 +12,8 @@ import { Admin } from 'data-design/src/entity/Admin.entity';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, initAuthorizationToken, useTokenCookie, WithAdminPageProps } from '../../../../cookies.util';
-export const getServerSideProps = generateGetServerSideProps('Daftar Admin');
+
+export const getServerSideProps = generateGetServerSideProps('admin');
 
 export default function(props: WithAdminPageProps) {
   const [loading_download, setLoadingDownload] = useState<boolean>(false);

@@ -25,7 +25,7 @@ import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
 import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
 
 export const getServerSideProps = generateGetServerSideProps(
-  "History Merchant Balance",
+  "balance-history",
 );
 
 export default function (props: WithAdminPageProps) {

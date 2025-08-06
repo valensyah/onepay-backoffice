@@ -7,9 +7,9 @@ import { Role } from 'data-design/src/entity/Role.entity';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, initAuthorizationToken, useTokenCookie, WithAdminPageProps } from '../../../../cookies.util';
-export const getServerSideProps = generateGetServerSideProps('Tambah Admin');
 import {defaultErrorToastProps} from "@/util";
 
+export const getServerSideProps = generateGetServerSideProps('admin');
 
 
 export namespace AdminCreateDTO {

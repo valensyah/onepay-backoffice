@@ -12,7 +12,7 @@ import { TabGeneral } from "@/components/tab-general/TabGeneral";
 import ActivityCore from "@/components/activity-log/core";
 import ActivityUser  from "@/components/activity-log/user";
 
-export const getServerSideProps = generateGetServerSideProps("Activities Log");
+export const getServerSideProps = generateGetServerSideProps("activities-log");
 
 enum ActivitesTabType {
   ACTIVITIES_USER = 'ACTIVITIES_USER',
