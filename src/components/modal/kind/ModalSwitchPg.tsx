@@ -365,7 +365,7 @@ export default function ModalSwitchPg({
           {step === SwitchStep.SELECT_PG && (
             <Flex
               direction={'column'}
-              p={'12px 16px'}
+              py={'16px'}
               borderRadius={'8px'}
               mb={'16px'}
               align={'center'}
