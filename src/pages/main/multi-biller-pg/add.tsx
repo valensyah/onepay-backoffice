@@ -20,21 +20,16 @@ import {
   useToast,
 } from '@chakra-ui/react';
 import axios from 'axios';
-import { Permission } from 'data-design/src/entity/Permission.entity';
-import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   generateGetServerSideProps,
-  initAuthorizationToken,
-  useTokenCookie,
   WithAdminPageProps,
 } from '../../../../cookies.util';
 import { defaultErrorToastProps } from '@/util';
 import { ConnectionStatus } from '@/components/form/interface';
-import { XTable } from '@/components/table/XTable';
 import { DeleteIcon } from '@chakra-ui/icons';
-import { set } from 'lodash';
-export const getServerSideProps = generateGetServerSideProps('Tambah Multi Biller PG');
+
+export const getServerSideProps = generateGetServerSideProps('master-pg');
 
 export namespace AdminCreateDTO {
   export interface AdminCreateRequestData {

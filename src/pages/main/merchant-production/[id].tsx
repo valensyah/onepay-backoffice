@@ -30,7 +30,7 @@ import { TabTransferVaService } from '@/components/merchant-forms-and-tabs/trans
 import { TabWithdrawService } from '@/components/merchant-forms-and-tabs/withdraw-service/TabWithdrawService';
 
 export const getServerSideProps = generateGetServerSideProps(
-  'merchant-production',
+  'merchant-verified',
 );
 
 enum MerchantTabType {

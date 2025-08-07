@@ -22,7 +22,7 @@ import {
 } from '../../../../cookies.util';
 import { CheckCircleIcon, WarningIcon } from '@chakra-ui/icons';
 
-export const getServerSideProps = generateGetServerSideProps('Daftar Merchant Sandbox');
+export const getServerSideProps = generateGetServerSideProps('merchant-verified');
 
 export namespace MerchantData {
   export interface SummaryMerchant {

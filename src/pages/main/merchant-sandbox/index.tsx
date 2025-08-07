@@ -1,7 +1,6 @@
 import { AButton } from '@/components/button/AButton';
 import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
-import { XForm } from '@/components/form/XForm';
-import { currencyFormatter, numberFormatter } from '@/components/input-number';
+import { numberFormatter } from '@/components/input-number';
 import { PageStep } from '@/components/page-step/PageStep';
 import { Pagination } from '@/components/pagination/Pagination';
 import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
@@ -11,13 +10,13 @@ import { TemplateAuth } from '@/template-auth';
 import { IPagination, openExcelBuffer } from '@/util';
 import { Flex, Image, Skeleton, Text } from '@chakra-ui/react';
 import axios from 'axios';
-import { Merchant, MerchantPaymentMethodStatus, MerchantStatus, MerchantType } from 'data-design/src/entity/Merchant.entity';
+import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
-import { generateGetServerSideProps, initAuthorizationToken, useTokenCookie, WithAdminPageProps } from '../../../../cookies.util';
+import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
 import { MerchantData } from '../merchant-production';
-import cookie from "cookie";
-export const getServerSideProps = generateGetServerSideProps('Daftar Merchant Sandbox');
+
+export const getServerSideProps = generateGetServerSideProps('merchant-basic');
 
 export default function(props: WithAdminPageProps) {
   const [loading_download, setLoadingDownload] = useState<boolean>(false);
