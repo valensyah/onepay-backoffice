@@ -13,7 +13,7 @@ import {useEffect, useState} from 'react';
 import {generateGetServerSideProps, WithAdminPageProps} from '../../../../cookies.util';
 import {defaultErrorToastProps} from "@/util";
 
-export const getServerSideProps = generateGetServerSideProps('Detail Role');
+export const getServerSideProps = generateGetServerSideProps('role');
 
 export namespace RoleUpdateDTO {
   export interface RoleUpdateRequestData {

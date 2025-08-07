@@ -11,7 +11,8 @@ import dynamic from 'next/dynamic';
 // import 'suneditor/dist/css/suneditor.min.css';
 import 'suneditor/src/assets/css/suneditor.css';
 import SunEditorCore from "suneditor/src/lib/core";
-export const getServerSideProps = generateGetServerSideProps('Detail Konstanta');
+
+export const getServerSideProps = generateGetServerSideProps('tnc');
 
 const SunEditor = dynamic(() => import("suneditor-react"), {
   ssr: false,

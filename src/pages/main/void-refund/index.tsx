@@ -1,29 +1,26 @@
 import { AButton } from '@/components/button/AButton';
-import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
-import { XForm } from '@/components/form/XForm';
-import { currencyFormatter, numberFormatter } from '@/components/input-number';
+import { currencyFormatter } from '@/components/input-number';
 import { PageStep } from '@/components/page-step/PageStep';
 import { Pagination } from '@/components/pagination/Pagination';
 import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
 import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
-import { defaultErrorToastProps, IPagination, openExcelBuffer } from '@/util';
-import { Badge, Box, Flex, Image, Skeleton, Text, useToast } from '@chakra-ui/react';
+import { defaultErrorToastProps } from '@/util';
+import { Badge, Flex, Text, useToast } from '@chakra-ui/react';
 import axios from 'axios';
 import { VoidRefund, VoidRefundType } from 'data-design/src/entity/VoidRefund.entity';
 import moment from 'moment-timezone';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
-import { Transaction } from 'data-design/src/entity/Transaction.entity';
 import { SummaryCard } from '@/components/summary-card/SummaryCard';
 import saveAs from 'file-saver';
 import JSZip from 'jszip';
 import { OnModalReady } from '@/components/modal/ModalInfo';
 import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
 
-export const getServerSideProps = generateGetServerSideProps('Void & Refund');
+export const getServerSideProps = generateGetServerSideProps('void-refund');
 
 export namespace VoidRefundData {
   export interface SummaryVoidRefund {

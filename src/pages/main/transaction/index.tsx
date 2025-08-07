@@ -11,7 +11,6 @@ import {
   IPagination,
   defaultErrorToastProps,
   defaultSuccessToastProps,
-  openExcelBuffer,
 } from '@/util';
 import {
   Badge,
@@ -53,9 +52,8 @@ import { OptionData } from '@/components/form/interface';
 import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
-import { ModalInfo, OnModalReady } from '@/components/modal/ModalInfo';
+import { OnModalReady } from '@/components/modal/ModalInfo';
 import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
-import { VoidRefundType } from '../../../../data-design/src/entity/VoidRefund.entity';
 import { ChakraJsonDisplay } from '@/components/json/json-formatter';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
@@ -79,7 +77,7 @@ const TransactionGridItem = ({ text, count }: TransactionGridItemProps) => (
   </GridItem>
 );
 
-export const getServerSideProps = generateGetServerSideProps('Daftar Transaksi');
+export const getServerSideProps = generateGetServerSideProps('transaction');
 
 export namespace TransactionData {
   export interface detailSummary {
@@ -1243,10 +1241,13 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Resend Webhook Settled</Text>
                   </Flex>
                 )}
-                {(currentStatus === 'FAILED' ||
-                  (trx.void_refund &&
-                    trx.void_refund.length > 0 &&
-                    trx.void_refund[0].type === 'REFUND')) && (
+                {props.admin.role.list_role_permission
+                  .map((rp: any) => rp.permission?.label || rp)
+                  .includes('watchlist-fraud') &&
+                  (currentStatus === 'FAILED' ||
+                    (trx.void_refund &&
+                      trx.void_refund.length > 0 &&
+                      trx.void_refund[0].type === 'REFUND')) && (
                     <Flex
                       align={'center'}
                       position={'relative'}

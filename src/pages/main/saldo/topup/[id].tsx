@@ -7,17 +7,15 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import {
   generateGetServerSideProps,
-  WithAdminPageProps,
 } from '../../../../../cookies.util';
 import { useToast, Text } from '@chakra-ui/react';
 import { TopupTransaction } from 'data-design/src/entity/TopupTransaction.entity';
-import { currencyFormatter } from '@/components/input-number';
 import moment from 'moment';
 import { TemplateAuth } from '@/template-auth';
 import { XForm } from '@/components/form/XForm';
 
 export const getServerSideProps =
-  generateGetServerSideProps('Topup Detail');
+  generateGetServerSideProps('topup');
 
 export default function (props: any) {
   const router = useRouter();
