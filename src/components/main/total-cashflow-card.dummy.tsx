@@ -35,12 +35,20 @@ const StatSection = ({
     children: React.ReactNode;
 }) => (
     <Box bg="white" p={6} borderRadius="xl" shadow="sm" flex={1}>
-        <Text fontSize="xl" fontWeight="500" color="gray.700" mb={1}>
-            {title}
-        </Text>
-        <Text fontSize="sm" color="gray.500" mb={4}>
-            {date}
-        </Text>
+        <Flex
+            justify="space-between"
+            align="center"
+            mb={4}
+            direction="row"
+            wrap="nowrap"
+        >
+            <Text fontSize="xl" fontWeight="500" color="gray.700">
+                {title}
+            </Text>
+            <Text fontSize="sm" color="gray.500">
+                {date}
+            </Text>
+        </Flex>
         <VStack spacing={3} align="stretch">
             {children}
         </VStack>

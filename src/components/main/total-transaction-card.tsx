@@ -4,19 +4,8 @@ import {
   Grid,
   Text,
   VStack,
-  HStack,
   Flex,
 } from '@chakra-ui/react';
-import {
-  AreaChart,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
-  Area,
-} from 'recharts';
 import { DashboardData } from './interface';
 import moment from 'moment';
 
@@ -125,50 +114,52 @@ const TransactionCard = ({ data, filterDate }: Props) => {
 
   // Calculate totals and percentages for transactions
   const totalTransactions =
-    data.count_transaction.count_settled_transaction +
-    data.count_transaction.count_paid_transaction +
-    data.count_transaction.count_unpaid_transaction +
-    data.count_transaction.count_failed_transaction;
+    Number(data.count_transaction.count_settled_transaction) +
+    Number(data.count_transaction.count_paid_transaction) +
+    Number(data.count_transaction.count_unpaid_transaction) +
+    Number(data.count_transaction.count_failed_transaction);
 
   const settledPercentage = totalTransactions > 0
-    ? ((data.count_transaction.count_settled_transaction / totalTransactions) * 100).toFixed(0) + '%'
+    ? ((Number(data.count_transaction.count_settled_transaction) / totalTransactions) * 100).toFixed(0) + '%'
     : '0%';
   const paidPercentage = totalTransactions > 0
-    ? ((data.count_transaction.count_paid_transaction / totalTransactions) * 100).toFixed(0) + '%'
+    ? ((Number(data.count_transaction.count_paid_transaction) / totalTransactions) * 100).toFixed(0) + '%'
     : '0%';
   const unpaidPercentage = totalTransactions > 0
-    ? ((data.count_transaction.count_unpaid_transaction / totalTransactions) * 100).toFixed(1) + '%'
+    ? ((Number(data.count_transaction.count_unpaid_transaction) / totalTransactions) * 100).toFixed(1) + '%'
     : '0%';
   const failedPercentage = totalTransactions > 0
-    ? ((data.count_transaction.count_failed_transaction / totalTransactions) * 100).toFixed(2) + '%'
+    ? ((Number(data.count_transaction.count_failed_transaction) / totalTransactions) * 100).toFixed(2) + '%'
     : '0%';
 
   // Calculate totals and percentages for transfers
   const totalTransfers =
-    data.count_transfer.count_send_money_success +
-    data.count_transfer.count_send_money_on_process +
-    data.count_transfer.count_send_money_failed;
+    Number(data.count_transfer.count_send_money_success) +
+    Number(data.count_transfer.count_send_money_on_process) +
+    Number(data.count_transfer.count_send_money_failed);
 
   const successPercentage = totalTransfers > 0
-    ? ((data.count_transfer.count_send_money_success / totalTransfers) * 100).toFixed(0) + '%'
+    ? ((Number(data.count_transfer.count_send_money_success) / totalTransfers) * 100).toFixed(0) + '%'
     : '0%';
   const processPercentage = totalTransfers > 0
-    ? ((data.count_transfer.count_send_money_on_process / totalTransfers) * 100).toFixed(0) + '%'
+    ? ((Number(data.count_transfer.count_send_money_on_process) / totalTransfers) * 100).toFixed(0) + '%'
     : '0%';
   const transferFailedPercentage = totalTransfers > 0
-    ? ((data.count_transfer.count_send_money_failed / totalTransfers) * 100).toFixed(0) + '%'
+    ? ((Number(data.count_transfer.count_send_money_failed) / totalTransfers) * 100).toFixed(0) + '%'
     : '0%';
 
   return (
     <>
       {/* Total Cashflow Card */}
       <Box bg="white" p={6} borderRadius="xl" shadow="lg" boxShadow="lg" mb={4}>
-        <Text fontSize="xl" fontWeight="500" color="gray.700" mb={1}>
-          Total Cashflow
-        </Text>
-        <Text fontSize="sm" color="gray.500" mb={6}>
-          {filterDate.startDate} - {filterDate.endDate}
-        </Text>
+        <Flex align="center" mb={1}>
+          <Text fontSize="xl" fontWeight="500" color="gray.700" mr={4}>
+            Total Cashflow
+          </Text>
+          <Text fontSize="sm" color="gray.500">
+            {filterDate.startDate} - {filterDate.endDate}
+          </Text>
+        </Flex>
 
         <Grid templateColumns="1fr 1fr" gap={12}>
           {/* Total Transaction Section */}

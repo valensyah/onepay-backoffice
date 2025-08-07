@@ -115,7 +115,7 @@ const SharingProfitCard = ({ filterDate }: SharingProfitCardProps) => {
 
     return (
         <Box
-            bg="#F7F8FA"
+            bg="white"
             p={6}
             borderRadius="xl"
             shadow="lg"
