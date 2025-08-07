@@ -633,40 +633,12 @@ export default function (props: WithAdminPageProps) {
     }
   };
 
-  // Function to get appropriate volume data based on selected status
+  // Function to get paid volume data - always shows paid transactions
   const getVolumeDataByStatus = () => {
-    switch (queryStatus) {
-      case 'PAID':
-        return {
-          title: 'Total Volume Paid Transaction',
-          value: summary.volume_paid.vol_final,
-        };
-      case 'SETTLED':
-        return {
-          title: 'Total Volume Settled Transaction',
-          value: summary.volume_settled.vol_final,
-        };
-      case 'UNPAID':
-        return {
-          title: 'Total Volume Unpaid Transaction',
-          value: summary.volume_unpaid.vol_final,
-        };
-      case 'EXPIRED':
-        return {
-          title: 'Total Volume Expired Transaction',
-          value: summary.volume_expired?.vol_final || 0,
-        };
-      case 'FAILED':
-        return {
-          title: 'Total Volume Failed Transaction',
-          value: summary.volume_failed.vol_final,
-        };
-      default:
-        return {
-          title: 'Total Volume All Transaction',
-          value: summary.total.vol_final,
-        };
-    }
+    return {
+      title: 'Total Volume Paid Transaction',
+      value: summary.volume_paid.vol_final,
+    };
   };
 
   const volumeData = getVolumeDataByStatus();
@@ -701,17 +673,15 @@ export default function (props: WithAdminPageProps) {
               cleanBg
               color="black"
             />
-            {!queryStatus && (
-              <DashboardCard
-                leftAlign
-                title={'Total Volume Settled Transaction'}
-                description={currencyFormatter.format(
-                  summary.volume_settled.vol_final,
-                )}
-                cleanBg
-                color="black"
-              />
-            )}
+            <DashboardCard
+              leftAlign
+              title={'Total Volume Settled Transaction'}
+              description={currencyFormatter.format(
+                summary.volume_settled.vol_final,
+              )}
+              cleanBg
+              color="black"
+            />
           </Flex>
           <Grid
             margin={0}
