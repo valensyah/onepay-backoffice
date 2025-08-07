@@ -37,7 +37,7 @@ export default function (props: WithAdminPageProps) {
   });
   const [range_date, setRangeDate] = useState<Date[]>([
     moment().startOf('month').toDate(),
-    moment().toDate()
+    moment().endOf('month').toDate()
   ]);
   const toast = useToast();
 
