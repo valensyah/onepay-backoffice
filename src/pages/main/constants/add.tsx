@@ -1,14 +1,13 @@
 import { AButton } from '@/components/button/AButton';
 import { XForm } from '@/components/form/XForm';
 import { TemplateAuth } from '@/template-auth';
-import { Box, Flex, Image, Link, Text, useToast, Alert, AlertDescription, AlertTitle } from '@chakra-ui/react';
+import { Flex, Image, Link, Text, useToast, Alert, AlertDescription, AlertTitle } from '@chakra-ui/react';
 import {chakra} from "@chakra-ui/system";
 import {defaultErrorToastProps} from '@/util';
 import axios from 'axios';
 import { GeneralConstantType } from 'data-design/src/entity/GeneralConstant.entity';
-import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
-import { generateGetServerSideProps, initAuthorizationToken, useTokenCookie, WithAdminPageProps } from '../../../../cookies.util';
+import { useState } from 'react';
+import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
 
 export const getServerSideProps = generateGetServerSideProps('constants');
 

@@ -6,10 +6,10 @@ import axios from 'axios';
 import { GroupRole } from 'data-design/src/entity/GroupRole.entity';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
-import { generateGetServerSideProps, initAuthorizationToken, useTokenCookie, WithAdminPageProps } from '../../../../cookies.util';
+import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
 import {defaultErrorToastProps} from "@/util";
 
-export const getServerSideProps = generateGetServerSideProps('group-role');
+export const getServerSideProps = generateGetServerSideProps('group');
 
 export namespace GroupRoleUpdateDTO {
   export interface GroupRoleUpdateRequestData {

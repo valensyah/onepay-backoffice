@@ -4,10 +4,10 @@ import { TemplateAuth } from '@/template-auth';
 import {Flex, Image, Link, Text, useToast} from '@chakra-ui/react';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
-import { generateGetServerSideProps, initAuthorizationToken, useTokenCookie, WithAdminPageProps } from '../../../../cookies.util';
+import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
 import {defaultErrorToastProps} from "@/util";
 
-export const getServerSideProps = generateGetServerSideProps('group-role');
+export const getServerSideProps = generateGetServerSideProps('group');
 
 export namespace AdminCreateDTO {
   export interface AdminCreateRequestData {

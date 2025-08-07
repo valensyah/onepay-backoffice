@@ -12,7 +12,7 @@ import React from 'react';
 import dynamic from 'next/dynamic';
 // import 'suneditor/dist/css/suneditor.min.css';
 import 'suneditor/src/assets/css/suneditor.css';
-import { Tnc, TncType } from 'data-design/src/entity/TNC.entity';
+import { TncType } from 'data-design/src/entity/TNC.entity';
 
 const SunEditor = dynamic(() => import('suneditor-react'), {
   ssr: false,

@@ -88,14 +88,16 @@ const page_permission = [
   { page: 'account-binding', perm: 'account-binding' },
   { page: 'admin-log', perm: 'admin-log' },
   { page: 'core-log', perm: 'core-log' },
-  { page: 'activity-log', perm: ['admin-log', 'core-log'] },
+  { page: 'activities-log', perm: ['admin-log', 'core-log'] },
   { page: 'balance-pg', perm: 'balance-pg' },
   { page: 'admin', perm: 'admin' },
   { page: 'balance-history', perm: 'balance-history' },
   { page: 'merchant-available-balance', perm: 'merchant-available-balance' },
+  { page: 'balance-pg', perm: 'balance-pg' },
   { page: 'void-refund', perm: 'void-refund' },
   { page: 'constants', perm: 'constants' },
-  { page: 'group-role', perm: 'group' },
+  { page: 'group', perm: 'group' },
+  { page: 'role', perm: 'role' },
   { page: 'kyc', perm: 'kyc' },
   { page: 'merchant-basic', perm: 'merchant-basic' },
   { page: 'merchant-verified', perm: 'merchant-verified' },
@@ -187,9 +189,9 @@ async function _getServerSideProps(
       props: {
         admin,
         cookie: token, // Use token directly as cookie
-        ...(page_name === 'transaction-detail' ||
-        page_name === 'merchant-production' ||
-        page_name === 'Merchant Basic'
+        ...(page_name === 'transaction' ||
+        page_name === 'merchant-verified' ||
+        page_name === 'merchant-basic'
           ? { merchant_base_url: String(process.env.MERCHANT_BASE_URL) }
           : {}),
       },

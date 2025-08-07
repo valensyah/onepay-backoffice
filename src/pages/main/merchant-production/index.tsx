@@ -1,7 +1,6 @@
 import { AButton } from '@/components/button/AButton';
 import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
-import { XForm } from '@/components/form/XForm';
-import { currencyFormatter, numberFormatter } from '@/components/input-number';
+import { numberFormatter } from '@/components/input-number';
 import { PageStep } from '@/components/page-step/PageStep';
 import { Pagination } from '@/components/pagination/Pagination';
 import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
@@ -9,15 +8,13 @@ import { TableSearchFilter } from '@/components/table-search-filter/TableSearchF
 import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
 import { IPagination, openExcelBuffer } from '@/util';
-import { Button, Flex, Image, Modal, ModalBody, ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalOverlay, Text, Tooltip, useDisclosure } from '@chakra-ui/react';
+import { Flex, Image, Modal, ModalBody, ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalOverlay, Text, Tooltip, useDisclosure } from '@chakra-ui/react';
 import axios from 'axios';
-import { Merchant, MerchantType } from 'data-design/src/entity/Merchant.entity';
+import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 import {
   generateGetServerSideProps,
-  initAuthorizationToken,
-  useTokenCookie,
   WithAdminPageProps
 } from '../../../../cookies.util';
 import { CheckCircleIcon, WarningIcon } from '@chakra-ui/icons';

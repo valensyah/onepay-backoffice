@@ -10,7 +10,7 @@ import { GroupRole } from 'data-design/src/entity/GroupRole.entity';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
 
-export const getServerSideProps = generateGetServerSideProps('group-role');
+export const getServerSideProps = generateGetServerSideProps('group');
 
 export default function(props: WithAdminPageProps) {
   const [loading_download, setLoadingDownload] = useState<boolean>(false);

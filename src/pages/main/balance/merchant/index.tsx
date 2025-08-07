@@ -504,9 +504,9 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Cashback</Text>
                   </Link>
                 </Flex>
-                {props.admin?.role?.list_role_permission.some(
-                  (rp) => rp.permission.label === 'void-refund'
-                ) && (
+                {props.admin?.role?.list_role_permission
+                .map((rp: any) => rp.permission?.label)
+                .includes('void-refund') && (
                   <>
                     <Flex
                       align={'center'}

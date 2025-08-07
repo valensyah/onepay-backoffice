@@ -1242,7 +1242,7 @@ export default function (props: WithAdminPageProps) {
                   </Flex>
                 )}
                 {props.admin.role.list_role_permission
-                  .map((rp: any) => rp.permission?.label || rp)
+                  .map((rp: any) => rp.permission?.label)
                   .includes('watchlist-fraud') &&
                   (currentStatus === 'FAILED' ||
                     (trx.void_refund &&

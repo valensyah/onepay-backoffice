@@ -8,7 +8,7 @@ import { TableSearchFilter } from '@/components/table-search-filter/TableSearchF
 import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
 import { IPagination, openExcelBuffer } from '@/util';
-import { Flex, Image, Skeleton, Text } from '@chakra-ui/react';
+import { Flex, Image, Text } from '@chakra-ui/react';
 import axios from 'axios';
 import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import moment from 'moment';

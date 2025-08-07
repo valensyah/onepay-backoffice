@@ -7,7 +7,7 @@ import { XTable } from "@/components/table/XTable";
 import { TemplateAuth } from "@/template-auth";
 import { IPagination, defaultErrorToastProps } from "@/util";
 import axios from "axios";
-import { Flex, Text, useToast, Link, Badge } from "@chakra-ui/react";
+import { Flex, Text, useToast } from "@chakra-ui/react";
 import { SendMoneyTransaction as Trx } from "data-design/src/entity/SendMoneyTransaction.entity";
 import moment from "moment";
 import { useRouter } from "next/router";
