@@ -44,9 +44,9 @@ const ProfitItem = ({
         display="flex"
         flexDirection="column"
         justifyContent="center"
-        p={4}
+        p={isFirst ? 0 : 2}
         bg={isFirst ? "transparent" : "gray.100"}
-        borderRadius="lg"
+        // borderRadius="lg"
     >
         <Text
             color={isFirst ? "#0066CC" : "black"}
@@ -121,7 +121,7 @@ const SharingProfitCard = ({ filterDate }: SharingProfitCardProps) => {
             shadow="lg"
             boxShadow="lg"
         >
-            <Flex direction="row" alignItems="center" gap={2} mb={2}>
+            <Flex direction="row" alignItems="center" gap={2} mb={0}>
                 <Text fontSize="xl" fontWeight="500" color="gray.700">
                     Sharing Profit
                 </Text>
