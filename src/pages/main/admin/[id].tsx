@@ -11,7 +11,8 @@ import { Role } from 'data-design/src/entity/Role.entity';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
-export const getServerSideProps = generateGetServerSideProps('Detail Admin');
+
+export const getServerSideProps = generateGetServerSideProps('admin');
 
 export namespace AdminUpdateDTO {
   export interface AdminUpdateRequestData {

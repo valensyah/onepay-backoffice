@@ -49,11 +49,11 @@ import { saveAs } from 'file-saver';
 import { Type } from 'data-design/src/entity/AssignPaymentMethod.entity';
 import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
 import { OnModalReady } from '@/components/modal/ModalInfo';
-import { Transaction } from 'data-design/src/entity/Transaction.entity';
 import { ChakraJsonDisplay } from '@/components/json/json-formatter';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
+import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
 
-export const getServerSideProps = generateGetServerSideProps('Daftar Transaksi Transfer');
+export const getServerSideProps = generateGetServerSideProps('transfer');
 
 export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {
@@ -972,7 +972,7 @@ export default function (props: WithAdminPageProps) {
                   {detailTransactionButton(trx)}
                   {resendWebhookButton(trx)}
                   {updateStatusButton(trx)}
-                  {updateFraudButton(trx)}
+                  {props.admin.role.list_role_permission.map((rp: RolePermission) => rp?.permission?.label?.toLowerCase()).includes('watchlist-fraud') && updateFraudButton(trx)}
                   {logStatusButton(trx)}
                 </Flex>
               </PopoverBody>

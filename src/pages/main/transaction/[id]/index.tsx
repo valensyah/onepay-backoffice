@@ -12,7 +12,7 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../../cookies.util';
 
-export const getServerSideProps = generateGetServerSideProps('transaction-detail');
+export const getServerSideProps = generateGetServerSideProps('transaction');
 
 
 export default function (props: WithAdminPageProps) {

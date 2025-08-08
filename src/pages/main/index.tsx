@@ -12,7 +12,7 @@ import TotalVolumeTransactionChart from '@/components/main/total-volume-transact
 import PaymentStatCard from '@/components/main/payment-stat-card';
 import SharingProfitCard from '@/components/main/sharing-profit-card';
 import WarningAccordion from '@/components/main/warning-accordion';
-export const getServerSideProps = generateGetServerSideProps('Dashboard Admin');
+export const getServerSideProps = generateGetServerSideProps('dashboard');
 import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
 import { defaultErrorToastProps } from '@/util';
 

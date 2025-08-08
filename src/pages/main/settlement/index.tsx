@@ -11,20 +11,15 @@ import { defaultErrorToastProps, defaultSuccessToastProps, IPagination } from '@
 import { RecordsIcon } from '@/components/icons/RecordsIcon';
 import { SettlementInProgress } from '@/components/settlement/SettlementInProgress';
 import {
-  Badge,
   Button,
   Flex,
-  GridItem,
   Image,
   Link,
   Modal,
   ModalBody,
-  ModalCloseButton,
   ModalContent,
   ModalOverlay,
-  Portal,
   Text,
-  useDisclosure,
   useToast,
 } from '@chakra-ui/react';
 import axios from 'axios';
@@ -40,7 +35,7 @@ import { DateFilter } from '@/components/table-search-filter/DateFilter';
 import { MasterPG, PGStatus } from 'data-design/src/entity/MasterPG.entity';
 import FileUploadModal from '@/components/settlement/FileUploadModal';
 
-export const getServerSideProps = generateGetServerSideProps('Settlement');
+export const getServerSideProps = generateGetServerSideProps('settlement');
 
 export namespace TransactionData {
   export interface detailSummary {

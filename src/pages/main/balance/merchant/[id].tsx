@@ -1,21 +1,16 @@
 import {AButton} from '@/components/button/AButton';
 import {XForm} from '@/components/form/XForm';
 import {TemplateAuth} from '@/template-auth';
-import {Box, Flex, Image, Link, Text, useToast, Alert, AlertDescription, AlertTitle, UnorderedList, ListItem} from '@chakra-ui/react';
-import {chakra} from "@chakra-ui/system";
+import {Box, Flex, Image, Link, Text, useToast, UnorderedList, ListItem} from '@chakra-ui/react';
 import {IPagination, defaultErrorToastProps, defaultSuccessToastProps} from '@/util';
 import axios from 'axios';
-import {AvailablePaymentMethod,ConnectionStatus} from 'data-design/src/entity/AvailablePaymentMethod.entity';
-import {FeeType} from "data-design/src/entity/fee-type.enum";
 import {useRouter} from 'next/router';
 import {useEffect, useState} from 'react';
 import { WithAdminPageProps, generateGetServerSideProps } from 'cookies.util';
 import { PageStep } from '@/components/page-step/PageStep';
 import { SendMoneyBank } from 'data-design/src/entity/SendMoneyBank.entity';
-import merchant from '.';
 
-
-export const getServerSideProps = generateGetServerSideProps('Detail Saldo Merchant');
+export const getServerSideProps = generateGetServerSideProps('merchant-available-balance');
 
 export namespace PaymentMethodCreateDTO {
   export interface PaymentMethodCreateRequestData {

@@ -1,11 +1,9 @@
-import { MainSidebarGroup } from "./Sidebar";
-
 export interface SidebarData {
   label: string;
   href?: string;
   logo?: string;
   logoActive?: string;
-  code?: string;
+  code?: string[];
   children?: SidebarData[];
   badge?: string;
 }
@@ -16,14 +14,14 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     href: "/main",
     logo: "/icons/icon-gray-dashboard.svg",
     logoActive: "/icons/icon-red-dashboard.svg",
-    code: "dashboard",
+    code: ["dashboard"],
   },
   {
     label: "KYC",
     href: "/main/kyc",
     logo: "/icons/icon-gray-kyc.svg",
     logoActive: "/icons/icon-red-kyc.svg",
-    code: "kyc",
+    code: ["kyc"],
   },
   {
     label: "Merchant",
@@ -35,14 +33,14 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
         href: "/main/merchant-sandbox",
         logo: "/icons/icon-gray-merchant.svg",
         logoActive: "/icons/icon-red-merchant.svg",
-        code: "merchant-basic",
+        code: ["merchant-basic"],
       },
       {
         label: "Verified Merchant",
         href: "/main/merchant-production",
         logo: "/icons/icon-gray-merchant.svg",
         logoActive: "/icons/icon-red-merchant.svg",
-        code: "merchant-verified",
+        code: ["merchant-verified"],
       },
     ],
   },
@@ -51,30 +49,24 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     href: "/main/transaction",
     logo: "/icons/icon-gray-transaction.svg",
     logoActive: "/icons/icon-red-transaction.svg",
-    code: "transaction",
+    code: ["transaction"],
   },
   {
     label: "Balance",
     href: "/main/balance",
     logo: "/icons/balance.svg",
     logoActive: "/icons/balance-red.svg",
-    code: "saldo",
     children: [
       {
         label: "Merchants",
         href: "/main/balance/merchant",
-        code: "saldo",
+        code: ["merchant-available-balance"],
       },
       {
         label: "PG",
         href: "/main/balance/pg",
-        code: "saldo",
+        code: ["balance-pg"],
       },
-      // {
-      //   label: 'History',
-      //   href: '/main/balance/history',
-      //   code: 'saldo'
-      // }
     ],
   },
   {
@@ -82,12 +74,11 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     href: "/main/profit",
     logo: "/icons/status-up.svg",
     logoActive: "/icons/status-up.svg",
-    code: "profit",
     children: [
       {
         label: "Merchant Profit",
         href: "/main/profit/merchant",
-        code: "profit",
+        code: ["profit"],
       },
     ],
   },
@@ -96,17 +87,16 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     href: "/main/saldo",
     logo: "/icons/wallet.svg",
     logoActive: "/icons/wallet-red.svg",
-    code: "saldo",
     children: [
       // {
       //   label: 'History Topup',
       //   href: '/main/saldo/topup',
-      //   code: 'saldo',
+      //   code: 'topup',
       // },
       {
         label: "History Transfer",
         href: "/main/saldo/transfer",
-        code: "saldo",
+        code: ["transfer"],
       },
     ],
   }, //{
@@ -166,52 +156,44 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     href: "/main/multi-biller",
     logo: "/icons/arrow-swap.svg",
     logoActive: "/icons/icon-red-multi-biller.svg",
-    code: "multi-biller",
     children: [
       {
         label: "Master Channel",
         href: "/main/multi-biller-channel",
-        code: "multi-biller",
+        code: ["master-channel"],
       },
       {
         label: "Master PG",
         href: "/main/multi-biller-pg",
-        code: "multi-biller",
+        code: ["master-pg"],
       },
       {
         label: "Setup Biller",
         href: "/main/multi-biller-setup",
-        code: "multi-biller",
+        code: ["setup-biller"],
       },
     ],
-  },
-  {
-    label: "Activities Log",
-    href: "/main/activity-log",
-    logo: "/icons/icon-gray-log.svg",
-    logoActive: "/icons/icon-log-active.svg",
-    code: "activities-log",
   },
   {
     label: "Void & Refund",
     href: "/main/void-refund",
     logo: "/icons/icon-menu-refund.svg",
     logoActive: "/icons/icon-menu-refund.svg",
-    code: "void-refund",
+    code: ["void-refund"],
   },
   {
     label: "Watchlist",
     href: "/main/watchlist-fraud",
     logo: "/icons/watchlist.svg",
     logoActive: "/icons/watchlist-red.svg",
-    code: "watchlist",
+    code: ["watchlist-fraud"],
   },
   {
     label: "Settlement",
     href: "/main/settlement",
     logo: "/icons/icon-gray-settlement.svg",
     logoActive: "/icons/icon-red-settlement.svg",
-    code: "settlement-final",
+    code: ["settlement"],
   },
   {
     label: "Setting",
@@ -221,37 +203,37 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
       {
         label: "Group Management",
         href: "/main/group-role",
-        code: "group",
+        code: ["group"],
       },
       {
         label: "Partner Management",
         href: "/main/partner",
-        code: "partner",
+        code: ["partner"],
       },
       {
         label: "Role Management",
         href: "/main/role",
-        code: "role",
+        code: ["role"],
       },
       {
-        label: "User Management",
+        label: "Admin Management",
         href: "/main/admin",
-        code: "user",
+        code: ["admin"],
       },
       {
         label: "Activities Log",
         href: "/main/activities-log",
-        code: "activities",
+        code: ["admin-log", "core-log"],
       },
       {
         label: "Constants",
         href: "/main/constants",
-        code: "constants",
+        code: ["constants"],
       },
       {
         label: "Account Binding",
         href: "/main/account-binding",
-        code: "account-binding",
+        code: ["account-binding"],
       },
       {
         //   label: 'FDS',
@@ -260,7 +242,7 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
         // }, {
         label: "TnC & Privacy Policy",
         href: "/main/tnc",
-        code: "tnc",
+        code: ["tnc"],
       },
     ],
   },

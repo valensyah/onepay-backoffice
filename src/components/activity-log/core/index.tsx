@@ -23,11 +23,14 @@ import {
   Switch,
 } from '@chakra-ui/react';
 import axios from 'axios';
+import { generateGetServerSideProps } from 'cookies.util';
 import saveAs from 'file-saver';
 import JSZip from 'jszip';
 import moment from 'moment';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FiEye } from 'react-icons/fi';
+
+export const getServerSideProps = generateGetServerSideProps('core-log');
 
 export default function ActivityCore() {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);

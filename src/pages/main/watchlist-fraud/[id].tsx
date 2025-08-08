@@ -14,7 +14,7 @@ import { FraudList } from "data-design/src/entity/FraudList.entity";
 import { type } from "data-design/src/entity/FraudList.entity";
 
 export const getServerSideProps = generateGetServerSideProps(
-  "Detail Watchlist Fraud",
+  "watchlist-fraud",
 );
 
 export default function (props: any) {

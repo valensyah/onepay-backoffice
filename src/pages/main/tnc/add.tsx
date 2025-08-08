@@ -1,28 +1,25 @@
 import { AButton } from '@/components/button/AButton';
 import { XForm } from '@/components/form/XForm';
 import { TemplateAuth } from '@/template-auth';
-import { Box, Flex, Heading, Image, Link, Text } from '@chakra-ui/react';
+import { Flex, Image, Link, Text } from '@chakra-ui/react';
 import axios from 'axios';
-import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   generateGetServerSideProps,
-  initAuthorizationToken,
-  useTokenCookie,
   WithAdminPageProps,
 } from '../../../../cookies.util';
 import React from 'react';
 import dynamic from 'next/dynamic';
 // import 'suneditor/dist/css/suneditor.min.css';
 import 'suneditor/src/assets/css/suneditor.css';
-import { Tnc, TncType } from 'data-design/src/entity/TNC.entity';
+import { TncType } from 'data-design/src/entity/TNC.entity';
 
 const SunEditor = dynamic(() => import('suneditor-react'), {
   ssr: false,
 });
 
 export const getServerSideProps =
-  generateGetServerSideProps('Tambah Konstanta');
+  generateGetServerSideProps('tnc');
 
 export namespace TncCreateDTO {
   export interface TncCreateRequestData {

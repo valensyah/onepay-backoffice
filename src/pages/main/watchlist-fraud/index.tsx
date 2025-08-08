@@ -1,18 +1,17 @@
 import { AButton } from "@/components/button/AButton";
-import { numberFormatter } from "@/components/input-number";
 import { PageStep } from "@/components/page-step/PageStep";
 import { Pagination } from "@/components/pagination/Pagination";
 import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
 import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
 import { XTable } from "@/components/table/XTable";
 import { TemplateAuth } from "@/template-auth";
-import { IPagination, defaultErrorToastProps, openExcelBuffer } from "@/util";
+import { IPagination, defaultErrorToastProps } from "@/util";
 import axios from "axios";
-import { Flex, Text, useToast, Link, Badge } from "@chakra-ui/react";
+import { Flex, Text, useToast } from "@chakra-ui/react";
 import { SendMoneyTransaction as Trx } from "data-design/src/entity/SendMoneyTransaction.entity";
 import moment from "moment";
 import { useRouter } from "next/router";
-import { use, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   generateGetServerSideProps,
   WithAdminPageProps,
@@ -29,7 +28,7 @@ import JSZip from "jszip";
 import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
 
 export const getServerSideProps = generateGetServerSideProps(
-  "Daftar Watchlist Fraud",
+  "watchlist-fraud",
 );
 
 interface SendMoneyTransaction extends Trx {}

@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../../cookies.util';
 import { PaymentResourceDuplicateModal } from '@/components/modal/kind/PaymentResourceDuplicateModal';
 
-export const getServerSideProps = generateGetServerSideProps('merchant-production Setup Withdraw Service');
+export const getServerSideProps = generateGetServerSideProps('merchant-verified');
 
 export interface WithdrawServiceRequest {
   merchant_id?: number

@@ -10,7 +10,7 @@ import {useEffect, useState} from 'react';
 import {generateGetServerSideProps, WithAdminPageProps} from '../../../../cookies.util';
 import {defaultErrorToastProps} from "@/util";
 
-export const getServerSideProps = generateGetServerSideProps('Tambah Role');
+export const getServerSideProps = generateGetServerSideProps('role');
 
 export namespace AdminCreateDTO {
   export interface AdminCreateRequestData {

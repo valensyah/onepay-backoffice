@@ -10,9 +10,7 @@ import { IPagination, defaultErrorToastProps, openExcelBuffer } from '@/util';
 import {
   Badge,
   Box,
-  Button,
   Flex,
-  Select,
   Text,
   useToast,
 } from '@chakra-ui/react';
@@ -25,7 +23,6 @@ import {
   generateGetServerSideProps,
   WithAdminPageProps,
 } from '../../../../../cookies.util';
-import { set } from 'lodash';
 import { OptionData } from '@/components/form/interface';
 import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import JSZip from 'jszip';
@@ -34,7 +31,7 @@ import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
 import { OnModalReady } from '@/components/modal/ModalInfo';
 
 export const getServerSideProps =
-  generateGetServerSideProps('Daftar Transaksi Topup');
+  generateGetServerSideProps('topup');
 
 export namespace TopUpData {
   export interface SummaryTopup {

@@ -11,7 +11,8 @@ import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cook
 import { OptionData } from '@/components/form/interface';
 import { MasterPG, PGStatus } from 'data-design/src/entity/MasterPG.entity';
 import { ChannelStatus, GroupChannel, MasterChannel } from 'data-design/src/entity/MasterChannel.entity';
-export const getServerSideProps = generateGetServerSideProps('Tambah Multi Biller');
+
+export const getServerSideProps = generateGetServerSideProps('setup-biller');
 
 export namespace AdminCreateDTO {
   export interface AdminCreateRequestData {

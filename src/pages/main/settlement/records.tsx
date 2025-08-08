@@ -20,7 +20,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
 
-export const getServerSideProps = generateGetServerSideProps('Settlement');
+export const getServerSideProps = generateGetServerSideProps('settlement');
 
 export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
