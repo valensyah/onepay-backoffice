@@ -88,6 +88,7 @@ export namespace TransactionData {
     vol_final: number;
   }
   export interface SummaryTransaction {
+    total: detailSummary;
     volume_paid: detailSummary;
     volume_unpaid: detailSummary;
     volume_settled: detailSummary;
@@ -170,6 +171,7 @@ export default function (props: WithAdminPageProps) {
     vol_final: 0,
   };
   const DEFAULT_SUMMARY_TRANSACTION: TransactionData.SummaryTransaction = {
+    total: { ...DEFAULT_DETAIL_SUMMARY },
     volume_paid: { ...DEFAULT_DETAIL_SUMMARY },
     volume_unpaid: { ...DEFAULT_DETAIL_SUMMARY },
     volume_settled: { ...DEFAULT_DETAIL_SUMMARY },
@@ -214,6 +216,7 @@ export default function (props: WithAdminPageProps) {
           id: q,
           merchant_name: queryMerchant,
           pg_name: pg,
+          status: queryStatus,
         },
       });
 
@@ -581,6 +584,11 @@ export default function (props: WithAdminPageProps) {
           data: [],
         });
         setSummary({
+          total: {
+            count: 0,
+            vol: 0,
+            vol_final: 0,
+          },
           volume_paid: {
             count: 0,
             vol: 0,
@@ -625,6 +633,16 @@ export default function (props: WithAdminPageProps) {
     }
   };
 
+  // Function to get paid volume data - always shows paid transactions
+  const getVolumeDataByStatus = () => {
+    return {
+      title: 'Total Volume Paid Transaction',
+      value: summary.volume_paid.vol_final,
+    };
+  };
+
+  const volumeData = getVolumeDataByStatus();
+
   return (
     <TemplateAuth admin={props.admin}>
       <Flex direction={'column'} gap={'20px'}>
@@ -650,10 +668,8 @@ export default function (props: WithAdminPageProps) {
           <Flex gap={'18px'}>
             <DashboardCard
               leftAlign
-              title={'Total Volume Paid Transaction'}
-              description={currencyFormatter.format(
-                summary.volume_paid.vol_final,
-              )}
+              title={volumeData.title}
+              description={currencyFormatter.format(volumeData.value)}
               cleanBg
               color="black"
             />
@@ -678,7 +694,7 @@ export default function (props: WithAdminPageProps) {
           >
             <TransactionGridItem
               text="Total"
-              count={list_transaction.total} />
+              count={summary.total.count} />
             <TransactionGridItem
               text="Paid"
               count={summary.volume_paid.count}
