@@ -174,7 +174,7 @@ export default function ActivityCore() {
   const getListMerchant = useCallback(async () => {
     // ... a new useCallback wrapper for getListMerchant
     try {
-      const response = await axios.get('/merchant', {
+      const response = await axios.get('/merchant/filter', {
         params: {
           limit: 1000,
           offset: 0,

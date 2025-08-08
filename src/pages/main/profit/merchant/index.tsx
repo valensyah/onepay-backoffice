@@ -155,7 +155,7 @@ export default function (props: WithAdminPageProps) {
   async function getPG() {
     setLoading(true);
     try {
-      const response = await axios.get('/master-pg');
+      const response = await axios.get('/master-pg/filter');
       setPG(response.data);
     } catch (err: any) {
       alert(err.response.data.toString());

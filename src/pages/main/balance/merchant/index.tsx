@@ -115,7 +115,7 @@ export default function (props: WithAdminPageProps) {
     setLoading(true);
 
     try {
-      const response = await axios.get("/merchant-prod-list", {
+      const response = await axios.get("/merchant/filter", {
         params: {
           menu: "balance",
         },
