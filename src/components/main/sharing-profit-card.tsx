@@ -73,7 +73,7 @@ const ProfitItem = ({
 );
 
 const formatCurrency = (amount: number): string => {
-    return `IDR ${amount.toLocaleString('id-ID')}`;
+    return `IDR ${amount.toLocaleString('id-ID') || 0}`;
 };
 
 const SharingProfitCard = ({ filterDate }: SharingProfitCardProps) => {
