@@ -482,7 +482,7 @@ export default function (props: WithAdminPageProps) {
 
   async function getListMerchant() {
     try {
-      const response = await axios.get('/merchant', {
+      const response = await axios.get('/merchant/filter', {
         params: {
           limit: 1000,
           offset: 0,
@@ -514,7 +514,7 @@ export default function (props: WithAdminPageProps) {
 
   async function getListPG() {
     try {
-      const response = await axios.get('/master-pg');
+      const response = await axios.get('/master-pg/filter');
       const options = response;
       setPGList(
         Array.from(
