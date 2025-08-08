@@ -4,19 +4,8 @@ import {
   Grid,
   Text,
   VStack,
-  HStack,
   Flex,
 } from '@chakra-ui/react';
-import {
-  AreaChart,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
-  Area,
-} from 'recharts';
 import { DashboardData } from './interface';
 import moment from 'moment';
 
@@ -131,16 +120,16 @@ const TransactionCard = ({ data, filterDate }: Props) => {
     Number(data.count_transaction.count_failed_transaction);
 
   const settledPercentage = totalTransactions > 0
-    ? ((data.count_transaction.count_settled_transaction / totalTransactions) * 100).toFixed(0) + '%'
+    ? ((Number(data.count_transaction.count_settled_transaction) / totalTransactions) * 100).toFixed(0) + '%'
     : '0%';
   const paidPercentage = totalTransactions > 0
-    ? ((data.count_transaction.count_paid_transaction / totalTransactions) * 100).toFixed(0) + '%'
+    ? ((Number(data.count_transaction.count_paid_transaction) / totalTransactions) * 100).toFixed(0) + '%'
     : '0%';
   const unpaidPercentage = totalTransactions > 0
-    ? ((data.count_transaction.count_unpaid_transaction / totalTransactions) * 100).toFixed(1) + '%'
+    ? ((Number(data.count_transaction.count_unpaid_transaction) / totalTransactions) * 100).toFixed(1) + '%'
     : '0%';
   const failedPercentage = totalTransactions > 0
-    ? ((data.count_transaction.count_failed_transaction / totalTransactions) * 100).toFixed(2) + '%'
+    ? ((Number(data.count_transaction.count_failed_transaction) / totalTransactions) * 100).toFixed(2) + '%'
     : '0%';
 
   // Calculate totals and percentages for transfers
@@ -150,13 +139,13 @@ const TransactionCard = ({ data, filterDate }: Props) => {
     Number(data.count_transfer.count_send_money_failed);
 
   const successPercentage = totalTransfers > 0
-    ? ((data.count_transfer.count_send_money_success / totalTransfers) * 100).toFixed(0) + '%'
+    ? ((Number(data.count_transfer.count_send_money_success) / totalTransfers) * 100).toFixed(0) + '%'
     : '0%';
   const processPercentage = totalTransfers > 0
-    ? ((data.count_transfer.count_send_money_on_process / totalTransfers) * 100).toFixed(0) + '%'
+    ? ((Number(data.count_transfer.count_send_money_on_process) / totalTransfers) * 100).toFixed(0) + '%'
     : '0%';
   const transferFailedPercentage = totalTransfers > 0
-    ? ((data.count_transfer.count_send_money_failed / totalTransfers) * 100).toFixed(0) + '%'
+    ? ((Number(data.count_transfer.count_send_money_failed) / totalTransfers) * 100).toFixed(0) + '%'
     : '0%';
 
   return (
