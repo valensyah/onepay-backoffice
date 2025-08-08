@@ -15,7 +15,6 @@ import {
 import { DashboardData } from './interface';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import moment from 'moment';
-import { currencyFormatter } from '@/util';
 import { SingleDatepicker } from 'chakra-dayzed-datepicker';
 import { InputIconContainer } from '../form/InputIconContainer';
 
@@ -62,10 +61,10 @@ interface PaymentTypeSectionProps {
 
 const PaymentTypeSection = ({ data }: PaymentTypeSectionProps) => {
   // Transform payment type data for pie chart
-  const pieData = data.transaction_by_payment_type &&data.transaction_by_payment_type.map(item => ({
+  const pieData = data.transaction_by_payment_type && data.transaction_by_payment_type.map(item => ({
     name: item.payment_method?.name || 'Unknown',
     value: Number(item.total),
-  }));;
+  }));
 
   return (
     <Box bg="white" p={6} borderRadius="xl" shadow="sm" boxShadow={'lg'} maxHeight={'246px'} flex={{ base: 1 / 2, md: 1 / 3 }}>
