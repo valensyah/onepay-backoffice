@@ -428,7 +428,7 @@ export default function ActivityCore() {
                 label: 'IP',
                 key: 'ip',
                 renderValue(trx: any) {
-                  return trx.ip || '-';
+                  return (trx.ip === undefined || trx.ip === null || trx.ip === '' || trx.ip === 'undefined') ? '-' : trx.ip;
                 },
               },
               {

@@ -57,7 +57,7 @@ export default function (props: WithAdminPageProps) {
     moment().startOf('month').toDate(),
     moment().endOf('month').toDate(),
   ]);
-  const total_page = Math.ceil(list_transaction.pagination.total / limit);
+  const total_page = Math.ceil((list_transaction.pagination.total || 0) / limit);
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
 
@@ -354,7 +354,7 @@ export default function (props: WithAdminPageProps) {
                       label: 'Partner Reff',
                       key: 'partner_reff',
                       renderValue(transaction: any) {
-                        return transaction.ts_partner_reff ?? transaction.sm_partner_reff;
+                        return transaction.ts_partner_reff || transaction.sm_partner_reff || '-';
                       },
                     },
                     {
@@ -368,7 +368,7 @@ export default function (props: WithAdminPageProps) {
                       label: 'Merchant Name',
                       key: 'merchant_name',
                       renderValue(transaction: any) {
-                        return transaction.ts_merchant_name ?? transaction.sm_merchant_name;
+                        return transaction.ts_merchant_name || transaction.sm_merchant_name || '-';
                       },
                     },
                     {
@@ -399,34 +399,35 @@ export default function (props: WithAdminPageProps) {
                       label: 'Amount',
                       key: 'transaction_amount',
                       renderValue(transaction: any) {
-                        return currencyFormatter.format(transaction.transaction_amount);
+                        const amount = transaction.transaction_amount || transaction.sm_amount;
+                        return amount ? currencyFormatter.format(parseFloat(amount)) : '-';
                       },
                     },
                     {
                       label: 'Fee',
                       key: 'fee',
                       renderValue(transaction: any) {
-                        return currencyFormatter.format(transaction.transaction_fee_final);
+                        const fee = transaction.transaction_fee_final || transaction.sm_fee_final;
+                        return fee ? currencyFormatter.format(parseFloat(fee)) : '-';
                       },
                     },
                     {
                       label: 'Additional Fee',
                       key: 'additional_fee',
                       renderValue(transaction: any) {
-                        return currencyFormatter.format(
-                          transaction.transaction_aditional_fee_final
-                        );
+                        const additionalFee = transaction.transaction_aditional_fee_final || transaction.sm_aditional_fee_final;
+                        return additionalFee ? currencyFormatter.format(parseFloat(additionalFee)) : '-';
                       },
                     },
                     {
                       label: 'Net Amount',
                       key: 'net_amount',
                       renderValue(transaction: any) {
-                        return currencyFormatter.format(
-                          transaction.transaction_amount -
-                            transaction.transaction_fee_final -
-                            transaction.transaction_aditional_fee_final
-                        );
+                        const amount = parseFloat(transaction.transaction_amount || transaction.sm_amount || 0);
+                        const fee = parseFloat(transaction.transaction_fee_final || transaction.sm_fee_final || 0);
+                        const additionalFee = parseFloat(transaction.transaction_aditional_fee_final || transaction.sm_aditional_fee_final || 0);
+                        const netAmount = amount - fee - additionalFee;
+                        return netAmount > 0 ? currencyFormatter.format(netAmount) : '-';
                       },
                     },
                     {

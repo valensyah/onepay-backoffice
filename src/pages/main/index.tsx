@@ -7,7 +7,10 @@ import moment from 'moment';
 import { DashboardData } from '@/components/main/interface';
 import TotalRecordCard from '@/components/main/total-report-card';
 import TransactionCard from '@/components/main/total-transaction-card';
+import TotalCashflowCard from '@/components/main/total-cashflow-card.dummy';
+import TotalVolumeTransactionChart from '@/components/main/total-volume-transaction-chart';
 import PaymentStatCard from '@/components/main/payment-stat-card';
+import SharingProfitCard from '@/components/main/sharing-profit-card';
 import WarningAccordion from '@/components/main/warning-accordion';
 export const getServerSideProps = generateGetServerSideProps('Dashboard Admin');
 import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
@@ -34,7 +37,7 @@ export default function (props: WithAdminPageProps) {
   });
   const [range_date, setRangeDate] = useState<Date[]>([
     moment().startOf('month').toDate(),
-    moment().toDate()
+    moment().endOf('month').toDate()
   ]);
   const toast = useToast();
 
@@ -169,14 +172,20 @@ export default function (props: WithAdminPageProps) {
               )
             ))}
             <TotalRecordCard summaryData={data} filterDate={range_date} />
+            {/* <TotalCashflowCard data={data} filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} /> */}
             <TransactionCard data={data} filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} />
+            <SharingProfitCard filterDate={{ startDate: moment(range_date[0]).format('YYYY-MM-DD'), endDate: moment(range_date[1]).format('YYYY-MM-DD') }} />
+            <TotalVolumeTransactionChart data={data} filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} />
+            
+            {/* Monitoring Payment Thresholds and Top Payment Type */}
             <PaymentStatCard
               data={pgThreshold}
               selectedPgTresholdDate={selectedPgTresholdDate}
               selectedPgTreshold={initialPgTreshold}
               onSelectedPgTresholdChange={(value) => setSelectedPgTreshold(value)}
               onSelectedPgTresholdDateChange={(value) => setSelectedPgTresholdDate(value)}
-            /></>
+            />
+          </>
         )}
       </Flex>
     </TemplateAuth>
