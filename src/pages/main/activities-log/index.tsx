@@ -11,6 +11,7 @@ import { TabGeneral } from "@/components/tab-general/TabGeneral";
 
 import ActivityCore from "@/components/activity-log/core";
 import ActivityUser from "@/components/activity-log/user";
+import { RolePermission } from "data-design/src/entity/RolePermission.entity";
 
 export const getServerSideProps = generateGetServerSideProps("activities-log");
 
@@ -32,7 +33,7 @@ export default function ActivitiesLog(props: WithAdminPageProps) {
   useEffect(() => {
     const permissions =
       props.admin?.role?.list_role_permission?.map(
-        (rp: any) => rp.permission?.label
+        (rp: RolePermission) => rp.permission?.label?.toLowerCase()
       ) || [];
 
     const tabs: tabs[] = [];

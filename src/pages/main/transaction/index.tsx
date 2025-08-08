@@ -57,6 +57,7 @@ import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
 import { ChakraJsonDisplay } from '@/components/json/json-formatter';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
+import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
 
 // TransactionGridItem component
 interface TransactionGridItemProps {
@@ -1242,7 +1243,7 @@ export default function (props: WithAdminPageProps) {
                   </Flex>
                 )}
                 {props.admin.role.list_role_permission
-                  .map((rp: any) => rp.permission?.label)
+                  .map((rp: RolePermission) => rp.permission?.label.toLowerCase())
                   .includes('watchlist-fraud') &&
                   (currentStatus === 'FAILED' ||
                     (trx.void_refund &&

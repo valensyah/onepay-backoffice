@@ -455,6 +455,9 @@ export default function (props: WithAdminPageProps) {
           <PopoverContent maxWidth="200px" maxHeight="300px">
             <PopoverBody>
               <Flex direction={'column'} gap={3} mr={2}>
+                 {props.admin?.role?.list_role_permission
+                .map((rp: any) => rp.permission?.label)
+                .includes('balance-history') && (
                 <Flex align={'center'} position={'relative'} cursor={'pointer'}>
                   <Link href={`/main/balance/history/${mtop.merchant.id}`}>
                     <Box position={'absolute'} zIndex={99}>
@@ -469,6 +472,7 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>History Balance</Text>
                   </Link>
                 </Flex>
+                )}
                 <Flex
                   align={'center'}
                   position={'relative'}
@@ -490,20 +494,24 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Add Transfer</Text>
                   </Link>
                 </Flex>
-                <Flex align={'center'} position={'relative'} cursor={'pointer'}>
-                  <Link href={`/main/balance/merchant/cashback/${mtop.merchant.id}`}>
-                    <Box position={'absolute'} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={'20px'}
-                        h={'20px'}
-                        objectFit={'contain'}
-                        src={'/icons/cashback-icon.svg'}
-                      />
-                    </Box>
-                    <Text ml={8}>Cashback</Text>
-                  </Link>
-                </Flex>
+                 {props.admin?.role?.list_role_permission
+                .map((rp: any) => rp.permission?.label)
+                .includes('cashback') && (
+                  <Flex align={'center'} position={'relative'} cursor={'pointer'}>
+                    <Link href={`/main/balance/merchant/cashback/${mtop.merchant.id}`}>
+                      <Box position={'absolute'} zIndex={99}>
+                        <Image
+                          ml={1}
+                          w={'20px'}
+                          h={'20px'}
+                          objectFit={'contain'}
+                          src={'/icons/cashback-icon.svg'}
+                        />
+                      </Box>
+                      <Text ml={8}>Cashback</Text>
+                    </Link>
+                  </Flex>
+                )}
                 {props.admin?.role?.list_role_permission
                 .map((rp: any) => rp.permission?.label)
                 .includes('void-refund') && (

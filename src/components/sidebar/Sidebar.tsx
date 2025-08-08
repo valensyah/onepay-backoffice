@@ -25,7 +25,7 @@ export function Sidebar(props: SidebarProps) {
   const cookie = useTokenCookie();
   const toast = useToast();
   const list_permission: string[] = props.admin.role.list_role_permission.map(
-    (rp: RolePermission) => rp.permission.label,
+    (rp: RolePermission) => rp.permission.label.toLowerCase(),
   );
   const [sidebar_data, setSidebarData] =
     useState<SidebarData[]>(NEW_SIDEBAR_DATA);
@@ -82,7 +82,7 @@ export function Sidebar(props: SidebarProps) {
   function updateSidebar(list_mc: MasterChannel[]) {
     setSidebarData(
       NEW_SIDEBAR_DATA.map((isp: SidebarData) => {
-        if (isp.code === "transaction") {
+        if (isp.code?.includes("transaction")) {
           return {
             ...isp,
             children: [
@@ -136,11 +136,11 @@ export function Sidebar(props: SidebarProps) {
         {sidebar_data
           .filter(
             (isp: SidebarData) =>
-              !isp.code || list_permission.includes(isp.code),
+              !isp.code || isp?.code?.some((c) => list_permission.includes(c)),
           )
           .map((isp: SidebarData, j: number) => {
             const temp_isp = isp;
-            if (temp_isp.code === "kyc") {
+            if (temp_isp.code?.includes("kyc")) {
               temp_isp.badge = kycBadge.needs_review.toString();
             }
             return (

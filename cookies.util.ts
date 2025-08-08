@@ -85,6 +85,7 @@ export function useTokenCookie() {
 }
 
 const page_permission = [
+  { page: 'dashboard', perm: 'dashboard' },
   { page: 'account-binding', perm: 'account-binding' },
   { page: 'admin-log', perm: 'admin-log' },
   { page: 'core-log', perm: 'core-log' },
