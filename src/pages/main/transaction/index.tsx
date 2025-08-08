@@ -11,7 +11,6 @@ import {
   IPagination,
   defaultErrorToastProps,
   defaultSuccessToastProps,
-  openExcelBuffer,
 } from '@/util';
 import {
   Badge,
@@ -53,12 +52,12 @@ import { OptionData } from '@/components/form/interface';
 import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
-import { ModalInfo, OnModalReady } from '@/components/modal/ModalInfo';
+import { OnModalReady } from '@/components/modal/ModalInfo';
 import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
-import { VoidRefundType } from '../../../../data-design/src/entity/VoidRefund.entity';
 import { ChakraJsonDisplay } from '@/components/json/json-formatter';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
+import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
 
 // TransactionGridItem component
 interface TransactionGridItemProps {
@@ -79,7 +78,7 @@ const TransactionGridItem = ({ text, count }: TransactionGridItemProps) => (
   </GridItem>
 );
 
-export const getServerSideProps = generateGetServerSideProps('Daftar Transaksi');
+export const getServerSideProps = generateGetServerSideProps('transaction');
 
 export namespace TransactionData {
   export interface detailSummary {
@@ -88,6 +87,7 @@ export namespace TransactionData {
     vol_final: number;
   }
   export interface SummaryTransaction {
+    total: detailSummary;
     volume_paid: detailSummary;
     volume_unpaid: detailSummary;
     volume_settled: detailSummary;
@@ -170,6 +170,7 @@ export default function (props: WithAdminPageProps) {
     vol_final: 0,
   };
   const DEFAULT_SUMMARY_TRANSACTION: TransactionData.SummaryTransaction = {
+    total: { ...DEFAULT_DETAIL_SUMMARY },
     volume_paid: { ...DEFAULT_DETAIL_SUMMARY },
     volume_unpaid: { ...DEFAULT_DETAIL_SUMMARY },
     volume_settled: { ...DEFAULT_DETAIL_SUMMARY },
@@ -214,6 +215,7 @@ export default function (props: WithAdminPageProps) {
           id: q,
           merchant_name: queryMerchant,
           pg_name: pg,
+          status: queryStatus,
         },
       });
 
@@ -581,6 +583,11 @@ export default function (props: WithAdminPageProps) {
           data: [],
         });
         setSummary({
+          total: {
+            count: 0,
+            vol: 0,
+            vol_final: 0,
+          },
           volume_paid: {
             count: 0,
             vol: 0,
@@ -625,6 +632,16 @@ export default function (props: WithAdminPageProps) {
     }
   };
 
+  // Function to get paid volume data - always shows paid transactions
+  const getVolumeDataByStatus = () => {
+    return {
+      title: 'Total Volume Paid Transaction',
+      value: summary.volume_paid.vol_final,
+    };
+  };
+
+  const volumeData = getVolumeDataByStatus();
+
   return (
     <TemplateAuth admin={props.admin}>
       <Flex direction={'column'} gap={'20px'}>
@@ -650,10 +667,8 @@ export default function (props: WithAdminPageProps) {
           <Flex gap={'18px'}>
             <DashboardCard
               leftAlign
-              title={'Total Volume Paid Transaction'}
-              description={currencyFormatter.format(
-                summary.volume_paid.vol_final,
-              )}
+              title={volumeData.title}
+              description={currencyFormatter.format(volumeData.value)}
               cleanBg
               color="black"
             />
@@ -678,7 +693,7 @@ export default function (props: WithAdminPageProps) {
           >
             <TransactionGridItem
               text="Total"
-              count={list_transaction.total} />
+              count={summary.total.count} />
             <TransactionGridItem
               text="Paid"
               count={summary.volume_paid.count}
@@ -1243,10 +1258,13 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Resend Webhook Settled</Text>
                   </Flex>
                 )}
-                {(currentStatus === 'FAILED' ||
-                  (trx.void_refund &&
-                    trx.void_refund.length > 0 &&
-                    trx.void_refund[0].type === 'REFUND')) && (
+                {props.admin.role.list_role_permission
+                  .map((rp: RolePermission) => rp.permission?.label.toLowerCase())
+                  .includes('watchlist-fraud') &&
+                  (currentStatus === 'FAILED' ||
+                    (trx.void_refund &&
+                      trx.void_refund.length > 0 &&
+                      trx.void_refund[0].type === 'REFUND')) && (
                     <Flex
                       align={'center'}
                       position={'relative'}

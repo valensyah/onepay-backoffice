@@ -6,11 +6,11 @@ import { TemplateAuth } from '@/template-auth';
 import { IPagination } from '@/util';
 import { Flex, Image, Text } from '@chakra-ui/react';
 import axios from 'axios';
-import { GeneralConstant } from 'data-design/src/entity/GeneralConstant.entity';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
 import { Tnc } from 'data-design/src/entity/TNC.entity';
-export const getServerSideProps = generateGetServerSideProps('Daftar Konstanta');
+
+export const getServerSideProps = generateGetServerSideProps('tnc');
 
 export default function (props: WithAdminPageProps) {
   const [loading, setLoading] = useState<boolean>(false);

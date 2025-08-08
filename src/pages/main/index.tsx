@@ -12,9 +12,10 @@ import TotalVolumeTransactionChart from '@/components/main/total-volume-transact
 import PaymentStatCard from '@/components/main/payment-stat-card';
 import SharingProfitCard from '@/components/main/sharing-profit-card';
 import WarningAccordion from '@/components/main/warning-accordion';
-export const getServerSideProps = generateGetServerSideProps('Dashboard Admin');
+export const getServerSideProps = generateGetServerSideProps('dashboard');
 import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
 import { defaultErrorToastProps } from '@/util';
+import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
 
 
 
@@ -174,7 +175,11 @@ export default function (props: WithAdminPageProps) {
             <TotalRecordCard summaryData={data} filterDate={range_date} />
             {/* <TotalCashflowCard data={data} filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} /> */}
             <TransactionCard data={data} filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} />
-            <SharingProfitCard filterDate={{ startDate: moment(range_date[0]).format('YYYY-MM-DD'), endDate: moment(range_date[1]).format('YYYY-MM-DD') }} />
+
+            { (props.admin.role.name.toLowerCase() === 'investor' || props.admin.role.name.toLowerCase() === 'management' || props.admin.role.name.toLowerCase() === 'super admin') && 
+                <SharingProfitCard filterDate={{ startDate: moment(range_date[0]).format('YYYY-MM-DD'), endDate: moment(range_date[1]).format('YYYY-MM-DD') }} />
+            }
+            
             <TotalVolumeTransactionChart data={data} filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} />
             
             {/* Monitoring Payment Thresholds and Top Payment Type */}

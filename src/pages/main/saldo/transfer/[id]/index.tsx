@@ -15,7 +15,7 @@ import { XForm } from '@/components/form/XForm';
 import { SendMoneyTransaction } from 'data-design/src/entity/SendMoneyTransaction.entity';
 import { DetailTransfer } from '@/components/history-transfer-detail/DetailTransfer';
 
-export const getServerSideProps = generateGetServerSideProps('Transfer Detail');
+export const getServerSideProps = generateGetServerSideProps('transfer');
 
 export default function (props: any) {
   const router = useRouter();

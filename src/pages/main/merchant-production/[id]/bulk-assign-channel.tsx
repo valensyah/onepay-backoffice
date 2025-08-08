@@ -1,14 +1,13 @@
 import { PageStep } from "@/components/page-step/PageStep";
 import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
 import { TemplateAuth } from "@/template-auth";
-import { Flex, Text, useDisclosure, useToast } from "@chakra-ui/react";
+import { Flex, Text, useToast } from "@chakra-ui/react";
 
 import { XInputSelect } from "@/components/form/input/XInputSelect";
 import { useRouter } from "next/router";
-import { KeyboardEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { generateGetServerSideProps, WithAdminPageProps } from "../../../../../cookies.util";
 import { Back } from "@/components/back/Back";
-import { XFormLabel } from "@/components/form/XFormLabel";
 import { XForm } from "@/components/form/XForm";
 import SelectChannel from "@/components/select-channel";
 import axios from "axios";
@@ -16,7 +15,7 @@ import { MasterPG } from "data-design/src/entity/MasterPG.entity";
 import { useSearchParams } from "next/navigation";
 import { defaultErrorToastProps } from "@/util";
 
-export const getServerSideProps = generateGetServerSideProps("Saldo Merchant");
+export const getServerSideProps = generateGetServerSideProps("merchant-verified");
 
 // Helper functions for number formatting
 function ParseFloat(str: string) {

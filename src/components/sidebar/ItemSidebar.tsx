@@ -74,7 +74,7 @@ export function ItemSidebar(props: ItemSidebarProps) {
           height={open ? 'auto' : 0}>
           {
             (props.data.children ?? [])
-            .filter((isp: SidebarData) => !isp.code || props.listPermission.includes(isp.code))
+            .filter((isp: SidebarData) => !isp.code || isp?.code?.some((c) => props.listPermission.includes(c)))
             .map((isp: SidebarData, j: number) => (
               <ItemSidebar
                 key={`level-${props.level ?? 0}-${j}`}

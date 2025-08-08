@@ -1,12 +1,12 @@
-import { AButton } from "@/components/button/AButton";
-import { currencyFormatter } from "@/components/input-number";
-import { PageStep } from "@/components/page-step/PageStep";
-import { Pagination } from "@/components/pagination/Pagination";
-import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
-import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
-import { XTable } from "@/components/table/XTable";
-import { TemplateAuth } from "@/template-auth";
-import { defaultErrorToastProps, IPagination } from "@/util";
+import { AButton } from '@/components/button/AButton';
+import { currencyFormatter } from '@/components/input-number';
+import { PageStep } from '@/components/page-step/PageStep';
+import { Pagination } from '@/components/pagination/Pagination';
+import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
+import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
+import { XTable } from '@/components/table/XTable';
+import { TemplateAuth } from '@/template-auth';
+import { defaultErrorToastProps, IPagination } from '@/util';
 import {
   Box,
   Button,
@@ -31,26 +31,23 @@ import {
   Text,
   useDisclosure,
   useToast,
-} from "@chakra-ui/react";
-import axios from "axios";
+} from '@chakra-ui/react';
+import axios from 'axios';
 
-import { XInputSelect } from "@/components/form/input/XInputSelect";
-import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
-import { OnModalReady } from "@/components/modal/ModalInfo";
-import { Merchant } from "data-design/src/entity/Merchant.entity";
-import { MerchantTopup } from "data-design/src/entity/MerchantTopup.entity";
-import { SendMoneyTransaction as Trx } from "data-design/src/entity/SendMoneyTransaction.entity";
-import saveAs from "file-saver";
-import JSZip from "jszip";
-import moment from "moment";
-import { useRouter } from "next/router";
-import { KeyboardEvent, useEffect, useRef, useState } from "react";
-import {
-  generateGetServerSideProps,
-  WithAdminPageProps,
-} from "../../../../../cookies.util";
+import { XInputSelect } from '@/components/form/input/XInputSelect';
+import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
+import { OnModalReady } from '@/components/modal/ModalInfo';
+import { Merchant } from 'data-design/src/entity/Merchant.entity';
+import { MerchantTopup } from 'data-design/src/entity/MerchantTopup.entity';
+import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
+import saveAs from 'file-saver';
+import JSZip from 'jszip';
+import moment from 'moment';
+import { useRouter } from 'next/router';
+import { KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { generateGetServerSideProps, WithAdminPageProps } from '../../../../../cookies.util';
 
-export const getServerSideProps = generateGetServerSideProps("Saldo Merchant");
+export const getServerSideProps = generateGetServerSideProps('merchant-available-balance');
 
 export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {
@@ -65,26 +62,22 @@ export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const router = useRouter();
   const [loading, setLoading] = useState<boolean>(false);
-  const [available_balance, setAvailableBalance] = useState<
-    IPagination<MerchantTopup>
-  >({
+  const [available_balance, setAvailableBalance] = useState<IPagination<MerchantTopup>>({
     total: 0,
     data: [],
   });
 
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
-  const [queryMerchant, setQueryMerchant] = useState<string>("");
+  const [queryMerchant, setQueryMerchant] = useState<string>('');
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
 
-  const [optionsMerchant, setOptionsMerchant] = useState<
-    { label: string; value: string }[]
-  >([]);
+  const [optionsMerchant, setOptionsMerchant] = useState<{ label: string; value: string }[]>([]);
 
   const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf("month").toDate(),
-    moment().endOf("month").toDate(),
+    moment().startOf('month').toDate(),
+    moment().endOf('month').toDate(),
   ]);
 
   const total_page = Math.ceil(available_balance.total / limit);
@@ -100,7 +93,7 @@ export default function (props: WithAdminPageProps) {
     };
 
     try {
-      const response = await axios.get("/merchant-available-balance", {
+      const response = await axios.get('/merchant-available-balance', {
         params,
       });
       setAvailableBalance(response.data);
@@ -115,9 +108,9 @@ export default function (props: WithAdminPageProps) {
     setLoading(true);
 
     try {
-      const response = await axios.get("/merchant/filter", {
+      const response = await axios.get('/merchant-prod-list', {
         params: {
-          menu: "balance",
+          menu: 'balance',
         },
       });
 
@@ -145,9 +138,9 @@ export default function (props: WithAdminPageProps) {
       return;
     }
 
-    if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
+    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
       toast({
-        description: "Date cannot be over than 3 months",
+        description: 'Date cannot be over than 3 months',
         ...defaultErrorToastProps,
       });
       return;
@@ -156,7 +149,7 @@ export default function (props: WithAdminPageProps) {
     try {
       if (available_balance.total === 0) {
         toast({
-          description: "No transactions found for export.",
+          description: 'No transactions found for export.',
           ...defaultErrorToastProps,
         });
       }
@@ -170,7 +163,7 @@ export default function (props: WithAdminPageProps) {
       const bufferList = [];
 
       for (let i = 1; i <= totalFile; i++) {
-        const data = await axios.get("/merchant-available-balance/export", {
+        const data = await axios.get('/merchant-available-balance/export', {
           params: {
             limit: take,
             offset: skip,
@@ -190,19 +183,14 @@ export default function (props: WithAdminPageProps) {
         i = i + 1;
       });
 
-      const content = await zip.generateAsync({ type: "blob" });
+      const content = await zip.generateAsync({ type: 'blob' });
       setTimeout(() => {
-        saveAs(
-          content,
-          `Merchant Balance List ${moment().format("DD-MM-YYYY HH-mm-ss")}.zip`,
-        );
+        saveAs(content, `Merchant Balance List ${moment().format('DD-MM-YYYY HH-mm-ss')}.zip`);
       }, 1000);
     } catch (err: any) {
-      let errorDescription = "";
+      let errorDescription = '';
       if (err.response.data instanceof ArrayBuffer) {
-        const decodedString = new TextDecoder().decode(
-          new Uint8Array(err.response.data),
-        );
+        const decodedString = new TextDecoder().decode(new Uint8Array(err.response.data));
         errorDescription = decodedString;
       } else {
         errorDescription = err.response.data.toString();
@@ -225,16 +213,16 @@ export default function (props: WithAdminPageProps) {
   const modalRefundConfirm = useDisclosure();
   const modalRefundSuccessReview = useDisclosure();
 
-  const [type, setType] = useState<string>("");
-  const [refundType, setRefundType] = useState<string>("");
+  const [type, setType] = useState<string>('');
+  const [refundType, setRefundType] = useState<string>('');
   const [optionsRefundType] = useState<{ label: string; value: string }[]>([
-    { label: "Transfer", value: "TRANSFER" },
-    { label: "Transaction", value: "TRANSACTION" },
+    { label: 'Transfer', value: 'TRANSFER' },
+    { label: 'Transaction', value: 'TRANSACTION' },
   ]);
 
   // State to manage tags
   const [tags, setTags] = useState<string[]>([]);
-  const [currentInput, setCurrentInput] = useState<string>("");
+  const [currentInput, setCurrentInput] = useState<string>('');
 
   const [typeError, setTypeError] = useState(false); // Validation for type
   const [tagsError, setTagsError] = useState(false); // Validation for tags
@@ -251,19 +239,17 @@ export default function (props: WithAdminPageProps) {
     if (trimmedInput && !tags.includes(trimmedInput)) {
       setTags((prevTags) => [...prevTags, trimmedInput]);
     }
-    setCurrentInput(""); // Clear the input
+    setCurrentInput(''); // Clear the input
   };
 
   // Remove a tag from the list
   const removeTag = (indexToRemove: number): void => {
-    setTags((prevTags) =>
-      prevTags.filter((_, index) => index !== indexToRemove),
-    );
+    setTags((prevTags) => prevTags.filter((_, index) => index !== indexToRemove));
   };
 
   // Handle key events (comma, TAB, Enter)
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
-    if (["Tab", ",", "Enter"].includes(event.key)) {
+    if (['Tab', ',', 'Enter'].includes(event.key)) {
       event.preventDefault(); // Prevent default behavior (e.g., tab navigation)
       addTag();
     }
@@ -271,13 +257,13 @@ export default function (props: WithAdminPageProps) {
 
   const resetRefundData = (): void => {
     setTags([]);
-    setRefundType("");
+    setRefundType('');
     setResProcessRefund([]);
   };
 
   // Handle form submission
   const handleRefundSubmit = (): void => {
-    console.log("tags", tags);
+    console.log('tags', tags);
 
     // Reset error states
     setTypeError(false);
@@ -294,8 +280,8 @@ export default function (props: WithAdminPageProps) {
 
     // Show success if no validation errors
     if (refundType && tags.length > 0) {
-      console.log("Refund Type:", refundType);
-      console.log("Tags:", tags);
+      console.log('Refund Type:', refundType);
+      console.log('Tags:', tags);
       modalRefund.onClose();
       modalRefundConfirm.onOpen();
     }
@@ -342,21 +328,21 @@ export default function (props: WithAdminPageProps) {
 
   return (
     <TemplateAuth admin={props.admin}>
-      <Flex direction={"column"} gap={"20px"}>
+      <Flex direction={'column'} gap={'20px'}>
         <PageStep
           items={[
             {
-              label: "Balance",
-              href: "/main",
+              label: 'Balance',
+              href: '/main',
             },
             {
-              label: "Merchants",
-              href: "/main/balance/merchant",
+              label: 'Merchants',
+              href: '/main/balance/merchant',
             },
           ]}
         />
-        <Flex justify={"space-between"}>
-          <Text fontSize={"1.9em"} fontWeight={900}>
+        <Flex justify={'space-between'}>
+          <Text fontSize={'1.9em'} fontWeight={900}>
             Merchant Balance
           </Text>
         </Flex>
@@ -366,79 +352,72 @@ export default function (props: WithAdminPageProps) {
           {modalRefundBalanceSuccessReview()}
         </Portal>
         <ShadowContainer p={0}>
-          <Flex direction={"column"} w={"100%"} gap={"12px"}>
-            <Flex p={"12px"} justify={"space-between"} align={"center"}>
-              <Flex direction={"column"} gap={"16px"}>
-                <Flex direction={"row"} gap={"12px"}>
+          <Flex direction={'column'} w={'100%'} gap={'12px'}>
+            <Flex p={'12px'} justify={'space-between'} align={'center'}>
+              <Flex direction={'column'} gap={'16px'}>
+                <Flex direction={'row'} gap={'12px'}>
                   <TableSearchFilter
                     query={queryMerchant}
                     onQueryChange={setQueryMerchant}
                     onDatesChange={setRangeDate}
                     dates={range_date}
                     enabledDropdownFilter={true}
-                    placeholder={"Search Merchant"}
+                    placeholder={'Search Merchant'}
                     options={optionsMerchant}
                     disabledDateFilter={true}
-                    clearValue={queryMerchant === ""}
+                    clearValue={queryMerchant === ''}
                   />
                 </Flex>
               </Flex>
-              <Flex gap={"12px"}>
+              <Flex gap={'12px'}>
                 <AButton
                   isLoading={loading}
                   onClick={exportList}
-                  bgColor={"white"}
-                  color={"#2394E5"}
-                  borderWidth={"1px"}
-                  borderColor={"#2394E5"}
+                  bgColor={'white'}
+                  color={'#2394E5'}
+                  borderWidth={'1px'}
+                  borderColor={'#2394E5'}
                 >
                   Export
                 </AButton>
               </Flex>
             </Flex>
-            <Flex
-              borderRadius={"12px"}
-              bg={"#FFF"}
-              direction={"column"}
-              gap={"12px"}
-            >
+            <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
               <XTable
                 loading={loading}
                 data={{
                   header: [
                     {
-                      label: "No",
-                      key: "id",
+                      label: 'No',
+                      key: 'id',
                       renderValue(mtop: MerchantTopup) {
                         return mtop?.id;
                       },
                     },
                     {
-                      label: "Merchant Name",
-                      key: "merchant_name",
+                      label: 'Merchant Name',
+                      key: 'merchant_name',
                       renderValue(mtop: MerchantTopup) {
                         return mtop?.merchant?.name;
                       },
                     },
                     {
-                      label: "Available Balance",
-                      key: "available_balance",
+                      label: 'Available Balance',
+                      key: 'available_balance',
                       renderValue(mtop: MerchantTopup) {
                         return currencyFormatter.format(mtop?.balance);
                       },
                     },
                     {
-                      label: "Balance Last Update",
-                      key: "balance_last_update",
+                      label: 'Balance Last Update',
+                      key: 'balance_last_update',
                       renderValue(mtop: MerchantTopup) {
-                        return moment(mtop?.balance_last_update).format(
-                          "DD/MM/YYYY HH:mm",
-                        );
+                        return moment(mtop?.balance_last_update).format('DD/MM/YYYY HH:mm');
                       },
                     },
                     {
-                      label: "Action",
-                      key: "action",
+                      label: 'Action',
+                      key: 'action',
                       renderValue(mtop: MerchantTopup) {
                         return action(mtop);
                       },
@@ -447,7 +426,7 @@ export default function (props: WithAdminPageProps) {
                   data: available_balance.data,
                 }}
               />
-              <Flex p={"12px 18px"}>
+              <Flex p={'12px 18px'}>
                 <Pagination
                   page={page}
                   numberOfPages={total_page}
@@ -460,123 +439,131 @@ export default function (props: WithAdminPageProps) {
           </Flex>
         </ShadowContainer>
       </Flex>
-      <ModalExportLoading
-        setOnModalReady={setModalExport}
-        progressExport={progressExport}
-      />
+      <ModalExportLoading setOnModalReady={setModalExport} progressExport={progressExport} />
     </TemplateAuth>
   );
 
   function action(mtop: MerchantTopup) {
     return (
-      <Popover variant={"responsive"}>
+      <Popover variant={'responsive'}>
         <PopoverTrigger>
-          <Text ml={1} cursor={"pointer"}>
+          <Text ml={1} cursor={'pointer'}>
             ...
           </Text>
         </PopoverTrigger>
         <Portal>
           <PopoverContent maxWidth="200px" maxHeight="300px">
             <PopoverBody>
-              <Flex direction={"column"} gap={3} mr={2}>
-                <Flex align={"center"} position={"relative"} cursor={"pointer"}>
+              <Flex direction={'column'} gap={3} mr={2}>
+                 {props.admin?.role?.list_role_permission
+                .map((rp: any) => rp.permission?.label)
+                .includes('balance-history') && (
+                <Flex align={'center'} position={'relative'} cursor={'pointer'}>
                   <Link href={`/main/balance/history/${mtop.merchant.id}`}>
-                    <Box position={"absolute"} zIndex={99}>
+                    <Box position={'absolute'} zIndex={99}>
                       <Image
                         ml={1}
-                        w={"20px"}
-                        h={"20px"}
-                        objectFit={"contain"}
-                        src={"/icons/wallet-search.svg"}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/wallet-search.svg'}
                       />
                     </Box>
                     <Text ml={8}>History Balance</Text>
                   </Link>
                 </Flex>
+                )}
                 <Flex
-                  align={"center"}
-                  position={"relative"}
-                  cursor={"pointer"}
+                  align={'center'}
+                  position={'relative'}
+                  cursor={'pointer'}
                   onClick={() => {
                     console.log(mtop.id);
                   }}
                 >
                   <Link href={`/main/balance/merchant/${mtop.merchant.id}`}>
-                    <Box position={"absolute"} zIndex={99}>
+                    <Box position={'absolute'} zIndex={99}>
                       <Image
                         ml={1}
-                        w={"20px"}
-                        h={"20px"}
-                        objectFit={"contain"}
-                        src={"/icons/receipt-edit.svg"}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/receipt-edit.svg'}
                       />
                     </Box>
                     <Text ml={8}>Add Transfer</Text>
                   </Link>
                 </Flex>
-                <Flex
-                  align={"center"}
-                  position={"relative"}
-                  cursor={"pointer"}
-                >
-                  <Link href={`/main/balance/merchant/cashback/${mtop.merchant.id}`}>
-                    <Box position={"absolute"} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={"20px"}
-                        h={"20px"}
-                        objectFit={"contain"}
-                        src={"/icons/cashback-icon.svg"}
-                      />
-                    </Box>
-                    <Text ml={8}>Cashback</Text>
-                  </Link>
-                </Flex>
-                <Flex
-                  align={"center"}
-                  position={"relative"}
-                  cursor={"pointer"}
-                  onClick={() => {
-                    console.log(mtop.id);
-                  }}
-                >
-                  <Link
-                    onClick={(event) => {
-                      setType("REFUND");
-                      modalRefund.onOpen();
-                    }}
-                  >
-                    <Box position={"absolute"} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={"20px"}
-                        h={"20px"}
-                        objectFit={"contain"}
-                        src={"/icons/icon-card-refresh.svg"}
-                      />
-                    </Box>
-                    <Text ml={8}>Add Refund</Text>
-                  </Link>
-                </Flex>
-                <Flex align={"center"} position={"relative"} cursor={"pointer"}>
-                  <Link
-                    onClick={(event) => {
-                      setType("VOID");
-                      modalRefund.onOpen();
-                    }}
-                  >
-                    <Box position={"absolute"} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={"20px"}
-                        h={"20px"}
-                        objectFit={"contain"}
-                        src={"/icons/card-remove.svg"}
-                      />
-                    </Box>
-                    <Text ml={8}>Add Void</Text>
-                  </Link>
-                </Flex>
+                 {props.admin?.role?.list_role_permission
+                .map((rp: any) => rp.permission?.label)
+                .includes('cashback') && (
+                  <Flex align={'center'} position={'relative'} cursor={'pointer'}>
+                    <Link href={`/main/balance/merchant/cashback/${mtop.merchant.id}`}>
+                      <Box position={'absolute'} zIndex={99}>
+                        <Image
+                          ml={1}
+                          w={'20px'}
+                          h={'20px'}
+                          objectFit={'contain'}
+                          src={'/icons/cashback-icon.svg'}
+                        />
+                      </Box>
+                      <Text ml={8}>Cashback</Text>
+                    </Link>
+                  </Flex>
+                )}
+                {props.admin?.role?.list_role_permission
+                .map((rp: any) => rp.permission?.label)
+                .includes('void-refund') && (
+                  <>
+                    <Flex
+                      align={'center'}
+                      position={'relative'}
+                      cursor={'pointer'}
+                      onClick={() => {
+                        console.log(mtop.id);
+                      }}
+                    >
+                      <Link
+                        onClick={(event) => {
+                          setType('REFUND');
+                          modalRefund.onOpen();
+                        }}
+                      >
+                        <Box position={'absolute'} zIndex={99}>
+                          <Image
+                            ml={1}
+                            w={'20px'}
+                            h={'20px'}
+                            objectFit={'contain'}
+                            src={'/icons/icon-card-refresh.svg'}
+                          />
+                        </Box>
+                        <Text ml={8}>Add Refund</Text>
+                      </Link>
+                    </Flex>
+
+                    <Flex align={'center'} position={'relative'} cursor={'pointer'}>
+                      <Link
+                        onClick={(event) => {
+                          setType('VOID');
+                          modalRefund.onOpen();
+                        }}
+                      >
+                        <Box position={'absolute'} zIndex={99}>
+                          <Image
+                            ml={1}
+                            w={'20px'}
+                            h={'20px'}
+                            objectFit={'contain'}
+                            src={'/icons/card-remove.svg'}
+                          />
+                        </Box>
+                        <Text ml={8}>Add Void</Text>
+                      </Link>
+                    </Flex>
+                  </>
+                )}
               </Flex>
             </PopoverBody>
           </PopoverContent>
@@ -597,43 +584,43 @@ export default function (props: WithAdminPageProps) {
         <ModalOverlay />
         <ModalContent>
           <Flex p={6}>
-            <Text my={"auto"} fontWeight={"bold"} fontSize={"xl"}>
+            <Text my={'auto'} fontWeight={'bold'} fontSize={'xl'}>
               Add {type}
             </Text>
           </Flex>
           <ModalBody pb={6}>
             <Flex
-              align={"center"}
+              align={'center'}
               gap={2}
               py={4}
               px={6}
-              backgroundColor={"#FF69331A"}
+              backgroundColor={'#FF69331A'}
               opacity={10}
-              borderRadius={"lg"}
+              borderRadius={'lg'}
             >
               <Image
-                w={"24px"}
-                h={"24px"}
-                objectFit={"contain"}
-                src={"/icons/icon-warning-orange.svg"}
+                w={'24px'}
+                h={'24px'}
+                objectFit={'contain'}
+                src={'/icons/icon-warning-orange.svg'}
               />
-              <Text color={"#FF6933"} fontWeight={700}>
-                Please ensure that the partner reference you have entered is
-                correct before proceeding with the {type}.
+              <Text color={'#FF6933'} fontWeight={700}>
+                Please ensure that the partner reference you have entered is correct before
+                proceeding with the {type}.
               </Text>
             </Flex>
             <FormControl mb={4}>
-              <Flex align={"start"} gap={2} mb={1}>
-                Type <Text color={"red"}>*</Text>
+              <Flex align={'start'} gap={2} mb={1}>
+                Type <Text color={'red'}>*</Text>
               </Flex>
               <XInputSelect
-                type={"dropdown"}
-                key={""}
+                type={'dropdown'}
+                key={''}
                 value={refundType}
                 onChange={setRefundType}
                 placeholder="EG. Transaction"
                 options={optionsRefundType}
-                clearValue={refundType === ""}
+                clearValue={refundType === ''}
               />
               {typeError && (
                 <Text color="red" fontSize="sm">
@@ -654,16 +641,10 @@ export default function (props: WithAdminPageProps) {
                 gap="2"
                 alignItems="start"
                 justifyItems="start"
-                maxWidth={"max-content"}
+                maxWidth={'max-content'}
               >
                 {tags.map((tag, index) => (
-                  <Tag
-                    key={index}
-                    size="md"
-                    borderRadius="md"
-                    variant="outline"
-                    colorScheme="gray"
-                  >
+                  <Tag key={index} size="md" borderRadius="md" variant="outline" colorScheme="gray">
                     <TagLabel>{tag}</TagLabel>
                     <TagCloseButton onClick={() => removeTag(index)} />
                   </Tag>
@@ -674,10 +655,7 @@ export default function (props: WithAdminPageProps) {
                   ref={inputRef}
                   value={currentInput}
                   onChange={(e) => {
-                    const valueWithoutSpaces = e.target.value.replace(
-                      /\s+/g,
-                      "",
-                    );
+                    const valueWithoutSpaces = e.target.value.replace(/\s+/g, '');
                     setCurrentInput(valueWithoutSpaces);
                   }}
                   placeholder="Enter Partner Reff"
@@ -692,9 +670,8 @@ export default function (props: WithAdminPageProps) {
                 At least one tag is required.
               </Text>
             )}
-            <Text color={"gray"} fontSize={"13px"} mt={2}>
-              You can enter Partner Reff by adding comma (,) or pressing TAB
-              button.
+            <Text color={'gray'} fontSize={'13px'} mt={2}>
+              You can enter Partner Reff by adding comma (,) or pressing TAB button.
             </Text>
           </ModalBody>
 
@@ -705,17 +682,17 @@ export default function (props: WithAdminPageProps) {
                 modalRefund.onClose();
               }}
               mr={3}
-              bgColor={"white"}
-              color={"#E70000"}
-              border={"solid 1px #E70000"}
-              borderRadius={"full"}
+              bgColor={'white'}
+              color={'#E70000'}
+              border={'solid 1px #E70000'}
+              borderRadius={'full'}
             >
               Cancel
             </Button>
             <Button
-              borderRadius={"full"}
-              bgColor={"#0085E4"}
-              color={"white"}
+              borderRadius={'full'}
+              bgColor={'#0085E4'}
+              color={'white'}
               onClick={handleRefundSubmit}
             >
               {type}
@@ -729,7 +706,7 @@ export default function (props: WithAdminPageProps) {
   function modalRefundBalanceConfirm() {
     return (
       <Modal
-        size={"lg"}
+        size={'lg'}
         isOpen={modalRefundConfirm.isOpen}
         onClose={modalRefundConfirm.onClose}
         isCentered
@@ -738,44 +715,44 @@ export default function (props: WithAdminPageProps) {
         <ModalOverlay />
         <ModalContent>
           <Flex p={6}>
-            <Text my={"auto"} fontWeight={"bold"} fontSize={"xl"}>
+            <Text my={'auto'} fontWeight={'bold'} fontSize={'xl'}>
               Refund Transaction
             </Text>
           </Flex>
           <ModalBody pb={6}>
             <Flex>
               <Text>
-                You are about to refund Ref id{" "}
+                You are about to refund Ref id{' '}
                 <Text as="span" fontWeight={600}>
-                  {" "}
-                  {tags.length > 0 ? tags.join(", ") : "No tags added"}{" "}
+                  {' '}
+                  {tags.length > 0 ? tags.join(', ') : 'No tags added'}{' '}
                 </Text>
-                . Please ensure that the partner reference is correct. Are you
-                sure you want to proceed?
+                . Please ensure that the partner reference is correct. Are you sure you want to
+                proceed?
               </Text>
             </Flex>
           </ModalBody>
 
           <ModalFooter>
-            <Flex w={"full"} gap={6}>
+            <Flex w={'full'} gap={6}>
               <Button
-                w={"full"}
+                w={'full'}
                 onClick={() => {
                   modalRefundConfirm.onClose();
                   resetRefundData();
                 }}
-                borderRadius={"full"}
-                bgColor={"#FF3355"}
-                color={"white"}
+                borderRadius={'full'}
+                bgColor={'#FF3355'}
+                color={'white'}
               >
                 Cancel
               </Button>
               <Button
-                w={"full"}
-                borderRadius={"full"}
-                bgColor={"white"}
-                color={"#7E8587"}
-                border={"solid 1px #7E8587"}
+                w={'full'}
+                borderRadius={'full'}
+                bgColor={'white'}
+                color={'#7E8587'}
+                border={'solid 1px #7E8587'}
                 onClick={handleRefundSubmitConfirm}
               >
                 Yes, {type}
@@ -794,23 +771,22 @@ export default function (props: WithAdminPageProps) {
         onClose={modalRefundSuccessReview.onClose}
         isCentered
         closeOnOverlayClick={false}
-        size={"2xl"}
+        size={'2xl'}
       >
         <ModalOverlay />
         <ModalContent>
           <Flex p={6}>
-            <Text my={"auto"} fontWeight={"bold"} fontSize={"xl"}>
+            <Text my={'auto'} fontWeight={'bold'} fontSize={'xl'}>
               Sumarry {type}
             </Text>
           </Flex>
           <ModalBody pb={6}>
-            <Flex direction={"column"}>
-              <Text fontWeight={700} color={"#6E7191"} mb={5}>
-                You have successfully processed a {type} for the following
-                transaction(s):
+            <Flex direction={'column'}>
+              <Text fontWeight={700} color={'#6E7191'} mb={5}>
+                You have successfully processed a {type} for the following transaction(s):
               </Text>
 
-              <Flex direction={"column"} fontWeight={400} color={"#8F90A6"}>
+              <Flex direction={'column'} fontWeight={400} color={'#8F90A6'}>
                 {resProcessRefund.map((item, index) => (
                   <Text key={index}>{item}</Text>
                 ))}
@@ -819,16 +795,16 @@ export default function (props: WithAdminPageProps) {
           </ModalBody>
 
           <ModalFooter>
-            <Flex w={"full"} gap={6} justify={"center"}>
+            <Flex w={'full'} gap={6} justify={'center'}>
               <Button
-                w={"fit-content"}
+                w={'fit-content'}
                 onClick={() => {
                   modalRefundSuccessReview.onClose();
                   resetRefundData();
                 }}
-                borderRadius={"full"}
-                bgColor={"#0085E4"}
-                color={"white"}
+                borderRadius={'full'}
+                bgColor={'#0085E4'}
+                color={'white'}
               >
                 Close
               </Button>

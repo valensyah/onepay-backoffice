@@ -1,15 +1,15 @@
 import { AButton } from '@/components/button/AButton';
 import { XForm } from '@/components/form/XForm';
 import { TemplateAuth } from '@/template-auth';
-import { Box, Flex, Image, Link, Text, useToast } from '@chakra-ui/react';
+import { Flex, Image, Link, Text, useToast } from '@chakra-ui/react';
 import axios from 'axios';
 import { Role } from 'data-design/src/entity/Role.entity';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
-import { generateGetServerSideProps, initAuthorizationToken, useTokenCookie, WithAdminPageProps } from '../../../../cookies.util';
-export const getServerSideProps = generateGetServerSideProps('Tambah Admin');
+import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
 import {defaultErrorToastProps} from "@/util";
 
+export const getServerSideProps = generateGetServerSideProps('admin');
 
 
 export namespace AdminCreateDTO {

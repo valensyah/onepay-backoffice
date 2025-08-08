@@ -5,7 +5,7 @@ import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
 import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
-import { defaultErrorToastProps, openExcelBuffer } from '@/util';
+import { defaultErrorToastProps } from '@/util';
 import axios from 'axios';
 import { Flex, Text, useToast } from '@chakra-ui/react';
 import moment from 'moment';
@@ -19,7 +19,7 @@ import JSZip from 'jszip';
 import saveAs from 'file-saver';
 import FieldInfo from '@/components/field-info/FieldInfo';
 
-export const getServerSideProps = generateGetServerSideProps('Daftar Multi Biller Channel');
+export const getServerSideProps = generateGetServerSideProps('balance-pg');
 
 interface Options {
   label: string;

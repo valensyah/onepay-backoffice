@@ -1,12 +1,11 @@
 import { AButton } from '@/components/button/AButton';
-import { currencyFormatter } from '@/components/input-number';
 import { PageStep } from '@/components/page-step/PageStep';
 import { Pagination } from '@/components/pagination/Pagination';
 import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
 import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
-import { IPagination, defaultErrorToastProps, openExcelBuffer } from '@/util';
+import { IPagination, defaultErrorToastProps } from '@/util';
 import axios from 'axios';
 import { Flex, Text, useToast, Link, Badge } from '@chakra-ui/react';
 import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
@@ -18,12 +17,11 @@ import {
   WithAdminPageProps,
 } from '../../../../cookies.util';
 import { MerchantTopup } from 'data-design/src/entity/MerchantTopup.entity';
-import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import { MasterChannel } from 'data-design/src/entity/MasterChannel.entity';
 import { OptionData } from '@/components/form/interface';
 
 export const getServerSideProps =
-  generateGetServerSideProps('Daftar Multi Biller Channel');
+  generateGetServerSideProps('master-channel');
 
 export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {

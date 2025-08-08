@@ -21,11 +21,11 @@ import { OptionData } from "@/components/form/interface";
 import { Merchant } from "data-design/src/entity/Merchant.entity";
 import JSZip from "jszip";
 import saveAs from "file-saver";
-import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
+import { OnModalReady } from "@/components/modal/ModalInfo";
 import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
 
 export const getServerSideProps = generateGetServerSideProps(
-  "History Merchant Balance",
+  "balance-history",
 );
 
 export default function (props: WithAdminPageProps) {
