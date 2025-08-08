@@ -44,7 +44,7 @@ const StatItem = ({
             bg={color || "gray.300"}
             borderRadius="1px"
           />
-            <Text fontSize="2xs" color={color || "gray.500"} fontWeight="600">
+          <Text fontSize="2xs" color={color || "gray.500"} fontWeight="600">
             {percentage}
           </Text>
         </VStack>
@@ -151,7 +151,7 @@ const TransactionCard = ({ data, filterDate }: Props) => {
   return (
     <>
       {/* Total Cashflow Card */}
-      <Box bg="white" p={6} borderRadius="xl" shadow="lg" boxShadow="lg" mb={4}>
+      <Box bg="white" p={6} borderRadius="xl" shadow="lg" boxShadow="lg">
         <Flex align="center" mb={1}>
           <Text fontSize="xl" fontWeight="500" color="gray.700" mr={4}>
             Total Cashflow
@@ -161,25 +161,25 @@ const TransactionCard = ({ data, filterDate }: Props) => {
           </Text>
         </Flex>
 
-        <Grid templateColumns="1fr 1fr" gap={12}>
+        <Grid templateColumns="1fr auto 1fr" gap={12}>
           {/* Total Transaction Section */}
           <Box>
             <Flex justify="space-between" align="baseline" mb={6}>
               <Text fontSize="lg" fontWeight="500" color="gray.600">
                 Total Transaction
               </Text>
-                <Box
+              <Box
                 bg="#E6F0FA"
                 px={4}
-                py={2}
+                py={0}
                 borderRadius="md"
                 display="flex"
                 alignItems="center"
-                >
+              >
                 <Text fontSize="3xl" fontWeight="700" color="#0066CC">
                   {totalTransactions.toLocaleString()}
                 </Text>
-                </Box>
+              </Box>
             </Flex>
 
             <Grid templateColumns="repeat(4, 1fr)" gap={4}>
@@ -210,6 +210,14 @@ const TransactionCard = ({ data, filterDate }: Props) => {
             </Grid>
           </Box>
 
+          {/* Vertical Divider */}
+          <Box
+            width="1px"
+            bg="gray.300"
+            alignSelf="stretch"
+            mx={2}
+          />
+
           {/* Total Transfer Section */}
           <Box>
             <Flex justify="space-between" align="baseline" mb={6}>
@@ -219,7 +227,7 @@ const TransactionCard = ({ data, filterDate }: Props) => {
               <Box
                 bg="#FDE8EA"
                 px={4}
-                py={2}
+                py={0}
                 borderRadius="md"
                 display="flex"
                 alignItems="center"
