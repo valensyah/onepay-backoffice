@@ -96,6 +96,7 @@ export default function (props: WithAdminPageProps) {
   const [querySelectPartner, setQuerySelectPartner] = useState<string>('');
   const [optionsPG, setOptionsPG] = useState<{ label: string; value: string }[]>([]);
   const [querySelectPG, setQuerySelectPG] = useState<string>('');
+
   async function getListProfitMerchant() {
     setLoading(true);
     const partner_id = querySelectPartner ? Number(querySelectPartner) : null;
@@ -128,6 +129,7 @@ export default function (props: WithAdminPageProps) {
       setIsLoadedDataInit(true);
     }
   }
+
   async function getPartnerList() {
     setLoading(true);
 
@@ -140,23 +142,27 @@ export default function (props: WithAdminPageProps) {
       setLoading(false);
     }
   }
+
   async function getPG() {
     setLoading(true);
     try {
       const response = await axios.get('/master-pg/filter');
-      setPG(response.data);
+      setPG(response.data.data);
     } catch (err: any) {
       alert(err.response.data.toString());
     } finally {
       setLoading(false);
     }
   }
+
   useEffect(() => {
     getPartnerList();
   }, []);
+
   useEffect(() => {
     getPG();
   }, []);
+
   useEffect(() => {
     const partnerOption: any = [];
     partner.data.map((data: PartnerManagement) => {
@@ -168,6 +174,7 @@ export default function (props: WithAdminPageProps) {
 
     setOptionsPartner(partnerOption);
   }, [partner]);
+
   useEffect(() => {
     const PGOption: any = [];
     pg.map((data: MasterPG) => {
@@ -178,6 +185,7 @@ export default function (props: WithAdminPageProps) {
     });
     setOptionsPG(PGOption);
   }, [pg]);
+
   useEffect(() => {
     if (range_date.length < 2) {
       return;
