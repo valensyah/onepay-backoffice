@@ -227,6 +227,8 @@ export default function (props: WithAdminPageProps) {
                   startDate: moment(range_date[0]).format('YYYY-MM-DD'),
                   endDate: moment(range_date[1]).format('YYYY-MM-DD'),
                 }}
+                profitData={profitData}
+                loading={profitLoading}
               />
             )}
 
