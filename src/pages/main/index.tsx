@@ -49,6 +49,28 @@ export default function (props: WithAdminPageProps) {
   ]);
   const toast = useToast();
 
+  // State untuk profit data dan loading
+  const [profitData, setProfitData] = useState(null);
+  const [profitLoading, setProfitLoading] = useState(false);
+
+  // Fetch profit data saat filterDate berubah
+  useEffect(() => {
+    const startDate = moment(range_date[0]).format('YYYY-MM-DD');
+    const endDate = moment(range_date[1]).format('YYYY-MM-DD');
+    setProfitLoading(true);
+    axios.get('/profit-total', {
+      params: { start_date: startDate, end_date: endDate }
+    })
+      .then(res => setProfitData(res.data))
+      .catch(err => {
+        toast({
+          ...defaultErrorToastProps,
+          description: err.response?.data?.toString() || 'Failed to fetch profit data'
+        });
+      })
+      .finally(() => setProfitLoading(false));
+  }, [range_date, toast]);
+
   // need to pass the other attribute to component
   // the only attribute use for this component was pg_daily_limit_stats_
   const [pgThreshold, setPgThreshold] = useState<DashboardData.SummaryDashboard>({
@@ -131,9 +153,9 @@ export default function (props: WithAdminPageProps) {
     );
   }, [selectedPgTreshold, pgThreshold.pg_daily_limit_stats]);
 
-  useEffect(() => {
-    init();
-  }, []);
+  // useEffect(() => {
+  //   init();
+  // }, []);
 
   useEffect(() => {
     init();

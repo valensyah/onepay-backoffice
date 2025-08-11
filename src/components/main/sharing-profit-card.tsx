@@ -15,6 +15,8 @@ type SharingProfitCardProps = {
         startDate: string;
         endDate: string;
     };
+    profitData: ProfitData | null;
+    loading: boolean;
 };
 
 type ProfitData = {
@@ -89,34 +91,7 @@ const formatCurrency = (amount: number): string => {
     return `IDR ${amount.toLocaleString('id-ID') || 0}`;
 };
 
-const SharingProfitCard = ({ filterDate }: SharingProfitCardProps) => {
-    const [loading, setLoading] = useState<boolean>(false);
-    const [profitData, setProfitData] = useState<ProfitData | null>(null);
-    const toast = useToast();
-
-    useEffect(() => {
-        const fetchProfitData = async () => {
-            setLoading(true);
-            try {
-                const response = await axios.get('/profit-total', {
-                    params: {
-                        start_date: filterDate.startDate,
-                        end_date: filterDate.endDate
-                    }
-                });
-                setProfitData(response.data);
-            } catch (err: any) {
-                toast({
-                    ...defaultErrorToastProps,
-                    description: err.response?.data?.toString() || 'Failed to fetch profit data'
-                });
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchProfitData();
-    }, [filterDate, toast]);
-
+const SharingProfitCard = ({ filterDate, profitData, loading }: SharingProfitCardProps) => {
     const displayData = profitData ? [
         { title: "Onepay", amount: formatCurrency(profitData.profit_company) },
         { title: "Aggregator", amount: formatCurrency(profitData.profit_aggregator) },
