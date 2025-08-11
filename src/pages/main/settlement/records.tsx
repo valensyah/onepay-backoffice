@@ -305,7 +305,7 @@ export default function (props: WithAdminPageProps) {
                       key: 'created_at',
                       renderValue(trx: Settlement) {
                         if (trx.status === 'DONE') {
-                          return moment(trx.created_at).format('YYYY-MM-DD HH:mm');
+                          return moment(trx.updated_at).format('YYYY-MM-DD HH:mm');
                         } else {
                           return '-';
                         }
