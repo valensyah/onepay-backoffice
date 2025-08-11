@@ -146,7 +146,13 @@ export default function (props: WithAdminPageProps) {
   async function getPG() {
     setLoading(true);
     try {
-      const response = await axios.get('/master-pg/filter');
+      const response = await axios.get('/master-pg/filter', 
+        {
+          params: {
+            limit: 9999,
+            offset: 0,
+          }
+        });
       setPG(response.data.data);
     } catch (err: any) {
       alert(err.response.data.toString());
