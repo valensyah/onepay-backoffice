@@ -53,6 +53,7 @@ export default function (props: WithAdminPageProps) {
   const [modal_duplicate_channel, setModalDuplicateChannel] = useState<OnModalReady>();
   const [dataDuplicate, setDataDuplicate] = useState<AssignPaymentMethod[]>([])
   const initialized = useRef(false)
+  const [loadingMore, setLoadingMore] = useState<boolean>(false);
 
   const [list_req_item, setListReqItem] = useState<WithdrawServiceItemRequest[]>([]);
 
@@ -192,6 +193,8 @@ export default function (props: WithAdminPageProps) {
             onSelected={onSelected}
             loading={loading}  
             merchant_base_url={props.merchant_base_url}
+            loadingMore={loadingMore}
+            setLoadingMore={setLoadingMore}
           />
         </Flex>
       </Flex>
