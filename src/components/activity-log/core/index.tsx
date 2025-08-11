@@ -23,11 +23,14 @@ import {
   Switch,
 } from '@chakra-ui/react';
 import axios from 'axios';
+import { generateGetServerSideProps } from 'cookies.util';
 import saveAs from 'file-saver';
 import JSZip from 'jszip';
 import moment from 'moment';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FiEye } from 'react-icons/fi';
+
+export const getServerSideProps = generateGetServerSideProps('core-log');
 
 export default function ActivityCore() {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
@@ -174,7 +177,7 @@ export default function ActivityCore() {
   const getListMerchant = useCallback(async () => {
     // ... a new useCallback wrapper for getListMerchant
     try {
-      const response = await axios.get('/merchant', {
+      const response = await axios.get('/merchant/filter', {
         params: {
           limit: 1000,
           offset: 0,
@@ -428,7 +431,7 @@ export default function ActivityCore() {
                 label: 'IP',
                 key: 'ip',
                 renderValue(trx: any) {
-                  return trx.ip || '-';
+                  return (trx.ip === undefined || trx.ip === null || trx.ip === '' || trx.ip === 'undefined') ? '-' : trx.ip;
                 },
               },
               {

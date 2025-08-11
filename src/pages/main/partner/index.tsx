@@ -19,7 +19,7 @@ import {
 import { PartnerManagement } from 'data-design/src/entity/PartnerManagement.entity';
 
 export const getServerSideProps =
-  generateGetServerSideProps('Daftar Transaksi Partner');
+  generateGetServerSideProps('partner');
 
 export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {

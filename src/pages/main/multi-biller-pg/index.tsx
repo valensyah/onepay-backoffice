@@ -19,7 +19,7 @@ import {
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 
 export const getServerSideProps =
-  generateGetServerSideProps('Daftar Multi Biller PG');
+  generateGetServerSideProps('master-pg');
 
 export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {

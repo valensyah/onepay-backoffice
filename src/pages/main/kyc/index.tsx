@@ -1,15 +1,12 @@
 import { AButton } from '@/components/button/AButton';
 import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
-import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
-import { XInputText } from '@/components/form/input/XInputText';
 import { PageStep } from '@/components/page-step/PageStep';
 import { Pagination } from '@/components/pagination/Pagination';
 import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
-import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
-import { IPagination, openExcelBuffer, defaultErrorToastProps } from '@/util';
-import { Flex, Image, Link, Text, useToast } from '@chakra-ui/react';
+import { IPagination, defaultErrorToastProps } from '@/util';
+import { Flex, Link, Text, useToast } from '@chakra-ui/react';
 import axios from 'axios';
 import {
   Merchant,
@@ -23,13 +20,13 @@ import {
 } from '../../../../cookies.util';
 import moment from 'moment';
 import { TableFinalSettlementFilter } from '@/components/table-search-filter/TableFinalSettlementFilter';
-import { ModalInfo, OnModalReady } from "@/components/modal/ModalInfo";
+import { OnModalReady } from "@/components/modal/ModalInfo";
 import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 
 
-export const getServerSideProps = generateGetServerSideProps('Index KYC');
+export const getServerSideProps = generateGetServerSideProps('kyc');
 
 export interface SummaryKYC {
   needs_review: number;

@@ -191,14 +191,42 @@ export function SettlementManagementModal({
       return;
     }
 
+    // Determine the correct pgCode to use
+    let pgCodeForCancel = selectedSettlement.pgCode;
+    
+    // If pgCode is empty or undefined, we need to derive it from pgName
+    if (!pgCodeForCancel) {
+      // Map common PG names to their codes
+      const pgNameToCodeMap: Record<string, string> = {
+        'Paylabs Production': 'PAYLABS',
+        'Paylabs Staging': 'PAYLABS',
+        'Paylabs': 'PAYLABS',
+        'Jatelindo Production': 'JATELINDO', 
+        'Jatelindo Staging': 'JATELINDO',
+        'Jatelindo': 'JATELINDO',
+        // Add more mappings as needed
+      };
+      
+      pgCodeForCancel = pgNameToCodeMap[selectedSettlement.pgName] || selectedSettlement.pgName.toUpperCase();
+      
+      console.warn(`pgCode was empty, derived '${pgCodeForCancel}' from pgName '${selectedSettlement.pgName}'`);
+    }
+
     try {
       setCancelling(true);
-      const response = await axios.post(
-        `/generate-settlement/cancel/${selectedSettlement.pgCode || selectedSettlement.pgName}/${selectedSettlement.id}`,
-        {
-          reason: cancelReason.trim(),
-        }
-      );
+      const cancelUrl = `/generate-settlement/cancel/${pgCodeForCancel}/${selectedSettlement.id}`;
+      
+      console.log('Cancel settlement request:', {
+        url: cancelUrl,
+        pgCode: pgCodeForCancel,
+        settlementId: selectedSettlement.id,
+        pgName: selectedSettlement.pgName,
+        reason: cancelReason.trim()
+      });
+      
+      const response = await axios.post(cancelUrl, {
+        reason: cancelReason.trim(),
+      });
 
       if (response.data.code === 'SUCCESS') {
         toast({
@@ -225,6 +253,14 @@ export function SettlementManagementModal({
       }
     } catch (error: any) {
       console.error('Cancel settlement error:', error);
+      console.error('Error details:', {
+        url: `/generate-settlement/cancel/${pgCodeForCancel}/${selectedSettlement.id}`,
+        pgCode: pgCodeForCancel,
+        settlementId: selectedSettlement.id,
+        pgName: selectedSettlement.pgName,
+        responseData: error.response?.data
+      });
+      
       toast({
         title: 'Cancellation Failed',
         description: error.response?.data?.message || error.message || 'Failed to cancel settlement',
