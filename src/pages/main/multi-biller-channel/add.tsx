@@ -6,14 +6,13 @@ import axios from 'axios';
 import { useState } from 'react';
 import {
   generateGetServerSideProps,
-  initAuthorizationToken,
-  useTokenCookie,
   WithAdminPageProps,
 } from '../../../../cookies.util';
 import { defaultErrorToastProps } from '@/util';
 import { ConnectionStatus } from '@/components/form/interface';
+
 export const getServerSideProps =
-  generateGetServerSideProps('Tambah Multi Biller Channel');
+  generateGetServerSideProps('master-channel');
 
 export namespace AdminCreateDTO {
   export interface AdminCreateRequestData {
@@ -69,11 +68,8 @@ export default function (props: WithAdminPageProps) {
       window.location.href = '/main/multi-biller-channel';
     } catch (err: any) {
       toast({
-        description: err.response.data,
-        isClosable: true,
-        duration: 5000,
-        position: 'top',
-        status: 'error',
+        ...defaultErrorToastProps,
+        description: err.response?.data?.toString() || 'Failed to create master channel',
       });
     } finally {
       setLoading(false);

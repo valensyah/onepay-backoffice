@@ -31,7 +31,7 @@ import type { AdminLog } from 'data-design/src/entity/AdminLog.entity';
 import TimeRangeSearchFilter from '@/components/table-search-filter/TimeSearchRangeFilter';
 import { ChakraJsonDisplay } from '@/components/json/json-formatter';
 
-export const getServerSideProps = generateGetServerSideProps('Activities Log');
+export const getServerSideProps = generateGetServerSideProps('admin-log');
 
 interface TimeRange {
   start: {

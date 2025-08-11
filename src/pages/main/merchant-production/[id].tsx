@@ -12,7 +12,6 @@ import { TabDocuments } from '@/components/upgrade-account-forms-and-tabs/docume
 import { TemplateAuth } from '@/template-auth';
 import { Flex, Spinner, useToast } from '@chakra-ui/react';
 import axios from 'axios';
-import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import { FeeManagementLevel } from 'data-design/src/entity/Role.entity';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -30,7 +29,7 @@ import { TabTransferVaService } from '@/components/merchant-forms-and-tabs/trans
 import { TabWithdrawService } from '@/components/merchant-forms-and-tabs/withdraw-service/TabWithdrawService';
 
 export const getServerSideProps = generateGetServerSideProps(
-  'merchant-production',
+  'merchant-verified',
 );
 
 enum MerchantTabType {
