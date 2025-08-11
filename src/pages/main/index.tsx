@@ -112,9 +112,9 @@ export default function (props: WithAdminPageProps) {
       pgThreshold.pg_daily_limit_stats[0];
   }, [selectedPgTreshold, pgThreshold.pg_daily_limit_stats]);
 
-  useEffect(() => {
-    init();
-  }, []);
+  // useEffect(() => {
+  //   init();
+  // }, []);
 
   useEffect(() => {
     init();
