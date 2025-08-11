@@ -678,7 +678,15 @@ export default function (props: WithAdminPageProps) {
           >
             <TransactionGridItem
               text="Total"
-              count={list_transaction.total} />
+              // count={list_transaction.total}
+              count={
+                (summary.volume_paid.count ?? 0) +
+                (summary.volume_settled.count ?? 0) +
+                (summary.volume_unpaid.count ?? 0) +
+                (summary.volume_expired?.count ?? 0) +
+                (summary.volume_failed?.count ?? 0)
+              }
+            />
             <TransactionGridItem
               text="Paid"
               count={summary.volume_paid.count}
