@@ -179,7 +179,7 @@ async function _getServerSideProps(
     if (!check_perm(page_name, admin)) {
       return {
         redirect: {
-          destination: '/main',
+          destination: '/404',
           permanent: false,
         },
       };

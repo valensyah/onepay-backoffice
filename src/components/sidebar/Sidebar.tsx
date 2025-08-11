@@ -50,7 +50,9 @@ export function Sidebar(props: SidebarProps) {
   }
 
   useEffect(() => {
-    init();
+    if (list_permission.includes("kyc")) {
+      init();
+    }
   }, []);
 
   async function getPaymentMethod() {
