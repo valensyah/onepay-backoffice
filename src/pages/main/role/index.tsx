@@ -1,18 +1,16 @@
 import { AButton } from '@/components/button/AButton';
-import { XForm } from '@/components/form/XForm';
-import { currencyFormatter } from '@/components/input-number';
 import { PageStep } from '@/components/page-step/PageStep';
 import { Pagination } from '@/components/pagination/Pagination';
 import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
-import { IPagination, openExcelBuffer } from '@/util';
-import { Flex, Image, Skeleton, Text } from '@chakra-ui/react';
+import { IPagination } from '@/util';
+import { Flex, Image, Text } from '@chakra-ui/react';
 import axios from 'axios';
 import { Role } from 'data-design/src/entity/Role.entity';
-import moment from 'moment';
 import { useEffect, useState } from 'react';
-import { generateGetServerSideProps, initAuthorizationToken, useTokenCookie, WithAdminPageProps } from '../../../../cookies.util';
-export const getServerSideProps = generateGetServerSideProps('Daftar Role');
+import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
+
+export const getServerSideProps = generateGetServerSideProps('role');
 
 export default function(props: WithAdminPageProps) {
   const [loading_download, setLoadingDownload] = useState<boolean>(false);

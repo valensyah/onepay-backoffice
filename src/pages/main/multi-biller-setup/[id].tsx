@@ -13,7 +13,8 @@ import { MasterPG, PGStatus } from 'data-design/src/entity/MasterPG.entity';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
-export const getServerSideProps = generateGetServerSideProps('Detail Multi Biller');
+
+export const getServerSideProps = generateGetServerSideProps('setup-biller');
 
 export namespace AdminCreateDTO {
   export interface AdminCreateRequestData {

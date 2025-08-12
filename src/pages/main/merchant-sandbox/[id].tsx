@@ -7,14 +7,12 @@ import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
 import { TabGeneral } from '@/components/tab-general/TabGeneral';
 import { TabBankAccount } from '@/components/upgrade-account-forms-and-tabs/bank-account/TabBankAccount';
 import { TabBasicInformation } from '@/components/upgrade-account-forms-and-tabs/basic-information/TabBasicInformation';
-import { TabBusinessDetail } from '@/components/upgrade-account-forms-and-tabs/business-detail/TabBusinessDetail';
 import { TabDocuments } from '@/components/upgrade-account-forms-and-tabs/documents/TabDocuments';
 import { TemplateAuth } from '@/template-auth';
 import { Flex } from '@chakra-ui/react';
 import axios from 'axios';
 import {
   Merchant,
-  MerchantPaymentMethodStatus,
   MerchantStatus,
 } from 'data-design/src/entity/Merchant.entity';
 import { useRouter } from 'next/router';
@@ -25,7 +23,7 @@ import {
 } from '../../../../cookies.util';
 import { TabBusinessPIC } from '@/components/upgrade-account-forms-and-tabs/business-owner/TabBusinessPIC';
 
-export const getServerSideProps = generateGetServerSideProps('Merchant Basic');
+export const getServerSideProps = generateGetServerSideProps('merchant-basic');
 
 enum MerchantTabType {
   BASIC_INFORMATION = 'BASIC_INFORMATION',

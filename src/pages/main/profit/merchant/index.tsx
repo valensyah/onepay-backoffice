@@ -15,14 +15,9 @@ import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import { PartnerManagement } from 'data-design/src/entity/PartnerManagement.entity';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
-import {
-  generateGetServerSideProps,
-  WithAdminPageProps,
-} from '../../../../../cookies.util';
+import { generateGetServerSideProps, WithAdminPageProps } from '../../../../../cookies.util';
 
-export const getServerSideProps = generateGetServerSideProps(
-  'Profit Merchant',
-);
+export const getServerSideProps = generateGetServerSideProps('profit');
 
 export interface ProfitMerchant {
   merchant_id: number;
@@ -48,9 +43,7 @@ export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const toast = useToast();
   const [loading, setLoading] = useState<boolean>(false);
-  const [list_profit_merchant, setListProfitMerchant] = useState<
-    IPagination<Merchant>
-  >({
+  const [list_profit_merchant, setListProfitMerchant] = useState<IPagination<Merchant>>({
     total: 0,
     data: [],
   });
@@ -78,8 +71,7 @@ export default function (props: WithAdminPageProps) {
     }
   });
 
-  const [queryTypeProfitMerchant, setQueryTypeProfitMerchant] =
-    useState<string>('');
+  const [queryTypeProfitMerchant, setQueryTypeProfitMerchant] = useState<string>('');
   const [optionsTypeProfitMerchant] = useState<OptionData[]>([
     {
       label: 'Partner',
@@ -100,14 +92,11 @@ export default function (props: WithAdminPageProps) {
     data: [],
   });
   const [pg, setPG] = useState<MasterPG[]>([]);
-  const [optionsPartner, setOptionsPartner] = useState<
-    { label: string; value: string }[]
-  >([]);
+  const [optionsPartner, setOptionsPartner] = useState<{ label: string; value: string }[]>([]);
   const [querySelectPartner, setQuerySelectPartner] = useState<string>('');
-  const [optionsPG, setOptionsPG] = useState<
-    { label: string; value: string }[]
-  >([]);
+  const [optionsPG, setOptionsPG] = useState<{ label: string; value: string }[]>([]);
   const [querySelectPG, setQuerySelectPG] = useState<string>('');
+
   async function getListProfitMerchant() {
     setLoading(true);
     const partner_id = querySelectPartner ? Number(querySelectPartner) : null;
@@ -140,11 +129,12 @@ export default function (props: WithAdminPageProps) {
       setIsLoadedDataInit(true);
     }
   }
+
   async function getPartnerList() {
     setLoading(true);
 
     try {
-      const response = await axios.get('/partner');
+      const response = await axios.get('/partner-filter');
       setPartner(response.data);
     } catch (err: any) {
       alert(err.response.data.toString());
@@ -152,23 +142,33 @@ export default function (props: WithAdminPageProps) {
       setLoading(false);
     }
   }
+
   async function getPG() {
     setLoading(true);
     try {
-      const response = await axios.get('/master-pg');
-      setPG(response.data);
+      const response = await axios.get('/master-pg/filter', 
+        {
+          params: {
+            limit: 9999,
+            offset: 0,
+          }
+        });
+      setPG(response.data.data);
     } catch (err: any) {
       alert(err.response.data.toString());
     } finally {
       setLoading(false);
     }
   }
+
   useEffect(() => {
     getPartnerList();
   }, []);
+
   useEffect(() => {
     getPG();
   }, []);
+
   useEffect(() => {
     const partnerOption: any = [];
     partner.data.map((data: PartnerManagement) => {
@@ -180,6 +180,7 @@ export default function (props: WithAdminPageProps) {
 
     setOptionsPartner(partnerOption);
   }, [partner]);
+
   useEffect(() => {
     const PGOption: any = [];
     pg.map((data: MasterPG) => {
@@ -190,6 +191,7 @@ export default function (props: WithAdminPageProps) {
     });
     setOptionsPG(PGOption);
   }, [pg]);
+
   useEffect(() => {
     if (range_date.length < 2) {
       return;
@@ -395,26 +397,14 @@ export default function (props: WithAdminPageProps) {
             />
             {list_profit_merchant.total == 0 && querySelectPG !== '' && (
               <Flex direction={'column'}>
-                <Text
-                  fontSize={'15px'}
-                  mb={2}
-                  fontWeight={500}
-                  align={'center'}
-                  color={'#7E8587'}
-                >
+                <Text fontSize={'15px'} mb={2} fontWeight={500} align={'center'} color={'#7E8587'}>
                   - Data Not Found -
                 </Text>
               </Flex>
             )}
             {querySelectPG === '' && (
               <Flex direction={'column'}>
-                <Text
-                  fontSize={'15px'}
-                  mb={2}
-                  fontWeight={500}
-                  align={'center'}
-                  color={'#7E8587'}
-                >
+                <Text fontSize={'15px'} mb={2} fontWeight={500} align={'center'} color={'#7E8587'}>
                   - Please Select PG First -
                 </Text>
               </Flex>

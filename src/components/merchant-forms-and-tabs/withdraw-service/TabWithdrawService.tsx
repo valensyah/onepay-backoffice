@@ -11,7 +11,6 @@ import {
 } from "@chakra-ui/react";
 import axios from "axios";
 import { Merchant } from "data-design/src/entity/Merchant.entity";
-import { PaymentResourceTopUp } from "data-design/src/entity/PaymentResourceTopUp.entity";
 import { FeeType } from "data-design/src/entity/fee-type.enum";
 import { AssignPaymentMethod } from "data-design/src/entity/AssignPaymentMethod.entity";
 import { useRouter } from "next/router";
@@ -21,20 +20,21 @@ import { useDebounce } from "use-debounce";
 import { WithdrawServiceAcordionItem } from "./WithdrawServiceAcordionItem";
 import ModalSwitchPg from "@/components/modal/kind/ModalSwitchPg";
 import BulkSwitcEmpty from "@/components/switch-channel/BulkSwitcEmpty";
+import { PaymentResourceDisbursement } from "data-design/src/entity/PaymentResourceDisbursement.entity";
 
-interface TabTopupServiceProps {
+interface TabWithdrawServiceProps {
   loading?: boolean
   merchant?: Merchant
   onRefresh?(): void
   merchant_base_url?: string
 }
 
-export interface TopupServiceRequest {
+export interface WithdrawServiceRequest {
   merchant_id?: number
-  list_pra_topup: TopupServiceItemRequest[]
+  list_pra_withdraw: WithdrawServiceItemRequest[]
 }
 
-export interface TopupServiceItemRequest {
+export interface WithdrawServiceItemRequest {
   assign_payment_method_id: number
   channel_id: number
   fee: number
@@ -55,7 +55,7 @@ export interface TopupServiceItemRequest {
   partner_additional_fee: number
 }
 
-export function TabWithdrawService(props: TabTopupServiceProps) {
+export function TabWithdrawService(props: TabWithdrawServiceProps) {
   let labelDataAccordion: string
   const router = useRouter();
   const { id } = router.query;
@@ -68,25 +68,28 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
   const [debouncedSearch] = useDebounce(search, 500)
   const [loading_search, setLoadingSearch] = useState<boolean>(false);
 
-  const [dataSubmit, setDataSubmit] = useState<TopupServiceItemRequest[]>([])
+  const [dataSubmit, setDataSubmit] = useState<WithdrawServiceItemRequest[]>([])
   
-  const [selectedToSwitchPg, setSelectedToSwitchPg] = useState<PaymentResourceTopUp | null>(null)
-  const [bulkData, setBulkData] = useState<AssignPaymentMethod[]>([])
+  const [selectedToSwitchPg, setSelectedToSwitchPg] = useState<PaymentResourceDisbursement | null>(null)
+  const [bulkData, setBulkData] = useState<{
+      assign_payment_method: AssignPaymentMethod;
+      payment_resource_access_id: number;
+    }[]>([])
   const [type, setType] = useState<'bulk' | 'single'>('single')
   const [openModalSwitchPg, setOpenModalSwitchPg] = useState<boolean>(false)
 
 
-  const [list_pra_topup, setListPRATopup] = useState<PaymentResourceTopUp[]>([])
+  const [list_pra_withdraw, setListPRAWithdraw] = useState<PaymentResourceDisbursement[]>([])
   const [items, setItems] = useState(
-    list_pra_topup ? list_pra_topup.slice(0, 10) : []
+    list_pra_withdraw ? list_pra_withdraw.slice(0, 10) : []
   );
 
   const [hasMore, setHasMore] = useState(
-    (list_pra_topup?.length ?? 0) > 10
+    (list_pra_withdraw?.length ?? 0) > 10
   );
 
   const fetchMoreData = () => {
-    let data = list_pra_topup ? sortData(list_pra_topup) : [];
+    let data = list_pra_withdraw ? sortData(list_pra_withdraw) : [];
     if (items.length >= data.length) {
       setHasMore(false); // No more data to load
       return;
@@ -96,7 +99,7 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
 
   const handleSearchChange = (value: string) => {
     setLoadingSearch(true);
-    const list = list_pra_topup ? sortData(list_pra_topup) : [];
+    const list = list_pra_withdraw ? sortData(list_pra_withdraw) : [];
     const lowerCaseValue = value.toLowerCase();
 
     if (value) {
@@ -111,13 +114,13 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
     setSearch(value);
   };
 
-  function sortData(list: PaymentResourceTopUp[]): PaymentResourceTopUp[] {
+  function sortData(list: PaymentResourceDisbursement[]): PaymentResourceDisbursement[] {
     return list.slice().sort((a, b) => {
       return a.assign_payment_method.channel.name.localeCompare(b.assign_payment_method.channel.name);
     });
   }
 
-  async function submit(transferItem: TopupServiceItemRequest) {
+  async function submit(transferItem: WithdrawServiceItemRequest) {
     setDataSubmit([transferItem]);
     modal?.open()
   }
@@ -125,9 +128,9 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
   async function onSubmitConfirm() {
     setLoadingSubmit(true);
     try {
-      const body: TopupServiceRequest = {
+      const body: WithdrawServiceRequest = {
         merchant_id: Number(id),
-        list_pra_topup: dataSubmit
+        list_pra_withdraw: dataSubmit
       };
       await axios.post('/payment-resources-disbursement-item', body);
       props.onRefresh && props.onRefresh();
@@ -147,12 +150,15 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
   async function init() {
     setLoading(true);
     try {
-      const response = await axios.get<PaymentResourceTopUp[]>(`/get-pra-withdraw-merchant/${id}`);
+      const response = await axios.get<PaymentResourceDisbursement[]>(`/get-pra-withdraw-merchant/${id}`);
 
       const sortedData = sortData(response.data);
 
-      setListPRATopup(sortedData);
-      setBulkData(sortedData.map((item) => item.assign_payment_method))
+      setListPRAWithdraw(sortedData);
+      setBulkData(sortedData.map((item) => ({
+        assign_payment_method: item.assign_payment_method,
+        payment_resource_access_id: item.id, // This is the PaymentResourceDisbursement ID (which acts as PRA ID for withdraw)
+      })))
       setItems(sortedData ? sortedData.slice(0, 10) : [])
       setHasMore((sortedData?.length ?? 0) > 10);
     } catch (err: any) {
@@ -233,7 +239,7 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
                   >
                     <Accordion allowToggle>
                       {
-                        items.map((data: PaymentResourceTopUp, index: number) => {
+                        items.map((data: PaymentResourceDisbursement, index: number) => {
                           const isFirstInGroup = labelDataAccordion !== data.assign_payment_method.channel.group;
                           labelDataAccordion = data.assign_payment_method.channel.group;
                           return (
@@ -247,7 +253,7 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
                                 data={data}
                                 key={data.id}
                                 onSubmit={submit}
-                                onSwitchPg={(dataPg: PaymentResourceTopUp) => {
+                                onSwitchPg={(dataPg: PaymentResourceDisbursement) => {
                                   setSelectedToSwitchPg(dataPg)
                                   setType('single')
                                   setOpenModalSwitchPg(true)
@@ -272,11 +278,14 @@ export function TabWithdrawService(props: TabTopupServiceProps) {
         }}
         merchant={props.merchant}
         currentPg={selectedToSwitchPg?.assign_payment_method}
+        currentPraId={selectedToSwitchPg?.id} // Pass the PaymentResourceAccess ID
         type={type}
         onRefresh={() => {
           props.onRefresh && props.onRefresh()
         }}
         bulkData={bulkData}
+        typeTransaction={'WITHDRAW'} // Specify the type of transaction"
+        
       />
 
       <ModalInfo

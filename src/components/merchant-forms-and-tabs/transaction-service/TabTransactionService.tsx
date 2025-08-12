@@ -60,8 +60,16 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
   );
 
   const [selectedToSwitchPg, setSelectedToSwitchPg] = useState<AssignPaymentMethod | null>(null);
-  const [bulkData, setBulkData] = useState<AssignPaymentMethod[]>(
-    Object.values(group_payment_resources).map((x) => x[0].assign_payment_method)
+  const [selectedPraId, setSelectedPraId] = useState<number | undefined>(undefined);
+  // Update the bulkData state to include both assign_payment_method and payment_resource_access_id
+  const [bulkData, setBulkData] = useState<{
+      assign_payment_method: AssignPaymentMethod;
+      payment_resource_access_id: number;
+    }[]>(
+    Object.values(group_payment_resources).map((x) => ({
+      assign_payment_method: x[0].assign_payment_method,
+      payment_resource_access_id: x[0].id, // This is the PaymentResourceAccess ID
+    }))
   );
   const [type, setType] = useState<'bulk' | 'single'>('single');
   const [openModalSwitchPg, setOpenModalSwitchPg] = useState<boolean>(false);
@@ -72,7 +80,12 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
   }
 
   useEffect(() => {
-    setBulkData(Object.values(group_payment_resources).map((x) => x[0].assign_payment_method));
+    setBulkData(
+      Object.values(group_payment_resources).map((x) => ({
+        assign_payment_method: x[0].assign_payment_method,
+        payment_resource_access_id: x[0].id, // PaymentResourceAccess ID
+      }))
+    );
   }, [group_payment_resources]);
 
   function handleBulkSwitch() {
@@ -115,6 +128,12 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
         </Flex>
         <Flex gap={'8px'}>
           <AButton
+            variant={'secondary'}
+            onClick={handleBulkSwitch}
+          >
+            Bulk Switch PG
+          </AButton>
+          <AButton
             variant={'primary'}
             onClick={() =>
               (window.location.href = `/main/merchant-production/${id}/setup-transaction`)
@@ -142,11 +161,13 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
                     // Reset everything first
                     setOpenModalSwitchPg(false);
                     setSelectedToSwitchPg(null);
+                    setSelectedPraId(undefined);
                     setType('single');
 
                     // Then set new values
                     setTimeout(() => {
                       setSelectedToSwitchPg(item.assign_payment_method);
+                      setSelectedPraId(item.id); // Set the PaymentResourceAccess ID
                       setOpenModalSwitchPg(true);
                     }, 0);
                   }}
@@ -179,10 +200,12 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
         onClose={() => {
           setOpenModalSwitchPg(false);
           setSelectedToSwitchPg(null);
+          setSelectedPraId(undefined);
           setType('single'); // ✅ Reset type to single when closing
         }}
         merchant={props.merchant}
         currentPg={selectedToSwitchPg}
+        currentPraId={selectedPraId}
         type={type}
         onRefresh={() => {
           props.onRefresh && props.onRefresh();

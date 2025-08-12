@@ -13,7 +13,7 @@ import {useEffect, useState} from 'react';
 import {generateGetServerSideProps, WithAdminPageProps} from '../../../../cookies.util';
 import {defaultErrorToastProps} from "@/util";
 
-export const getServerSideProps = generateGetServerSideProps('Detail Role');
+export const getServerSideProps = generateGetServerSideProps('role');
 
 export namespace RoleUpdateDTO {
   export interface RoleUpdateRequestData {
@@ -39,10 +39,10 @@ export default function (props: WithAdminPageProps) {
     setLoading(true);
     try {
       setListPermission((await axios.get('/permission')).data.data);
-      setListGroupRole((await axios.get('/group-role', {
+      setListGroupRole((await axios.get('/group-role/filter', {
         params: {
-          offset: 0,
-          limit: Number.MAX_SAFE_INTEGER
+          offset: 0, 
+          limit: 9999
         }
       })).data.data);
       const role: Role = (await axios.get(`/role/${id}`)).data;

@@ -19,7 +19,7 @@ import {
 } from '../../../../../cookies.util';
 
 export const getServerSideProps =
-    generateGetServerSideProps('Daftar Multi Biller Channel');
+    generateGetServerSideProps('transaction');
 
 export namespace SendMoneyTransactionData {
     export interface SummaryTransfer {

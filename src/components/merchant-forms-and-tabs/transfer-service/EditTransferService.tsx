@@ -79,18 +79,28 @@ export function EditTransferService(props: EditTransferServiceProps) {
     (sortedDataAvailablePR?.length ?? 0) > 10
   );
 
+  const [loadingMore, setLoadingMore] = useState<boolean>(false);
+
   const fetchMoreData = () => {
-    let data = sortedDataAvailablePR ?? []; // Provide a default empty array if data is undefined
-    if (items.length >= data.length) {
-      setHasMore(false); // No more data to load
-      return;
-    }
-    setItems((prevItems: any) => [...prevItems, ...data.slice(prevItems.length, prevItems.length + 10)]);
+    setLoadingMore(true);
+    setTimeout(() => {
+      let data = sortedDataAvailablePR ?? [];
+      if (items.length >= data.length) {
+        setHasMore(false);
+        setLoadingMore(false);
+        return;
+      }
+      setItems((prevItems: any) => {
+        const newItems = [...prevItems, ...data.slice(prevItems.length, prevItems.length + 10)];
+        setLoadingMore(false);
+        return newItems;
+      });
+    }, 500); // Simulasi delay agar spinner terlihat
   };
 
   async function getListBillerPG() {
     try {
-      const response = await axios.get('/assign-payment-method-pg', {
+      const response = await axios.get('/master-pg/filter', {
         params: {
           limit: 1000,
           offset: 0,
@@ -150,7 +160,7 @@ export function EditTransferService(props: EditTransferServiceProps) {
   async function getListTrx() {
     setLoading(true);
     try {
-      const response = await axios.get('/assign-payment-method', {
+      const response = await axios.get('/assign-payment-method-filter', {
         params: {
           limit: 999,
           offset: 0,
@@ -206,7 +216,7 @@ export function EditTransferService(props: EditTransferServiceProps) {
               key: 'selecy_pg',
               type: 'dropdown',
               value: pg,
-              placeholder:'Select PG...',
+              placeholder: 'Select PG...',
               isClearable: true,
               options: optionsDataPaymentGateway,
               onChange: setPg
@@ -215,14 +225,14 @@ export function EditTransferService(props: EditTransferServiceProps) {
         </Flex>
         <AButton
           bgColor={'#2394E5'}
-           
+
           onClick={props.onSubmit}
           disabled={props.loading}
         >
           <Text mr={2}>
             Submit Channel
           </Text>
-          { (props.loading || props.loading_submit) && <Spinner />}
+          {(props.loading || props.loading_submit) && <Spinner />}
         </AButton>
       </Flex>
 
@@ -232,7 +242,8 @@ export function EditTransferService(props: EditTransferServiceProps) {
         direction={'column'}
         maxHeight={"calc(70vh)"}
         overflow={'auto'}
-        gap={'16px'}>
+        gap={'16px'}
+        position="relative">
 
         {
           (loading || props.loading || loading_search) ? (
@@ -246,7 +257,7 @@ export function EditTransferService(props: EditTransferServiceProps) {
                 next={fetchMoreData}
                 hasMore={hasMore}
                 height={hasMore ? '60vh' : 0}
-                loader={<h4>Loading...</h4>}
+                loader={null}
               >
                 <Accordion allowToggle>
                   {
@@ -278,6 +289,11 @@ export function EditTransferService(props: EditTransferServiceProps) {
                   }
                 </Accordion>
               </InfiniteScroll>
+              {loadingMore && (
+                <Flex position="absolute" left={0} right={0} bottom={0} justify="center" align="center" py={4} zIndex={10} pointerEvents="none">
+                  <Spinner boxSize="32px" color="blue.500" />
+                </Flex>
+              )}
             </Flex>
           )
         }

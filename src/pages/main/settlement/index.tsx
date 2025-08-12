@@ -11,20 +11,15 @@ import { defaultErrorToastProps, defaultSuccessToastProps, IPagination } from '@
 import { RecordsIcon } from '@/components/icons/RecordsIcon';
 import { SettlementInProgress } from '@/components/settlement/SettlementInProgress';
 import {
-  Badge,
   Button,
   Flex,
-  GridItem,
   Image,
   Link,
   Modal,
   ModalBody,
-  ModalCloseButton,
   ModalContent,
   ModalOverlay,
-  Portal,
   Text,
-  useDisclosure,
   useToast,
 } from '@chakra-ui/react';
 import axios from 'axios';
@@ -40,7 +35,7 @@ import { DateFilter } from '@/components/table-search-filter/DateFilter';
 import { MasterPG, PGStatus } from 'data-design/src/entity/MasterPG.entity';
 import FileUploadModal from '@/components/settlement/FileUploadModal';
 
-export const getServerSideProps = generateGetServerSideProps('Settlement');
+export const getServerSideProps = generateGetServerSideProps('settlement');
 
 export namespace TransactionData {
   export interface detailSummary {
@@ -297,9 +292,9 @@ export default function (props: WithAdminPageProps) {
 
   const getListPg = async () => {
     try {
-      const response = await axios.get('/assign-payment-method-pg', {
+      const response = await axios.get('/master-pg/filter', {
         params: {
-          limit: 1000,
+          limit: 9999,
           offset: 0,
         },
       });
@@ -536,7 +531,7 @@ export default function (props: WithAdminPageProps) {
     setLoading(true);
 
     try {
-      const response = await axios.get('/transaction', {
+      const response = await axios.get('/transaction-settlement', {
         params: {
           limit,
           offset: page * limit,
@@ -581,7 +576,7 @@ export default function (props: WithAdminPageProps) {
 
   async function getListMerchant() {
     try {
-      const response = await axios.get('/merchant', {
+      const response = await axios.get('/merchant/filter', {
         params: {
           limit: 1000,
           offset: 0,
@@ -613,11 +608,10 @@ export default function (props: WithAdminPageProps) {
 
   async function getListChannel() {
     try {
-      const response = await axios.get('/multi-biller/channel', {
+      const response = await axios.get('/multi-biller/channel/filter', {
         params: {
-          limit: 1000,
+          limit: 9999,
           offset: 0,
-          only_production: true,
           q: '',
           groups: ['VIRTUAL_ACCOUNT', 'QRIS', 'EWALLET', 'DEBIT', 'CREDIT', 'OTC'],
         },

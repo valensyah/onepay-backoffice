@@ -77,8 +77,14 @@ export function TabTransferService(props: TabTransferServiceProps) {
     list_pra_disburs ?? [],
     (x) => x.assign_payment_method.channel.group
   );
-  const [bulkData, setBulkData] = useState<AssignPaymentMethod[]>(
-    Object.values(group_payment_resources_disbursement).map((x) => x[0].assign_payment_method)
+  const [bulkData, setBulkData] = useState<{
+      assign_payment_method: AssignPaymentMethod;
+      payment_resource_access_id: number;
+    }[]>(
+    Object.values(group_payment_resources_disbursement).map((x: PaymentResourceDisbursement[]) => ({
+      assign_payment_method: x[0].assign_payment_method,
+      payment_resource_access_id: x[0].id, // This is the PaymentResourceAccess ID
+    }))
   );
 
   const fetchMoreData = () => {
@@ -179,7 +185,10 @@ export function TabTransferService(props: TabTransferServiceProps) {
       (x) => x.assign_payment_method.channel.group
     );
     setBulkData(
-      Object.values(group_payment_resources_disbursement).map((x) => x[0].assign_payment_method)
+      Object.values(group_payment_resources_disbursement).map((x: PaymentResourceDisbursement[]) => ({
+        assign_payment_method: x[0].assign_payment_method,
+        payment_resource_access_id: x[0].id, // This is the PaymentResourceAccess ID
+      }))
     );
   }, [list_pra_disburs]);
 
@@ -211,7 +220,6 @@ export function TabTransferService(props: TabTransferServiceProps) {
           </AButton>
           <AButton
             bgColor={'#0085E4'}
-             
             onClick={() =>
               (window.location.href = `/main/merchant-production/${id}/setup-transfer`)
             }
@@ -245,25 +253,26 @@ export function TabTransferService(props: TabTransferServiceProps) {
                 w={'50%'}
                 color={'#7E8587'}
               >
-                No channels have been assigned for Transfer yet. You can perform a bulk assignment
-                by clicking the 'Bulk Assign Channel' button
+                No channels have been assigned for Transfer yet. Please set up Transfer Service to
+                continue.
               </Text>
-              <AButton
-                bgColor={'#0085E4'}
-                 
-                onClick={() =>
+                { items.length == 0 && !loading && !search && (
+                <AButton
+                  bgColor={'#0085E4'}
+                  onClick={() =>
                   (window.location.href = `/main/merchant-production/${id}/bulk-assign-channel?type=TRANSFER`)
-                }
-              >
-                Bulk Assign Channel
-                <Image
+                  }
+                >
+                  Bulk Assign Channel
+                  <Image
                   src={'/icons/clipboard.svg'}
                   w={'40px'}
                   h={'40px'}
                   p={'8px'}
                   transform={'rotate(90deg)'}
-                />
-              </AButton>
+                  />
+                </AButton>
+              )}
             </Flex>
           ) : (
             <Flex direction={'column'}>
@@ -331,11 +340,13 @@ export function TabTransferService(props: TabTransferServiceProps) {
         }}
         merchant={props.merchant}
         currentPg={selectedToSwitchPg?.assign_payment_method}
+        currentPraId={selectedToSwitchPg?.id} // Pass the Payment
         type={type}
         onRefresh={() => {
           props.onRefresh && props.onRefresh();
         }}
         bulkData={bulkData}
+        typeTransaction={'TRANSFER'} // Specify the type of transaction
       />
     </Flex>
   );

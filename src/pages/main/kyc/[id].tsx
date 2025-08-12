@@ -1,33 +1,21 @@
 import { Back } from '@/components/back/Back';
 import { AButton } from '@/components/button/AButton';
-import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
-import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
-import { XInputText } from '@/components/form/input/XInputText';
-import { XForm } from '@/components/form/XForm';
 import { KYCApproveModal } from '@/components/modal/kind/KYCApproveModal';
-import { KYCBlockModal } from '@/components/modal/kind/KYCBlockModal';
 import { KYCDeclineModal } from '@/components/modal/kind/KYCDeclineModal';
 import { ModalInfo, OnModalReady } from '@/components/modal/ModalInfo';
 import { PageStep } from '@/components/page-step/PageStep';
-import { Pagination } from '@/components/pagination/Pagination';
 import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
 import { TabGeneral } from '@/components/tab-general/TabGeneral';
-import { XTable } from '@/components/table/XTable';
 import { TabBankAccount } from '@/components/upgrade-account-forms-and-tabs/bank-account/TabBankAccount';
-import { FormAccountInformation } from '@/components/upgrade-account-forms-and-tabs/basic-information/FormAccountInformation';
 import { TabBasicInformation } from '@/components/upgrade-account-forms-and-tabs/basic-information/TabBasicInformation';
-import { TabBusinessDetail } from '@/components/upgrade-account-forms-and-tabs/business-detail/TabBusinessDetail';
 import { TabBusinessPIC } from '@/components/upgrade-account-forms-and-tabs/business-owner/TabBusinessPIC';
 import { TabDocuments } from '@/components/upgrade-account-forms-and-tabs/documents/TabDocuments';
 import { TemplateAuth } from '@/template-auth';
-import { IPagination } from '@/util';
-import { Flex, Image, Link, Text } from '@chakra-ui/react';
+import { Flex, Image, Text } from '@chakra-ui/react';
 import axios from 'axios';
 import {
   Merchant,
-  MerchantPaymentMethodStatus,
   MerchantStatus,
-  MerchantType,
 } from 'data-design/src/entity/Merchant.entity';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -38,7 +26,8 @@ import {
 import { TabHistoryApproval } from '@/components/upgrade-account-forms-and-tabs/history/historyApproval';
 import { ApprovalLevel } from 'data-design/src/entity/approval.enum';
 import moment from 'moment';
-export const getServerSideProps = generateGetServerSideProps('KYC Detail');
+
+export const getServerSideProps = generateGetServerSideProps('kyc');
 
 enum KYCTabType {
   BASIC_INFORMATION = 'BASIC_INFORMATION',

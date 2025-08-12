@@ -7,7 +7,7 @@ import {
   Flex,
   Spinner,
   Text,
-  useToast,
+  useToast
 } from "@chakra-ui/react";
 import axios from "axios";
 import { AssignPaymentMethod } from "data-design/src/entity/AssignPaymentMethod.entity";
@@ -28,6 +28,8 @@ interface EditTransactionServiceProps {
   selectedIds?: number[]
   merchant_base_url?: string
   onSelected?(transferItem: TransactionServiceItemRequest, selected: boolean): void;
+  loadingMore?: boolean;
+  setLoadingMore?: (loading: boolean) => void;
 }
 
 export interface TransactionServiceItemRequest {
@@ -101,17 +103,29 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
   });
 
   const fetchMoreData = () => {
+    if (props.loadingMore !== undefined && props.setLoadingMore) {
+      props.setLoadingMore(true);
+    }
     let data = sortedDataAvailablePR ?? [];
     if (items.length >= data.length) {
       // Check if we need to fetch more data from API
       if (trxPagination.hasMore) {
-        getListTrx(true);
+        getListTrx(true).finally(() => {
+          if (props.setLoadingMore) props.setLoadingMore(false);
+        });
       } else {
         setHasMore(false);
+        if (props.setLoadingMore) props.setLoadingMore(false);
       }
       return;
     }
-    setItems((prevItems: any) => [...prevItems, ...data.slice(prevItems.length, prevItems.length + 10)]);
+    setTimeout(() => {
+      setItems((prevItems: any) => {
+        const newItems = [...prevItems, ...data.slice(prevItems.length, prevItems.length + 10)];
+        if (props.setLoadingMore) props.setLoadingMore(false);
+        return newItems;
+      });
+    }, 500); // Simulasi delay agar loader terlihat
   };
 
   async function getListBillerPG(loadMore = false) {
@@ -119,22 +133,22 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
       if (!loadMore) {
         setLoadingSearch(true);
       }
-      
+
       const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
-      
-      const response = await axios.get('/assign-payment-method-pg', {
+
+      const response = await axios.get('/master-pg/filter', {
         params: {
           limit: pgPagination.limit,
           offset: newOffset,
         },
       });
-  
+
       const pg_list = response.data;
       const total = pg_list.total || 0;
-      
+
       // Check if we've reached the end based on total count
       const hasMore = newOffset + pg_list.data.length < total;
-      
+
       if (loadMore) {
         // Append to existing options
         setOptionsDataPaymentGateway(prevOptions => {
@@ -142,7 +156,7 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
             label: pg.name,
             value: pg.id,
           }));
-          
+
           // Combine and deduplicate
           const combinedOptions = [...prevOptions, ...newPGs];
           return Array.from(
@@ -162,7 +176,7 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
           ),
         );
       }
-      
+
       // Update pagination state with total
       setPgPagination({
         ...pgPagination,
@@ -186,10 +200,10 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
     if (!loadMore) {
       setLoading(true);
     }
-    
+
     try {
       const newOffset = loadMore ? trxPagination.offset + trxPagination.limit : 0;
-      const response = await axios.get('/assign-payment-method', {
+      const response = await axios.get('/assign-payment-method-filter', {
         params: {
           limit: trxPagination.limit,
           offset: newOffset,
@@ -198,21 +212,21 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
           pg_id: pg,
         }
       });
-      
+
       const responseData = response.data;
       const total = responseData.total || 0;
       const response_data = responseData.data;
-      
+
       // Check if we've reached the end based on total count
       const hasMore = newOffset + response_data.length < total;
-      
+
       if (loadMore) {
         // Append to existing data
         setListAvailablePR(prevList => {
           const combinedList = [...prevList, ...response_data];
           return combinedList;
         });
-        
+
         // Update sorted data
         setSortedDataAvailablePR(prevSorted => {
           const newSortedData = sortDataGroup([...prevSorted, ...response_data]);
@@ -223,13 +237,13 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
         // Replace existing data
         setListAvailablePRInit(response_data);
         setListAvailablePR(response_data);
-        
+
         const sortedData = sortDataGroup(response_data);
         setSortedDataAvailablePR(sortedData);
         setItems(sortedData.slice(0, 10));
         setHasMore(sortedData.length > 10);
       }
-      
+
       // Update pagination state with total
       setTrxPagination({
         ...trxPagination,
@@ -237,7 +251,7 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
         hasMore,
         total
       });
-      
+
       console.log("Total items:", total, "Has more:", hasMore);
     } catch (err: any) {
       toast({
@@ -291,7 +305,7 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
               key: 'selecy_pg',
               type: 'dropdown',
               value: pg,
-              placeholder:'Select PG...',
+              placeholder: 'Select PG...',
               isClearable: true,
               options: optionsDataPaymentGateway,
               onChange: setPg,
@@ -301,21 +315,22 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
         </Flex>
         <AButton
           bgColor={'#2394E5'}
-           
+
           onClick={props.onSubmit}
           disabled={props.loading}
         >
           <Text mr={2}>
             Submit Channel
           </Text>
-          { (props.loading || props.loading_submit) && <Spinner />}
+          {(props.loading || props.loading_submit) && <Spinner />}
         </AButton>
       </Flex>
       <Flex
         bg={'rgba(247, 247, 247, 1)'}
         p={4}
         direction={'column'}
-        gap={'16px'}>
+        gap={'16px'}
+        position="relative">
 
         {(loading || props.loading || loading_search) && (
           <Flex direction={'column'} align={'center'}>
@@ -332,7 +347,7 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
                   next={fetchMoreData}
                   hasMore={hasMore}
                   height={hasMore ? '60vh' : 0}
-                  loader={<h4>Loading...</h4>}
+                  loader={null}
                 >
                   <Accordion allowToggle>
                     {
@@ -365,8 +380,11 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
                     }
                   </Accordion>
                 </InfiniteScroll>
-
-
+                {props.loadingMore && (
+                  <Flex position="absolute" left={0} right={0} bottom={0} justify="center" align="center" py={4} zIndex={10} pointerEvents="none">
+                    <Spinner boxSize="32px" color="blue.500" />
+                  </Flex>
+                )}
               </Flex>
             </Flex>
           )
