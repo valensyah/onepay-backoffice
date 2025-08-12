@@ -160,7 +160,7 @@ export function EditTransferService(props: EditTransferServiceProps) {
   async function getListTrx() {
     setLoading(true);
     try {
-      const response = await axios.get('/assign-payment-method/filter', {
+      const response = await axios.get('/assign-payment-method-filter', {
         params: {
           limit: 999,
           offset: 0,

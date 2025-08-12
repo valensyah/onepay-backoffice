@@ -203,7 +203,7 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
 
     try {
       const newOffset = loadMore ? trxPagination.offset + trxPagination.limit : 0;
-      const response = await axios.get('/assign-payment-method/filter', {
+      const response = await axios.get('/assign-payment-method-filter', {
         params: {
           limit: trxPagination.limit,
           offset: newOffset,
