@@ -10,7 +10,6 @@ import axios from 'axios';
 import { CoreLog } from 'data-design/src/entity/CoreLog.entity';
 import { MerchantTopup } from 'data-design/src/entity/MerchantTopup.entity';
 import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
-import moment from 'moment';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -19,7 +18,7 @@ import {
 } from '../../../../../../cookies.util';
 
 export const getServerSideProps =
-    generateGetServerSideProps('Daftar Multi Biller Channel');
+    generateGetServerSideProps('transfer');
 
 export namespace SendMoneyTransactionData {
     export interface SummaryTransfer {

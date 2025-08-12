@@ -17,6 +17,7 @@ interface Props {
   selectedPg: LabelValue;
   merchantId?: string;
   type: string;
+  loading?: boolean;
 }
 
 enum TYPE {
@@ -24,9 +25,10 @@ enum TYPE {
   TRANSFER = "TRANSFER",
 }
 
-export default function SelectChannel({ data, selectedPg, merchantId, type }: Props) {
+export default function SelectChannel({ data, selectedPg, merchantId, type, loading }: Props) {
   const toast = useToast();
   const router = useRouter();
+  const [loadingSubmit, setLoadingSubmit] = useState<boolean>(loading || false);
 
   const [modal, setModal] = useState<OnModalReady | null>(null);
   const [excludedChannels, setExcludedChannels] = useState<MasterChannel[]>([]);
@@ -47,10 +49,10 @@ export default function SelectChannel({ data, selectedPg, merchantId, type }: Pr
   };
 
   const handleSubmit = async () => {
+    setLoadingSubmit(true);
     try {
       const exclude_channels = filteredChannels.length > 0 ? filteredChannels.map((el: MasterChannel) => el.channel_code) : [];
       const numberedData = Object.fromEntries(Object.entries(data).map(([key, value]) => [key, Number(value)]));
-
       const payload = {
         ...numberedData,
         pg_name: selectedPg.label,
@@ -61,6 +63,7 @@ export default function SelectChannel({ data, selectedPg, merchantId, type }: Pr
         type: TYPE.TRANSFER,
       };
       console.log(payload)
+      
       const res = await axios.post(
         "/private-post-pra-disburse",
         {
@@ -79,16 +82,18 @@ export default function SelectChannel({ data, selectedPg, merchantId, type }: Pr
       setTimeout(() => {
         router.push(`/main/merchant-production/${merchantId}`);
       }, 1500);
-      
     } catch (error: any) {
       toast({
         description: error.response?.data?.toString() || "Error submit data",
         ...defaultErrorToastProps,
       });
+    } finally {
+      setLoadingSubmit(false);
     }
   };
 
   const getChannels = async () => {
+    setLoadingSubmit(true);
     try {
       const params = {
         group: type,
@@ -97,8 +102,13 @@ export default function SelectChannel({ data, selectedPg, merchantId, type }: Pr
       };
       const { data } = await axios.get("/multi-biller/channel", { params });
       setExcludedChannels(data.data);
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
+      toast({
+        description: error.response?.data?.toString() || "Error fetching channels",
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setLoadingSubmit(false);
     }
   };
 
@@ -288,6 +298,12 @@ export default function SelectChannel({ data, selectedPg, merchantId, type }: Pr
                 >
                   {data.fee}
                 </Text>
+                <Text
+                  fontWeight={"300"}
+                  textAlign={"left"}
+                >
+                  + {data.additional_fee}% (Additional Fee)
+                </Text>
               </Flex>
 
               <Flex
@@ -329,6 +345,48 @@ export default function SelectChannel({ data, selectedPg, merchantId, type }: Pr
                   textAlign={"left"}
                 >
                   {data.base_system_fee}
+                </Text>
+              </Flex>
+
+              <Flex
+                mb={2}
+                gap={2}
+                color="#6E7191"
+                fontSize={"14px"}
+                w={"100%"}
+              >
+                <Text
+                  w={"30%"}
+                  fontWeight={"300"}
+                >
+                  Fee Agregator
+                </Text>
+                <Text
+                  fontWeight={"700"}
+                  textAlign={"left"}
+                >
+                  {data.aggregator_fee}
+                </Text>
+              </Flex>
+
+              <Flex
+                mb={2}
+                gap={2}
+                color="#6E7191"
+                fontSize={"14px"}
+                w={"100%"}
+              >
+                <Text
+                  w={"30%"}
+                  fontWeight={"300"}
+                >
+                  Fee Agregator (%)
+                </Text>
+                <Text
+                  fontWeight={"700"}
+                  textAlign={"left"}
+                >
+                  {data.aggregator_additional_fee}%
                 </Text>
               </Flex>
 

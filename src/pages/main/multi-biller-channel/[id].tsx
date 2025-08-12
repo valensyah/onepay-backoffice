@@ -3,7 +3,6 @@ import { XForm } from '@/components/form/XForm';
 import { TemplateAuth } from '@/template-auth';
 import { Flex, Image, Link, Text, useToast } from '@chakra-ui/react';
 import axios from 'axios';
-import { Permission } from 'data-design/src/entity/Permission.entity';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import {
@@ -12,8 +11,9 @@ import {
 } from '../../../../cookies.util';
 import { ConnectionStatus } from '@/components/form/interface';
 import { MasterChannel } from 'data-design/src/entity/MasterChannel.entity';
+
 export const getServerSideProps =
-  generateGetServerSideProps('Detail Multi Biller Channel');
+  generateGetServerSideProps('master-channel');
 
 export namespace AdminCreateDTO {
   export interface AdminCreateRequestData {

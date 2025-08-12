@@ -15,45 +15,45 @@ import { AssignPaymentMethod, BillerStatus } from "data-design/src/entity/Assign
 import { FeeType } from "data-design/src/entity/fee-type.enum";
 import { useEffect, useState } from "react";
 import { useDebounce } from "use-debounce";
-import { TopupServiceItemRequest } from "./TabWithdrawService";
+import { WithdrawServiceItemRequest } from "./TabWithdrawService";
 
-interface TopupServiceAcordionItemSelectProps {
+interface WithdrawServiceAcordionItemSelectProps {
   loading?: boolean
   data: AssignPaymentMethod
-  pra_topup?: TopupServiceItemRequest
+  pra_withdraw?: WithdrawServiceItemRequest
   merchant_base_url?: string
   onSubmit?(): void
   selected?: boolean
-  onSelect?(transferItem: TopupServiceItemRequest, selected: boolean): void;
+  onSelect?(transferItem: WithdrawServiceItemRequest, selected: boolean): void;
 }
 
 
-export function WithdrawServiceAcordionItemSelect(props: TopupServiceAcordionItemSelectProps) {
+export function WithdrawServiceAcordionItemSelect(props: WithdrawServiceAcordionItemSelectProps) {
 
   const initialState = {
-    fee: Math.trunc(props.pra_topup?.fee ??props.data.fee),
-    additional_fee: props.pra_topup?.additional_fee ?? props.data.aditional_fee,
-    base_system_fee: props.pra_topup?.base_system_fee ?? props.data.base_system_fee,
-    base_system_fee_type: props.pra_topup?.base_system_fee_type ?? props.data.base_system_fee_type,
-    base_fee: props.pra_topup?.base_fee ?? props.data.base_fee,
-    base_fee_type: props.pra_topup?.base_fee_type ?? props.data.base_fee_type,
-    aggregator_fee: Math.trunc(props.pra_topup?.aggregator_fee ?? 0),
-    aggregator_additional_fee: props.pra_topup?.aggregator_additional_fee ?? 0,
-    third_party_fee: props.pra_topup?.third_party_fee ?? 0,
-    third_party_additional_fee: props.pra_topup?.third_party_additional_fee ?? 0,
-    company_fee: props.pra_topup?.company_fee ?? 0,
-    company_additional_fee: props.pra_topup?.company_additional_fee ?? 0,
-    team_fee: props.pra_topup?.team_fee ?? 0,
-    team_additional_fee: props.pra_topup?.team_additional_fee ?? 0,
-    partner_fee: props.pra_topup?.partner_fee ?? 0,
-    partner_additional_fee: props.pra_topup?.partner_additional_fee ?? 0
+    fee: Math.trunc(props.pra_withdraw?.fee ??props.data.fee),
+    additional_fee: props.pra_withdraw?.additional_fee ?? props.data.aditional_fee,
+    base_system_fee: props.pra_withdraw?.base_system_fee ?? props.data.base_system_fee,
+    base_system_fee_type: props.pra_withdraw?.base_system_fee_type ?? props.data.base_system_fee_type,
+    base_fee: props.pra_withdraw?.base_fee ?? props.data.base_fee,
+    base_fee_type: props.pra_withdraw?.base_fee_type ?? props.data.base_fee_type,
+    aggregator_fee: Math.trunc(props.pra_withdraw?.aggregator_fee ?? 0),
+    aggregator_additional_fee: props.pra_withdraw?.aggregator_additional_fee ?? 0,
+    third_party_fee: props.pra_withdraw?.third_party_fee ?? 0,
+    third_party_additional_fee: props.pra_withdraw?.third_party_additional_fee ?? 0,
+    company_fee: props.pra_withdraw?.company_fee ?? 0,
+    company_additional_fee: props.pra_withdraw?.company_additional_fee ?? 0,
+    team_fee: props.pra_withdraw?.team_fee ?? 0,
+    team_additional_fee: props.pra_withdraw?.team_additional_fee ?? 0,
+    partner_fee: props.pra_withdraw?.partner_fee ?? 0,
+    partner_additional_fee: props.pra_withdraw?.partner_additional_fee ?? 0
   };
 
   const [formData, setFormData] = useState(initialState);
   const [debounced] = useDebounce(formData, 700)
   const [is_locked, setIsLocked] = useState<boolean>(true);
 
-  const transferItem: TopupServiceItemRequest = {
+  const transferItem: WithdrawServiceItemRequest = {
     assign_payment_method_id: props.data.id,
     channel_id: props.data.channel.id,
     fee: formData.fee,

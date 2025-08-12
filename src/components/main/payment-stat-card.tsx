@@ -15,7 +15,6 @@ import {
 import { DashboardData } from './interface';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import moment from 'moment';
-import { currencyFormatter } from '@/util';
 import { SingleDatepicker } from 'chakra-dayzed-datepicker';
 import { InputIconContainer } from '../form/InputIconContainer';
 
@@ -62,55 +61,63 @@ interface PaymentTypeSectionProps {
 
 const PaymentTypeSection = ({ data }: PaymentTypeSectionProps) => {
   // Transform payment type data for pie chart
-  const pieData = data.transaction_by_payment_type &&data.transaction_by_payment_type.map(item => ({
+  const pieData = data.transaction_by_payment_type && data.transaction_by_payment_type.map(item => ({
     name: item.payment_method?.name || 'Unknown',
     value: Number(item.total),
-  }));;
+  }));
+
+  const isEmpty = !pieData || pieData.length === 0;
 
   return (
-    <Box bg="white" p={6} borderRadius="xl" shadow="sm" boxShadow={'lg'} maxHeight={'246px'} flex={{ base: 1 / 2, md: 1 / 3 }}>
+    <Box bg="white" p={6} borderRadius="xl" shadow="sm" boxShadow={'lg'} maxHeight={'270px'} flex={{ base: 1 / 2, md: 1 / 3 }}>
       <Text fontSize="xl" fontWeight="500" color="gray.700" mb={6}>
         Top Payment Type
       </Text>
-
       <Box height="100px" justifyItems={'center'}>
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie
-              data={pieData}
-              cx="50%"
-              cy="50%"
-              innerRadius={0}
-              outerRadius={50}
-              fill="#8884d8"
-              paddingAngle={2}
-              dataKey="value"
-            >
-              {pieData && pieData.map((entry, index) => (
-                <Cell
-                  key={`cell-${index}`}
-                  fill={COLORS[index % COLORS.length]}
-                />
-              ))}
-            </Pie>
-            <Tooltip content={<CustomTooltip />} />
-          </PieChart>
-        </ResponsiveContainer>
-      </Box>
-
-      <Flex align={'center'} w={'100%'} mt={6} justifyContent={'center'} gap={'24px'}>
-        {pieData && pieData.map((item, index) => (
-          <Flex key={index} direction={'column'} align={'center'}>
-            <Box
-              w="3"
-              h="3"
-              bg={COLORS[index % COLORS.length]}
-              mr={2}
-            />
-            <Text fontSize="sm">{item.name}</Text>
+       {isEmpty ? (
+          <Flex align="center" justify="center" height="100%">
+            <Text color="gray.400" fontSize="md">No payment type data</Text>
           </Flex>
-        ))}
-      </Flex>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={pieData}
+                cx="50%"
+                cy="50%"
+                innerRadius={0}
+                outerRadius={50}
+                fill="#8884d8"
+                paddingAngle={2}
+                dataKey="value"
+              >
+                {pieData.map((entry, index) => (
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={COLORS[index % COLORS.length]}
+                  />
+                ))}
+              </Pie>
+              <Tooltip content={<CustomTooltip />} />
+            </PieChart>
+          </ResponsiveContainer>
+        )}
+      </Box>
+      {!isEmpty && (
+        <Flex align={'center'} w={'100%'} mt={6} justifyContent={'center'} gap={'24px'}>
+          {pieData.map((item, index) => (
+            <Flex key={index} direction={'column'} align={'center'}>
+              <Box
+                w="3"
+                h="3"
+                bg={COLORS[index % COLORS.length]}
+                mr={2}
+              />
+              <Text fontSize="sm">{item.name}</Text>
+            </Flex>
+          ))}
+        </Flex>
+      )}
     </Box>
   );
 };

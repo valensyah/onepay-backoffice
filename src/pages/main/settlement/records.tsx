@@ -10,7 +10,7 @@ import { TemplateAuth } from '@/template-auth';
 import { defaultErrorToastProps, IPagination } from '@/util';
 import { RecordsIcon } from '@/components/icons/RecordsIcon';
 import { SettlementInProgress } from '@/components/settlement/SettlementInProgress';
-import { Badge, Flex, Text, useToast } from '@chakra-ui/react';
+import { Badge, Flex, Text, useToast, Tag } from '@chakra-ui/react';
 import axios from 'axios';
 import { Settlement } from 'data-design/src/entity/Settlement.entity';
 import { MasterPG, PGStatus } from 'data-design/src/entity/MasterPG.entity';
@@ -20,7 +20,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
 
-export const getServerSideProps = generateGetServerSideProps('Settlement');
+export const getServerSideProps = generateGetServerSideProps('settlement');
 
 export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
@@ -76,72 +76,11 @@ export default function (props: WithAdminPageProps) {
   const toast = useToast();
   const pathname = usePathname();
 
-  const handleError = (error: any) => {
-    let errorMessage = 'An unexpected error occurred. Please try again later.';
-
-    if (axios.isAxiosError(error)) {
-      if (error.response) {
-        const errorData = error.response.data;
-
-        const errorFiles = errorData.details?.files;
-        if (errorFiles?.length) {
-          errorFiles.forEach(async (fileUrl: string, index: number) => {
-            try {
-              const fileResponse = await axios.get(fileUrl, {
-                responseType: 'blob',
-                timeout: 30000,
-              });
-
-              const url = window.URL.createObjectURL(new Blob([fileResponse.data]));
-              const link = document.createElement('a');
-              link.href = url;
-              const filename =
-                fileUrl.split('/').pop()?.split('?')[0] || `settlement-${index + 1}.zip`;
-              link.setAttribute('download', filename);
-              document.body.appendChild(link);
-              link.click();
-              link.parentNode?.removeChild(link);
-              window.URL.revokeObjectURL(url);
-            } catch (downloadError) {
-              console.error(`Error downloading file ${index + 1}:`, downloadError);
-            }
-          });
-        }
-
-        if (errorData.code === 'ERROR') {
-          errorMessage = errorData.message;
-          if (errorData.details) {
-            if (typeof errorData.details === 'string') {
-              errorMessage += `: ${errorData.details}`;
-            } else if (errorData.details.totalProcessed) {
-              errorMessage += ` (${errorData.details.successCount} succeeded, ${errorData.details.failedCount} failed)`;
-            }
-          }
-        } else {
-          errorMessage = errorData.message || error.response.statusText;
-        }
-      } else if (error.request) {
-        errorMessage =
-          'No response received from the server. Please check your network connection.';
-      } else {
-        errorMessage = error.message;
-      }
-    } else if (error instanceof Error) {
-      errorMessage = error.message;
-    }
-
-    console.error(`Error: ${errorMessage}`);
-    toast({
-      description: errorMessage,
-      ...defaultErrorToastProps,
-    });
-  };
-
   const getListPg = async () => {
     try {
-      const response = await axios.get('/assign-payment-method-pg', {
+      const response = await axios.get('/master-pg/filter', {
         params: {
-          limit: 1000,
+          limit: 9999,
           offset: 0,
         },
       });
@@ -366,7 +305,7 @@ export default function (props: WithAdminPageProps) {
                       key: 'created_at',
                       renderValue(trx: Settlement) {
                         if (trx.status === 'DONE') {
-                          return moment(trx.created_at).format('YYYY-MM-DD HH:mm');
+                          return moment(trx.updated_at).format('YYYY-MM-DD HH:mm');
                         } else {
                           return '-';
                         }
@@ -468,7 +407,22 @@ export default function (props: WithAdminPageProps) {
                       label: 'Note',
                       key: 'note',
                       renderValue(trx: Settlement) {
-                        return trx.notes;
+                        const maxLength = 150; // Set your desired max length
+                        const description = trx.notes || ''; // Assuming `notes` is the field you want to display
+                        // If description length is greater than maxLength, insert a line break
+                        if (description.length > maxLength) {
+                          const part1 = description.slice(0, maxLength);
+                          const part2 = description.slice(maxLength);
+                          // If you're setting this in JSX, you might need to use an array or React.Fragment
+                          return (
+                            <Tag>
+                              {part1}
+                              <br />
+                              {part2}
+                            </Tag>
+                          ); // Use appropriate JSX tags for line breaks
+                        }
+                        return <Tag>{description}</Tag>; // No need to wrap in a Tag if it's short enough
                       },
                     },
                   ],

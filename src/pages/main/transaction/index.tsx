@@ -11,11 +11,11 @@ import {
   IPagination,
   defaultErrorToastProps,
   defaultSuccessToastProps,
-  openExcelBuffer,
 } from '@/util';
 import {
   Badge,
   Flex,
+  Grid,
   GridItem,
   Modal,
   ModalContent,
@@ -52,13 +52,33 @@ import { OptionData } from '@/components/form/interface';
 import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
-import { ModalInfo, OnModalReady } from '@/components/modal/ModalInfo';
+import { OnModalReady } from '@/components/modal/ModalInfo';
 import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
-import { VoidRefundType } from '../../../../data-design/src/entity/VoidRefund.entity';
 import { ChakraJsonDisplay } from '@/components/json/json-formatter';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
+import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
+import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
 
-export const getServerSideProps = generateGetServerSideProps('Daftar Transaksi');
+// TransactionGridItem component
+interface TransactionGridItemProps {
+  text: string;
+  count: number | undefined;
+}
+
+const TransactionGridItem = ({ text, count }: TransactionGridItemProps) => (
+  <GridItem>
+    <Flex direction="row" align="center" justify="center" p={2} gap="5px">
+      <Text fontSize="sm" fontWeight="medium">
+        {text}
+      </Text>
+      <Text fontSize="25px" fontWeight="bold">
+        {count?.toLocaleString() ?? 0}
+      </Text>
+    </Flex>
+  </GridItem>
+);
+
+export const getServerSideProps = generateGetServerSideProps('transaction');
 
 export namespace TransactionData {
   export interface detailSummary {
@@ -67,6 +87,7 @@ export namespace TransactionData {
     vol_final: number;
   }
   export interface SummaryTransaction {
+    total: detailSummary;
     volume_paid: detailSummary;
     volume_unpaid: detailSummary;
     volume_settled: detailSummary;
@@ -149,6 +170,7 @@ export default function (props: WithAdminPageProps) {
     vol_final: 0,
   };
   const DEFAULT_SUMMARY_TRANSACTION: TransactionData.SummaryTransaction = {
+    total: { ...DEFAULT_DETAIL_SUMMARY },
     volume_paid: { ...DEFAULT_DETAIL_SUMMARY },
     volume_unpaid: { ...DEFAULT_DETAIL_SUMMARY },
     volume_settled: { ...DEFAULT_DETAIL_SUMMARY },
@@ -179,6 +201,31 @@ export default function (props: WithAdminPageProps) {
     setQ(newQuery.trim());
   };
 
+  async function getSummaryTransaction() {
+    if (!range_date[0] || !range_date[1]) {
+      return;
+    }
+
+    try {
+      const response = await axios.get('/summary/transaction', {
+        params: {
+          type,
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+          id: q,
+          merchant_name: queryMerchant,
+          pg_name: pg,
+          status: queryStatus,
+        },
+      });
+
+      setSummary(response.data);
+    } catch (err: any) {
+      console.error('Error fetching summary:', err);
+      setSummary(DEFAULT_SUMMARY_TRANSACTION);
+    }
+  }
+
   async function getListTransaction() {
     setLoading(true);
 
@@ -195,23 +242,27 @@ export default function (props: WithAdminPageProps) {
     }
 
     try {
-      const response = await axios.get('/transaction', {
-        params: {
-          limit,
-          offset: page * limit,
-          type,
-          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-          id: q,
-          merchant_name: queryMerchant,
-          status: queryStatus,
-          pg_name: pg,
-        },
-      });
+      // Get both list and summary in parallel
+      const [listResponse] = await Promise.all([
+        axios.get('/transaction', {
+          params: {
+            limit,
+            offset: page * limit,
+            type,
+            start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+            end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            id: q,
+            merchant_name: queryMerchant,
+            status: queryStatus,
+            pg_name: pg,
+          },
+        }),
+        getSummaryTransaction()
+      ]);
 
-      setListTransaction(response.data);
+      setListTransaction(listResponse.data);
 
-      if (response.data.data.length === 0) {
+      if (listResponse.data.data.length === 0) {
         toast({
           description: 'Data tidak ditemukan atau tidak ada transaksi',
           ...defaultErrorToastProps,
@@ -431,9 +482,9 @@ export default function (props: WithAdminPageProps) {
 
   async function getListMerchant() {
     try {
-      const response = await axios.get('/merchant', {
+      const response = await axios.get('/merchant/filter', {
         params: {
-          limit: 1000,
+          limit: 9999,
           offset: 0,
           only_production: true,
           q: '',
@@ -463,8 +514,15 @@ export default function (props: WithAdminPageProps) {
 
   async function getListPG() {
     try {
-      const response = await axios.get('/master-pg');
-      const options = response;
+      const response = await axios.get('/master-pg/filter',
+        {
+          params: {
+            limit: 9999,
+            offset: 0,
+          }
+        }
+      );
+      const options = response?.data;
       setPGList(
         Array.from(
           new Set(
@@ -532,6 +590,11 @@ export default function (props: WithAdminPageProps) {
           data: [],
         });
         setSummary({
+          total: {
+            count: 0,
+            vol: 0,
+            vol_final: 0,
+          },
           volume_paid: {
             count: 0,
             vol: 0,
@@ -576,6 +639,16 @@ export default function (props: WithAdminPageProps) {
     }
   };
 
+  // Function to get paid volume data - always shows paid transactions
+  const getVolumeDataByStatus = () => {
+    return {
+      title: 'Total Volume Paid Transaction',
+      value: summary.volume_paid.vol_final,
+    };
+  };
+
+  const volumeData = getVolumeDataByStatus();
+
   return (
     <TemplateAuth admin={props.admin}>
       <Flex direction={'column'} gap={'20px'}>
@@ -597,14 +670,12 @@ export default function (props: WithAdminPageProps) {
           {modalFraudReport(transaction)}
           {modalLogStatus(transaction)}
         </Portal>
-        {/* <Box bgColor={'white'} borderRadius={10}>
+        <Box bgColor={'white'} borderRadius={10}>
           <Flex gap={'18px'}>
             <DashboardCard
               leftAlign
-              title={'Total Volume Paid Transaction'}
-              description={currencyFormatter.format(
-                summary.volume_paid.vol_final,
-              )}
+              title={volumeData.title}
+              description={currencyFormatter.format(volumeData.value)}
               cleanBg
               color="black"
             />
@@ -621,14 +692,22 @@ export default function (props: WithAdminPageProps) {
           <Grid
             margin={0}
             templateColumns="repeat(6, 1fr)"
-             
+            bgColor={'blue.500'}
             color={'white'}
             borderBottomLeftRadius={10}
             borderBottomRightRadius={10}
-            padding={2}
             textAlign={'center'}
           >
-            <TransactionGridItem text="Total" count={list_transaction.total} />
+            <TransactionGridItem
+              text="Total"
+              count={
+                (summary.volume_paid.count ?? 0) +
+                (summary.volume_settled.count ?? 0) +
+                (summary.volume_unpaid.count ?? 0) +
+                (summary.volume_expired?.count ?? 0) +
+                (summary.volume_failed?.count ?? 0)
+              }
+            />
             <TransactionGridItem
               text="Paid"
               count={summary.volume_paid.count}
@@ -650,7 +729,7 @@ export default function (props: WithAdminPageProps) {
               count={summary.volume_failed?.count}
             />
           </Grid>
-        </Box> */}
+        </Box>
         <ShadowContainer p={0}>
           <Flex direction={'column'} w={'100%'} gap={'12px'}>
             <Flex p={'12px'} justify={'space-between'}>
@@ -877,9 +956,8 @@ export default function (props: WithAdminPageProps) {
                         } else if (trx.data_ovo.length > 0) {
                           return 'OVO';
                         } else if (trx.data_virtual_account.length > 0) {
-                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
-                            trx.data_virtual_account[0].virtual_account_number
-                          }`;
+                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${trx.data_virtual_account[0].virtual_account_number
+                            }`;
                         } else {
                           // Handle the case where the properties are undefined
                           return 'Data not available';
@@ -1104,30 +1182,34 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Detail Transaction</Text>
                   </Link>
                 </Flex>
-                <Flex
-                  align={'center'}
-                  position={'relative'}
-                  cursor={'pointer'}
-                  onClick={() => {
-                    showLogStatus(trx);
-                    setCallbackUrl('');
-                  }}
-                >
-                  {/* <Link
-                    href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}
-                  > */}
-                  <Box position={'absolute'} zIndex={99}>
-                    <Image
-                      ml={1}
-                      w={'20px'}
-                      h={'20px'}
-                      objectFit={'contain'}
-                      src={'/icons/icon-log-status.svg'}
-                    />
-                  </Box>
-                  <Text ml={8}>Log Status</Text>
-                  {/* </Link> */}
-                </Flex>
+                {props.admin.role.list_role_permission
+                  .map((rp: RolePermission) => rp.permission?.label.toLowerCase())
+                  .includes('core-log') &&
+                  <Flex
+                    align={'center'}
+                    position={'relative'}
+                    cursor={'pointer'}
+                    onClick={() => {
+                      showLogStatus(trx);
+                      setCallbackUrl('');
+                    }}
+                  >
+                    {/* <Link
+                      href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}
+                    > */}
+                    <Box position={'absolute'} zIndex={99}>
+                      <Image
+                        ml={1}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/icon-log-status.svg'}
+                      />
+                    </Box>
+                    <Text ml={8}>Log Status</Text>
+                    {/* </Link> */}
+                  </Flex>
+                }
                 <Flex
                   align={'center'}
                   position={'relative'}
@@ -1194,31 +1276,34 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Resend Webhook Settled</Text>
                   </Flex>
                 )}
-                {(currentStatus === 'FAILED' ||
-                  (trx.void_refund &&
-                    trx.void_refund.length > 0 &&
-                    trx.void_refund[0].type === 'REFUND')) && (
-                  <Flex
-                    align={'center'}
-                    position={'relative'}
-                    cursor={'pointer'}
-                    onClick={() => {
-                      setTransaction(trx);
-                      modalFraud.onOpen();
-                    }}
-                  >
-                    <Box position={'absolute'} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={'20px'}
-                        h={'20px'}
-                        objectFit={'contain'}
-                        src={'/icons/wallet-search.svg'}
-                      />
-                    </Box>
-                    <Text ml={8}>Update Fraud</Text>
-                  </Flex>
-                )}
+                {props.admin.role.list_role_permission
+                  .map((rp: RolePermission) => rp.permission?.label.toLowerCase())
+                  .includes('watchlist-fraud') &&
+                  (currentStatus === 'FAILED' ||
+                    (trx.void_refund &&
+                      trx.void_refund.length > 0 &&
+                      trx.void_refund[0].type === 'REFUND')) && (
+                    <Flex
+                      align={'center'}
+                      position={'relative'}
+                      cursor={'pointer'}
+                      onClick={() => {
+                        setTransaction(trx);
+                        modalFraud.onOpen();
+                      }}
+                    >
+                      <Box position={'absolute'} zIndex={99}>
+                        <Image
+                          ml={1}
+                          w={'20px'}
+                          h={'20px'}
+                          objectFit={'contain'}
+                          src={'/icons/wallet-search.svg'}
+                        />
+                      </Box>
+                      <Text ml={8}>Update Fraud</Text>
+                    </Flex>
+                  )}
               </Flex>
             </PopoverBody>
           </PopoverContent>

@@ -18,36 +18,16 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import { useDebounce } from "use-debounce";
 import { WithdrawServiceAcordionItemSelect } from "./WithdrawServiceAcordionItemSelect";
 import { GroupChannel } from "data-design/src/entity/MasterChannel.entity";
+import { WithdrawServiceItemRequest } from "./TabWithdrawService";
 
 interface EditTopupServiceProps {
   loading?: boolean
   loading_submit?: boolean
-  data_pra_topup: TopupServiceItemRequest[]
+  data_pra_withdraw: WithdrawServiceItemRequest[]
   onSubmit?(): void
   selectedIds?: number[]
   merchant_base_url?: string
-  onSelected?(transferItem: TopupServiceItemRequest, selected: boolean): void;
-}
-
-export interface TopupServiceItemRequest {
-  assign_payment_method_id: number
-  channel_id: number
-  fee: number
-  additional_fee: number
-  base_system_fee: number
-  base_system_fee_type: FeeType
-  base_fee: number
-  base_fee_type: FeeType
-  aggregator_fee: number
-  aggregator_additional_fee: number
-  third_party_fee: number
-  third_party_additional_fee: number
-  company_fee: number
-  company_additional_fee: number
-  team_fee: number
-  team_additional_fee: number
-  partner_fee: number
-  partner_additional_fee: number
+  onSelected?(transferItem: WithdrawServiceItemRequest, selected: boolean): void;
 }
 
 export function EditWithdrawService(props: EditTopupServiceProps) {
@@ -79,19 +59,28 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
   const [hasMore, setHasMore] = useState(
     (sortedDataAvailablePR?.length ?? 0) > 10
   );
+  const [loadingMore, setLoadingMore] = useState<boolean>(false);
 
   const fetchMoreData = () => {
-    let data = sortedDataAvailablePR ?? []; // Provide a default empty array if data is undefined
-    if (items.length >= data.length) {
-      setHasMore(false); // No more data to load
-      return;
-    }
-    setItems((prevItems: any) => [...prevItems, ...data.slice(prevItems.length, prevItems.length + 10)]);
+    setLoadingMore(true);
+    setTimeout(() => {
+      let data = sortedDataAvailablePR ?? [];
+      if (items.length >= data.length) {
+        setHasMore(false);
+        setLoadingMore(false);
+        return;
+      }
+      setItems((prevItems: any) => {
+        const newItems = [...prevItems, ...data.slice(prevItems.length, prevItems.length + 10)];
+        setLoadingMore(false);
+        return newItems;
+      });
+    }, 500); // Simulasi delay agar spinner terlihat
   };
 
   async function getListBillerPG() {
     try {
-      const response = await axios.get('/assign-payment-method-pg', {
+      const response = await axios.get('/master-pg/filter', {
         params: {
           limit: 1000,
           offset: 0,
@@ -151,7 +140,7 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
   async function getListTrx() {
     setLoading(true);
     try {
-      const response = await axios.get('/assign-payment-method', {
+      const response = await axios.get('/assign-payment-method-filter', {
         params: {
           limit: 999,
           offset: 0,
@@ -208,7 +197,7 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
               key: 'selecy_pg',
               type: 'dropdown',
               value: pg,
-              placeholder:'Select PG...',
+              placeholder: 'Select PG...',
               isClearable: true,
               options: optionsDataPaymentGateway,
               onChange: setPg
@@ -222,7 +211,7 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
           <Text mr={2}>
             Submit Channel
           </Text>
-          { (props.loading || props.loading_submit) && <Spinner />}
+          {(props.loading || props.loading_submit) && <Spinner />}
         </AButton>
       </Flex>
 
@@ -232,7 +221,8 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
         direction={'column'}
         maxHeight={"calc(70vh)"}
         overflow={'auto'}
-        gap={'16px'}>
+        gap={'16px'}
+        position="relative">
 
         {
           (loading || props.loading || loading_search) ? (
@@ -246,7 +236,7 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
                 next={fetchMoreData}
                 hasMore={hasMore}
                 height={hasMore ? '60vh' : 0}
-                loader={<h4>Loading...</h4>}
+                loader={null}
               >
                 <Accordion allowToggle>
                   {
@@ -264,11 +254,11 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
                           <WithdrawServiceAcordionItemSelect
                             data={assign_pr}
                             merchant_base_url={props.merchant_base_url}
-                            pra_topup={props.data_pra_topup.find((pra: TopupServiceItemRequest) => pra.assign_payment_method_id === assign_pr.id)}
+                            pra_withdraw={props.data_pra_withdraw.find((pra: WithdrawServiceItemRequest) => pra.assign_payment_method_id === assign_pr.id)}
                             key={assign_pr.id}
                             onSubmit={props.onSubmit}
                             selected={props.selectedIds?.includes(assign_pr.id)}
-                            onSelect={(transferItem: TopupServiceItemRequest, selected: boolean) => {
+                            onSelect={(transferItem: WithdrawServiceItemRequest, selected: boolean) => {
                               props.onSelected && props.onSelected(transferItem, selected);
                             }}
                           />
@@ -278,6 +268,11 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
                   }
                 </Accordion>
               </InfiniteScroll>
+              {loadingMore && (
+                <Flex position="absolute" left={0} right={0} bottom={0} justify="center" align="center" py={4} zIndex={10} pointerEvents="none">
+                  <Spinner boxSize="32px" color="blue.500" />
+                </Flex>
+              )}
             </Flex>
           )
         }

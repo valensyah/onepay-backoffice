@@ -9,7 +9,8 @@ import axios from 'axios';
 import { GeneralConstant } from 'data-design/src/entity/GeneralConstant.entity';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
-export const getServerSideProps = generateGetServerSideProps('Daftar Konstanta');
+
+export const getServerSideProps = generateGetServerSideProps('constants');
 
 export default function(props: WithAdminPageProps) {
   const [loading, setLoading] = useState<boolean>(false);

@@ -11,7 +11,8 @@ import { Role } from 'data-design/src/entity/Role.entity';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
-export const getServerSideProps = generateGetServerSideProps('Detail Admin');
+
+export const getServerSideProps = generateGetServerSideProps('admin');
 
 export namespace AdminUpdateDTO {
   export interface AdminUpdateRequestData {
@@ -38,7 +39,12 @@ export default function(props: WithAdminPageProps) {
   async function init() {
     setLoading(true);
     try {
-      setListRole((await axios.get('/role')).data.data);
+      setListRole((await axios.get('/role/filter', {
+        params: {
+          offset: 0,
+          limit: 9999
+        }
+      })).data.data);
       const admin: Admin = (await axios.get(`/admin/${id}`)).data;
       setAdmin({
         ...admin,

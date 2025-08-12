@@ -1,21 +1,9 @@
 import { AButton } from '@/components/button/AButton';
-import { XForm } from '@/components/form/XForm';
 import { TemplateAuth } from '@/template-auth';
 import {
-  Box,
   Flex,
   Text,
-  Image,
-  Checkbox,
   useDisclosure,
-  Portal,
-  Modal,
-  ModalOverlay,
-  ModalContent,
-  ModalHeader,
-  ModalCloseButton,
-  ModalBody,
-  ModalFooter,
   Link,
 } from '@chakra-ui/react';
 import axios from 'axios';
@@ -26,19 +14,16 @@ import {
 } from '../../../cookies.util';
 import { PageStep } from '@/components/page-step/PageStep';
 import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
-import { TabGeneral } from '@/components/tab-general/TabGeneral';
-import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
 import { IPagination } from '@/util';
 import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { XTable } from '@/components/table/XTable';
-import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import { Pagination } from '@/components/pagination/Pagination';
 import { useRouter } from 'next/router';
-import NotFoundPage from '../400';
 import moment from 'moment';
 import { Transaction } from 'data-design/src/entity/Transaction.entity';
-export const getServerSideProps = generateGetServerSideProps('Watch List');
-
+export const getServerSideProps = generateGetServerSideProps(
+  "watchlist-fraud",
+);
 export namespace FdsDTO {
   export interface FdsUpdateRequestData {
     max_daily: number;

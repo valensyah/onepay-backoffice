@@ -4,11 +4,9 @@ import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
 import { TemplateAuth } from "@/template-auth";
 import { defaultErrorToastProps } from "@/util";
 import {
-  Box,
   createIcon,
   Flex,
   IconButton,
-  Input,
   Text,
   useToast,
 } from "@chakra-ui/react";
@@ -21,12 +19,10 @@ import {
   WithAdminPageProps,
 } from "../../../../../../cookies.util";
 import { currencyFormatter } from "@/components/input-number";
-import { Back } from "@/components/back/Back";
 import { XForm } from "@/components/form/XForm";
 import { ModalInfo } from "@/components/modal/ModalInfo";
-import { set } from "lodash";
 
-export const getServerSideProps = generateGetServerSideProps("Cashback");
+export const getServerSideProps = generateGetServerSideProps("merchant-available-balance");
 
 const BackIcon = createIcon({
   displayName: "BackIcon",

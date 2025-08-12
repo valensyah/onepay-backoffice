@@ -31,7 +31,7 @@ import type { AdminLog } from 'data-design/src/entity/AdminLog.entity';
 import TimeRangeSearchFilter from '@/components/table-search-filter/TimeSearchRangeFilter';
 import { ChakraJsonDisplay } from '@/components/json/json-formatter';
 
-export const getServerSideProps = generateGetServerSideProps('Activities Log');
+export const getServerSideProps = generateGetServerSideProps('admin-log');
 
 interface TimeRange {
   start: {
@@ -141,7 +141,7 @@ export default function ActivityUser() {
 
   const getRoleList = useCallback(async () => {
     try {
-      const response = await axios.get('/role');
+      const response = await axios.get('/role/filter');
       const data = response.data.data;
       const optionsRole = data.map((role: any) => ({
         label: role.name,

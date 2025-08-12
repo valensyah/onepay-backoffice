@@ -12,18 +12,18 @@ import {
 } from "@chakra-ui/react";
 import { BillerStatus } from "data-design/src/entity/AssignPaymentMethod.entity";
 import { FeeType } from "data-design/src/entity/fee-type.enum";
-import { PaymentResourceTopUp } from "data-design/src/entity/PaymentResourceTopUp.entity";
 import { useState } from "react";
-import { TopupServiceItemRequest } from "./TabWithdrawService";
+import { WithdrawServiceItemRequest } from "./TabWithdrawService";
+import { PaymentResourceDisbursement } from "data-design/src/entity/PaymentResourceDisbursement.entity";
 
-interface TopupServiceAcordionItemProps {
+interface WithdrawServiceAccordionItemProps {
   loading?: boolean
-  data: PaymentResourceTopUp
-  onSubmit?(transferItem: TopupServiceItemRequest): void
-  onSwitchPg?(transferItem: PaymentResourceTopUp): void
+  data: PaymentResourceDisbursement
+  onSubmit?(transferItem: WithdrawServiceItemRequest): void
+  onSwitchPg?(transferItem: PaymentResourceDisbursement): void
 }
 
-export function WithdrawServiceAcordionItem(props: TopupServiceAcordionItemProps) {
+export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemProps) {
   const initialState = {
     fee: props.data?.fee ?? 0,
     additional_fee: (props.data?.aditional_fee && props.data?.aditional_fee != 0) ? props.data?.aditional_fee : 0,
@@ -44,7 +44,7 @@ export function WithdrawServiceAcordionItem(props: TopupServiceAcordionItemProps
   };
   const [formData, setFormData] = useState(initialState);
 
-  const transferItem: TopupServiceItemRequest = {
+  const transferItem: WithdrawServiceItemRequest = {
     assign_payment_method_id: props.data.assign_payment_method.id,
     channel_id: props.data.assign_payment_method.channel.id,
     fee: formData.fee,

@@ -24,7 +24,7 @@ import {
   WithAdminPageProps,
 } from '../../../../cookies.util';
 
-export const getServerSideProps = generateGetServerSideProps('Daftar Transaksi Multi Biller');
+export const getServerSideProps = generateGetServerSideProps('setup-biller');
 
 export default function (props: WithAdminPageProps) {
   const toast = useToast();
