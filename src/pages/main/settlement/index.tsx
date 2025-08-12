@@ -531,7 +531,7 @@ export default function (props: WithAdminPageProps) {
     setLoading(true);
 
     try {
-      const response = await axios.get('/transaction', {
+      const response = await axios.get('/transaction/settlement', {
         params: {
           limit,
           offset: page * limit,
