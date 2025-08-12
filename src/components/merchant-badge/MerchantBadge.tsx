@@ -58,9 +58,9 @@ export function MerchantBadge(props: MerchantBadgeProps) {
     try {
       setListPartner(
         (
-          await axios.get('/partner', {
+          await axios.get('/partner/filter', {
             params: {
-              limit : 0,
+              limit : 9999,
               offset: 0,
               name: '',
             },

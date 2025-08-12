@@ -981,7 +981,7 @@ export default function (props: WithAdminPageProps) {
                   {resendWebhookButton(trx)}
                   {updateStatusButton(trx)}
                   {props.admin.role.list_role_permission.map((rp: RolePermission) => rp?.permission?.label?.toLowerCase()).includes('watchlist-fraud') && updateFraudButton(trx)}
-                  {logStatusButton(trx)}
+                  {props.admin.role.list_role_permission.map((rp: RolePermission) => rp?.permission?.label?.toLowerCase()).includes('core-log') && logStatusButton(trx)}
                 </Flex>
               </PopoverBody>
             </PopoverContent>

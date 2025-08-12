@@ -91,7 +91,7 @@ export function EditTransferVaService(props: EditTransferVaServiceProps) {
 
   async function getListBillerPG() {
     try {
-      const response = await axios.get('/assign-payment-method-pg', {
+      const response = await axios.get('/master-pg/filter', {
         params: {
           limit: 1000,
           offset: 0,
@@ -151,7 +151,7 @@ export function EditTransferVaService(props: EditTransferVaServiceProps) {
   async function getListTrx() {
     setLoading(true);
     try {
-      const response = await axios.get('/assign-payment-method', {
+      const response = await axios.get('/assign-payment-method/filter', {
         params: {
           limit: 999,
           offset: 0,
