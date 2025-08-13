@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
     Box,
-    Grid,
     Text,
     Flex,
     useToast,
@@ -11,14 +10,16 @@ import axios from 'axios';
 import moment from 'moment';
 import { defaultErrorToastProps } from '@/util';
 
-interface SharingProfitCardProps {
+type SharingProfitCardProps = {
     filterDate: {
         startDate: string;
         endDate: string;
     };
-}
+    profitData: ProfitData | null;
+    loading: boolean;
+};
 
-interface ProfitData {
+type ProfitData = {
     profit_company: number;
     profit_partner: number;
     profit_third_party: number;
@@ -28,83 +29,69 @@ interface ProfitData {
     cash_in: number;
     cash_out: number;
     total_profit: number;
-}
+};
 
-const ProfitItem = ({
-    title,
-    amount,
-    isFirst
-}: {
+type ProfitItemProps = {
     title: string;
     amount: string;
     isFirst?: boolean;
-}) => (
-    <Box
-        flex={1}
-        display="flex"
-        flexDirection="column"
-        justifyContent="center"
-        p={isFirst ? 0 : 2}
-        bg={isFirst ? "transparent" : "gray.100"}
-        // borderRadius="lg"
-    >
-        <Text
-            color={isFirst ? "#0066CC" : "black"}
-            fontSize="sm"
-            mb={1}
-            fontWeight="600"
-            bg={isFirst ? "#c5e4f2ff" : "transparent"} // biru muda
-            px={isFirst ? 3 : 0}
-            py={isFirst ? 1 : 0}
-            borderRadius={isFirst ? "md" : "none"}
-            display="inline-block"
-            width="fit-content"
+};
+
+const ProfitItem = ({ title, amount, isFirst }: ProfitItemProps) => {
+    const borderRadiusProps: {
+        borderTopLeftRadius?: string;
+        borderBottomLeftRadius?: string;
+        borderTopRightRadius?: string;
+        borderBottomRightRadius?: string;
+    } = {};
+    if (title === "Aggregator") {
+        borderRadiusProps.borderTopLeftRadius = "lg";
+        borderRadiusProps.borderBottomLeftRadius = "lg";
+    }
+    if (title === "Partner") {
+        borderRadiusProps.borderTopRightRadius = "lg";
+        borderRadiusProps.borderBottomRightRadius = "lg";
+    }
+    return (
+        <Box
+            flex={1}
+            display="flex"
+            flexDirection="column"
+            justifyContent="center"
+            p={isFirst ? 0 : 2}
+            bg={isFirst ? "transparent" : "gray.100"}
+            {...borderRadiusProps}
         >
-            {title}
-        </Text>
-        <Text
-            color={isFirst ? "gray.700" : "gray.700"}
-            fontSize="lg"
-            fontWeight="700"
-        >
-            {amount}
-        </Text>
-    </Box>
-);
+            <Text
+                color={isFirst ? "#0066CC" : "black"}
+                fontSize="sm"
+                mb={1}
+                fontWeight="600"
+                bg={isFirst ? "#c5e4f2ff" : "transparent"}
+                px={isFirst ? 3 : 0}
+                py={isFirst ? 1 : 0}
+                borderRadius={isFirst ? "md" : "none"}
+                display="inline-block"
+                width="fit-content"
+            >
+                {title}
+            </Text>
+            <Text
+                color={isFirst ? "gray.700" : "gray.700"}
+                fontSize="lg"
+                fontWeight="700"
+            >
+                {amount}
+            </Text>
+        </Box>
+    );
+};
 
 const formatCurrency = (amount: number): string => {
     return `IDR ${amount.toLocaleString('id-ID') || 0}`;
 };
 
-const SharingProfitCard = ({ filterDate }: SharingProfitCardProps) => {
-    const [loading, setLoading] = useState<boolean>(false);
-    const [profitData, setProfitData] = useState<ProfitData | null>(null);
-    const toast = useToast();
-
-    useEffect(() => {
-        const fetchProfitData = async () => {
-            setLoading(true);
-            try {
-                const response = await axios.get('/profit-total', {
-                    params: {
-                        start_date: filterDate.startDate,
-                        end_date: filterDate.endDate
-                    }
-                });
-                setProfitData(response.data);
-            } catch (err: any) {
-                toast({
-                    ...defaultErrorToastProps,
-                    description: err.response?.data?.toString() || 'Failed to fetch profit data'
-                });
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchProfitData();
-    }, [filterDate, toast]);
-
+const SharingProfitCard = ({ filterDate, profitData, loading }: SharingProfitCardProps) => {
     const displayData = profitData ? [
         { title: "Onepay", amount: formatCurrency(profitData.profit_company) },
         { title: "Aggregator", amount: formatCurrency(profitData.profit_aggregator) },
@@ -129,11 +116,9 @@ const SharingProfitCard = ({ filterDate }: SharingProfitCardProps) => {
                     {moment(filterDate.startDate).format('DD MMM YYYY')} - {moment(filterDate.endDate).format('DD MMM YYYY')}
                 </Text>
             </Flex>
-
             <Text fontSize="sm" color="gray.500" mb={6}>
                 Sharing Profit is the remaining income after margin calculation and deduction of all expenses.
             </Text>
-
             {loading ? (
                 <Flex justify="center" align="center" h="120px">
                     <Spinner size="lg" />

@@ -48,6 +48,7 @@ interface SettlementProgress {
   method_type: string;
   notes: string;
   total_amount: string;
+  total_records_failed: number;
   total_records_all: number;
   total_records_processed: number;
   progress_percentage: number;
@@ -120,6 +121,7 @@ export function SettlementInProgress({
             method_type: rawData.method_type,
             notes: rawData.notes,
             total_amount: rawData.total_amount,
+            total_records_failed: rawData.total_records_failed || 0,
             total_records_all: rawData.total_records_all,
             total_records_processed: rawData.total_records_processed || 0,
             progress_percentage: rawData.progress_percentage || 0,
@@ -130,7 +132,7 @@ export function SettlementInProgress({
           setProgressData(data);
 
           // Check if settlement is completed (100% progress)
-          if (data.progress_percentage >= 100 || data.status === 'DONE') {
+          if (data.progress_percentage >= 100 && data.status === 'DONE') {
             setSettlementStatus('completed');
             setShouldPoll(false);
           } else if (data.status === 'CANCELLED') {
@@ -177,6 +179,7 @@ export function SettlementInProgress({
             method_type: rawLatestToday.method_type,
             notes: rawLatestToday.notes,
             total_amount: rawLatestToday.total_amount,
+            total_records_failed: rawLatestToday.total_records_failed || 0,
             total_records_all: rawLatestToday.total_records_all,
             total_records_processed: rawLatestToday.total_records_processed || 0,
             progress_percentage: rawLatestToday.progress_percentage || 0,
@@ -522,8 +525,8 @@ export function SettlementInProgress({
                 <Progress
                   w={'100%'}
                   hasStripe={false}
-                  value={progressData?.total_records_processed}
-                  max={progressData?.total_records_all}
+                  value={progressData?.progress_percentage}
+                  max={100}
                   isAnimated={true}
                   borderRadius={'full'}
                   colorScheme="green"
@@ -531,7 +534,12 @@ export function SettlementInProgress({
                 />
                 <Flex direction={'row'} gap={'2px'}>
                   <Text color={'#555770'}>
-                    {progressData?.total_records_processed.toLocaleString()}
+                    {progressData
+                      ? (progressData.total_records_processed > 0
+                          ? progressData.total_records_processed
+                          : progressData.total_records_failed
+                        ).toLocaleString()
+                      : '0'}
                   </Text>
                   <Text color={'#555770'}>/</Text>
                   <Text color={'#555770'}>{progressData?.total_records_all.toLocaleString()}</Text>

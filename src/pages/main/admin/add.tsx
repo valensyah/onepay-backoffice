@@ -37,7 +37,12 @@ export default function(props: WithAdminPageProps) {
   async function init() {
     setLoading(true);
     try {
-      setListRole((await axios.get('/role')).data.data);
+      setListRole((await axios.get('/role/filter', {
+        params: {
+          offset: 0,
+          limit: 9999
+        }
+      })).data.data);
     } catch (err: any) {
       toast({
         description: err.response.data.toString(),

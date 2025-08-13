@@ -39,10 +39,10 @@ export default function (props: WithAdminPageProps) {
     setLoading(true);
     try {
       setListPermission((await axios.get('/permission')).data.data);
-      setListGroupRole((await axios.get('/group-role', {
+      setListGroupRole((await axios.get('/group-role/filter', {
         params: {
-          offset: 0,
-          limit: Number.MAX_SAFE_INTEGER
+          offset: 0, 
+          limit: 9999
         }
       })).data.data);
       const role: Role = (await axios.get(`/role/${id}`)).data;

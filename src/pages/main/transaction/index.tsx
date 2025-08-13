@@ -484,7 +484,7 @@ export default function (props: WithAdminPageProps) {
     try {
       const response = await axios.get('/merchant/filter', {
         params: {
-          limit: 1000,
+          limit: 9999,
           offset: 0,
           only_production: true,
           q: '',
@@ -514,8 +514,15 @@ export default function (props: WithAdminPageProps) {
 
   async function getListPG() {
     try {
-      const response = await axios.get('/master-pg/filter');
-      const options = response;
+      const response = await axios.get('/master-pg/filter',
+        {
+          params: {
+            limit: 9999,
+            offset: 0,
+          }
+        }
+      );
+      const options = response?.data;
       setPGList(
         Array.from(
           new Set(
@@ -693,7 +700,14 @@ export default function (props: WithAdminPageProps) {
           >
             <TransactionGridItem
               text="Total"
-              count={summary.total.count} />
+              count={
+                (summary.volume_paid.count ?? 0) +
+                (summary.volume_settled.count ?? 0) +
+                (summary.volume_unpaid.count ?? 0) +
+                (summary.volume_expired?.count ?? 0) +
+                (summary.volume_failed?.count ?? 0)
+              }
+            />
             <TransactionGridItem
               text="Paid"
               count={summary.volume_paid.count}
@@ -1168,30 +1182,34 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Detail Transaction</Text>
                   </Link>
                 </Flex>
-                <Flex
-                  align={'center'}
-                  position={'relative'}
-                  cursor={'pointer'}
-                  onClick={() => {
-                    showLogStatus(trx);
-                    setCallbackUrl('');
-                  }}
-                >
-                  {/* <Link
-                    href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}
-                  > */}
-                  <Box position={'absolute'} zIndex={99}>
-                    <Image
-                      ml={1}
-                      w={'20px'}
-                      h={'20px'}
-                      objectFit={'contain'}
-                      src={'/icons/icon-log-status.svg'}
-                    />
-                  </Box>
-                  <Text ml={8}>Log Status</Text>
-                  {/* </Link> */}
-                </Flex>
+                {props.admin.role.list_role_permission
+                  .map((rp: RolePermission) => rp.permission?.label.toLowerCase())
+                  .includes('core-log') &&
+                  <Flex
+                    align={'center'}
+                    position={'relative'}
+                    cursor={'pointer'}
+                    onClick={() => {
+                      showLogStatus(trx);
+                      setCallbackUrl('');
+                    }}
+                  >
+                    {/* <Link
+                      href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}
+                    > */}
+                    <Box position={'absolute'} zIndex={99}>
+                      <Image
+                        ml={1}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/icon-log-status.svg'}
+                      />
+                    </Box>
+                    <Text ml={8}>Log Status</Text>
+                    {/* </Link> */}
+                  </Flex>
+                }
                 <Flex
                   align={'center'}
                   position={'relative'}

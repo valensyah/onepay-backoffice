@@ -141,7 +141,7 @@ export default function ActivityUser() {
 
   const getRoleList = useCallback(async () => {
     try {
-      const response = await axios.get('/role');
+      const response = await axios.get('/role/filter');
       const data = response.data.data;
       const optionsRole = data.map((role: any) => ({
         label: role.name,
