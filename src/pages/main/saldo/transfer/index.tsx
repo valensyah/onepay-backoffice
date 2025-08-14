@@ -981,7 +981,7 @@ export default function (props: WithAdminPageProps) {
                   {resendWebhookButton(trx)}
                   {updateStatusButton(trx)}
                   {props.admin.role.list_role_permission.map((rp: RolePermission) => rp?.permission?.label?.toLowerCase()).includes('watchlist-fraud') && updateFraudButton(trx)}
-                  {logStatusButton(trx)}
+                  {props.admin.role.list_role_permission.map((rp: RolePermission) => rp?.permission?.label?.toLowerCase()).includes('core-log') && logStatusButton(trx)}
                 </Flex>
               </PopoverBody>
             </PopoverContent>
@@ -1003,7 +1003,7 @@ export default function (props: WithAdminPageProps) {
                   {detailTransactionButton(trx)}
                   {resendWebhookButton(trx)}
                   {updateStatusButton(trx)}
-                  {logStatusButton(trx)}
+                  {props.admin.role.list_role_permission.map((rp: RolePermission) => rp?.permission?.label?.toLowerCase()).includes('core-log') && logStatusButton(trx)}
                 </Flex>
               </PopoverBody>
             </PopoverContent>
@@ -1024,7 +1024,7 @@ export default function (props: WithAdminPageProps) {
                 <Flex direction={'column'} gap={3} mr={2}>
                   {detailTransactionButton(trx)}
                   {resendWebhookButton(trx)}
-                  {logStatusButton(trx)}
+                  {props.admin.role.list_role_permission.map((rp: RolePermission) => rp?.permission?.label?.toLowerCase()).includes('core-log') && logStatusButton(trx)}
                 </Flex>
               </PopoverBody>
             </PopoverContent>

@@ -78,9 +78,9 @@ export default function (props: WithAdminPageProps) {
 
   const getListPg = async () => {
     try {
-      const response = await axios.get('/assign-payment-method-pg', {
+      const response = await axios.get('/master-pg/filter', {
         params: {
-          limit: 1000,
+          limit: 9999,
           offset: 0,
         },
       });

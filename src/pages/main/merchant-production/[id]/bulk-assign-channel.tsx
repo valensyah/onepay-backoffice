@@ -246,8 +246,15 @@ export default function (props: WithAdminPageProps) {
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
                           if (numValue > 100) {
-                            alert("Maximal is 100%");
-                            onInputChange('base_fee', 100)
+                            toast({
+                              title: "Input Error",
+                              description: "The maximum allowed value is 100%.",
+                              status: "error",
+                              duration: 4000,
+                              isClosable: true,
+                              position: "top",
+                            });
+                            onInputChange('additional_fee', 100)
                             return;
                           }
                           onInputChange("additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
@@ -272,7 +279,14 @@ export default function (props: WithAdminPageProps) {
                           } else {
                             const numValue = parseFloat(value.replace(/,/g, ''));
                             if (numValue > 100) {
-                              alert("Maximal is 100%");
+                              toast({
+                                title: "Input Error",
+                                description: "The maximum allowed value is 100%.",
+                                status: "error",
+                                duration: 4000,
+                                isClosable: true,
+                                position: "top",
+                              });
                               onInputChange('base_system_fee', 100)
                               return;
                             }
@@ -316,7 +330,14 @@ export default function (props: WithAdminPageProps) {
                             } else {
                               const numValue = parseFloat(value.replace(/,/g, ''));
                               if (numValue > 100) {
-                                alert("Maximal is 100%");
+                                toast({
+                                  title: "Input Error",
+                                  description: "The maximum allowed value is 100%.",
+                                  status: "error",
+                                  duration: 4000,
+                                  isClosable: true,
+                                  position: "top",
+                                });
                                 onInputChange('base_fee', 100)
                                 return;
                               }
@@ -375,8 +396,15 @@ export default function (props: WithAdminPageProps) {
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
                           if (numValue > 100) {
-                            alert("Maximal is 100%");
-                            onInputChange('base_fee', 100)
+                            toast({
+                              title: "Input Error",
+                              description: "The maximum allowed value is 100%.",
+                              status: "error",
+                              duration: 4000,
+                              isClosable: true,
+                              position: "top",
+                            });
+                            onInputChange('aggregator_additional_fee', 100)
                             return;
                           }
                           onInputChange("aggregator_additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
@@ -406,7 +434,7 @@ export default function (props: WithAdminPageProps) {
                     gap={"8px"}
                     forms={[
                       {
-                        label: "Thrid party Fixed (%)",
+                        label: "Third party Fixed (%)",
                         key: "tpa_idr",
                         placeholder: `Type percentage ...`,
                         isRequired: true,
@@ -415,8 +443,15 @@ export default function (props: WithAdminPageProps) {
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
                           if (numValue > 100) {
-                            alert("Maximal is 100%");
-                            onInputChange('base_fee', 100)
+                            toast({
+                              title: "Input Error",
+                              description: "The maximum allowed value is 100%.",
+                              status: "error",
+                              duration: 4000,
+                              isClosable: true,
+                              position: "top",
+                            });
+                            onInputChange('third_party_fee', 100)
                             return;
                           }
                           onInputChange("third_party_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
@@ -437,8 +472,15 @@ export default function (props: WithAdminPageProps) {
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
                           if (numValue > 100) {
-                            alert("Maximal is 100%");
-                            onInputChange('base_fee', 100)
+                            toast({
+                              title: "Input Error",
+                              description: "The maximum allowed value is 100%.",
+                              status: "error",
+                              duration: 4000,
+                              isClosable: true,
+                              position: "top",
+                            });
+                            onInputChange('company_fee', 100)
                             return;
                           }
                           onInputChange("company_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
@@ -459,8 +501,15 @@ export default function (props: WithAdminPageProps) {
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
                           if (numValue > 100) {
-                            alert("Maximal is 100%");
-                            onInputChange('base_fee', 100)
+                            toast({
+                              title: "Input Error",
+                              description: "The maximum allowed value is 100%.",
+                              status: "error",
+                              duration: 4000,
+                              isClosable: true,
+                              position: "top",
+                            });
+                            onInputChange('team_fee', 100)
                             return;
                           }
                           onInputChange("team_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
@@ -481,8 +530,15 @@ export default function (props: WithAdminPageProps) {
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
                           if (numValue > 100) {
-                            alert("Maximal is 100%");
-                            onInputChange('base_fee', 100)
+                            toast({
+                              title: "Input Error",
+                              description: "The maximum allowed value is 100%.",
+                              status: "error",
+                              duration: 4000,
+                              isClosable: true,
+                              position: "top",
+                            });
+                            onInputChange('partner_fee', 100)
                             return;
                           }
                           onInputChange("partner_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
@@ -499,7 +555,7 @@ export default function (props: WithAdminPageProps) {
                     gap={"8px"}
                     forms={[
                       {
-                        label: "Thrid party additional(%)",
+                        label: "Third party additional(%)",
                         key: "tpa_%",
                         placeholder: `Type amount ...`,
                         isRequired: true,
@@ -508,8 +564,15 @@ export default function (props: WithAdminPageProps) {
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
                           if (numValue > 100) {
-                            alert("Maximal is 100%");
-                            onInputChange('base_fee', 100)
+                            toast({
+                              title: "Input Error",
+                              description: "The maximum allowed value is 100%.",
+                              status: "error",
+                              duration: 4000,
+                              isClosable: true,
+                              position: "top",
+                            });
+                            onInputChange('third_party_additional_fee', 100)
                             return;
                           }
                           onInputChange("third_party_additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
@@ -530,8 +593,15 @@ export default function (props: WithAdminPageProps) {
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
                           if (numValue > 100) {
-                            alert("Maximal is 100%");
-                            onInputChange('base_fee', 100)
+                            toast({
+                              title: "Input Error",
+                              description: "The maximum allowed value is 100%.",
+                              status: "error",
+                              duration: 4000,
+                              isClosable: true,
+                              position: "top",
+                            });
+                            onInputChange('company_additional_fee', 100)
                             return;
                           }
                           onInputChange("company_additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
@@ -552,8 +622,15 @@ export default function (props: WithAdminPageProps) {
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
                           if (numValue > 100) {
-                            alert("Maximal is 100%");
-                            onInputChange('base_fee', 100)
+                            toast({
+                              title: "Input Error",
+                              description: "The maximum allowed value is 100%.",
+                              status: "error",
+                              duration: 4000,
+                              isClosable: true,
+                              position: "top",
+                            });
+                            onInputChange('team_additional_fee', 100)
                             return;
                           }
                           onInputChange("team_additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);
@@ -574,8 +651,15 @@ export default function (props: WithAdminPageProps) {
                         onChange: (value) => {
                           const numValue = parseFloat(value.replace(/,/g, ""));
                           if (numValue > 100) {
-                            alert("Maximal is 100%");
-                            onInputChange('base_fee', 100)
+                            toast({
+                              title: "Input Error",
+                              description: "The maximum allowed value is 100%.",
+                              status: "error",
+                              duration: 4000,
+                              isClosable: true,
+                              position: "top",
+                            });
+                            onInputChange('partner_additional_fee', 100)
                             return;
                           }
                           onInputChange("partner_additional_fee", numValue < 1 || isNaN(numValue) ? 0 : numValue);

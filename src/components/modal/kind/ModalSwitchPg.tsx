@@ -25,6 +25,7 @@ import { AButton } from '@/components/button/AButton';
 import { XForm } from '@/components/form/XForm';
 import { useRouter } from 'next/navigation';
 import { SearchIcon } from '@chakra-ui/icons';
+import { set } from 'lodash';
 
 interface ModalSwitchPgProps {
   type: 'bulk' | 'single';
@@ -51,12 +52,12 @@ interface SwitchPgRequest {
   merchant_id?: number;
   is_bulk: boolean;
   type?: 'TRANSACTION' | 'TOPUP' | 'WITHDRAW' | 'TRANSFER';
-  
+
   // Fields for single operations (required when is_bulk = false)
   assign_payment_method_id?: number;
   channel_code?: string;
   payment_resource_access_id?: number;
-  
+
   // Fields for bulk operations (required when is_bulk = true)
   bulk_data?: {
     assign_payment_method_id?: number;
@@ -68,7 +69,8 @@ interface SwitchPgRequest {
 interface SwitchhPgResponse {
   message: string;
   data: any; // For single mode: direct object, for bulk mode: { successful: [], failed: [] }
-  summary?: { // Only for bulk mode
+  summary?: {
+    // Only for bulk mode
     total: number;
     successful: number;
     failed: number;
@@ -113,7 +115,7 @@ export default function ModalSwitchPg({
   isOpen,
   onClose,
   onRefresh,
-  typeTransaction
+  typeTransaction,
 }: ModalSwitchPgProps) {
   const [step, setStep] = React.useState<SwitchStep>(SwitchStep.SELECT_PG);
   const [loadPgOptions, setLoadPgOptions] = React.useState<boolean>(false);
@@ -121,6 +123,7 @@ export default function ModalSwitchPg({
   const [selectedPg, setSelectedPg] = React.useState<MasterPG | null>(null);
   const [confirmationText, setConfirmationText] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
   const router = useRouter();
   const toast = useToast();
 
@@ -128,9 +131,9 @@ export default function ModalSwitchPg({
     setLoadPgOptions(true);
     if (step === SwitchStep.SELECT_PG) {
       axios
-        .get<MasterPG[]>('/master-pg')
+        .get('/master-pg/filter')
         .then((res) => {
-          setPgOptions(res.data);
+          setPgOptions(res.data.data);
         })
         .finally(() => {
           setLoadPgOptions(false);
@@ -201,7 +204,7 @@ export default function ModalSwitchPg({
         merchant_id: merchant?.id,
         is_bulk: true,
         bulk_data: bulk_data,
-        type: typeTransaction
+        type: typeTransaction,
       };
     } else {
       // Single operation - include single operation fields, exclude bulk_data
@@ -212,11 +215,12 @@ export default function ModalSwitchPg({
         channel_code: currentPg?.channel_code,
         payment_resource_access_id: currentPraId,
         is_bulk: false,
-        type: typeTransaction
+        type: typeTransaction,
       };
     }
 
     try {
+      setLoading(true);
       const response = await axios.post<BulkSwitchPgResponse | SingleSwitchPgResponse>(
         '/payment-resources-access/switch-pg',
         request
@@ -224,13 +228,15 @@ export default function ModalSwitchPg({
 
       // Dynamic success/error handling based on operation type and response
       handleResponse(response, type);
-      
+
       onClose();
       onRefresh && onRefresh();
     } catch (error: any) {
+      setLoading(false);
       // Dynamic error handling for both bulk and single operations
       handleError(error, type);
     } finally {
+      setLoading(false);
       resetState();
     }
   };
@@ -254,9 +260,12 @@ export default function ModalSwitchPg({
         });
       } else if (successful.length === 0) {
         // All failed
-        const errorMessages = failed.slice(0, 3).map((f: any) => f.error).join('\n• ');
+        const errorMessages = failed
+          .slice(0, 3)
+          .map((f: any) => f.error)
+          .join('\n• ');
         const moreErrors = failed.length > 3 ? `\n• ...and ${failed.length - 3} more errors` : '';
-        
+
         toast({
           title: 'All Operations Failed',
           description: `Failed to switch ${failed.length} payment methods:\n• ${errorMessages}${moreErrors}`,
@@ -267,9 +276,12 @@ export default function ModalSwitchPg({
         });
       } else {
         // Partial success
-        const errorMessages = failed.slice(0, 2).map((f: any) => f.error).join('\n• ');
+        const errorMessages = failed
+          .slice(0, 2)
+          .map((f: any) => f.error)
+          .join('\n• ');
         const moreErrors = failed.length > 2 ? `\n• ...and ${failed.length - 2} more errors` : '';
-        
+
         toast({
           title: 'Partial Success',
           description: `${successful.length} succeeded, ${failed.length} failed:\n• ${errorMessages}${moreErrors}`,
@@ -283,7 +295,8 @@ export default function ModalSwitchPg({
       // Single operation success
       toast({
         title: 'Success',
-        description: response.data.message || `Payment gateway switched successfully to ${selectedPg?.name}`,
+        description:
+          response.data.message || `Payment gateway switched successfully to ${selectedPg?.name}`,
         status: 'success',
         duration: 3000,
         isClosable: true,
@@ -310,7 +323,10 @@ export default function ModalSwitchPg({
         // Bulk operation with structured error data
         const { failed = [] } = errorResponse.data || {};
         if (failed.length > 0) {
-          const errorMessages = failed.slice(0, 2).map((f: any) => f.error).join('\n• ');
+          const errorMessages = failed
+            .slice(0, 2)
+            .map((f: any) => f.error)
+            .join('\n• ');
           const moreErrors = failed.length > 2 ? `\n• ...and ${failed.length - 2} more errors` : '';
           description = `Bulk operation failed:\n• ${errorMessages}${moreErrors}`;
         }
@@ -375,8 +391,8 @@ export default function ModalSwitchPg({
                 <InputLeftElement pointerEvents="none" color="gray.300" fontSize="1.2em">
                   <SearchIcon />
                 </InputLeftElement>
-                <Input 
-                  placeholder="Search PG..." 
+                <Input
+                  placeholder="Search PG..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -392,7 +408,7 @@ export default function ModalSwitchPg({
               searchQuery={searchQuery}
               onSelect={(pg) => {
                 setSelectedPg(pg);
-                console.log(pg, currentPg)
+                console.log(pg, currentPg);
               }}
             />
           ) : (
@@ -434,6 +450,7 @@ export default function ModalSwitchPg({
                 } else {
                   handleConfirm();
                 }
+                loading && setLoading(true);
               }}
             >
               {step === SwitchStep.SELECT_PG ? 'Switch' : 'Confirm'}
@@ -479,7 +496,7 @@ function SwitchPgSelectPg({
   // Filter PG options based on search query
   const filteredPgOptions = pgOptions.filter((pg) => {
     if (!searchQuery) return true;
-    
+
     const query = searchQuery.toLowerCase();
     return (
       pg.name.toLowerCase().includes(query) ||
@@ -491,13 +508,7 @@ function SwitchPgSelectPg({
   return (
     <Flex direction={'column'} gap={'16px'} maxH={'600px'} overflowY={'auto'}>
       {filteredPgOptions.length === 0 ? (
-        <Flex 
-          direction={'column'} 
-          align={'center'} 
-          justify={'center'} 
-          py={'40px'}
-          gap={'8px'}
-        >
+        <Flex direction={'column'} align={'center'} justify={'center'} py={'40px'} gap={'8px'}>
           <Text color={'#7E8587'} fontSize={'16px'} fontWeight={'semibold'}>
             No Payment Gateways Found
           </Text>
@@ -524,7 +535,12 @@ function SwitchPgSelectPg({
                 }
               }}
             >
-              <CardBody padding={'16px'} border={'1px'} borderColor={'#E5E5E5'} borderRadius={'8px'}>
+              <CardBody
+                padding={'16px'}
+                border={'1px'}
+                borderColor={'#E5E5E5'}
+                borderRadius={'8px'}
+              >
                 <Flex direction={'row'} justify={'space-between'} alignItems={'center'}>
                   <Flex direction={'column'}>
                     <Flex align={'center'} gap={'8px'}>
@@ -569,44 +585,46 @@ function SwitchPgConfirm({
 }: {
   currentPg?: AssignPaymentMethod | null;
   selectedPg?: MasterPG | null;
-  bulkData?: {
-    assign_payment_method: AssignPaymentMethod;
-    payment_resource_access_id: number;
-    channel_code?: string;
-  }[] | null;
+  bulkData?:
+    | {
+        assign_payment_method: AssignPaymentMethod;
+        payment_resource_access_id: number;
+        channel_code?: string;
+      }[]
+    | null;
   onFillConfirmationText: (text: string) => void;
   type: 'bulk' | 'single';
 }) {
   const listPgName = () => {
     const names = bulkData?.map((item: any) => item.pg.name);
-    const removeDuplicate = [ ...new Set(names) ];
-    return removeDuplicate
-  }
+    const removeDuplicate = [...new Set(names)];
+    return removeDuplicate;
+  };
   return (
     <Flex direction={'column'} gap={'16px'}>
       <Card marginTop={'20px'} marginBottom={'20px'}>
         <CardBody>
           <Flex width={'full'} direction={'row'} justify={'space-between'} alignItems={'center'}>
-            {
-              type === "bulk" && bulkData && bulkData.length > 0 ? <Flex direction={'column'} gap={1} alignItems={"start"}>
-                {
-                  listPgName().map((item: string, key: number) => {
-                    if (key <= 2) {
-                      return <Text
-                      key={key}
-                      color={'#555770'}
-                      fontWeight={'semibold'}
-                      fontSize={'17px'}
-                      textAlign={'center'}
-                      flex={1}
-                    >
-                      { item }
-                    </Text>
-                    }
-                  })
-                }
-                {
-                  listPgName().length > 3 && <Text
+            {type === 'bulk' && bulkData && bulkData.length > 0 ? (
+              <Flex direction={'column'} gap={1} alignItems={'start'}>
+                {listPgName().map((item: string, key: number) => {
+                  if (key <= 2) {
+                    return (
+                      <Text
+                        key={key}
+                        color={'#555770'}
+                        fontWeight={'semibold'}
+                        fontSize={'17px'}
+                        textAlign={'center'}
+                        flex={1}
+                      >
+                        {item}
+                      </Text>
+                    );
+                  }
+                })}
+                {listPgName().length > 3 && (
+                  <Text
                     color={'#555770'}
                     fontWeight={'semibold'}
                     fontSize={'17px'}
@@ -615,8 +633,10 @@ function SwitchPgConfirm({
                   >
                     Etc ....
                   </Text>
-                }
-              </Flex> : <Text
+                )}
+              </Flex>
+            ) : (
+              <Text
                 color={'#555770'}
                 fontWeight={'semibold'}
                 fontSize={'17px'}
@@ -625,8 +645,8 @@ function SwitchPgConfirm({
               >
                 {currentPg?.pg.name}
               </Text>
-            }
-            
+            )}
+
             <Text
               fontWeight={'light'}
               color={'#555770'}

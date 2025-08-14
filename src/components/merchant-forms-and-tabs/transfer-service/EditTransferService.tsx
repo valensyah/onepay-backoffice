@@ -129,7 +129,7 @@ export function EditTransferService(props: EditTransferServiceProps) {
 
       const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
 
-      const response = await axios.get('/assign-payment-method-pg', {
+      const response = await axios.get('/master-pg/filter', {
         params: {
           limit: pgPagination.limit,
           offset: newOffset,
@@ -227,7 +227,7 @@ export function EditTransferService(props: EditTransferServiceProps) {
 
     try {
       const newOffset = loadMore ? trxPagination.offset + trxPagination.limit : 0;
-      const response = await axios.get('/assign-payment-method', {
+      const response = await axios.get('/assign-payment-method-filter', {
         params: {
           limit: trxPagination.limit,
           offset: newOffset,

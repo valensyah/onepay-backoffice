@@ -134,7 +134,7 @@ export default function (props: WithAdminPageProps) {
     setLoading(true);
 
     try {
-      const response = await axios.get('/partner');
+      const response = await axios.get('/partner-filter');
       setPartner(response.data);
     } catch (err: any) {
       alert(err.response.data.toString());
