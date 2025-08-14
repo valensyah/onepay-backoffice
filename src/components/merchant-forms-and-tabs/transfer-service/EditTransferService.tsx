@@ -231,7 +231,7 @@ export function EditTransferService(props: EditTransferServiceProps) {
         params: {
           limit: trxPagination.limit,
           offset: newOffset,
-          type: 'TRANSACTION',
+          type: 'TRANSFER',
           q: debouncedSearch,
           pg_id: pg,
         }
