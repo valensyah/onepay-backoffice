@@ -26,6 +26,8 @@ interface EditTransferServiceProps {
   selectedIds?: number[]
   merchant_base_url?: string
   onSelected?(transferItem: TransferServiceItemRequest, selected: boolean): void;
+  loadingMore?: boolean;
+  setLoadingMore: (loading: boolean) => void;
 }
 
 export interface TransferServiceItemRequest {
@@ -78,51 +80,112 @@ export function EditTransferService(props: EditTransferServiceProps) {
   const [hasMore, setHasMore] = useState(
     (sortedDataAvailablePR?.length ?? 0) > 10
   );
+  
+  const [pgPagination, setPgPagination] = useState({
+    limit: 20,
+    offset: 0,
+    hasMore: true,
+    total: 0
+  });
 
-  const [loadingMore, setLoadingMore] = useState<boolean>(false);
+  const [trxPagination, setTrxPagination] = useState({
+    limit: 20,
+    offset: 0,
+    hasMore: true,
+    total: 0
+  });
 
   const fetchMoreData = () => {
-    setLoadingMore(true);
-    setTimeout(() => {
-      let data = sortedDataAvailablePR ?? [];
-      if (items.length >= data.length) {
+    if (props.loadingMore !== undefined && props.setLoadingMore) {
+      props.setLoadingMore(true);
+    }
+    let data = sortedDataAvailablePR ?? [];
+    if (items.length >= data.length) {
+      // Check if we need to fetch more data from API
+      if (trxPagination.hasMore) {
+        getListTrx(true).finally(() => {
+          if (props.setLoadingMore) props.setLoadingMore(false);
+        });
+      } else {
         setHasMore(false);
-        setLoadingMore(false);
-        return;
+        if (props.setLoadingMore) props.setLoadingMore(false);
       }
+      return;
+    }
+    setTimeout(() => {
       setItems((prevItems: any) => {
         const newItems = [...prevItems, ...data.slice(prevItems.length, prevItems.length + 10)];
-        setLoadingMore(false);
+        if (props.setLoadingMore) props.setLoadingMore(false);
         return newItems;
       });
-    }, 500); // Simulasi delay agar spinner terlihat
+    }, 500); // Simulasi delay agar loader terlihat
   };
 
-  async function getListBillerPG() {
+  async function getListBillerPG(loadMore = false) {
     try {
+      if (!loadMore) {
+        setLoadingSearch(true);
+      }
+
+      const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
+
       const response = await axios.get('/assign-payment-method-pg', {
         params: {
-          limit: 1000,
-          offset: 0,
+          limit: pgPagination.limit,
+          offset: newOffset,
         },
       });
 
-      const pg_list: any = response.data;
-      setOptionsDataPaymentGateway(
-        Array.from(
-          new Set(
-            pg_list.data.map((pg: MasterPG) => ({
-              label: pg.name,
-              value: pg.id,
-            })),
+      const pg_list = response.data;
+      const total = pg_list.total || 0;
+
+      // Check if we've reached the end based on total count
+      const hasMore = newOffset + pg_list.data.length < total;
+
+      if (loadMore) {
+        // Append to existing options
+        setOptionsDataPaymentGateway(prevOptions => {
+          const newPGs = pg_list.data.map((pg: MasterPG) => ({
+            label: pg.name,
+            value: pg.id,
+          }));
+
+          // Combine and deduplicate
+          const combinedOptions = [...prevOptions, ...newPGs];
+          return Array.from(
+            new Map(combinedOptions.map(item => [item.value, item])).values()
+          );
+        });
+      } else {
+        // Replace existing options
+        setOptionsDataPaymentGateway(
+          Array.from(
+            new Set(
+              pg_list.data.map((pg: MasterPG) => ({
+                label: pg.name,
+                value: pg.id,
+              })),
+            ),
           ),
-        ),
-      );
+        );
+      }
+
+      // Update pagination state with total
+      setPgPagination({
+        ...pgPagination,
+        offset: newOffset,
+        hasMore,
+        total
+      });
     } catch (err: any) {
       toast({
-        description: err.response.data.toString(),
+        description: err.response?.data?.toString() || 'An error occurred',
         ...defaultErrorToastProps,
       });
+    } finally {
+      if (!loadMore) {
+        setLoadingSearch(false);
+      }
     }
   }
 
@@ -157,32 +220,80 @@ export function EditTransferService(props: EditTransferServiceProps) {
     }
   }
 
-  async function getListTrx() {
-    setLoading(true);
+  async function getListTrx(loadMore = false) {
+    if (!loadMore) {
+      setLoading(true);
+    }
+
     try {
+      const newOffset = loadMore ? trxPagination.offset + trxPagination.limit : 0;
       const response = await axios.get('/assign-payment-method', {
         params: {
-          limit: 999,
-          offset: 0,
-          type: Type.TRANSFER
+          limit: trxPagination.limit,
+          offset: newOffset,
+          type: 'TRANSACTION',
+          q: debouncedSearch,
+          pg_id: pg,
         }
-      })
-      const response_data = response.data.data
-      setListAvailablePRInit(response_data);
-      setListAvailablePR(response_data);
+      });
 
-      const sortedDataAvailablePR = sortDataGroup(response_data);
-      setSortedDataAvailablePR(sortedDataAvailablePR)
+      const responseData = response.data;
+      const total = responseData.total || 0;
+      const response_data = responseData.data;
 
-      setItems(sortedDataAvailablePR.slice(0, 10))
-      setHasMore((sortedDataAvailablePR?.length ?? 0) > 10)
+      // Check if we've reached the end based on total count
+      const hasMore = newOffset + response_data.length < total;
+
+      if (loadMore) {
+        // Append to existing data
+        setListAvailablePR(prevList => {
+          const combinedList = [...prevList, ...response_data];
+          return combinedList;
+        });
+
+        // Update sorted data
+        setSortedDataAvailablePR(prevSorted => {
+          const newSortedData = sortDataGroup([...prevSorted, ...response_data]);
+          setItems(prevItems => [...prevItems, ...newSortedData.slice(prevItems.length, prevItems.length + 10)]);
+          return newSortedData;
+        });
+      } else {
+        // Replace existing data
+        setListAvailablePRInit(response_data);
+        setListAvailablePR(response_data);
+
+        const sortedData = sortDataGroup(response_data);
+        setSortedDataAvailablePR(sortedData);
+        setItems(sortedData.slice(0, 10));
+        setHasMore(sortedData.length > 10);
+      }
+
+      // Update pagination state with total
+      setTrxPagination({
+        ...trxPagination,
+        offset: newOffset,
+        hasMore,
+        total
+      });
+
+      console.log("Total items:", total, "Has more:", hasMore);
     } catch (err: any) {
-      alert(err.response.data.toString());
+      toast({
+        description: err.response?.data?.toString() || 'An error occurred',
+        ...defaultErrorToastProps,
+      });
     } finally {
-      setLoading(false);
+      if (!loadMore) {
+        setLoading(false);
+      }
     }
   }
 
+  function loadMorePG() {
+    if (pgPagination.hasMore) {
+      getListBillerPG(true);
+    }
+  }
 
   useEffect(() => {
     getListTrx();
@@ -289,7 +400,7 @@ export function EditTransferService(props: EditTransferServiceProps) {
                   }
                 </Accordion>
               </InfiniteScroll>
-              {loadingMore && (
+              {props.loadingMore && (
                 <Flex position="absolute" left={0} right={0} bottom={0} justify="center" align="center" py={4} zIndex={10} pointerEvents="none">
                   <Spinner boxSize="32px" color="blue.500" />
                 </Flex>
