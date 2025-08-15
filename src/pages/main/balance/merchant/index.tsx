@@ -1,5 +1,5 @@
 import { AButton } from '@/components/button/AButton';
-import { currencyFormatter } from '@/components/input-number';
+import { currencyFormatter, formatRupiah } from '@/components/input-number';
 import { PageStep } from '@/components/page-step/PageStep';
 import { Pagination } from '@/components/pagination/Pagination';
 import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
@@ -409,7 +409,7 @@ export default function (props: WithAdminPageProps) {
                       label: 'Available Balance',
                       key: 'available_balance',
                       renderValue(mtop: MerchantTopup) {
-                        return currencyFormatter.format(mtop?.balance);
+                        return formatRupiah(mtop?.balance);
                       },
                     },
                     {

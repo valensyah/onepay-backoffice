@@ -250,7 +250,7 @@ const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
         <VStack align="start" spacing={1} flex={1}>
           <HStack spacing={1}>
             <Text color="gray.500" fontSize="2xl">
-              IDR
+              Rp.
             </Text>
             <Text
               color="#0085E4"
@@ -273,7 +273,7 @@ const MonitoringPaymentThresholds: React.FC<MonitoringThresholdsProps> = ({
         <VStack align="start" spacing={1} pl={6} flex={1}>
           <HStack spacing={1}>
             <Text color="gray.500" fontSize="2xl">
-              IDR
+              Rp.
             </Text>
             <Text
               color="gray.700"

@@ -2,7 +2,7 @@ import { Flex, Text } from "@chakra-ui/react";
 import { Transaction } from "data-design/src/entity/Transaction.entity";
 import { XForm } from "../../form/XForm";
 import moment from "moment";
-import { currencyFormatter } from "@/components/input-number";
+import { formatRupiah } from "@/components/input-number";
 import { XFormItem } from "@/components/form/interface";
 
 interface FormTransactionInformationProps {
@@ -252,7 +252,7 @@ export function FormTransactionInformation(
             key: "",
             prefix: ":",
             type: "constant",
-            value: currencyFormatter.format(
+            value: formatRupiah(
               Number(props.transaction?.amount ?? 0),
             ),
             placeholder: "Reference",
@@ -262,23 +262,23 @@ export function FormTransactionInformation(
             key: "",
             prefix: ":",
             type: "constant",
-            value: Number(props.transaction?.fee_final ?? 0).toString(),
+            value: formatRupiah(Number(props.transaction?.fee_final ?? 0)).toString(),
           },
           {
             label: "Additional Fee",
             key: "",
             prefix: ":",
             type: "constant",
-            value: Number(
+            value: formatRupiah(Number(
               props.transaction?.aditional_fee_final ?? 0,
-            ).toString(),
+            )).toString(),
           },
           {
             label: "Fee Final",
             key: "",
             prefix: ":",
             type: "constant",
-            value: (
+            value: formatRupiah(
               Number(props.transaction?.aditional_fee_final ?? 0) +
               Number(props.transaction?.fee_final ?? 0)
             ).toString(),

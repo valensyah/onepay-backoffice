@@ -3,6 +3,7 @@ import { Merchant } from "data-design/src/entity/Merchant.entity";
 import { XForm } from "../form/XForm";
 import { SendMoneyTransaction } from "data-design/src/entity/SendMoneyTransaction.entity";
 import moment from "moment";
+import { formatRupiah } from "../input-number";
 
 interface Transaction {
   transfer?: SendMoneyTransaction
@@ -37,7 +38,7 @@ export function FormTransactionDetail(props: Transaction) {
                 key: '',
                 prefix: ':',
                 type: 'constant',
-                value: Number(props.transfer?.amount).toString(),
+                value: formatRupiah(Number(props.transfer?.amount)),
                 placeholder: 'Reference',
             },
             {
@@ -54,19 +55,19 @@ export function FormTransactionDetail(props: Transaction) {
                 key: '',
                 prefix: ':',
                 type: 'constant',
-                value: Number(
+                value: formatRupiah(Number(
                   props.transfer?.aditional_fee_final,
-                  ).toString(),
+                  )),
               },
               {
                   label: 'Fee Final (IDR)',
                   key: '',
                   prefix: ':',
                   type: 'constant',
-                  value: (
+                  value: formatRupiah((
                   Number(props.transfer?.aditional_fee_final) +
                   Number(props.transfer?.fee_final)
-                  ).toString(),
+                  )),
               },
               {
                   label: 'Status',
