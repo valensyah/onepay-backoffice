@@ -109,7 +109,7 @@ const TotalVolumeTransactionChart = ({ data, filterDate }: Props) => {
                                 }).format(value);
                             }}
                             domain={[0, 'auto']}
-                            width={80}
+                            width={60}
                         />
                         <Tooltip content={<CustomTooltip />} />
                         <defs>

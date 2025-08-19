@@ -70,3 +70,8 @@ export function InputNumber(props: InputNumberProps) {
     </NumberInput>
   );
 }
+
+export function formatRupiah(amount: number) {
+  const numberString = new Intl.NumberFormat('id-ID').format(amount).toLocaleString();
+  return 'Rp. ' + numberString;
+}

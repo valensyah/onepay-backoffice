@@ -1,6 +1,6 @@
 import { AButton } from '@/components/button/AButton';
 import { OptionData } from '@/components/form/interface';
-import { currencyFormatter } from '@/components/input-number';
+import { formatRupiah } from '@/components/input-number';
 import { PageStep } from '@/components/page-step/PageStep';
 import { Pagination } from '@/components/pagination/Pagination';
 import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
@@ -329,7 +329,7 @@ export default function (props: WithAdminPageProps) {
                       label: 'Total Amount (IDR)',
                       key: 'amount',
                       renderValue(trx: Settlement) {
-                        return currencyFormatter.format(trx.total_amount);
+                        return formatRupiah(trx.total_amount);
                       },
                     },
                     {

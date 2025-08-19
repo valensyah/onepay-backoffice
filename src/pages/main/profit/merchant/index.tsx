@@ -1,6 +1,6 @@
 import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
 import { OptionData } from '@/components/form/interface';
-import { currencyFormatter } from '@/components/input-number';
+import { formatRupiah } from '@/components/input-number';
 import { PageStep } from '@/components/page-step/PageStep';
 import { Pagination } from '@/components/pagination/Pagination';
 import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
@@ -345,42 +345,42 @@ export default function (props: WithAdminPageProps) {
                     label: 'Profit Onepay',
                     key: 'profit_onepay',
                     renderValue(trx: ProfitMerchant) {
-                      return currencyFormatter.format(trx.profit_company);
+                      return formatRupiah(trx.profit_company);
                     },
                   },
                   {
                     label: 'Profit Partner',
                     key: 'profit_partner',
                     renderValue(trx: ProfitMerchant) {
-                      return currencyFormatter.format(trx.profit_partner);
+                      return formatRupiah(trx.profit_partner);
                     },
                   },
                   {
                     label: 'Profit Third Party',
                     key: 'profit_third_party',
                     renderValue(trx: ProfitMerchant) {
-                      return currencyFormatter.format(trx.profit_third_party);
+                      return formatRupiah(trx.profit_third_party);
                     },
                   },
                   {
                     label: 'Profit Aggregator',
                     key: 'profit_aggregator',
                     renderValue(trx: ProfitMerchant) {
-                      return currencyFormatter.format(trx.profit_aggregator);
+                      return formatRupiah(trx.profit_aggregator);
                     },
                   },
                   {
                     label: 'Profit Team',
                     key: 'profit_team',
                     renderValue(trx: ProfitMerchant) {
-                      return currencyFormatter.format(trx.profit_team);
+                      return formatRupiah(trx.profit_team);
                     },
                   },
                   {
                     label: 'Cashback Third Party',
                     key: 'cashback_third_party',
                     renderValue(trx: ProfitMerchant) {
-                      return currencyFormatter.format(trx.cashback_third_party);
+                      return formatRupiah(trx.cashback_third_party);
                     },
                   },
                   {

@@ -18,6 +18,7 @@ import type { OnModalReady } from '@/components/modal/ModalInfo';
 import JSZip from 'jszip';
 import saveAs from 'file-saver';
 import FieldInfo from '@/components/field-info/FieldInfo';
+import { formatRupiah } from '@/components/input-number';
 
 export const getServerSideProps = generateGetServerSideProps('balance-pg');
 
@@ -312,11 +313,7 @@ export default function (props: WithAdminPageProps) {
                       label: 'Available Balance PG',
                       key: 'available_balance_pg',
                       renderValue(item: PGData) {
-                        return Intl.NumberFormat('id-ID', {
-                          style: 'currency',
-                          currency: 'IDR',
-                          currencyDisplay: 'symbol',
-                        }).format(
+                        return formatRupiah(
                           item?.balance_data?.availableBalance ||
                             item?.balance_data?.totalAvailableBalance ||
                             item?.balance_data?.accountInfos?.amount?.value ||
