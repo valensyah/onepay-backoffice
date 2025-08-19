@@ -7,11 +7,7 @@ import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
 import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
-import {
-  IPagination,
-  defaultErrorToastProps,
-  defaultSuccessToastProps,
-} from '@/util';
+import { IPagination, defaultErrorToastProps, defaultSuccessToastProps } from '@/util';
 import {
   Badge,
   Flex,
@@ -257,7 +253,7 @@ export default function (props: WithAdminPageProps) {
             pg_name: pg,
           },
         }),
-        getSummaryTransaction()
+        getSummaryTransaction(),
       ]);
 
       setListTransaction(listResponse.data);
@@ -514,14 +510,12 @@ export default function (props: WithAdminPageProps) {
 
   async function getListPG() {
     try {
-      const response = await axios.get('/master-pg/filter',
-        {
-          params: {
-            limit: 9999,
-            offset: 0,
-          }
-        }
-      );
+      const response = await axios.get('/master-pg/filter', {
+        params: {
+          limit: 9999,
+          offset: 0,
+        },
+      });
       const options = response?.data;
       setPGList(
         Array.from(
@@ -682,9 +676,7 @@ export default function (props: WithAdminPageProps) {
             <DashboardCard
               leftAlign
               title={'Total Volume Settled Transaction'}
-              description={currencyFormatter.format(
-                summary.volume_settled.vol_final,
-              )}
+              description={currencyFormatter.format(summary.volume_settled.vol_final)}
               cleanBg
               color="black"
             />
@@ -708,26 +700,11 @@ export default function (props: WithAdminPageProps) {
                 (summary.volume_failed?.count ?? 0)
               }
             />
-            <TransactionGridItem
-              text="Paid"
-              count={summary.volume_paid.count}
-            />
-            <TransactionGridItem
-              text="Settled"
-              count={summary.volume_settled.count}
-            />
-            <TransactionGridItem
-              text="Unpaid"
-              count={summary.volume_unpaid.count}
-            />
-            <TransactionGridItem
-              text="Expired"
-              count={summary.volume_expired?.count}
-            />
-            <TransactionGridItem
-              text="Failed"
-              count={summary.volume_failed?.count}
-            />
+            <TransactionGridItem text="Paid" count={summary.volume_paid.count} />
+            <TransactionGridItem text="Settled" count={summary.volume_settled.count} />
+            <TransactionGridItem text="Unpaid" count={summary.volume_unpaid.count} />
+            <TransactionGridItem text="Expired" count={summary.volume_expired?.count} />
+            <TransactionGridItem text="Failed" count={summary.volume_failed?.count} />
           </Grid>
         </Box>
         <ShadowContainer p={0}>
@@ -885,20 +862,45 @@ export default function (props: WithAdminPageProps) {
                       label: 'Partner Reff',
                       key: 'partner_reff',
                       renderValue(trx: Transaction) {
-                        const partnerReff = trx.partner_reff ?? '-';
+                        const partnerReff = trx.rrn ?? '-';
                         return (
                           <Flex align="center" gap={2}>
                             <Text>{partnerReff}</Text>
-                            {trx.partner_reff && (
-                              <Tooltip label="Copy Partner Reff">
+                            {trx.rrn && (
+                              <Tooltip label="Copy RRN">
                                 <IconButton
-                                  aria-label="Copy Partner Reff"
+                                  aria-label="Copy RRN"
                                   icon={<CopyIcon />}
                                   size="xs"
                                   variant="ghost"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    copyToClipboard(trx.partner_reff, 'Partner Reff');
+                                    copyToClipboard(trx.rrn ?? '', 'RRN');
+                                  }}
+                                />
+                              </Tooltip>
+                            )}
+                          </Flex>
+                        );
+                      },
+                    },
+                    {
+                      label: 'RRN',
+                      key: 'rrn',
+                      renderValue(trx: Transaction) {
+                        return (
+                          <Flex align="center" gap={2}>
+                            <Text>{trx.rrn ?? '-'}</Text>
+                            {trx.rrn && (
+                              <Tooltip label="Copy RRN">
+                                <IconButton
+                                  aria-label="Copy RRN"
+                                  icon={<CopyIcon />}
+                                  size="xs"
+                                  variant="ghost"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    copyToClipboard(trx.rrn || '', 'RRN');
                                   }}
                                 />
                               </Tooltip>
@@ -956,8 +958,9 @@ export default function (props: WithAdminPageProps) {
                         } else if (trx.data_ovo.length > 0) {
                           return 'OVO';
                         } else if (trx.data_virtual_account.length > 0) {
-                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${trx.data_virtual_account[0].virtual_account_number
-                            }`;
+                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
+                            trx.data_virtual_account[0].virtual_account_number
+                          }`;
                         } else {
                           // Handle the case where the properties are undefined
                           return 'Data not available';
@@ -1184,7 +1187,7 @@ export default function (props: WithAdminPageProps) {
                 </Flex>
                 {props.admin.role.list_role_permission
                   .map((rp: RolePermission) => rp.permission?.label.toLowerCase())
-                  .includes('core-log') &&
+                  .includes('core-log') && (
                   <Flex
                     align={'center'}
                     position={'relative'}
@@ -1209,7 +1212,7 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Log Status</Text>
                     {/* </Link> */}
                   </Flex>
-                }
+                )}
                 <Flex
                   align={'center'}
                   position={'relative'}
