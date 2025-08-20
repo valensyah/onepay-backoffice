@@ -32,6 +32,7 @@ interface PGData {
     availableBalance: number;
     totalAvailableBalance?: number;
     holdBalance: number;
+    pending?: number;
     balance?: {
       usableBalance: number;
       pendingBalance: number;
@@ -321,7 +322,7 @@ export default function (props: WithAdminPageProps) {
                             item?.balance_data?.totalAvailableBalance ||
                             item?.balance_data?.accountInfos?.amount?.value ||
                             item?.balance_data?.balance?.usableBalance ||
-                            0
+                            Number(item?.balance_data?.balance) || 0
                         );
                       },
                     },
@@ -337,6 +338,7 @@ export default function (props: WithAdminPageProps) {
                           item?.balance_data?.holdBalance ||
                             item?.balance_data?.accountInfos?.holdAmount?.value ||
                             item?.balance_data?.balance?.pendingBalance ||
+                            Number(item.balance_data?.pending) ||
                             0
                         );
                       },
