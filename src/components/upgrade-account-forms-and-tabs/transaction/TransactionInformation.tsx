@@ -245,7 +245,7 @@ export function FormTransactionInformation(props: FormTransactionInformationProp
             key: '',
             prefix: ':',
             type: 'constant',
-            value: String(props.transaction?.rrn ?? '-'),
+            value: String(props.transaction?.rrn || '-'),
             placeholder: 'Reference',
           },
           {
