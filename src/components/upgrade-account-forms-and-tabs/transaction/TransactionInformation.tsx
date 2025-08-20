@@ -241,6 +241,14 @@ export function FormTransactionInformation(props: FormTransactionInformationProp
             placeholder: 'Reference',
           },
           {
+            label: 'RRN',
+            key: '',
+            prefix: ':',
+            type: 'constant',
+            value: String(props.transaction?.rrn ?? '-'),
+            placeholder: 'Reference',
+          },
+          {
             label: 'Amount (IDR)',
             key: '',
             prefix: ':',
