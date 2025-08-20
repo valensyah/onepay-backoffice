@@ -862,20 +862,20 @@ export default function (props: WithAdminPageProps) {
                       label: 'Partner Reff',
                       key: 'partner_reff',
                       renderValue(trx: Transaction) {
-                        const partnerReff = trx.rrn ?? '-';
+                        const partnerReff = trx.partner_reff || '-';
                         return (
                           <Flex align="center" gap={2}>
                             <Text>{partnerReff}</Text>
-                            {trx.rrn && (
-                              <Tooltip label="Copy RRN">
+                            {trx.partner_reff && (
+                              <Tooltip label="Copy Partner Reff">
                                 <IconButton
-                                  aria-label="Copy RRN"
+                                  aria-label="Copy Partner Reff"
                                   icon={<CopyIcon />}
                                   size="xs"
                                   variant="ghost"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    copyToClipboard(trx.rrn ?? '', 'RRN');
+                                    copyToClipboard(trx.partner_reff ?? '', 'Partner Reff');
                                   }}
                                 />
                               </Tooltip>
@@ -890,7 +890,7 @@ export default function (props: WithAdminPageProps) {
                       renderValue(trx: Transaction) {
                         return (
                           <Flex align="center" gap={2}>
-                            <Text>{trx.rrn ?? '-'}</Text>
+                            <Text>{trx?.rrn || '-'}</Text>
                             {trx.rrn && (
                               <Tooltip label="Copy RRN">
                                 <IconButton

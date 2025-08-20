@@ -182,7 +182,7 @@ export function FormTransactionInformation(props: FormTransactionInformationProp
       key: '',
       prefix: ':',
       type: 'constant',
-      value: props.transaction?.rrn ?? '-',
+      value: props.transaction?.rrn || '-',
     },
     {
       label: 'Payment Gateway',
