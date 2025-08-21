@@ -534,7 +534,7 @@ export function SettlementInProgress({
                 />
                 <Flex direction={'row'} gap={'2px'}>
                   <Text color={'#555770'}>
-                    {progressData.total_records_processed + progressData.total_records_failed}
+                    {(progressData.total_records_processed + progressData.total_records_failed).toLocaleString()}
                   </Text>
                   <Text color={'#555770'}>/</Text>
                   <Text color={'#555770'}>{progressData?.total_records_all.toLocaleString()}</Text>
