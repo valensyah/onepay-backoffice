@@ -1,6 +1,6 @@
 import { AButton } from '@/components/button/AButton';
 import { XForm } from '@/components/form/XForm';
-import { currencyFormatter } from '@/components/input-number';
+import { currencyFormatter, formatRupiah } from '@/components/input-number';
 import { PageStep } from '@/components/page-step/PageStep';
 import { Pagination } from '@/components/pagination/Pagination';
 import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
@@ -669,14 +669,14 @@ export default function (props: WithAdminPageProps) {
             <DashboardCard
               leftAlign
               title={volumeData.title}
-              description={currencyFormatter.format(volumeData.value)}
+              description={formatRupiah(volumeData.value)}
               cleanBg
               color="black"
             />
             <DashboardCard
               leftAlign
               title={'Total Volume Settled Transaction'}
-              description={currencyFormatter.format(summary.volume_settled.vol_final)}
+              description={formatRupiah(summary.volume_settled.vol_final)}
               cleanBg
               color="black"
             />
@@ -971,28 +971,28 @@ export default function (props: WithAdminPageProps) {
                       label: 'Amount',
                       key: 'amount',
                       renderValue(trx: Transaction) {
-                        return currencyFormatter.format(trx.amount);
+                        return formatRupiah(trx.amount);
                       },
                     },
                     {
                       label: 'Fee',
                       key: 'fee',
                       renderValue(trx: Transaction) {
-                        return currencyFormatter.format(trx.fee_final);
+                        return formatRupiah(trx.fee_final);
                       },
                     },
                     {
                       label: 'Aditional Fee',
                       key: 'aditional_fee',
                       renderValue(trx: Transaction) {
-                        return currencyFormatter.format(trx.aditional_fee_final);
+                        return formatRupiah(trx.aditional_fee_final);
                       },
                     },
                     {
                       label: 'Fee Final',
                       key: 'total_fee',
                       renderValue(trx: Transaction) {
-                        return currencyFormatter.format(
+                        return formatRupiah(
                           Number(trx.fee_final) + Number(trx.aditional_fee_final)
                         );
                       },

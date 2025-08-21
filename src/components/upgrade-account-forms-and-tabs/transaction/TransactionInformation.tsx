@@ -249,7 +249,7 @@ export function FormTransactionInformation(props: FormTransactionInformationProp
             placeholder: 'Reference',
           },
           {
-            label: 'Amount (IDR)',
+            label: 'Amount',
             key: '',
             prefix: ':',
             type: 'constant',

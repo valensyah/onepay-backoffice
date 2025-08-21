@@ -141,7 +141,7 @@ export default function (props: any) {
                 gap={0}
                 forms={[
                   {
-                    label: "Amount (IDR)",
+                    label: "Amount",
                     key: "",
                     prefix: ":",
                     type: "constant",
@@ -149,7 +149,7 @@ export default function (props: any) {
                     placeholder: "Reference",
                   },
                   {
-                    label: "Fee (IDR)",
+                    label: "Fee",
                     key: "",
                     prefix: ":",
                     type: "constant",
