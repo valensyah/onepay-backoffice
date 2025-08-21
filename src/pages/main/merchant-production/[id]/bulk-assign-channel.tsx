@@ -108,7 +108,7 @@ export default function (props: WithAdminPageProps) {
   async function getPG() {
     try {
       const response = await axios.get("/master-pg/filter");
-      console.log("Response data from /master-pg:", response.data); // Debugging log
+      console.log("Response data from /master-pg/filter:", response.data); // Debugging log
 
       // Validate and map data
       const pgData = response.data.data.map((el: MasterPG) => {
