@@ -107,9 +107,21 @@ export default function (props: WithAdminPageProps) {
 
   async function getPG() {
     try {
-      const response = await axios.get("/master-pg");
-      setDataPg(response.data.map((el: MasterPG) => ({ label: el.name, value: el.id })));
+      const response = await axios.get("/master-pg/filter");
+      console.log("Response data from /master-pg/filter:", response.data); // Debugging log
+
+      // Validate and map data
+      const pgData = response.data.data.map((el: MasterPG) => {
+        if (!el.name || !el.id) {
+          console.error("Invalid data format:", el); // Log invalid data
+          return null;
+        }
+        return { label: el.name, value: el.id };
+      }).filter(Boolean); // Remove null values
+
+      setDataPg(pgData);
     } catch (err: any) {
+      console.error("Error fetching payment gateways:", err); // Log error details
       toast({
         description: err.response?.data?.toString() || "Error fetching payment gateways",
         ...defaultErrorToastProps,
