@@ -34,7 +34,7 @@ export function FormTransactionDetail(props: Transaction) {
                 placeholder: 'Reference',
             },
             {
-                label: 'Amount (IDR)',
+                label: 'Amount',
                 key: '',
                 prefix: ':',
                 type: 'constant',
@@ -42,16 +42,16 @@ export function FormTransactionDetail(props: Transaction) {
                 placeholder: 'Reference',
             },
             {
-                label: 'Fee (IDR)',
+                label: 'Fee',
                 key: '',
                 prefix: ':',
                 type: 'constant',
-                value: Number(
+                value: formatRupiah(Number(
                 props.transfer?.fee_final,
-                ).toString(),
+                )).toString(),
             },
             {
-                label: 'Aditional Fee (IDR)',
+                label: 'Aditional Fee',
                 key: '',
                 prefix: ':',
                 type: 'constant',
@@ -60,7 +60,7 @@ export function FormTransactionDetail(props: Transaction) {
                   )),
               },
               {
-                  label: 'Fee Final (IDR)',
+                  label: 'Fee Final',
                   key: '',
                   prefix: ':',
                   type: 'constant',

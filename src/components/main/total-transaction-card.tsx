@@ -177,7 +177,7 @@ const TransactionCard = ({ data, filterDate }: Props) => {
                 alignItems="center"
               >
                 <Text fontSize="3xl" fontWeight="700" color="#0066CC">
-                  {totalTransactions.toLocaleString()}
+                  {totalTransactions.toLocaleString("id-ID")}
                 </Text>
               </Box>
             </Flex>
@@ -185,25 +185,25 @@ const TransactionCard = ({ data, filterDate }: Props) => {
             <Grid templateColumns="repeat(4, 1fr)" gap={4}>
               <StatItem
                 label="Settled"
-                value={data.count_transaction.count_settled_transaction.toLocaleString("en-US")}
+                value={data.count_transaction.count_settled_transaction.toLocaleString("id-ID")}
                 percentage={settledPercentage}
                 color="#10B981"
               />
               <StatItem
                 label="Paid"
-                value={data.count_transaction.count_paid_transaction.toLocaleString("en-US")}
+                value={data.count_transaction.count_paid_transaction.toLocaleString("id-ID")}
                 percentage={paidPercentage}
                 color="#3B82F6"
               />
               <StatItem
                 label="Unpaid"
-                value={data.count_transaction.count_unpaid_transaction.toLocaleString("en-US")}
+                value={data.count_transaction.count_unpaid_transaction.toLocaleString("id-ID")}
                 percentage={unpaidPercentage}
                 color="#F59E0B"
               />
               <StatItem
                 label="Failed"
-                value={data.count_transaction.count_failed_transaction.toLocaleString("en-US")}
+                value={data.count_transaction.count_failed_transaction.toLocaleString("id-ID")}
                 percentage={failedPercentage}
                 color="#EF4444"
               />
@@ -233,7 +233,7 @@ const TransactionCard = ({ data, filterDate }: Props) => {
                 alignItems="center"
               >
                 <Text fontSize="3xl" fontWeight="700" color="#DC3545">
-                  {totalTransfers.toLocaleString()}
+                  {totalTransfers.toLocaleString("id-ID")}
                 </Text>
               </Box>
             </Flex>
@@ -241,19 +241,19 @@ const TransactionCard = ({ data, filterDate }: Props) => {
             <Grid templateColumns="repeat(3, 1fr)" gap={4}>
               <StatItem
                 label="Success"
-                value={data.count_transfer.count_send_money_success.toLocaleString("en-US")}
+                value={data.count_transfer.count_send_money_success.toLocaleString("id-ID")}
                 percentage={successPercentage}
                 color="#10B981"
               />
               <StatItem
                 label="Process"
-                value={data.count_transfer.count_send_money_on_process.toLocaleString("en-US")}
+                value={data.count_transfer.count_send_money_on_process.toLocaleString("id-ID")}
                 percentage={processPercentage}
                 color="#F59E0B"
               />
               <StatItem
                 label="Failed"
-                value={data.count_transfer.count_send_money_failed.toLocaleString("en-US")}
+                value={data.count_transfer.count_send_money_failed.toLocaleString("id-ID")}
                 percentage={transferFailedPercentage}
                 color="#EF4444"
               />
