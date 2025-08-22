@@ -1,5 +1,5 @@
 import { AButton } from "@/components/button/AButton";
-import { currencyFormatter } from "@/components/input-number";
+import { currencyFormatter, formatRupiah } from "@/components/input-number";
 import { PageStep } from "@/components/page-step/PageStep";
 import { Pagination } from "@/components/pagination/Pagination";
 import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
@@ -403,7 +403,7 @@ export default function (props: WithAdminPageProps) {
                       label: "Current Balance",
                       key: "current_balance",
                       renderValue(bhst: HistoryBalance) {
-                        return currencyFormatter.format(bhst?.current_balance);
+                        return formatRupiah(bhst?.current_balance);
                       },
                     },
                     {
@@ -426,7 +426,7 @@ export default function (props: WithAdminPageProps) {
                         return (
                           <Text color={colorScheme}>
                             {sign}{" "}
-                            {currencyFormatter.format(bhst?.amount_final)}
+                            {formatRupiah(bhst?.amount_final)}
                           </Text>
                         );
                       },
@@ -443,7 +443,7 @@ export default function (props: WithAdminPageProps) {
                           balanceLastUpdate;
                         }
 
-                        return currencyFormatter.format(balanceLastUpdate);
+                        return formatRupiah(balanceLastUpdate);
                       },
                     },
                     {

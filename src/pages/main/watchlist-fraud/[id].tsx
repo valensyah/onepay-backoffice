@@ -12,6 +12,7 @@ import { TemplateAuth } from "@/template-auth";
 import { XForm } from "@/components/form/XForm";
 import { FraudList } from "data-design/src/entity/FraudList.entity";
 import { type } from "data-design/src/entity/FraudList.entity";
+import { formatRupiah } from "@/components/input-number";
 
 export const getServerSideProps = generateGetServerSideProps(
   "watchlist-fraud",
@@ -140,22 +141,22 @@ export default function (props: any) {
                 gap={0}
                 forms={[
                   {
-                    label: "Amount (IDR)",
+                    label: "Amount",
                     key: "",
                     prefix: ":",
                     type: "constant",
-                    value: Number(fraudlist?.amount || "-").toString(),
+                    value: formatRupiah(Number(fraudlist?.amount || "-")),
                     placeholder: "Reference",
                   },
                   {
-                    label: "Fee (IDR)",
+                    label: "Fee",
                     key: "",
                     prefix: ":",
                     type: "constant",
-                    value: (
+                    value: formatRupiah((
                       Number(fraudlist?.fee_final || 0) +
                       Number(fraudlist?.additional_fee_final || 0)
-                    ).toString(),
+                    )),
                   },
                   {
                     label: "Transaction Date ",

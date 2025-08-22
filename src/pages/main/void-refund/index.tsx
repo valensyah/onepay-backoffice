@@ -1,5 +1,5 @@
 import { AButton } from '@/components/button/AButton';
-import { currencyFormatter } from '@/components/input-number';
+import { formatRupiah } from '@/components/input-number';
 import { PageStep } from '@/components/page-step/PageStep';
 import { Pagination } from '@/components/pagination/Pagination';
 import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
@@ -397,7 +397,7 @@ export default function (props: WithAdminPageProps) {
                       key: 'transaction_amount',
                       renderValue(transaction: any) {
                         const amount = transaction.transaction_amount || transaction.sm_amount;
-                        return amount ? currencyFormatter.format(parseFloat(amount)) : '-';
+                        return amount ? formatRupiah(parseFloat(amount)) : '-';
                       },
                     },
                     {
@@ -405,7 +405,7 @@ export default function (props: WithAdminPageProps) {
                       key: 'fee',
                       renderValue(transaction: any) {
                         const fee = transaction.transaction_fee_final || transaction.sm_fee_final;
-                        return fee ? currencyFormatter.format(parseFloat(fee)) : '-';
+                        return fee ? formatRupiah(parseFloat(fee)) : '-';
                       },
                     },
                     {
@@ -413,7 +413,7 @@ export default function (props: WithAdminPageProps) {
                       key: 'additional_fee',
                       renderValue(transaction: any) {
                         const additionalFee = transaction.transaction_aditional_fee_final || transaction.sm_aditional_fee_final;
-                        return additionalFee ? currencyFormatter.format(parseFloat(additionalFee)) : '-';
+                        return additionalFee ? formatRupiah(parseFloat(additionalFee)) : '-';
                       },
                     },
                     {
@@ -424,7 +424,7 @@ export default function (props: WithAdminPageProps) {
                         const fee = parseFloat(transaction.transaction_fee_final || transaction.sm_fee_final || 0);
                         const additionalFee = parseFloat(transaction.transaction_aditional_fee_final || transaction.sm_aditional_fee_final || 0);
                         const netAmount = amount - fee - additionalFee;
-                        return netAmount > 0 ? currencyFormatter.format(netAmount) : '-';
+                        return netAmount > 0 ? formatRupiah(netAmount) : '-';
                       },
                     },
                     {

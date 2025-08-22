@@ -1,7 +1,7 @@
 import { Badge, Box, Flex, Grid, Image, Text } from '@chakra-ui/react'
 import React from 'react'
 import { DashboardData } from './interface'
-import { currencyFormatter } from '../input-number'
+import { formatRupiah } from '../input-number'
 import moment from 'moment';
 
 interface TotalRecordCardProps {
@@ -61,13 +61,13 @@ const formatAmount = (value: string | null) => {
 
   // Konversi string ke number dan hapus digit nol yang tidak perlu
   const numAmount = parseFloat(value);
-
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0
-  }).format(numAmount);
+  return formatRupiah(numAmount);
+  // return new Intl.NumberFormat('id-ID', {
+  //   style: 'currency',
+  //   currency: 'IDR',
+  //   minimumFractionDigits: 0,
+  //   maximumFractionDigits: 0
+  // }).format(numAmount);
 };
 
 export default function TotalRecordCard(props: TotalRecordCardProps) {
@@ -95,7 +95,7 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
             <Text color="#252525" fontSize="15px" fontWeight="400">Total Volume Available Balance All Merchant</Text>
           </Flex>
           <Text color="#555770" fontSize="32px" fontWeight="800">
-            {currencyFormatter.format(props.summaryData.total_merchant_balance ?? 0)}
+            {formatRupiah(props.summaryData.total_merchant_balance ?? 0)}
           </Text>
         </Flex>
         <Flex

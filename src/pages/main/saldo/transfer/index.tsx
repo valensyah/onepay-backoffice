@@ -1,5 +1,5 @@
 import { AButton } from '@/components/button/AButton';
-import { currencyFormatter } from '@/components/input-number';
+import { currencyFormatter, formatRupiah } from '@/components/input-number';
 import { PageStep } from '@/components/page-step/PageStep';
 import { Pagination } from '@/components/pagination/Pagination';
 import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
@@ -558,12 +558,12 @@ export default function (props: WithAdminPageProps) {
                       </Text>
                     </Flex>
                     <Text color={'black'} fontSize={'26px'} fontWeight={'bold'}>
-                      {currencyFormatter.format(summary?.volume_success.vol)}
+                      {formatRupiah(summary?.volume_success.vol)}
                     </Text>
                     <Text color={'gray.400'} fontSize={'12px'}>
                       Fee Final{' '}
                       <Text as={'span'} fontWeight={'bold'}>
-                        {currencyFormatter.format(summary?.volume_success?.fee_final || 0)}
+                        {formatRupiah(summary?.volume_success?.fee_final || 0)}
                       </Text>
                     </Text>
                   </Box>
@@ -574,12 +574,12 @@ export default function (props: WithAdminPageProps) {
                       </Text>
                     </Flex>
                     <Text color={'black'} fontSize={'26px'} fontWeight={'bold'}>
-                      {currencyFormatter.format(summary?.volume_on_process.vol)}
+                      {formatRupiah(summary?.volume_on_process.vol)}
                     </Text>
                     <Text color={'gray.400'} fontSize={'12px'}>
                       Fee Final{' '}
                       <Text as={'span'} fontWeight={'bold'}>
-                        {currencyFormatter.format(summary?.volume_on_process?.fee_final || 0)}
+                        {formatRupiah(summary?.volume_on_process?.fee_final || 0)}
                       </Text>
                     </Text>
                   </Box>
@@ -823,28 +823,28 @@ export default function (props: WithAdminPageProps) {
                       label: 'Amount Transfered',
                       key: 'amount',
                       renderValue(trx: SendMoneyTransaction) {
-                        return currencyFormatter.format(trx.amount);
+                        return formatRupiah(trx.amount);
                       },
                     },
                     {
                       label: 'Fee',
                       key: 'fee',
                       renderValue(trx: SendMoneyTransaction) {
-                        return currencyFormatter.format(trx.fee_final);
+                        return formatRupiah(trx.fee_final);
                       },
                     },
                     {
                       label: 'Additional Fee',
                       key: 'additional_fee',
                       renderValue(trx: SendMoneyTransaction) {
-                        return currencyFormatter.format(trx.aditional_fee_final);
+                        return formatRupiah(trx.aditional_fee_final);
                       },
                     },
                     {
                       label: 'Fee Final',
                       key: 'transfer_fee',
                       renderValue(trx: SendMoneyTransaction) {
-                        return currencyFormatter.format(
+                        return formatRupiah(
                           Number(trx.fee_final) + Number(trx.aditional_fee_final)
                         );
                       },

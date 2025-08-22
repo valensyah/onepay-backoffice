@@ -18,6 +18,7 @@ import type { OnModalReady } from '@/components/modal/ModalInfo';
 import JSZip from 'jszip';
 import saveAs from 'file-saver';
 import FieldInfo from '@/components/field-info/FieldInfo';
+import { formatRupiah } from '@/components/input-number';
 
 export const getServerSideProps = generateGetServerSideProps('balance-pg');
 
@@ -32,6 +33,7 @@ interface PGData {
     availableBalance: number;
     totalAvailableBalance?: number;
     holdBalance: number;
+    pending?: number;
     balance?: {
       usableBalance: number;
       pendingBalance: number;
@@ -312,16 +314,12 @@ export default function (props: WithAdminPageProps) {
                       label: 'Available Balance PG',
                       key: 'available_balance_pg',
                       renderValue(item: PGData) {
-                        return Intl.NumberFormat('id-ID', {
-                          style: 'currency',
-                          currency: 'IDR',
-                          currencyDisplay: 'symbol',
-                        }).format(
+                        return formatRupiah(
                           item?.balance_data?.availableBalance ||
                             item?.balance_data?.totalAvailableBalance ||
                             item?.balance_data?.accountInfos?.amount?.value ||
                             item?.balance_data?.balance?.usableBalance ||
-                            0
+                            Number(item?.balance_data?.balance) || 0
                         );
                       },
                     },
@@ -337,6 +335,7 @@ export default function (props: WithAdminPageProps) {
                           item?.balance_data?.holdBalance ||
                             item?.balance_data?.accountInfos?.holdAmount?.value ||
                             item?.balance_data?.balance?.pendingBalance ||
+                            Number(item.balance_data?.pending) ||
                             0
                         );
                       },

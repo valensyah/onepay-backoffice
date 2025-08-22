@@ -1,7 +1,7 @@
 import { AButton } from "@/components/button/AButton";
 import { XInputSelect } from "@/components/form/input/XInputSelect";
 import { XInputText } from "@/components/form/input/XInputText";
-import { currencyFormatter } from "@/components/input-number";
+import { currencyFormatter, formatRupiah } from "@/components/input-number";
 import { XTable } from "@/components/table/XTable";
 import { Flex, Image, Text } from "@chakra-ui/react";
 import { Merchant } from "data-design/src/entity/Merchant.entity";
@@ -98,10 +98,10 @@ export function FindMatchingTransactionModal(props: FindMatchingTransactionModal
               return row.merchant.name;
             }
           }, {
-            label: 'Amount (IDR)',
+            label: 'Amount',
             key: 'amount',
             renderValue(row: Transaction) {
-              return currencyFormatter.format(row.amount);
+              return formatRupiah(row.amount);
             }
           }, {
             label: 'Customer Name',
