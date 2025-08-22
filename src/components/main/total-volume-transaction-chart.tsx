@@ -15,6 +15,7 @@ import {
 } from 'recharts';
 import { DashboardData } from './interface';
 import moment from 'moment';
+import { formatRupiah } from '../input-number';
 
 interface Props {
     data: DashboardData.SummaryDashboard;
@@ -101,15 +102,10 @@ const TotalVolumeTransactionChart = ({ data, filterDate }: Props) => {
                             axisLine={false}
                             tickLine={false}
                             tickFormatter={(value) => {
-                                return new Intl.NumberFormat('id-ID', {
-                                    style: 'currency',
-                                    currency: 'IDR',
-                                    minimumFractionDigits: 0,
-                                    maximumFractionDigits: 0
-                                }).format(value);
+                                return formatRupiah(value);
                             }}
                             domain={[0, 'auto']}
-                            width={80}
+                            width={50}
                         />
                         <Tooltip content={<CustomTooltip />} />
                         <defs>

@@ -13,6 +13,7 @@ import { TopupTransaction } from 'data-design/src/entity/TopupTransaction.entity
 import moment from 'moment';
 import { TemplateAuth } from '@/template-auth';
 import { XForm } from '@/components/form/XForm';
+import { formatRupiah } from '@/components/input-number';
 
 export const getServerSideProps =
   generateGetServerSideProps('topup');
@@ -122,7 +123,7 @@ export default function (props: any) {
                     placeholder: 'Reference',
                   },
                   {
-                    label: 'Amount (IDR)',
+                    label: 'Amount',
                     key: '',
                     prefix: ':',
                     type: 'constant',
@@ -130,16 +131,16 @@ export default function (props: any) {
                     placeholder: 'Reference',
                   },
                   {
-                    label: 'Fee (IDR)',
+                    label: 'Fee',
                     key: '',
                     prefix: ':',
                     type: 'constant',
-                    value: Number(
+                    value: formatRupiah(Number(
                       top_up_transaction?.fee_final,
-                    ).toString(),
+                    )).toString(),
                   },
                   {
-                    label: 'Aditional Fee (IDR)',
+                    label: 'Aditional Fee',
                     key: '',
                     prefix: ':',
                     type: 'constant',
@@ -148,7 +149,7 @@ export default function (props: any) {
                     ).toString(),
                   },
                   {
-                    label: 'Fee Final (IDR)',
+                    label: 'Fee Final',
                     key: '',
                     prefix: ':',
                     type: 'constant',

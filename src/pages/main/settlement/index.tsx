@@ -1,6 +1,6 @@
 import { AButton } from '@/components/button/AButton';
 import { OptionData } from '@/components/form/interface';
-import { currencyFormatter } from '@/components/input-number';
+import { formatRupiah } from '@/components/input-number';
 import { PageStep } from '@/components/page-step/PageStep';
 import { Pagination } from '@/components/pagination/Pagination';
 import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
@@ -897,31 +897,31 @@ export default function (props: WithAdminPageProps) {
                       },
                     },
                     {
-                      label: 'Amount (IDR)',
+                      label: 'Amount',
                       key: 'amount',
                       renderValue(trx: Transaction) {
-                        return currencyFormatter.format(trx.amount);
+                        return formatRupiah(trx.amount);
                       },
                     },
                     {
-                      label: 'Fee (IDR)',
+                      label: 'Fee',
                       key: 'fee',
                       renderValue(trx: Transaction) {
-                        return currencyFormatter.format(trx.fee_final);
+                        return formatRupiah(trx.fee_final);
                       },
                     },
                     {
-                      label: 'Aditional Fee (IDR)',
+                      label: 'Aditional Fee',
                       key: 'aditional_fee',
                       renderValue(trx: Transaction) {
-                        return currencyFormatter.format(trx.aditional_fee_final);
+                        return formatRupiah(trx.aditional_fee_final);
                       },
                     },
                     {
-                      label: 'Net Amount (IDR)',
+                      label: 'Net Amount',
                       key: 'total_fee',
                       renderValue(trx: Transaction) {
-                        return currencyFormatter.format(
+                        return formatRupiah(
                           Number(trx.amount) -
                             (Number(trx.fee_final) + Number(trx.aditional_fee_final))
                         );

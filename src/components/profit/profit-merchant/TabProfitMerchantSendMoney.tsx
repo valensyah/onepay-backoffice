@@ -1,5 +1,5 @@
 import { AButton } from '@/components/button/AButton';
-import { currencyFormatter } from '@/components/input-number';
+import { formatRupiah } from '@/components/input-number';
 import { Pagination } from '@/components/pagination/Pagination';
 import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { XTable } from '@/components/table/XTable';
@@ -281,14 +281,14 @@ export function TabProfitMerchantSendMoney() {
               label: 'Amount',
               key: 'amount',
               renderValue(trx: SendMoneyTransaction) {
-                return currencyFormatter.format(trx.amount);
+                return formatRupiah(trx.amount);
               },
             },
             {
               label: 'Total Fee',
               key: 'total_fee',
               renderValue(trx: SendMoneyTransaction) {
-                return currencyFormatter.format(
+                return formatRupiah(
                   Number(trx.fee_final) + Number(trx.aditional_fee_final),
                 );
               },
@@ -317,7 +317,7 @@ export function TabProfitMerchantSendMoney() {
               label: 'Profit OnePay',
               key: 'one_pay_fee',
               renderValue(trx: SendMoneyTransaction) {
-                return currencyFormatter.format(
+                return formatRupiah(
                   Number(trx.company_fee_final) +
                     Number(trx.company_additional_fee_final),
                 );
@@ -327,7 +327,7 @@ export function TabProfitMerchantSendMoney() {
               label: 'Profit Partner',
               key: 'partner_fee',
               renderValue(trx: SendMoneyTransaction) {
-                return currencyFormatter.format(
+                return formatRupiah(
                   Number(trx.partner_fee_final) +
                     Number(trx.partner_additional_fee_final),
                 );
@@ -338,7 +338,7 @@ export function TabProfitMerchantSendMoney() {
               label: 'Profit Third Party',
               key: 'third_party_fee',
               renderValue(trx: SendMoneyTransaction) {
-                return currencyFormatter.format(
+                return formatRupiah(
                   Number(trx.third_party_fee_final) +
                     Number(trx.third_party_additional_fee_final),
                 );
@@ -348,7 +348,7 @@ export function TabProfitMerchantSendMoney() {
               label: 'Profit Aggregator',
               key: 'aggregator_fee',
               renderValue(trx: SendMoneyTransaction) {
-                return currencyFormatter.format(
+                return formatRupiah(
                   Number(trx.aggregator_fee) +
                     Number(trx.aggregator_additional_fee_final),
                 );
@@ -358,7 +358,7 @@ export function TabProfitMerchantSendMoney() {
               label: 'Profit Team',
               key: 'team_fee',
               renderValue(trx: SendMoneyTransaction) {
-                return currencyFormatter.format(
+                return formatRupiah(
                   Number(trx.team_fee_final) +
                     Number(trx.team_additional_fee_final),
                 );
@@ -368,7 +368,7 @@ export function TabProfitMerchantSendMoney() {
               label: 'Cashback Third Party',
               key: 'third_party_cashback',
               renderValue(trx: SendMoneyTransaction) {
-                return currencyFormatter.format(
+                return formatRupiah(
                   Number(trx.third_party_cashback),
                 );
               },
