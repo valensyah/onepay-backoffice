@@ -147,7 +147,11 @@ export default function (props: WithAdminPageProps) {
 
   const profitCompanyHandler = async () => {
     try {
-      const response = await axios.get('/profit-total-company');
+      const response = await axios.get('/profit-total-company', {
+        params: {
+          role: props.admin.role.name.toLowerCase(),
+        },
+      });
       setProfitCompanyData(response.data);
     } catch (err: any) {
       toast({
