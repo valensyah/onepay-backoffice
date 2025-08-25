@@ -55,6 +55,7 @@ export default function (props: WithAdminPageProps) {
   const initialized = useRef(false)
 
   const [list_req_item, setListReqItem] = useState<TransferServiceItemRequest[]>([]);
+  const [loadingMore, setLoadingMore] = useState<boolean>(false);
 
   function onSelected(transferItem: TransferServiceItemRequest, selected: boolean) {
 
@@ -193,6 +194,8 @@ export default function (props: WithAdminPageProps) {
             loading={loading}
             loading_submit={loading_submit}
             merchant_base_url={props.merchant_base_url}
+            loadingMore={loadingMore}
+            setLoadingMore={setLoadingMore}
           />
         </Flex>
       </Flex>
