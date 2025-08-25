@@ -11,6 +11,7 @@ type Month = {
   data?: any; // Assuming data is passed but not used in this component
 };
 
+const MonthCard = ({ label, amount, isNow, role, data }: Month) => {
   return (
     <Box
       flex="1"
@@ -77,12 +78,12 @@ type Month = {
   );
 };
 
-export default function ProfitOnepayMonthlyCard({ data, role }: { data?: MonthData[]; role?: string }) {
+export default function ProfitOnepayMonthlyCard({ data, role }: { data?: any; role?: string }) {
   console.log('ProfitOnepayMonthlyCard data : ', data);
   const months: Month[] = data
-    ? data.map((monthData: MonthData, index: number) => ({
+    ? data.map((monthData: any, index: number) => ({
         label: monthData.month_name,
-        amount: monthData.profit_company ?? 0,
+        amount: monthData.profit_company,
         isNow: index === data.length - 1, // Last month is current
         role,
         data: monthData, // Pass full data for breakdown
