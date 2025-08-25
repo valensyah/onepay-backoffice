@@ -148,9 +148,7 @@ export default function (props: WithAdminPageProps) {
   const profitCompanyHandler = async () => {
     try {
       const response = await axios.get('/profit-total-company');
-      console.log('profitCompanyHandler response : ', response.data.monthly_breakdown);
-
-      setProfitCompanyData(response.data.monthly_breakdown);
+      setProfitCompanyData(response.data);
     } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
