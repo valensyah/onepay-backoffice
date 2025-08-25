@@ -79,12 +79,12 @@ const MonthCard = ({ label, amount, isNow, role, data }: Month) => {
   );
 };
 
-export default function ProfitOnepayMonthlyCard({ data, role }: { data?: any; role?: string }) {
+export default function ProfitOnepayMonthlyCard({ data, role }: { data?: MonthData[]; role?: string }) {
   console.log('ProfitOnepayMonthlyCard data : ', data);
   const months: Month[] = data
-    ? data.map((monthData: any, index: number) => ({
+    ? data.map((monthData: MonthData, index: number) => ({
         label: monthData.month_name,
-        amount: monthData.profit_company,
+        amount: monthData.profit_company ?? 0,
         isNow: index === data.length - 1, // Last month is current
         role,
         data: monthData, // Pass full data for breakdown
