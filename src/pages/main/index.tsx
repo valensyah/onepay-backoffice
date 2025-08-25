@@ -7,7 +7,6 @@ import moment from 'moment';
 import { DashboardData } from '@/components/main/interface';
 import TotalRecordCard from '@/components/main/total-report-card';
 import TransactionCard from '@/components/main/total-transaction-card';
-import TotalCashflowCard from '@/components/main/total-cashflow-card.dummy';
 import TotalVolumeTransactionChart from '@/components/main/total-volume-transaction-chart';
 import PaymentStatCard from '@/components/main/payment-stat-card';
 import SharingProfitCard from '@/components/main/sharing-profit-card';
@@ -15,7 +14,7 @@ import WarningAccordion from '@/components/main/warning-accordion';
 export const getServerSideProps = generateGetServerSideProps('dashboard');
 import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
 import { defaultErrorToastProps } from '@/util';
-import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
+import ProfitCompanyCard from '@/components/main/profit-company';
 
 export default function (props: WithAdminPageProps) {
   const [loading, setLoading] = useState<boolean>(false);
@@ -51,6 +50,7 @@ export default function (props: WithAdminPageProps) {
 
   // State untuk profit data dan loading
   const [profitData, setProfitData] = useState(null);
+  const [profitCompanyData, setProfitCompanyData] = useState(null);
   const [profitLoading, setProfitLoading] = useState(false);
 
   // Fetch profit data saat filterDate berubah
@@ -58,14 +58,15 @@ export default function (props: WithAdminPageProps) {
     const startDate = moment(range_date[0]).format('YYYY-MM-DD');
     const endDate = moment(range_date[1]).format('YYYY-MM-DD');
     setProfitLoading(true);
-    axios.get('/profit-total', {
-      params: { start_date: startDate, end_date: endDate }
-    })
-      .then(res => setProfitData(res.data))
-      .catch(err => {
+    axios
+      .get('/profit-total', {
+        params: { start_date: startDate, end_date: endDate },
+      })
+      .then((res) => setProfitData(res.data))
+      .catch((err) => {
         toast({
           ...defaultErrorToastProps,
-          description: err.response?.data?.toString() || 'Failed to fetch profit data'
+          description: err.response?.data?.toString() || 'Failed to fetch profit data',
         });
       })
       .finally(() => setProfitLoading(false));
@@ -144,6 +145,22 @@ export default function (props: WithAdminPageProps) {
     }
   };
 
+  const profitCompanyHandler = async () => {
+    try {
+      const response = await axios.get('/profit-total-company', {
+        params: {
+          role: props.admin.role.name.toLowerCase(),
+        },
+      });
+      setProfitCompanyData(response.data);
+    } catch (err: any) {
+      toast({
+        ...defaultErrorToastProps,
+        description: err.response.data.toString(),
+      });
+    }
+  };
+
   // Update initialPgTreshold calculation
   const initialPgTreshold = useMemo(() => {
     return (
@@ -160,6 +177,10 @@ export default function (props: WithAdminPageProps) {
   useEffect(() => {
     init();
   }, [range_date]); // Remove selectedPgTreshold from dependencies
+
+  useEffect(() => {
+    profitCompanyHandler();
+  }, []);
 
   useEffect(() => {
     thresholdHandler();
@@ -222,14 +243,20 @@ export default function (props: WithAdminPageProps) {
             {(props.admin.role.name.toLowerCase() === 'investor' ||
               props.admin.role.name.toLowerCase() === 'management' ||
               props.admin.role.name.toLowerCase() === 'super admin') && (
-              <SharingProfitCard
-                filterDate={{
-                  startDate: moment(range_date[0]).format('YYYY-MM-DD'),
-                  endDate: moment(range_date[1]).format('YYYY-MM-DD'),
-                }}
-                profitData={profitData}
-                loading={profitLoading}
-              />
+              <>
+                {/* <SharingProfitCard
+                  filterDate={{
+                    startDate: moment(range_date[0]).format('YYYY-MM-DD'),
+                    endDate: moment(range_date[1]).format('YYYY-MM-DD'),
+                  }}
+                  profitData={profitData}
+                  loading={profitLoading}
+                /> */}
+                <ProfitCompanyCard
+                  data={profitCompanyData}
+                  role={props.admin.role.name.toLowerCase()}
+                />
+              </>
             )}
 
             <TotalVolumeTransactionChart
