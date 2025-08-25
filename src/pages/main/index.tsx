@@ -244,14 +244,14 @@ export default function (props: WithAdminPageProps) {
               props.admin.role.name.toLowerCase() === 'management' ||
               props.admin.role.name.toLowerCase() === 'super admin') && (
               <>
-                <SharingProfitCard
+                {/* <SharingProfitCard
                   filterDate={{
                     startDate: moment(range_date[0]).format('YYYY-MM-DD'),
                     endDate: moment(range_date[1]).format('YYYY-MM-DD'),
                   }}
                   profitData={profitData}
                   loading={profitLoading}
-                />
+                /> */}
                 <ProfitCompanyCard
                   data={profitCompanyData}
                   role={props.admin.role.name.toLowerCase()}
