@@ -11,8 +11,6 @@ type Month = {
   data?: any; // Assuming data is passed but not used in this component
 };
 
-const MonthCard = ({ label, amount, isNow, role, data }: Month) => {
-  console.log('MonthCard data for', label, ':', data);
   return (
     <Box
       flex="1"
