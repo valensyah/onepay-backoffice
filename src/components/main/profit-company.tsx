@@ -12,6 +12,7 @@ type Month = {
 };
 
 const MonthCard = ({ label, amount, isNow, role, data }: Month) => {
+  console.log('MonthCard data for', label, ':', data);
   return (
     <Box
       flex="1"
@@ -50,42 +51,50 @@ const MonthCard = ({ label, amount, isNow, role, data }: Month) => {
       </Flex>
 
       {/* Breakdown hanya tampil untuk admin */}
-      {role === 'management' ||
-        ('super admin' && (
-          <>
-            <Divider my={3} borderColor="gray.200" />
-            <Grid
-              templateColumns="1fr auto"
-              rowGap={2}
-              sx={{
-                '& > *:nth-of-type(2n)': { textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
-              }}
-            >
-              <Text color="gray.600">Aggregator</Text>
-              <Text fontWeight={400}>{formatIDR(amount)}</Text>
+      {(role === 'management' || role === 'super admin') && (
+        <>
+          <Divider my={3} borderColor="gray.200" />
+          <Grid
+            templateColumns="1fr auto"
+            rowGap={2}
+            sx={{
+              '& > *:nth-of-type(2n)': { textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
+            }}
+          >
+            <Text color="gray.600">Aggregator</Text>
+            <Text fontWeight={400}>{formatIDR(data?.profit_aggregator || 0)}</Text>
 
-              <Text color="gray.600">Third Party</Text>
-              <Text fontWeight={400}>{formatIDR(amount * 0.3)}</Text>
+            <Text color="gray.600">Third Party</Text>
+            <Text fontWeight={400}>{formatIDR(data?.profit_third_party || 0)}</Text>
 
-              <Text color="gray.600">Team</Text>
-              <Text fontWeight={400}>{formatIDR(amount * 0.1)}</Text>
+            <Text color="gray.600">Team</Text>
+            <Text fontWeight={400}>{formatIDR(data?.profit_team || 0)}</Text>
 
-              <Text color="gray.600">Partner</Text>
-              <Text fontWeight={400}>{formatIDR(amount * 0.1)}</Text>
-            </Grid>
-          </>
-        ))}
+            <Text color="gray.600">Partner</Text>
+            <Text fontWeight={400}>{formatIDR(data?.profit_company || 0)}</Text>
+          </Grid>
+        </>
+      )}
     </Box>
   );
 };
 
 export default function ProfitOnepayMonthlyCard({ data, role }: { data?: any; role?: string }) {
-  const months: Month[] = [
-    { label: 'August', amount: 120_000_000, isNow: true, role },
-    { label: 'July', amount: 120_000_000, role },
-    { label: 'June', amount: 120_000_000, role },
-    { label: 'May', amount: 95_000_000, role },
-  ];
+  console.log('ProfitOnepayMonthlyCard data : ', data);
+  const months: Month[] = data
+    ? data.map((monthData: any, index: number) => ({
+        label: monthData.month_name,
+        amount: monthData.profit_company,
+        isNow: index === data.length - 1, // Last month is current
+        role,
+        data: monthData, // Pass full data for breakdown
+      }))
+    : [
+        { label: 'August', amount: 120_000_000, isNow: true, role },
+        { label: 'July', amount: 120_000_000, role },
+        { label: 'June', amount: 120_000_000, role },
+        { label: 'May', amount: 95_000_000, role },
+      ];
 
   return (
     <ChakraProvider>
@@ -99,9 +108,12 @@ export default function ProfitOnepayMonthlyCard({ data, role }: { data?: any; ro
         </Text>
 
         <Flex gap={3} wrap="wrap">
-          {months.map((m) => (
-            <MonthCard key={m.label} {...m} role={'admin'} data />
-          ))}
+          {months
+            .slice()
+            .reverse()
+            .map((m, index) => (
+              <MonthCard key={`${m.label}-${index}`} {...m} role={role} data={m.data} />
+            ))}
         </Flex>
       </Box>
     </ChakraProvider>

@@ -148,8 +148,9 @@ export default function (props: WithAdminPageProps) {
   const profitCompanyHandler = async () => {
     try {
       const response = await axios.get('/profit-total-company');
+      console.log('profitCompanyHandler response : ', response.data.monthly_breakdown);
 
-      setProfitCompanyData(response.data);
+      setProfitCompanyData(response.data.monthly_breakdown);
     } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
@@ -173,8 +174,11 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     init();
-    profitCompanyHandler();
   }, [range_date]); // Remove selectedPgTreshold from dependencies
+
+  useEffect(() => {
+    profitCompanyHandler();
+  }, []);
 
   useEffect(() => {
     thresholdHandler();
