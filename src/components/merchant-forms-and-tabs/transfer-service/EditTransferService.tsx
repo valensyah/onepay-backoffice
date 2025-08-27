@@ -232,7 +232,7 @@ export function EditTransferService(props: EditTransferServiceProps) {
           limit: trxPagination.limit,
           offset: newOffset,
           type: 'TRANSFER',
-          q: debouncedSearch,
+          q: debouncedSearch.toLowerCase(),
           pg_id: pg,
         }
       });
@@ -301,7 +301,7 @@ export function EditTransferService(props: EditTransferServiceProps) {
   }, []);
 
   useEffect(() => {
-    handleFilterChange();
+    getListTrx();
     setTimeout(() => {
       setLoadingSearch(false)
     }, 500);

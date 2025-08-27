@@ -186,7 +186,9 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
         params: {
           limit: trxPagination.limit,
           offset: newOffset,
-          type: GroupChannel.WITHDRAW
+          type: GroupChannel.WITHDRAW,
+          q: debouncedSearch.toLowerCase(),
+          pg_id: pg,
         }
       });
 
@@ -254,7 +256,7 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
   }, []);
 
   useEffect(() => {
-    handleFilterChange();
+    getListTrx();
     setTimeout(() => {
       setLoadingSearch(false)
     }, 500);
