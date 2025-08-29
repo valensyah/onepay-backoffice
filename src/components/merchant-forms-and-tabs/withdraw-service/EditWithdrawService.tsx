@@ -38,6 +38,8 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
   const [loading, setLoading] = useState<boolean>(false);
 
   const [search, setSearch] = useState<string>('')
+  const [pg_name, setPgName] = useState<string>('')
+  const [debouncedPgName] = useDebounce(pg_name, 500)
   const [debouncedSearch] = useDebounce(search, 500)
   const [pg, setPg] = useState<number>()
   const [optionsDataPaymentGateway, setOptionsDataPaymentGateway] = useState<OptionData[]>([]);
@@ -113,6 +115,7 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
         params: {
           limit: pgPagination.limit,
           offset: newOffset,
+          name: debouncedPgName
         },
       });
 
@@ -254,6 +257,13 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
     getListTrx();
     getListBillerPG()
   }, []);
+  
+  useEffect(() => {
+    getListBillerPG()
+    setTimeout(() => {
+      setLoadingSearch(false)
+    }, 500);
+  }, [debouncedPgName]);
 
   useEffect(() => {
     getListTrx();
@@ -287,6 +297,9 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
               isClearable: true,
               options: optionsDataPaymentGateway,
               onChange: setPg,
+              onInputChange: (inputValue: string) => {
+                setPgName(inputValue);
+              },
               onMenuScrollToBottom: loadMorePG
             },
           ]} />
