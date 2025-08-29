@@ -299,8 +299,8 @@ export function TabTransferService(props: TabTransferServiceProps) {
                           data={data}
                           key={data.id}
                           onSubmit={submit}
-                          onSwitchPg={(item) => {
-                            setSelectedToSwitchPg(item);
+                          onSwitchPg={(dataPg: PaymentResourceDisbursement) => {
+                            setSelectedToSwitchPg(dataPg);
                             setType('single');
                             setOpenModalSwitchPg(true);
                           }}
