@@ -58,6 +58,8 @@ export function EditTransferService(props: EditTransferServiceProps) {
 
   const [search, setSearch] = useState<string>('')
   const [debouncedSearch] = useDebounce(search, 500)
+  const [pg_name, setPgName] = useState<string>('')
+  const [debouncedPgName] = useDebounce(pg_name, 500)
   const [pg, setPg] = useState<number>()
   const [optionsDataPaymentGateway, setOptionsDataPaymentGateway] = useState<OptionData[]>([]);
   const [loading_search, setLoadingSearch] = useState<boolean>(false);
@@ -133,6 +135,7 @@ export function EditTransferService(props: EditTransferServiceProps) {
         params: {
           limit: pgPagination.limit,
           offset: newOffset,
+          name: debouncedPgName,
         },
       });
 
@@ -299,6 +302,13 @@ export function EditTransferService(props: EditTransferServiceProps) {
     getListTrx();
     getListBillerPG()
   }, []);
+  
+  useEffect(() => {
+    getListBillerPG();
+    setTimeout(() => {
+      setLoadingSearch(false)
+    }, 500);
+  }, [debouncedPgName]);
 
   useEffect(() => {
     getListTrx();
@@ -330,7 +340,10 @@ export function EditTransferService(props: EditTransferServiceProps) {
               placeholder: 'Select PG...',
               isClearable: true,
               options: optionsDataPaymentGateway,
-              onChange: setPg
+              onChange: setPg,
+              onInputChange(inputValue) {
+                setPgName(inputValue)
+              },
             },
           ]} />
         </Flex>

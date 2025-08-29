@@ -61,6 +61,8 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
 
   const [search, setSearch] = useState<string>('')
   const [debouncedSearch] = useDebounce(search, 500)
+  const [pg_name, setPgName] = useState<string>('')
+  const [debouncedPgName] = useDebounce(pg_name, 500)
   const [pg, setPg] = useState<number>()
   const [optionsDataPaymentGateway, setOptionsDataPaymentGateway] = useState<OptionData[]>([]);
   const [loading_search, setLoadingSearch] = useState<boolean>(false);
@@ -140,6 +142,7 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
         params: {
           limit: pgPagination.limit,
           offset: newOffset,
+          name: debouncedPgName,
         },
       });
 
@@ -276,6 +279,13 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
     getListTrx();
     getListBillerPG()
   }, []);
+  
+  useEffect(() => {
+    getListBillerPG();
+    setTimeout(() => {
+      setLoadingSearch(false)
+    }, 500);
+  }, [debouncedSearch]);
 
   useEffect(() => {
     getListTrx();
@@ -309,6 +319,7 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
               isClearable: true,
               options: optionsDataPaymentGateway,
               onChange: setPg,
+              onInputChange: setPgName,
               onMenuScrollToBottom: loadMorePG
             },
           ]} />
