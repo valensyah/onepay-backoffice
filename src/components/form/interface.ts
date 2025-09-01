@@ -69,6 +69,9 @@ export interface XFormItemNumber extends XFormBase {
   formatter?: Intl.NumberFormat;
   min?: number;
   precision?: number;
+  prefixLabel?: string;
+  showDivider?: boolean;
+  prefixWidth?: number
 }
 
 export interface XFormItemDate extends XFormBase {

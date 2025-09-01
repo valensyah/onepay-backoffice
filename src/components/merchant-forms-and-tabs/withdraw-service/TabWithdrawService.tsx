@@ -31,7 +31,7 @@ interface TabWithdrawServiceProps {
 
 export interface WithdrawServiceRequest {
   merchant_id?: number
-  list_pra_withdraw: WithdrawServiceItemRequest[]
+  list_pra_disburs: WithdrawServiceItemRequest[]
 }
 
 export interface WithdrawServiceItemRequest {
@@ -130,7 +130,7 @@ export function TabWithdrawService(props: TabWithdrawServiceProps) {
     try {
       const body: WithdrawServiceRequest = {
         merchant_id: Number(id),
-        list_pra_withdraw: dataSubmit
+        list_pra_disburs: dataSubmit
       };
       await axios.post('/payment-resources-disbursement-item', body);
       props.onRefresh && props.onRefresh();
