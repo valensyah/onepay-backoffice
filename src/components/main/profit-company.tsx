@@ -70,7 +70,7 @@ const MonthCard = ({ label, amount, isNow, role, data }: Month) => {
             <Text fontWeight={400}>{formatIDR(data?.profit_team || 0)}</Text>
 
             <Text color="gray.600">Partner</Text>
-            <Text fontWeight={400}>{formatIDR(data?.profit_company || 0)}</Text>
+            <Text fontWeight={400}>{formatIDR(data?.profit_partner || 0)}</Text>
           </Grid>
         </>
       )}
