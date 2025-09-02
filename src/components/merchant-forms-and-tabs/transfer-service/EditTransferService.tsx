@@ -1,66 +1,60 @@
-import { AButton } from "@/components/button/AButton";
-import { XForm } from "@/components/form/XForm";
-import {
-  Accordion,
-  Flex,
-  Spinner,
-  Text,
-  useToast,
-} from "@chakra-ui/react";
-import axios from "axios";
-import { AssignPaymentMethod, Type } from "data-design/src/entity/AssignPaymentMethod.entity";
-import { FeeType } from "data-design/src/entity/fee-type.enum";
-import { useEffect, useState } from "react";
-import InfiniteScroll from "react-infinite-scroll-component";
-import { useDebounce } from "use-debounce";
-import { TransferServiceAcordionItemSelect } from "./TransferServiceAcordionItemSelect";
+import { AButton } from '@/components/button/AButton';
+import { XForm } from '@/components/form/XForm';
+import { Accordion, Flex, Spinner, Text, useToast } from '@chakra-ui/react';
+import axios from 'axios';
+import { AssignPaymentMethod, Type } from 'data-design/src/entity/AssignPaymentMethod.entity';
+import { FeeType } from 'data-design/src/entity/fee-type.enum';
+import { useEffect, useState } from 'react';
+import InfiniteScroll from 'react-infinite-scroll-component';
+import { useDebounce } from 'use-debounce';
+import { TransferServiceAcordionItemSelect } from './TransferServiceAcordionItemSelect';
 import { defaultErrorToastProps } from '@/util';
-import { OptionData } from "@/components/form/interface";
-import { MasterPG } from "data-design/src/entity/MasterPG.entity";
+import { OptionData } from '@/components/form/interface';
+import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 
 interface EditTransferServiceProps {
-  loading?: boolean
-  loading_submit?: boolean
-  data_pra_disburse: TransferServiceItemRequest[]
-  onSubmit?(): void
-  selectedIds?: number[]
-  merchant_base_url?: string
+  loading?: boolean;
+  loading_submit?: boolean;
+  data_pra_disburse: TransferServiceItemRequest[];
+  onSubmit?(): void;
+  selectedIds?: number[];
+  merchant_base_url?: string;
   onSelected?(transferItem: TransferServiceItemRequest, selected: boolean): void;
   loadingMore?: boolean;
   setLoadingMore: (loading: boolean) => void;
 }
 
 export interface TransferServiceItemRequest {
-  assign_payment_method_id: number
-  channel_id: number
-  fee: number
-  additional_fee: number
-  base_system_fee: number
-  base_system_fee_type: FeeType
-  base_fee: number
-  base_fee_type: FeeType
-  aggregator_fee: number
-  aggregator_additional_fee: number
-  third_party_fee: number
-  third_party_additional_fee: number
-  company_fee: number
-  company_additional_fee: number
-  team_fee: number
-  team_additional_fee: number
-  partner_fee: number
-  partner_additional_fee: number
+  assign_payment_method_id: number;
+  channel_id: number;
+  fee: number;
+  additional_fee: number;
+  base_system_fee: number;
+  base_system_fee_type: FeeType;
+  base_fee: number;
+  base_fee_type: FeeType;
+  aggregator_fee: number;
+  aggregator_additional_fee: number;
+  third_party_fee: number;
+  third_party_additional_fee: number;
+  company_fee: number;
+  company_additional_fee: number;
+  team_fee: number;
+  team_additional_fee: number;
+  partner_fee: number;
+  partner_additional_fee: number;
 }
 
 export function EditTransferService(props: EditTransferServiceProps) {
-  let labelDataAccordion: string
+  let labelDataAccordion: string;
   const toast = useToast();
   const [loading, setLoading] = useState<boolean>(false);
 
-  const [search, setSearch] = useState<string>('')
-  const [debouncedSearch] = useDebounce(search, 500)
-  const [pg_name, setPgName] = useState<string>('')
-  const [debouncedPgName] = useDebounce(pg_name, 500)
-  const [pg, setPg] = useState<number>()
+  const [search, setSearch] = useState<string>('');
+  const [debouncedSearch] = useDebounce(search, 500);
+  const [pg_name, setPgName] = useState<string>('');
+  const [debouncedPgName] = useDebounce(pg_name, 500);
+  const [pg, setPg] = useState<number>();
   const [optionsDataPaymentGateway, setOptionsDataPaymentGateway] = useState<OptionData[]>([]);
   const [loading_search, setLoadingSearch] = useState<boolean>(false);
 
@@ -73,28 +67,28 @@ export function EditTransferService(props: EditTransferServiceProps) {
     });
   }
 
-  const [sortedDataAvailablePR, setSortedDataAvailablePR] = useState<AssignPaymentMethod[]>(sortDataGroup(list_available_pr));
+  const [sortedDataAvailablePR, setSortedDataAvailablePR] = useState<AssignPaymentMethod[]>(
+    sortDataGroup(list_available_pr)
+  );
 
   const [items, setItems] = useState(
     sortedDataAvailablePR ? sortedDataAvailablePR.slice(0, 10) : []
   );
 
-  const [hasMore, setHasMore] = useState(
-    (sortedDataAvailablePR?.length ?? 0) > 10
-  );
-  
+  const [hasMore, setHasMore] = useState((sortedDataAvailablePR?.length ?? 0) > 10);
+
   const [pgPagination, setPgPagination] = useState({
     limit: 20,
     offset: 0,
     hasMore: true,
-    total: 0
+    total: 0,
   });
 
   const [trxPagination, setTrxPagination] = useState({
     limit: 20,
     offset: 0,
     hasMore: true,
-    total: 0
+    total: 0,
   });
 
   const fetchMoreData = () => {
@@ -147,7 +141,7 @@ export function EditTransferService(props: EditTransferServiceProps) {
 
       if (loadMore) {
         // Append to existing options
-        setOptionsDataPaymentGateway(prevOptions => {
+        setOptionsDataPaymentGateway((prevOptions) => {
           const newPGs = pg_list.data.map((pg: MasterPG) => ({
             label: pg.name,
             value: pg.id,
@@ -155,9 +149,7 @@ export function EditTransferService(props: EditTransferServiceProps) {
 
           // Combine and deduplicate
           const combinedOptions = [...prevOptions, ...newPGs];
-          return Array.from(
-            new Map(combinedOptions.map(item => [item.value, item])).values()
-          );
+          return Array.from(new Map(combinedOptions.map((item) => [item.value, item])).values());
         });
       } else {
         // Replace existing options
@@ -167,9 +159,9 @@ export function EditTransferService(props: EditTransferServiceProps) {
               pg_list.data.map((pg: MasterPG) => ({
                 label: pg.name,
                 value: pg.id,
-              })),
-            ),
-          ),
+              }))
+            )
+          )
         );
       }
 
@@ -178,7 +170,7 @@ export function EditTransferService(props: EditTransferServiceProps) {
         ...pgPagination,
         offset: newOffset,
         hasMore,
-        total
+        total,
       });
     } catch (err: any) {
       toast({
@@ -201,15 +193,13 @@ export function EditTransferService(props: EditTransferServiceProps) {
       let filteredItems = list;
 
       if (debouncedSearch) {
-        filteredItems = filteredItems.filter(item =>
+        filteredItems = filteredItems.filter((item) =>
           item.channel.name.toLowerCase().includes(lowerCaseSearchValue)
         );
       }
 
       if (pg) {
-        filteredItems = filteredItems.filter(item =>
-          item.pg.id === pg
-        );
+        filteredItems = filteredItems.filter((item) => item.pg.id === pg);
       }
 
       const sortedItems = sortDataGroup(filteredItems);
@@ -237,7 +227,7 @@ export function EditTransferService(props: EditTransferServiceProps) {
           type: 'TRANSFER',
           q: debouncedSearch.toLowerCase(),
           pg_id: pg,
-        }
+        },
       });
 
       const responseData = response.data;
@@ -249,15 +239,18 @@ export function EditTransferService(props: EditTransferServiceProps) {
 
       if (loadMore) {
         // Append to existing data
-        setListAvailablePR(prevList => {
+        setListAvailablePR((prevList) => {
           const combinedList = [...prevList, ...response_data];
           return combinedList;
         });
 
         // Update sorted data
-        setSortedDataAvailablePR(prevSorted => {
+        setSortedDataAvailablePR((prevSorted) => {
           const newSortedData = sortDataGroup([...prevSorted, ...response_data]);
-          setItems(prevItems => [...prevItems, ...newSortedData.slice(prevItems.length, prevItems.length + 10)]);
+          setItems((prevItems) => [
+            ...prevItems,
+            ...newSortedData.slice(prevItems.length, prevItems.length + 10),
+          ]);
           return newSortedData;
         });
       } else {
@@ -276,10 +269,10 @@ export function EditTransferService(props: EditTransferServiceProps) {
         ...trxPagination,
         offset: newOffset,
         hasMore,
-        total
+        total,
       });
 
-      console.log("Total items:", total, "Has more:", hasMore);
+      console.log('Total items:', total, 'Has more:', hasMore);
     } catch (err: any) {
       toast({
         description: err.response?.data?.toString() || 'An error occurred',
@@ -300,62 +293,63 @@ export function EditTransferService(props: EditTransferServiceProps) {
 
   useEffect(() => {
     getListTrx();
-    getListBillerPG()
   }, []);
-  
+
   useEffect(() => {
-    getListBillerPG();
+    if (debouncedPgName.length === 0) {
+      // Load initial data saat kosong
+      getListBillerPG();
+    } else if (debouncedPgName.length >= 4) {
+      // Hanya search jika minimal 4 karakter
+      getListBillerPG();
+    }
     setTimeout(() => {
-      setLoadingSearch(false)
-    }, 500);
+      setLoadingSearch(false);
+    }, 3000);
   }, [debouncedPgName]);
 
   useEffect(() => {
     getListTrx();
     setTimeout(() => {
-      setLoadingSearch(false)
+      setLoadingSearch(false);
     }, 500);
-  }, [debouncedSearch, pg])
+  }, [debouncedSearch, pg]);
   return (
-    <Flex
-      direction={'column'}
-      p={'24px 24px'}
-      gap={'16px'}>
+    <Flex direction={'column'} p={'24px 24px'} gap={'16px'}>
       <Flex justify={'space-between'}>
         <Flex direction={'row'} gap={'8px'}>
-          <XForm gap={'8px'} forms={[
-            {
-              key: 'account_number',
-              placeholder: 'Search bank name ...',
-              type: 'text',
-              value: search,
-              onChange: setSearch
-            },
-          ]} />
-          <XForm gap={'8px'} forms={[
-            {
-              key: 'selecy_pg',
-              type: 'dropdown',
-              value: pg,
-              placeholder: 'Select PG...',
-              isClearable: true,
-              options: optionsDataPaymentGateway,
-              onChange: setPg,
-              onInputChange(inputValue) {
-                setPgName(inputValue)
+          <XForm
+            gap={'8px'}
+            forms={[
+              {
+                key: 'account_number',
+                placeholder: 'Search bank name ...',
+                type: 'text',
+                value: search,
+                onChange: setSearch,
               },
-            },
-          ]} />
+            ]}
+          />
+          <XForm
+            gap={'8px'}
+            forms={[
+              {
+                key: 'selecy_pg',
+                type: 'dropdown',
+                value: pg,
+                placeholder: 'Select PG...',
+                isClearable: true,
+                options: optionsDataPaymentGateway,
+                onChange: setPg,
+                onInputChange(inputValue) {
+                  setPgName(inputValue);
+                },
+              },
+            ]}
+          />
         </Flex>
-        <AButton
-          bgColor={'#2394E5'}
-
-          onClick={props.onSubmit}
-          disabled={props.loading}
-        >
-          <Text mr={2}>
-            Submit Channel
-          </Text>
+        <AButton bgColor={'#2394E5'} onClick={props.onSubmit} disabled={props.loading}>
+          <Text mr={2}>Submit Channel</Text>
           {(props.loading || props.loading_submit) && <Spinner />}
         </AButton>
       </Flex>
@@ -364,64 +358,72 @@ export function EditTransferService(props: EditTransferServiceProps) {
         bg={'rgba(247, 247, 247, 1)'}
         p={4}
         direction={'column'}
-        maxHeight={"calc(70vh)"}
+        maxHeight={'calc(70vh)'}
         overflow={'auto'}
         gap={'16px'}
-        position="relative">
+        position="relative"
+      >
+        {loading || props.loading || loading_search ? (
+          <Flex direction={'column'} align={'center'}>
+            <Spinner />
+          </Flex>
+        ) : (
+          <Flex direction={'column'}>
+            <InfiniteScroll
+              dataLength={items.length}
+              next={fetchMoreData}
+              hasMore={hasMore}
+              height={hasMore ? '60vh' : 0}
+              loader={null}
+            >
+              <Accordion allowToggle>
+                {items.map((assign_pr: AssignPaymentMethod, index: number) => {
+                  const isFirstInGroup = labelDataAccordion !== assign_pr.channel.group;
+                  labelDataAccordion = assign_pr.channel.group;
 
-        {
-          (loading || props.loading || loading_search) ? (
-            <Flex direction={'column'} align={'center'}>
-              <Spinner />
-            </Flex>
-          ) : (
-            <Flex direction={'column'}>
-              <InfiniteScroll
-                dataLength={items.length}
-                next={fetchMoreData}
-                hasMore={hasMore}
-                height={hasMore ? '60vh' : 0}
-                loader={null}
+                  return (
+                    <Flex direction="column" key={index}>
+                      {isFirstInGroup && (
+                        <Text fontSize="15px" mb={2} fontWeight={500} color="#7E8587">
+                          {assign_pr.channel.group.replace(/_/g, ' ')}
+                        </Text>
+                      )}
+                      <TransferServiceAcordionItemSelect
+                        data={assign_pr}
+                        merchant_base_url={props.merchant_base_url}
+                        pra_disburse={props.data_pra_disburse.find(
+                          (pra_disburse: TransferServiceItemRequest) =>
+                            pra_disburse.assign_payment_method_id === assign_pr.id
+                        )}
+                        key={assign_pr.id}
+                        onSubmit={props.onSubmit}
+                        selected={props.selectedIds?.includes(assign_pr.id)}
+                        onSelect={(transferItem: TransferServiceItemRequest, selected: boolean) => {
+                          props.onSelected && props.onSelected(transferItem, selected);
+                        }}
+                      />
+                    </Flex>
+                  );
+                })}
+              </Accordion>
+            </InfiniteScroll>
+            {props.loadingMore && (
+              <Flex
+                position="absolute"
+                left={0}
+                right={0}
+                bottom={0}
+                justify="center"
+                align="center"
+                py={4}
+                zIndex={10}
+                pointerEvents="none"
               >
-                <Accordion allowToggle>
-                  {
-                    items.map((assign_pr: AssignPaymentMethod, index: number) => {
-                      const isFirstInGroup = labelDataAccordion !== assign_pr.channel.group;
-                      labelDataAccordion = assign_pr.channel.group;
-
-                      return (
-                        <Flex direction="column" key={index}>
-                          {isFirstInGroup && (
-                            <Text fontSize="15px" mb={2} fontWeight={500} color="#7E8587">
-                              {assign_pr.channel.group.replace(/_/g, ' ')}
-                            </Text>
-                          )}
-                          <TransferServiceAcordionItemSelect
-                            data={assign_pr}
-                            merchant_base_url={props.merchant_base_url}
-                            pra_disburse={props.data_pra_disburse.find((pra_disburse: TransferServiceItemRequest) => pra_disburse.assign_payment_method_id === assign_pr.id)}
-                            key={assign_pr.id}
-                            onSubmit={props.onSubmit}
-                            selected={props.selectedIds?.includes(assign_pr.id)}
-                            onSelect={(transferItem: TransferServiceItemRequest, selected: boolean) => {
-                              props.onSelected && props.onSelected(transferItem, selected);
-                            }}
-                          />
-                        </Flex>
-                      );
-                    })
-                  }
-                </Accordion>
-              </InfiniteScroll>
-              {props.loadingMore && (
-                <Flex position="absolute" left={0} right={0} bottom={0} justify="center" align="center" py={4} zIndex={10} pointerEvents="none">
-                  <Spinner boxSize="32px" color="blue.500" />
-                </Flex>
-              )}
-            </Flex>
-          )
-        }
-
+                <Spinner boxSize="32px" color="blue.500" />
+              </Flex>
+            )}
+          </Flex>
+        )}
       </Flex>
     </Flex>
   );

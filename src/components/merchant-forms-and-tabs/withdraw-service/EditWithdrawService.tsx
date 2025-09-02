@@ -1,47 +1,41 @@
-import { AButton } from "@/components/button/AButton";
-import { XForm } from "@/components/form/XForm";
-import { OptionData } from "@/components/form/interface";
+import { AButton } from '@/components/button/AButton';
+import { XForm } from '@/components/form/XForm';
+import { OptionData } from '@/components/form/interface';
 import { defaultErrorToastProps } from '@/util';
-import {
-  Accordion,
-  Flex,
-  Spinner,
-  Text,
-  useToast
-} from "@chakra-ui/react";
-import axios from "axios";
-import { AssignPaymentMethod, Type } from "data-design/src/entity/AssignPaymentMethod.entity";
-import { MasterPG } from "data-design/src/entity/MasterPG.entity";
-import { FeeType } from "data-design/src/entity/fee-type.enum";
-import { useEffect, useState } from "react";
-import InfiniteScroll from "react-infinite-scroll-component";
-import { useDebounce } from "use-debounce";
-import { WithdrawServiceAcordionItemSelect } from "./WithdrawServiceAcordionItemSelect";
-import { GroupChannel } from "data-design/src/entity/MasterChannel.entity";
-import { WithdrawServiceItemRequest } from "./TabWithdrawService";
+import { Accordion, Flex, Spinner, Text, useToast } from '@chakra-ui/react';
+import axios from 'axios';
+import { AssignPaymentMethod, Type } from 'data-design/src/entity/AssignPaymentMethod.entity';
+import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
+import { FeeType } from 'data-design/src/entity/fee-type.enum';
+import { useEffect, useState } from 'react';
+import InfiniteScroll from 'react-infinite-scroll-component';
+import { useDebounce } from 'use-debounce';
+import { WithdrawServiceAcordionItemSelect } from './WithdrawServiceAcordionItemSelect';
+import { GroupChannel } from 'data-design/src/entity/MasterChannel.entity';
+import { WithdrawServiceItemRequest } from './TabWithdrawService';
 
 interface EditTopupServiceProps {
-  loading?: boolean
-  loading_submit?: boolean
-  data_pra_withdraw: WithdrawServiceItemRequest[]
-  onSubmit?(): void
-  selectedIds?: number[]
-  merchant_base_url?: string
+  loading?: boolean;
+  loading_submit?: boolean;
+  data_pra_withdraw: WithdrawServiceItemRequest[];
+  onSubmit?(): void;
+  selectedIds?: number[];
+  merchant_base_url?: string;
   onSelected?(transferItem: WithdrawServiceItemRequest, selected: boolean): void;
   loadingMore?: boolean;
   setLoadingMore?: (loading: boolean) => void;
 }
 
 export function EditWithdrawService(props: EditTopupServiceProps) {
-  let labelDataAccordion: string
+  let labelDataAccordion: string;
   const toast = useToast();
   const [loading, setLoading] = useState<boolean>(false);
 
-  const [search, setSearch] = useState<string>('')
-  const [pg_name, setPgName] = useState<string>('')
-  const [debouncedPgName] = useDebounce(pg_name, 500)
-  const [debouncedSearch] = useDebounce(search, 500)
-  const [pg, setPg] = useState<number>()
+  const [search, setSearch] = useState<string>('');
+  const [pg_name, setPgName] = useState<string>('');
+  const [debouncedPgName] = useDebounce(pg_name, 500);
+  const [debouncedSearch] = useDebounce(search, 500);
+  const [pg, setPg] = useState<number>();
   const [optionsDataPaymentGateway, setOptionsDataPaymentGateway] = useState<OptionData[]>([]);
   const [loading_search, setLoadingSearch] = useState<boolean>(false);
 
@@ -54,28 +48,28 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
     });
   }
 
-  const [sortedDataAvailablePR, setSortedDataAvailablePR] = useState<AssignPaymentMethod[]>(sortDataGroup(list_available_pr));
+  const [sortedDataAvailablePR, setSortedDataAvailablePR] = useState<AssignPaymentMethod[]>(
+    sortDataGroup(list_available_pr)
+  );
 
   const [items, setItems] = useState(
     sortedDataAvailablePR ? sortedDataAvailablePR.slice(0, 10) : []
   );
 
-  const [hasMore, setHasMore] = useState(
-    (sortedDataAvailablePR?.length ?? 0) > 10
-  );
+  const [hasMore, setHasMore] = useState((sortedDataAvailablePR?.length ?? 0) > 10);
   // const [loadingMore, setLoadingMore] = useState<boolean>(false);
   const [pgPagination, setPgPagination] = useState({
     limit: 20,
     offset: 0,
     hasMore: true,
-    total: 0
+    total: 0,
   });
 
   const [trxPagination, setTrxPagination] = useState({
     limit: 20,
     offset: 0,
     hasMore: true,
-    total: 0
+    total: 0,
   });
 
   const fetchMoreData = () => {
@@ -109,13 +103,13 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
       if (!loadMore) {
         setLoadingSearch(true);
       }
-      
+
       const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
       const response = await axios.get('/master-pg/filter', {
         params: {
           limit: pgPagination.limit,
           offset: newOffset,
-          name: debouncedPgName
+          name: debouncedPgName,
         },
       });
 
@@ -128,16 +122,16 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
             pg_list.data.map((pg: MasterPG) => ({
               label: pg.name,
               value: pg.id,
-            })),
-          ),
-        ),
+            }))
+          )
+        )
       );
 
       setPgPagination({
         ...pgPagination,
         offset: newOffset,
         hasMore,
-        total
+        total,
       });
     } catch (err: any) {
       toast({
@@ -156,15 +150,13 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
       let filteredItems = list;
 
       if (debouncedSearch) {
-        filteredItems = filteredItems.filter(item =>
+        filteredItems = filteredItems.filter((item) =>
           item.channel.name.toLowerCase().includes(lowerCaseSearchValue)
         );
       }
 
       if (pg) {
-        filteredItems = filteredItems.filter(item =>
-          item.pg.id === pg
-        );
+        filteredItems = filteredItems.filter((item) => item.pg.id === pg);
       }
 
       const sortedItems = sortDataGroup(filteredItems);
@@ -192,7 +184,7 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
           type: GroupChannel.WITHDRAW,
           q: debouncedSearch.toLowerCase(),
           pg_id: pg,
-        }
+        },
       });
 
       const responseData = response.data;
@@ -204,15 +196,18 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
 
       if (loadMore) {
         // Append to existing data
-        setListAvailablePR(prevList => {
+        setListAvailablePR((prevList) => {
           const combinedList = [...prevList, ...response_data];
           return combinedList;
         });
 
         // Update sorted data
-        setSortedDataAvailablePR(prevSorted => {
+        setSortedDataAvailablePR((prevSorted) => {
           const newSortedData = sortDataGroup([...prevSorted, ...response_data]);
-          setItems(prevItems => [...prevItems, ...newSortedData.slice(prevItems.length, prevItems.length + 10)]);
+          setItems((prevItems) => [
+            ...prevItems,
+            ...newSortedData.slice(prevItems.length, prevItems.length + 10),
+          ]);
           return newSortedData;
         });
       } else {
@@ -231,10 +226,10 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
         ...trxPagination,
         offset: newOffset,
         hasMore,
-        total
+        total,
       });
 
-      console.log("Total items:", total, "Has more:", hasMore);
+      console.log('Total items:', total, 'Has more:', hasMore);
     } catch (err: any) {
       toast({
         description: err.response?.data?.toString() || 'An error occurred',
@@ -255,62 +250,65 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
 
   useEffect(() => {
     getListTrx();
-    getListBillerPG()
   }, []);
-  
+
   useEffect(() => {
-    getListBillerPG()
+    if (debouncedPgName.length === 0) {
+      // Load initial data saat kosong
+      getListBillerPG();
+    } else if (debouncedPgName.length >= 4) {
+      // Hanya search jika minimal 4 karakter
+      getListBillerPG();
+    }
     setTimeout(() => {
-      setLoadingSearch(false)
+      setLoadingSearch(false);
     }, 500);
   }, [debouncedPgName]);
 
   useEffect(() => {
     getListTrx();
     setTimeout(() => {
-      setLoadingSearch(false)
+      setLoadingSearch(false);
     }, 500);
-  }, [debouncedSearch, pg])
+  }, [debouncedSearch, pg]);
 
   return (
-    <Flex
-      direction={'column'}
-      p={'24px 24px'}
-      gap={'16px'}>
+    <Flex direction={'column'} p={'24px 24px'} gap={'16px'}>
       <Flex justify={'space-between'}>
         <Flex direction={'row'} gap={'8px'}>
-          <XForm gap={'8px'} forms={[
-            {
-              key: 'account_number',
-              placeholder: 'Search bank name ...',
-              type: 'text',
-              value: search,
-              onChange: setSearch
-            },
-          ]} />
-          <XForm gap={'8px'} forms={[
-            {
-              key: 'selecy_pg',
-              type: 'dropdown',
-              value: pg,
-              placeholder: 'Select PG...',
-              isClearable: true,
-              options: optionsDataPaymentGateway,
-              onChange: setPg,
-              onInputChange: (inputValue: string) => {
-                setPgName(inputValue);
+          <XForm
+            gap={'8px'}
+            forms={[
+              {
+                key: 'account_number',
+                placeholder: 'Search bank name ...',
+                type: 'text',
+                value: search,
+                onChange: setSearch,
               },
-              onMenuScrollToBottom: loadMorePG
-            },
-          ]} />
+            ]}
+          />
+          <XForm
+            gap={'8px'}
+            forms={[
+              {
+                key: 'selecy_pg',
+                type: 'dropdown',
+                value: pg,
+                placeholder: 'Select PG...',
+                isClearable: true,
+                options: optionsDataPaymentGateway,
+                onChange: setPg,
+                onInputChange: (inputValue: string) => {
+                  setPgName(inputValue);
+                },
+                onMenuScrollToBottom: loadMorePG,
+              },
+            ]}
+          />
         </Flex>
-        <AButton
-          onClick={props.onSubmit}
-          disabled={props.loading}
-        >
-          <Text mr={2}>
-            Submit Channel
-          </Text>
+        <AButton onClick={props.onSubmit} disabled={props.loading}>
+          <Text mr={2}>Submit Channel</Text>
           {(props.loading || props.loading_submit) && <Spinner />}
         </AButton>
       </Flex>
@@ -319,64 +317,72 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
         bg={'rgba(247, 247, 247, 1)'}
         p={4}
         direction={'column'}
-        maxHeight={"calc(70vh)"}
+        maxHeight={'calc(70vh)'}
         overflow={'auto'}
         gap={'16px'}
-        position="relative">
+        position="relative"
+      >
+        {loading || props.loading || loading_search ? (
+          <Flex direction={'column'} align={'center'}>
+            <Spinner />
+          </Flex>
+        ) : (
+          <Flex direction={'column'}>
+            <InfiniteScroll
+              dataLength={items.length}
+              next={fetchMoreData}
+              hasMore={hasMore}
+              height={hasMore ? '60vh' : 0}
+              loader={null}
+            >
+              <Accordion allowToggle>
+                {items.map((assign_pr: AssignPaymentMethod, index: number) => {
+                  const isFirstInGroup = labelDataAccordion !== assign_pr.channel.group;
+                  labelDataAccordion = assign_pr.channel.group;
 
-        {
-          (loading || props.loading || loading_search) ? (
-            <Flex direction={'column'} align={'center'}>
-              <Spinner />
-            </Flex>
-          ) : (
-            <Flex direction={'column'}>
-              <InfiniteScroll
-                dataLength={items.length}
-                next={fetchMoreData}
-                hasMore={hasMore}
-                height={hasMore ? '60vh' : 0}
-                loader={null}
+                  return (
+                    <Flex direction="column" key={index}>
+                      {isFirstInGroup && (
+                        <Text fontSize="15px" mb={2} fontWeight={500} color="#7E8587">
+                          {assign_pr.channel.group.replace(/_/g, ' ')}
+                        </Text>
+                      )}
+                      <WithdrawServiceAcordionItemSelect
+                        data={assign_pr}
+                        merchant_base_url={props.merchant_base_url}
+                        pra_withdraw={props.data_pra_withdraw.find(
+                          (pra: WithdrawServiceItemRequest) =>
+                            pra.assign_payment_method_id === assign_pr.id
+                        )}
+                        key={assign_pr.id}
+                        onSubmit={props.onSubmit}
+                        selected={props.selectedIds?.includes(assign_pr.id)}
+                        onSelect={(transferItem: WithdrawServiceItemRequest, selected: boolean) => {
+                          props.onSelected && props.onSelected(transferItem, selected);
+                        }}
+                      />
+                    </Flex>
+                  );
+                })}
+              </Accordion>
+            </InfiniteScroll>
+            {props.loadingMore && (
+              <Flex
+                position="absolute"
+                left={0}
+                right={0}
+                bottom={0}
+                justify="center"
+                align="center"
+                py={4}
+                zIndex={10}
+                pointerEvents="none"
               >
-                <Accordion allowToggle>
-                  {
-                    items.map((assign_pr: AssignPaymentMethod, index: number) => {
-                      const isFirstInGroup = labelDataAccordion !== assign_pr.channel.group;
-                      labelDataAccordion = assign_pr.channel.group;
-
-                      return (
-                        <Flex direction="column" key={index}>
-                          {isFirstInGroup && (
-                            <Text fontSize="15px" mb={2} fontWeight={500} color="#7E8587">
-                              {assign_pr.channel.group.replace(/_/g, ' ')}
-                            </Text>
-                          )}
-                          <WithdrawServiceAcordionItemSelect
-                            data={assign_pr}
-                            merchant_base_url={props.merchant_base_url}
-                            pra_withdraw={props.data_pra_withdraw.find((pra: WithdrawServiceItemRequest) => pra.assign_payment_method_id === assign_pr.id)}
-                            key={assign_pr.id}
-                            onSubmit={props.onSubmit}
-                            selected={props.selectedIds?.includes(assign_pr.id)}
-                            onSelect={(transferItem: WithdrawServiceItemRequest, selected: boolean) => {
-                              props.onSelected && props.onSelected(transferItem, selected);
-                            }}
-                          />
-                        </Flex>
-                      );
-                    })
-                  }
-                </Accordion>
-              </InfiniteScroll>
-              {props.loadingMore && (
-                <Flex position="absolute" left={0} right={0} bottom={0} justify="center" align="center" py={4} zIndex={10} pointerEvents="none">
-                  <Spinner boxSize="32px" color="blue.500" />
-                </Flex>
-              )}
-            </Flex>
-          )
-        }
-
+                <Spinner boxSize="32px" color="blue.500" />
+              </Flex>
+            )}
+          </Flex>
+        )}
       </Flex>
     </Flex>
   );
