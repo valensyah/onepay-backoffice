@@ -187,7 +187,7 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
       <AccordionPanel pb={4}>
         <Flex direction={'column'} bg={'#FFF'} gap={6}>
           {/* row 1 - Harga Jual */}
-          <Flex mb="12px" direction="column" gap={'12px'} mt={'20px'}>
+          <Flex mb="12px" direction="column" gap={'40px'} mt={'20px'}>
             <Flex direction="row" align="center" justify="space-between">
               {/* Label di kiri */}
               <Text fontSize="sm" color="gray.600" fontWeight="bold" textAlign="left">
@@ -247,10 +247,10 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
             {/* row 2 */}
             <Flex direction="row" align="center" justify="space-between">
               {/* Label di kiri */}
-              <Text fontSize="sm" color="gray.600" fontWeight="bold" textAlign="left">
+              <Text fontSize="sm" color="gray.600" fontWeight="bold" textAlign="left" marginTop={'25px'}>
                 Harga Dasar
               </Text>
-                <Flex gap="1px" justify="flex-start" mr="auto" marginLeft={"20px"}>
+                <Flex gap="1px" justify="flex-start" mr="auto" marginLeft={"20px"} marginTop={'25px'}>
                 <XForm
                   w={'100%'}
                   gap={'0px'}
@@ -282,6 +282,7 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
                     gap={'0px'}
                     forms={[
                       {
+                        label: 'Base System Fee',
                         key: 'base_system_fee',
                         placeholder:
                           formData.base_system_fee_type == 'AMOUNT'
@@ -308,8 +309,6 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
                           }
                         },
                         prefixLabel: formData.base_system_fee_type == 'AMOUNT' ? 'IDR' : '%',
-                        showDivider: true,
-                        prefixTooltip: 'Base System Fee'
                       },
                     ]}
                   />
@@ -320,6 +319,7 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
                     gap={'0px'}
                     forms={[
                       {
+                        label: 'Base Fee',
                         key: 'base_fee',
                         placeholder:
                           formData.base_fee_type == 'AMOUNT'
@@ -343,8 +343,6 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
                           }
                         },
                         prefixLabel: formData.base_fee_type == 'AMOUNT' ? 'IDR' : '%',
-                        showDivider: true,
-                        prefixTooltip: 'Base Fee'
                       },
                     ]}
                   />
