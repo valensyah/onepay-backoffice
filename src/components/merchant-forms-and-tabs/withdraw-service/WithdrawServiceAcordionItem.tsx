@@ -187,7 +187,7 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
       <AccordionPanel pb={4}>
         <Flex direction={'column'} bg={'#FFF'} gap={6}>
           {/* row 1 - Harga Jual */}
-          <Flex mb="12px" direction="column" gap={'40px'} mt={'20px'}>
+          <Flex mb="12px" direction="column">
             <Flex direction="row" align="center" justify="space-between">
               {/* Label di kiri */}
               <Text fontSize="sm" color="gray.600" fontWeight="bold" textAlign="left">
@@ -245,107 +245,127 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
             </Flex>
 
             {/* row 2 */}
-            <Flex direction="row" align="center" justify="space-between">
+            <Flex
+              direction="row"
+              align="center"
+              justify="space-between"
+              background={'#F6F7F8'}
+              borderRadius="8px"
+            >
               {/* Label di kiri */}
-              <Text fontSize="sm" color="gray.600" fontWeight="bold" textAlign="left" marginTop={'25px'}>
+              <Text fontSize="sm" color="gray.600" fontWeight="bold" textAlign="left">
                 Harga Dasar
               </Text>
-                <Flex gap="1px" justify="flex-start" mr="auto" marginLeft={"20px"} marginTop={'25px'}>
+              <Flex gap="1px" justify="flex-start" mr="auto" marginLeft={'20px'}>
                 <XForm
                   w={'100%'}
                   gap={'0px'}
                   forms={[
-                  {
-                    key: 'base_system_fee_type',
-                    type: 'dropdown',
-                    value: formData.base_system_fee_type,
-                    isClearable: false,
-                    options: [
-                    { label: 'AMOUNT', value: 'AMOUNT' },
-                    { label: 'PERCENT', value: 'PERCENT' },
-                    ],
-                    onChange(base_system_fee_type: FeeType) {
-                    handleInputChange('base_system_fee', 0);
-                    handleInputChange('base_system_fee_type', base_system_fee_type);
-                    handleInputChange('base_fee', 0);
-                    handleInputChange('base_fee_type', base_system_fee_type);
+                    {
+                      key: 'base_system_fee_type',
+                      type: 'dropdown',
+                      value: formData.base_system_fee_type,
+                      isClearable: false,
+                      options: [
+                        { label: 'AMOUNT', value: 'AMOUNT' },
+                        { label: 'PERCENT', value: 'PERCENT' },
+                      ],
+                      onChange(base_system_fee_type: FeeType) {
+                        handleInputChange('base_system_fee', 0);
+                        handleInputChange('base_system_fee_type', base_system_fee_type);
+                        handleInputChange('base_fee', 0);
+                        handleInputChange('base_fee_type', base_system_fee_type);
+                      },
                     },
-                  },
                   ]}
                 />
-                </Flex>
+              </Flex>
 
-              <Flex gap="16px" w="50%" justify="flex-start">
+              <Flex
+                gap="16px"
+                w="50%"
+                justify="flex-start"
+                marginTop={'15px'}
+                marginBottom={'40px'}
+              >
                 {/* IDR Input menggunakan XForm */}
                 <Box flex="0.5">
-                  <XForm
-                    gap={'0px'}
-                    forms={[
-                      {
-                        label: 'Base System Fee',
-                        key: 'base_system_fee',
-                        placeholder:
-                          formData.base_system_fee_type == 'AMOUNT'
-                            ? 'Type amount ...'
-                            : 'Type percentage ...',
-                        type: 'number',
-                        value: dynamicFormatValue(
-                          formData.base_system_fee,
-                          formData.base_system_fee_type
-                        ),
-                        onChange: (value) => {
-                          if (formData.base_system_fee_type == 'AMOUNT') {
-                            handleInputChange('base_system_fee', value);
-                          } else {
-                            const numValue = parseFloat(value.replace(/,/g, ''));
-                            if (numValue > 100) {
-                              alert('Maximal is 100%');
-                              handleInputChange('base_system_fee', 100);
-                              return;
-                            }
+                  <Flex direction="column" gap="4px">
+                    <Text fontSize="12px" color="gray.400" fontWeight="normal" textAlign="center" marginRight={'180px'}>
+                      Fee System
+                    </Text>
+                    <XForm
+                      gap={'0px'}
+                      forms={[
+                        {
+                          key: 'base_system_fee',
+                          placeholder:
+                            formData.base_system_fee_type == 'AMOUNT'
+                              ? 'Type amount ...'
+                              : 'Type percentage ...',
+                          type: 'number',
+                          value: dynamicFormatValue(
+                            formData.base_system_fee,
+                            formData.base_system_fee_type
+                          ),
+                          onChange: (value) => {
+                            if (formData.base_system_fee_type == 'AMOUNT') {
+                              handleInputChange('base_system_fee', value);
+                            } else {
+                              const numValue = parseFloat(value.replace(/,/g, ''));
+                              if (numValue > 100) {
+                                alert('Maximal is 100%');
+                                handleInputChange('base_system_fee', 100);
+                                return;
+                              }
 
-                            // @ts-ignore
-                            handleInputChange('base_system_fee', value);
-                          }
+                              // @ts-ignore
+                              handleInputChange('base_system_fee', value);
+                            }
+                          },
+                          prefixLabel: formData.base_system_fee_type == 'AMOUNT' ? 'IDR' : '%',
                         },
-                        prefixLabel: formData.base_system_fee_type == 'AMOUNT' ? 'IDR' : '%',
-                      },
-                    ]}
-                  />
+                      ]}
+                    />
+                  </Flex>
                 </Box>
 
                 <Box flex="0.5">
-                  <XForm
-                    gap={'0px'}
-                    forms={[
-                      {
-                        label: 'Base Fee',
-                        key: 'base_fee',
-                        placeholder:
-                          formData.base_fee_type == 'AMOUNT'
-                            ? 'Type amount ...'
-                            : 'Type percentage ...',
-                        type: 'number',
-                        value: dynamicFormatValue(formData.base_fee, formData.base_fee_type),
-                        onChange: (value) => {
-                          if (formData.base_fee_type == 'AMOUNT') {
-                            handleInputChange('base_fee', value);
-                          } else {
-                            const numValue = parseFloat(value.replace(/,/g, ''));
-                            if (value > 100) {
-                              alert('Maximal is 100%');
-                              handleInputChange('base_fee', 100);
-                              return;
-                            }
+                  <Flex direction="column" gap="4px">
+                    <Text fontSize="12px" color="gray.400" fontWeight="normal" textAlign="center" marginRight={'180px'}>
+                      Base Fee
+                    </Text>
+                    <XForm
+                      gap={'0px'}
+                      forms={[
+                        {
+                          key: 'base_fee',
+                          placeholder:
+                            formData.base_fee_type == 'AMOUNT'
+                              ? 'Type amount ...'
+                              : 'Type percentage ...',
+                          type: 'number',
+                          value: dynamicFormatValue(formData.base_fee, formData.base_fee_type),
+                          onChange: (value) => {
+                            if (formData.base_fee_type == 'AMOUNT') {
+                              handleInputChange('base_fee', value);
+                            } else {
+                              const numValue = parseFloat(value.replace(/,/g, ''));
+                              if (value > 100) {
+                                alert('Maximal is 100%');
+                                handleInputChange('base_fee', 100);
+                                return;
+                              }
 
-                            // @ts-ignore
-                            handleInputChange('base_fee', value);
-                          }
+                              // @ts-ignore
+                              handleInputChange('base_fee', value);
+                            }
+                          },
+                          prefixLabel: formData.base_fee_type == 'AMOUNT' ? 'IDR' : '%',
                         },
-                        prefixLabel: formData.base_fee_type == 'AMOUNT' ? 'IDR' : '%',
-                      },
-                    ]}
-                  />
+                      ]}
+                    />
+                  </Flex>
                 </Box>
               </Flex>
             </Flex>
