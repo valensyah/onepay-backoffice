@@ -134,7 +134,7 @@ export function TransactionServiceAcordionItemSelect(props: TransactionServiceAc
       bg={'#FFF'}
       border={'1px solid #D9DBE9'}>
       <h2>
-        <AccordionButton _hover={{background: "white"}} >
+        <AccordionButton _hover={{ background: "white" }} >
           <Box as="span" flex='1' textAlign='left'>
             <Flex>
               <Flex align={'center'} marginRight={'10px'}>
@@ -202,7 +202,7 @@ export function TransactionServiceAcordionItemSelect(props: TransactionServiceAc
                 type: 'number',
                 onChange: (value) => handleInputChange('fee', value)
               },
-            ]}/>
+            ]} />
             <XForm gap={'8px'} forms={[
               {
                 label: 'Harga Jual (%)',
@@ -222,7 +222,7 @@ export function TransactionServiceAcordionItemSelect(props: TransactionServiceAc
                   handleInputChange('additional_fee', value)
                 }
               },
-            ]}/>
+            ]} />
           </Flex>
 
           {/* row 2 */}
@@ -253,7 +253,7 @@ export function TransactionServiceAcordionItemSelect(props: TransactionServiceAc
                       }
                     }
                   },
-                ]}/>
+                ]} />
                 <XForm w={'30%'} gap={'8px'} forms={[
                   {
                     key: 'base_system_fee_type',
@@ -269,7 +269,7 @@ export function TransactionServiceAcordionItemSelect(props: TransactionServiceAc
                       handleInputChange('base_system_fee_type', base_system_fee_type)
                     }
                   },
-                ]}/>
+                ]} />
               </Flex>
               <Flex w={'50%'} direction={'row'} align={'end'} gap={'12px'}>
                 <XForm w={'70%'} gap={'8px'} forms={[
@@ -296,7 +296,7 @@ export function TransactionServiceAcordionItemSelect(props: TransactionServiceAc
                       }
                     }
                   },
-                ]}/>
+                ]} />
                 <XForm w={'30%'} gap={'8px'} forms={[
                   {
                     key: 'base_fee_type',
@@ -312,7 +312,7 @@ export function TransactionServiceAcordionItemSelect(props: TransactionServiceAc
                       handleInputChange('base_fee_type', base_fee_type)
                     }
                   },
-                ]}/>
+                ]} />
               </Flex>
             </Flex>
           </Flex>
@@ -332,7 +332,7 @@ export function TransactionServiceAcordionItemSelect(props: TransactionServiceAc
                 type: 'number',
                 onChange: (value) => handleInputChange('aggregator_fee', value)
               },
-            ]}/>
+            ]} />
             <XForm gap={'8px'} forms={[
               {
                 label: 'Fee Agregator (%)',
@@ -353,202 +353,202 @@ export function TransactionServiceAcordionItemSelect(props: TransactionServiceAc
                   handleInputChange('aggregator_additional_fee', value)
                 }
               },
-            ]}/>
+            ]} />
           </Flex>
 
           {/* row 4 */}
           <Flex
             direction={'row'}
             gap={'12px'}>
-              <Text fontSize={'15px'} fontWeight={500} color={'#7E8587'}>
-                Sharing Fee
-              </Text>
+            <Text fontSize={'15px'} fontWeight={500} color={'#7E8587'}>
+              Sharing Fee
+            </Text>
           </Flex>
           <Flex
             direction={'row'}
             gap={'12px'}>
-              <Flex direction={'column'} gap={'12px'} w={'100%'}>
-                <XForm gap={'8px'} forms={[
-                  {
-                    label: 'Thrid party Fixed (%)',
-                    key: 'third_party_fee',
-                    placeholder: 'Type percentage ...',
-                    type: 'number',
-                    isRequired: true,
-                    value: (formData.third_party_fee) ? ParseFloat(String(formData.third_party_fee)) : 0,
-                    onChange: (value: string) => {
-                      const numValue = parseFloat(value.replace(/,/g, ''));
-                      if (numValue > 100) {
-                        alert("Maximal is 100%");
-                        handleInputChange('third_party_fee', 100)
-                        return;
-                      }
-
-                      // @ts-ignore
-                      handleInputChange('third_party_fee', value)
+            <Flex direction={'column'} gap={'12px'} w={'100%'}>
+              <XForm gap={'8px'} forms={[
+                {
+                  label: 'Thrid party Fixed (%)',
+                  key: 'third_party_fee',
+                  placeholder: 'Type percentage ...',
+                  type: 'number',
+                  isRequired: true,
+                  value: (formData.third_party_fee) ? ParseFloat(String(formData.third_party_fee)) : 0,
+                  onChange: (value: string) => {
+                    const numValue = parseFloat(value.replace(/,/g, ''));
+                    if (numValue > 100) {
+                      alert("Maximal is 100%");
+                      handleInputChange('third_party_fee', 100)
+                      return;
                     }
-                  },
-                ]}/>
-                <XForm gap={'8px'} forms={[
-                  {
-                    label: 'Thrid party Additional (%)',
-                    key: 'third_party_additional_fee',
-                    placeholder: 'Type percentage ...',
-                    type: 'number',
-                    isRequired: true,
-                    value: (formData.third_party_additional_fee) ? ParseFloat(String(formData.third_party_additional_fee)) : 0,
-                    onChange: (value: string) => {
-                      const numValue = parseFloat(value.replace(/,/g, ''));
-                      if (numValue > 100) {
-                        alert("Maximal is 100%");
-                        handleInputChange('third_party_additional_fee', 100)
-                        return;
-                      }
 
-                      // @ts-ignore
-                      handleInputChange('third_party_additional_fee', value)
+                    // @ts-ignore
+                    handleInputChange('third_party_fee', value)
+                  }
+                },
+              ]} />
+              <XForm gap={'8px'} forms={[
+                {
+                  label: 'Thrid party Additional (%)',
+                  key: 'third_party_additional_fee',
+                  placeholder: 'Type percentage ...',
+                  type: 'number',
+                  isRequired: true,
+                  value: (formData.third_party_additional_fee) ? ParseFloat(String(formData.third_party_additional_fee)) : 0,
+                  onChange: (value: string) => {
+                    const numValue = parseFloat(value.replace(/,/g, ''));
+                    if (numValue > 100) {
+                      alert("Maximal is 100%");
+                      handleInputChange('third_party_additional_fee', 100)
+                      return;
                     }
-                  },
-                ]}/>
-              </Flex>
-              <Flex direction={'column'} gap={'12px'} w={'100%'}>
-                <XForm gap={'8px'} forms={[
-                  {
-                    label: 'One-Pay Fixed (%)',
-                    key: 'company_fee',
-                    placeholder: 'Type percentage ...',
-                    type: 'number',
-                    isRequired: true,
-                    value: (formData.company_fee) ? ParseFloat(String(formData.company_fee)) : 0,
-                    onChange: (value: string) => {
-                      const numValue = parseFloat(value.replace(/,/g, ''));
-                      if (numValue > 100) {
-                        alert("Maximal is 100%");
-                        handleInputChange('company_fee', 100)
-                        return;
-                      }
 
-                      // @ts-ignore
-                      handleInputChange('company_fee', value)
+                    // @ts-ignore
+                    handleInputChange('third_party_additional_fee', value)
+                  }
+                },
+              ]} />
+            </Flex>
+            <Flex direction={'column'} gap={'12px'} w={'100%'}>
+              <XForm gap={'8px'} forms={[
+                {
+                  label: 'One-Pay Fixed (%)',
+                  key: 'company_fee',
+                  placeholder: 'Type percentage ...',
+                  type: 'number',
+                  isRequired: true,
+                  value: (formData.company_fee) ? ParseFloat(String(formData.company_fee)) : 0,
+                  onChange: (value: string) => {
+                    const numValue = parseFloat(value.replace(/,/g, ''));
+                    if (numValue > 100) {
+                      alert("Maximal is 100%");
+                      handleInputChange('company_fee', 100)
+                      return;
                     }
-                  },
-                ]}/>
-                <XForm gap={'8px'} forms={[
-                  {
-                    label: 'One-Pay Additional (%)',
-                    key: 'company_additional_fee',
-                    placeholder: 'Type percentage ...',
-                    type: 'number',
-                    isRequired: true,
-                    value: (formData.company_additional_fee) ? ParseFloat(String(formData.company_additional_fee)) : 0,
-                    onChange: (value: string) => {
-                      const numValue = parseFloat(value.replace(/,/g, ''));
-                      if (numValue > 100) {
-                        alert("Maximal is 100%");
-                        handleInputChange('company_additional_fee', 100)
-                        return;
-                      }
 
-                      // @ts-ignore
-                      handleInputChange('company_additional_fee', value)
+                    // @ts-ignore
+                    handleInputChange('company_fee', value)
+                  }
+                },
+              ]} />
+              <XForm gap={'8px'} forms={[
+                {
+                  label: 'One-Pay Additional (%)',
+                  key: 'company_additional_fee',
+                  placeholder: 'Type percentage ...',
+                  type: 'number',
+                  isRequired: true,
+                  value: (formData.company_additional_fee) ? ParseFloat(String(formData.company_additional_fee)) : 0,
+                  onChange: (value: string) => {
+                    const numValue = parseFloat(value.replace(/,/g, ''));
+                    if (numValue > 100) {
+                      alert("Maximal is 100%");
+                      handleInputChange('company_additional_fee', 100)
+                      return;
                     }
-                  },
-                ]}/>
-              </Flex>
-              <Flex direction={'column'} gap={'12px'} w={'100%'}>
-                <XForm gap={'8px'} forms={[
-                  {
-                    label: 'Team Fixed (%)',
-                    key: 'team_fee',
-                    placeholder: 'Type percentage ...',
-                    type: 'number',
-                    isRequired: true,
-                    value: (formData.team_fee) ? ParseFloat(String(formData.team_fee)) : 0,
-                    onChange: (value: string) => {
-                      const numValue = parseFloat(value.replace(/,/g, ''));
-                      if (numValue > 100) {
-                        alert("Maximal is 100%");
-                        handleInputChange('team_fee', 100)
-                        return;
-                      }
 
-                      // @ts-ignore
-                      handleInputChange('team_fee', value)
+                    // @ts-ignore
+                    handleInputChange('company_additional_fee', value)
+                  }
+                },
+              ]} />
+            </Flex>
+            <Flex direction={'column'} gap={'12px'} w={'100%'}>
+              <XForm gap={'8px'} forms={[
+                {
+                  label: 'Team Fixed (%)',
+                  key: 'team_fee',
+                  placeholder: 'Type percentage ...',
+                  type: 'number',
+                  isRequired: true,
+                  value: (formData.team_fee) ? ParseFloat(String(formData.team_fee)) : 0,
+                  onChange: (value: string) => {
+                    const numValue = parseFloat(value.replace(/,/g, ''));
+                    if (numValue > 100) {
+                      alert("Maximal is 100%");
+                      handleInputChange('team_fee', 100)
+                      return;
                     }
-                  },
-                ]}/>
-                <XForm gap={'8px'} forms={[
-                  {
-                    label: 'Team Additional (%)',
-                    key: 'team_additional_fee',
-                    placeholder: 'Type percentage ...',
-                    type: 'number',
-                    isRequired: true,
-                    value: (formData.team_additional_fee) ? ParseFloat(String(formData.team_additional_fee)) : 0,
-                    onChange: (value: string) => {
-                      const numValue = parseFloat(value.replace(/,/g, ''));
-                      if (numValue > 100) {
-                        alert("Maximal is 100%");
-                        handleInputChange('team_additional_fee', 100)
-                        return;
-                      }
 
-                      // @ts-ignore
-                      handleInputChange('team_additional_fee', value)
+                    // @ts-ignore
+                    handleInputChange('team_fee', value)
+                  }
+                },
+              ]} />
+              <XForm gap={'8px'} forms={[
+                {
+                  label: 'Team Additional (%)',
+                  key: 'team_additional_fee',
+                  placeholder: 'Type percentage ...',
+                  type: 'number',
+                  isRequired: true,
+                  value: (formData.team_additional_fee) ? ParseFloat(String(formData.team_additional_fee)) : 0,
+                  onChange: (value: string) => {
+                    const numValue = parseFloat(value.replace(/,/g, ''));
+                    if (numValue > 100) {
+                      alert("Maximal is 100%");
+                      handleInputChange('team_additional_fee', 100)
+                      return;
                     }
-                  },
-                ]}/>
-              </Flex>
-              <Flex direction={'column'} gap={'12px'} w={'100%'}>
-                <XForm gap={'8px'} forms={[
-                  {
-                    label: 'Partner Fixed (%)',
-                    key: 'partner_fee',
-                    placeholder: 'Type percentage ...',
-                    type: 'number',
-                    isRequired: true,
-                    value: (formData.partner_fee) ? ParseFloat(String(formData.partner_fee)) : 0,
-                    onChange: (value: string) => {
-                      const numValue = parseFloat(value.replace(/,/g, ''));
-                      if (numValue > 100) {
-                        alert("Maximal is 100%");
-                            handleInputChange('partner_fee', 100)
-                        return;
-                      }
 
-                      // @ts-ignore
-                        handleInputChange('partner_fee', value)
+                    // @ts-ignore
+                    handleInputChange('team_additional_fee', value)
+                  }
+                },
+              ]} />
+            </Flex>
+            <Flex direction={'column'} gap={'12px'} w={'100%'}>
+              <XForm gap={'8px'} forms={[
+                {
+                  label: 'Partner Fixed (%)',
+                  key: 'partner_fee',
+                  placeholder: 'Type percentage ...',
+                  type: 'number',
+                  isRequired: true,
+                  value: (formData.partner_fee) ? ParseFloat(String(formData.partner_fee)) : 0,
+                  onChange: (value: string) => {
+                    const numValue = parseFloat(value.replace(/,/g, ''));
+                    if (numValue > 100) {
+                      alert("Maximal is 100%");
+                      handleInputChange('partner_fee', 100)
+                      return;
                     }
-                  },
-                ]}/>
-                <XForm gap={'8px'} forms={[
-                  {
-                    label: 'Partner Additional (%)',
-                    key: 'partner_additional_fee',
-                    placeholder: 'Type percentage ...',
-                    type: 'number',
-                    isRequired: true,
-                    value: (formData.partner_additional_fee) ? ParseFloat(String(formData.partner_additional_fee)) : 0,
-                    onChange: (value: string) => {
-                      const numValue = parseFloat(value.replace(/,/g, ''));
-                      if (numValue > 100) {
-                        alert("Maximal is 100%");
-                        handleInputChange('partner_additional_fee', 100)
-                        return;
-                      }
 
-                      // @ts-ignore
-                      handleInputChange('partner_additional_fee', value)
+                    // @ts-ignore
+                    handleInputChange('partner_fee', value)
+                  }
+                },
+              ]} />
+              <XForm gap={'8px'} forms={[
+                {
+                  label: 'Partner Additional (%)',
+                  key: 'partner_additional_fee',
+                  placeholder: 'Type percentage ...',
+                  type: 'number',
+                  isRequired: true,
+                  value: (formData.partner_additional_fee) ? ParseFloat(String(formData.partner_additional_fee)) : 0,
+                  onChange: (value: string) => {
+                    const numValue = parseFloat(value.replace(/,/g, ''));
+                    if (numValue > 100) {
+                      alert("Maximal is 100%");
+                      handleInputChange('partner_additional_fee', 100)
+                      return;
                     }
-                  },
-                ]}/>
-              </Flex>
+
+                    // @ts-ignore
+                    handleInputChange('partner_additional_fee', value)
+                  }
+                },
+              ]} />
+            </Flex>
           </Flex>
 
           <Flex direction={'row'}>
             <AButton
-               
-               
+
+
               onClick={props.onSubmit}
             >
               Save Channel
