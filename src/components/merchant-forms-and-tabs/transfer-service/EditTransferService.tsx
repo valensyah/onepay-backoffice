@@ -11,6 +11,7 @@ import { TransferServiceAcordionItemSelect } from './TransferServiceAcordionItem
 import { defaultErrorToastProps } from '@/util';
 import { OptionData } from '@/components/form/interface';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
+import { get } from 'lodash';
 
 interface EditTransferServiceProps {
   loading?: boolean;
@@ -119,10 +120,6 @@ export function EditTransferService(props: EditTransferServiceProps) {
 
   async function getListBillerPG(loadMore = false) {
     try {
-      if (!loadMore) {
-        setLoadingSearch(true);
-      }
-
       const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
 
       const response = await axios.get('/master-pg/filter', {
@@ -293,27 +290,12 @@ export function EditTransferService(props: EditTransferServiceProps) {
 
   useEffect(() => {
     getListTrx();
-  }, []);
+  }, [pg, debouncedPgName]);
 
   useEffect(() => {
-    if (debouncedPgName.length === 0) {
-      // Load initial data saat kosong
-      getListBillerPG();
-    } else if (debouncedPgName.length >= 4) {
-      // Hanya search jika minimal 4 karakter
-      getListBillerPG();
-    }
-    setTimeout(() => {
-      setLoadingSearch(false);
-    }, 3000);
+    getListBillerPG();
   }, [debouncedPgName]);
 
-  useEffect(() => {
-    getListTrx();
-    setTimeout(() => {
-      setLoadingSearch(false);
-    }, 500);
-  }, [debouncedSearch, pg]);
   return (
     <Flex direction={'column'} p={'24px 24px'} gap={'16px'}>
       <Flex justify={'space-between'}>

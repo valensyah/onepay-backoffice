@@ -250,27 +250,11 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
 
   useEffect(() => {
     getListTrx();
-  }, []);
+  }, [pg, debouncedPgName]);
 
   useEffect(() => {
-    if (debouncedPgName.length === 0) {
-      // Load initial data saat kosong
-      getListBillerPG();
-    } else if (debouncedPgName.length >= 4) {
-      // Hanya search jika minimal 4 karakter
-      getListBillerPG();
-    }
-    setTimeout(() => {
-      setLoadingSearch(false);
-    }, 500);
+    getListBillerPG();
   }, [debouncedPgName]);
-
-  useEffect(() => {
-    getListTrx();
-    setTimeout(() => {
-      setLoadingSearch(false);
-    }, 500);
-  }, [debouncedSearch, pg]);
 
   return (
     <Flex direction={'column'} p={'24px 24px'} gap={'16px'}>

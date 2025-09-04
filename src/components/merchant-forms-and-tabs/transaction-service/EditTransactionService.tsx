@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { useDebounce } from 'use-debounce';
 import { TransactionServiceAcordionItemSelect } from './TransactionServiceAcordionItemSelect';
+import { get } from 'lodash';
 
 interface EditTransactionServiceProps {
   loading?: boolean;
@@ -125,10 +126,6 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
 
   async function getListBillerPG(loadMore = false) {
     try {
-      if (!loadMore) {
-        setLoadingSearch(true);
-      }
-
       const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
 
       const response = await axios.get('/master-pg/filter', {
@@ -271,27 +268,11 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
 
   useEffect(() => {
     getListTrx();
-  }, []);
+  }, [pg, debouncedPgName]);
 
   useEffect(() => {
-    if (debouncedPgName.length === 0) {
-      // Load initial data saat kosong
-      getListBillerPG();
-    } else if (debouncedPgName.length >= 4) {
-      // Hanya search jika minimal 4 karakter
-      getListBillerPG();
-    }
-    setTimeout(() => {
-      setLoadingSearch(false);
-    }, 3000);
+    getListBillerPG();
   }, [debouncedPgName]);
-
-  useEffect(() => {
-    getListTrx();
-    setTimeout(() => {
-      setLoadingSearch(false);
-    }, 500);
-  }, [debouncedSearch, pg]);
 
   return (
     <Flex direction={'column'} p={'24px 24px'} gap={'16px'}>
