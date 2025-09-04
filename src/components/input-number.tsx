@@ -10,43 +10,45 @@ import {
   NumberInputStepper,
   InputGroup,
   InputLeftElement,
-} from "@chakra-ui/react";
-import { CSSProperties, useMemo } from "react";
+  Tooltip,
+} from '@chakra-ui/react';
+import { CSSProperties, useMemo } from 'react';
 
 interface InputNumberProps {
-  value?: number | string
-  onChange?(_: number | string): void
-  onKeyDown?(e: any): void
-  currency?: boolean
-  disabled?: boolean
-  placeholder?: string
-  max?: number
-  min?: number
-  w?: string | number
-  h?: string | number
-  flex?: number
-  style?: CSSProperties
-  formatter?: Intl.NumberFormat
-  noStepper?: boolean
-  addEndNotation?: string
-  precision?: number
+  value?: number | string;
+  onChange?(_: number | string): void;
+  onKeyDown?(e: any): void;
+  currency?: boolean;
+  disabled?: boolean;
+  placeholder?: string;
+  max?: number;
+  min?: number;
+  w?: string | number;
+  h?: string | number;
+  flex?: number;
+  style?: CSSProperties;
+  formatter?: Intl.NumberFormat;
+  noStepper?: boolean;
+  addEndNotation?: string;
+  precision?: number;
 
   /** NEW: prefix di dalam input, mis. "IDR" atau "%" */
-  prefixLabel?: string
+  prefixLabel?: string;
   /** NEW: tampilkan garis pemisah setelah prefix (default: true) */
-  showDivider?: boolean
+  showDivider?: boolean;
   /** NEW: lebar area prefix (default: 50px) */
-  prefixWidth?: number
+  prefixWidth?: number;
+  prefixTooltip?: string;
 }
 
 export const currencyFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'IDR',
-  minimumFractionDigits: 0
+  minimumFractionDigits: 0,
 });
 
 export const numberFormatter = new Intl.NumberFormat('en-US', {
-  minimumFractionDigits: 0
+  minimumFractionDigits: 0,
 });
 
 export function InputNumber(props: InputNumberProps) {
@@ -87,12 +89,24 @@ export function InputNumber(props: InputNumberProps) {
             width={`${props.prefixWidth ?? 50}px`}
             children={
               <Flex align="center" gap="8px">
-                <Text fontWeight="600" color="gray.600" fontSize="sm">
-                  {props.prefixLabel}
-                </Text>
-                {props.showDivider !== false && (
-                  <Box h="16px" w="1px" bg="gray.200" />
+                {props.prefixTooltip ? (
+                  <Tooltip label={props.prefixTooltip} placement="top">
+                    <Text
+                      fontWeight="600"
+                      color="gray.600"
+                      fontSize="sm"
+                      pointerEvents="auto" // ENABLE pointer events untuk tooltip
+                      cursor="help" // Ubah cursor untuk indikasi tooltip
+                    >
+                      {props.prefixLabel}
+                    </Text>
+                  </Tooltip>
+                ) : (
+                  <Text fontWeight="600" color="gray.600" fontSize="sm">
+                    {props.prefixLabel}
+                  </Text>
                 )}
+                {props.showDivider !== false && <Box h="16px" w="1px" bg="gray.200" />}
               </Flex>
             }
           />

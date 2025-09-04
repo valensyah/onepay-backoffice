@@ -71,7 +71,8 @@ export interface XFormItemNumber extends XFormBase {
   precision?: number;
   prefixLabel?: string;
   showDivider?: boolean;
-  prefixWidth?: number
+  prefixWidth?: number;
+  prefixTooltip?: string;
 }
 
 export interface XFormItemDate extends XFormBase {
