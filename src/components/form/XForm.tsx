@@ -21,6 +21,7 @@ interface XFormProps {
   gap?: string | number;
   type?: "normal" | "spec1";
   color?: string;
+  bg?: string;
 }
 
 const renderFormItem = (form: XFormItem) => {
@@ -98,7 +99,7 @@ function FormNormal(props: XFormProps) {
         .map((form: XFormItem, i: number) => (
           <Flex
             w={"100%"}
-            bg={"#FFF"}
+            bg={props.bg ?? ""}
             _odd={{ bg: props.type === "spec1" ? "#F7F7FC" : "" }}
             key={i}
           >
@@ -139,7 +140,8 @@ function FormSpec1(props: XFormProps) {
         .map((form: XFormItem, i: number) => (
           <Flex
             w={"100%"}
-            bg={"#FFF"}
+            bg={props.bg ?? ""}
+
             _odd={{ bg: props.type === "spec1" ? "#F7F7FC" : "" }}
             key={i}
             py={2}

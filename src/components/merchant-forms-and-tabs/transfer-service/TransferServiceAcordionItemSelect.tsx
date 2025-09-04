@@ -173,9 +173,10 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
       <AccordionPanel pb={4}>
         <Flex direction={'column'} bg={'#FFF'} gap={6}>
           {/* row 1 - Harga Jual */}
-          <Flex direction="row" align="center" justify="space-between">
+          {/* row 1 - Harga Jual */}
+          <Flex direction="row" px={'16px'} align="center" justify="space-between">
             {/* Label di kiri */}
-            <Text fontSize="sm" color="gray.600" fontWeight="bold" minW="150px" textAlign="left">
+            <Text fontSize="sm" minW={'105px'} color="#252525" fontWeight="400" textAlign="left">
               Harga Jual
             </Text>
 
@@ -231,15 +232,16 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
           </Flex>
 
           {/* row 2 */}
-          <Flex direction={'column'}>
+          <Flex direction={'column'} px={'16px'} py={'8px'} align={'center'} bg={'#F6F7F8'}>
             <Flex direction="row" align="center" justify="space-between">
               {/* Label di kiri */}
-              <Text fontSize="sm" color="gray.600" fontWeight="bold" minW="150px" textAlign="left">
-                Harga Dasar
-              </Text>
-              <Flex gap="1px" w="50%" justify="flex-start">
+              <Flex gap="16px" align="center" w={'50%'} justify="flex-start">
+
+                <Text fontSize="sm" color="#14142B" fontWeight="400" minW={'105px'} textAlign="left">
+                  Harga Dasar
+                </Text>
                 <XForm
-                  w={'50%'}
+                  w={'150px'}
                   gap={'0px'}
                   forms={[
                     {
@@ -262,85 +264,95 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
                 />
               </Flex>
 
-              <Flex gap="16px" w="70%" justify="flex-start">
+              <Flex gap="16px" w={'50%'} justify="flex-start">
                 {/* IDR Input menggunakan XForm */}
-                <Box flex="0.5">
-                  <XForm
-                    gap={'0px'}
-                    forms={[
-                      {
-                        key: 'base_system_fee',
-                        placeholder:
-                          formData.base_system_fee_type == 'AMOUNT'
-                            ? 'Type amount ...'
-                            : 'Type percentage ...',
-                        type: 'number',
-                        value: dynamicFormatValue(
-                          formData.base_system_fee,
-                          formData.base_system_fee_type
-                        ),
-                        onChange: (value) => {
-                          if (formData.base_system_fee_type == 'AMOUNT') {
-                            handleInputChange('base_system_fee', value);
-                          } else {
-                            const numValue = parseFloat(value.replace(/,/g, ''));
-                            if (numValue > 100) {
-                              alert('Maximal is 100%');
-                              handleInputChange('base_system_fee', 100);
-                              return;
+                  <Flex direction="column" gap="4px">
+                    <Text fontSize="12px" color="gray.400" fontWeight="normal" textAlign="left" w={'100%'}>
+                      Fee System
+                    </Text>
+                    <XForm
+                      gap={'0px'}
+                      forms={[
+                        {
+                          key: 'base_system_fee',
+                          placeholder:
+                            formData.base_system_fee_type == 'AMOUNT'
+                              ? 'Type amount ...'
+                              : 'Type percentage ...',
+                          type: 'number',
+                          value: dynamicFormatValue(
+                            formData.base_system_fee,
+                            formData.base_system_fee_type
+                          ),
+                          onChange: (value) => {
+                            if (formData.base_system_fee_type == 'AMOUNT') {
+                              handleInputChange('base_system_fee', value);
+                            } else {
+                              const numValue = parseFloat(value.replace(/,/g, ''));
+                              if (numValue > 100) {
+                                alert('Maximal is 100%');
+                                handleInputChange('base_system_fee', 100);
+                                return;
+                              }
+
+                              // @ts-ignore
+                              handleInputChange('base_system_fee', value);
                             }
-
-                            // @ts-ignore
-                            handleInputChange('base_system_fee', value);
-                          }
+                          },
+                          prefixLabel: formData.base_system_fee_type == 'AMOUNT' ? 'IDR' : '%',
+                          showDivider: true,
                         },
-                        prefixLabel: formData.base_system_fee_type == 'AMOUNT' ? 'IDR' : '%',
-                        showDivider: true,
-                      },
-                    ]}
-                  />
-                </Box>
+                      ]}
+                    />
+                  </Flex>
+                {/* <Box flex="0.5">
+                </Box> */}
 
-                <Box flex="0.5">
-                  <XForm
-                    gap={'0px'}
-                    forms={[
-                      {
-                        key: 'base_fee',
-                        placeholder:
-                          formData.base_fee_type == 'AMOUNT'
-                            ? 'Type amount ...'
-                            : 'Type percentage ...',
-                        type: 'number',
-                        value: dynamicFormatValue(formData.base_fee, formData.base_fee_type),
-                        onChange: (value) => {
-                          if (formData.base_fee_type == 'AMOUNT') {
-                            handleInputChange('base_fee', value);
-                          } else {
-                            const numValue = parseFloat(value.replace(/,/g, ''));
-                            if (value > 100) {
-                              alert('Maximal is 100%');
-                              handleInputChange('base_fee', 100);
-                              return;
+                  <Flex direction="column" gap="4px">
+                    <Text fontSize="12px" color="gray.400" fontWeight="normal" textAlign="left" w={'100%'}>
+                      Base Fee
+                    </Text>
+                    <XForm
+                      gap={'0px'}
+                      forms={[
+                        {
+                          key: 'base_fee',
+                          placeholder:
+                            formData.base_fee_type == 'AMOUNT'
+                              ? 'Type amount ...'
+                              : 'Type percentage ...',
+                          type: 'number',
+                          value: dynamicFormatValue(formData.base_fee, formData.base_fee_type),
+                          onChange: (value) => {
+                            if (formData.base_fee_type == 'AMOUNT') {
+                              handleInputChange('base_fee', value);
+                            } else {
+                              const numValue = parseFloat(value.replace(/,/g, ''));
+                              if (value > 100) {
+                                alert('Maximal is 100%');
+                                handleInputChange('base_fee', 100);
+                                return;
+                              }
+
+                              // @ts-ignore
+                              handleInputChange('base_fee', value);
                             }
-
-                            // @ts-ignore
-                            handleInputChange('base_fee', value);
-                          }
+                          },
+                          prefixLabel: formData.base_fee_type == 'AMOUNT' ? 'IDR' : '%',
+                          showDivider: true,
                         },
-                        prefixLabel: formData.base_fee_type == 'AMOUNT' ? 'IDR' : '%',
-                        showDivider: true,
-                      },
-                    ]}
-                  />
-                </Box>
+                      ]}
+                    />
+                  </Flex>
+                {/* <Box flex="0.5" bg={'none'}>
+                </Box> */}
               </Flex>
             </Flex>
           </Flex>
 
           {/* row 3 */}
-          <Flex direction={'row'} align={'center'} justify={'space-between'}>
-            <Text fontSize="sm" color="gray.600" fontWeight="bold" minW="150px" textAlign="left">
+          <Flex direction={'row'} px={'16px'} align={'center'} justify={'space-between'}>
+            <Text fontSize="sm" minW={'105px'} color="#252525" fontWeight="400" textAlign="left">
               Fee Aggregator
             </Text>
             <Flex gap="16px" w="50%" justify="flex-start">
@@ -404,60 +416,6 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Thrid party Fixed (%)',
-                    key: 'third_party_fee',
-                    placeholder: 'Type percentage ...',
-                    type: 'number',
-                    isRequired: true,
-                    value: formData.third_party_fee
-                      ? ParseFloat(String(formData.third_party_fee))
-                      : 0,
-                    onChange: (value: string) => {
-                      const numValue = parseFloat(value.replace(/,/g, ''));
-                      if (numValue > 100) {
-                        alert('Maximal is 100%');
-                        handleInputChange('third_party_fee', 100);
-                        return;
-                      }
-
-                      // @ts-ignore
-                      handleInputChange('third_party_fee', value);
-                    },
-                  },
-                ]}
-              />
-              <XForm
-                gap={'8px'}
-                forms={[
-                  {
-                    label: 'Thrid party Additional (%)',
-                    key: 'third_party_additional_fee',
-                    placeholder: 'Type percentage ...',
-                    type: 'number',
-                    isRequired: true,
-                    value: formData.third_party_additional_fee
-                      ? ParseFloat(String(formData.third_party_additional_fee))
-                      : 0,
-                    onChange: (value: string) => {
-                      const numValue = parseFloat(value.replace(/,/g, ''));
-                      if (numValue > 100) {
-                        alert('Maximal is 100%');
-                        handleInputChange('third_party_additional_fee', 100);
-                        return;
-                      }
-
-                      // @ts-ignore
-                      handleInputChange('third_party_additional_fee', value);
-                    },
-                  },
-                ]}
-              />
-            </Flex>
-            <Flex direction={'column'} gap={'12px'} w={'100%'}>
-              <XForm
-                gap={'8px'}
-                forms={[
-                  {
                     label: 'One-Pay Fixed (%)',
                     key: 'company_fee',
                     placeholder: 'Type percentage ...',
@@ -475,6 +433,8 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
                       // @ts-ignore
                       handleInputChange('company_fee', value);
                     },
+                    prefixLabel: '%',
+                    showDivider: true,
                   },
                 ]}
               />
@@ -501,6 +461,66 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
                       // @ts-ignore
                       handleInputChange('company_additional_fee', value);
                     },
+                    prefixLabel: '%',
+                    showDivider: true,
+                  },
+                ]}
+              />
+            </Flex>
+            <Flex direction={'column'} gap={'12px'} w={'100%'}>
+              <XForm
+                gap={'8px'}
+                forms={[
+                  {
+                    label: 'Thrid party Fixed (%)',
+                    key: 'third_party_fee',
+                    placeholder: 'Type percentage ...',
+                    type: 'number',
+                    isRequired: true,
+                    value: formData.third_party_fee
+                      ? ParseFloat(String(formData.third_party_fee))
+                      : 0,
+                    onChange: (value: string) => {
+                      const numValue = parseFloat(value.replace(/,/g, ''));
+                      if (numValue > 100) {
+                        alert('Maximal is 100%');
+                        handleInputChange('third_party_fee', 100);
+                        return;
+                      }
+
+                      // @ts-ignore
+                      handleInputChange('third_party_fee', value);
+                    },
+                    prefixLabel: '%',
+                    showDivider: true,
+                  },
+                ]}
+              />
+              <XForm
+                gap={'8px'}
+                forms={[
+                  {
+                    label: 'Thrid party Additional (%)',
+                    key: 'third_party_additional_fee',
+                    placeholder: 'Type percentage ...',
+                    type: 'number',
+                    isRequired: true,
+                    value: formData.third_party_additional_fee
+                      ? ParseFloat(String(formData.third_party_additional_fee))
+                      : 0,
+                    onChange: (value: string) => {
+                      const numValue = parseFloat(value.replace(/,/g, ''));
+                      if (numValue > 100) {
+                        alert('Maximal is 100%');
+                        handleInputChange('third_party_additional_fee', 100);
+                        return;
+                      }
+
+                      // @ts-ignore
+                      handleInputChange('third_party_additional_fee', value);
+                    },
+                    prefixLabel: '%',
+                    showDivider: true,
                   },
                 ]}
               />
@@ -527,6 +547,8 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
                       // @ts-ignore
                       handleInputChange('team_fee', value);
                     },
+                    prefixLabel: '%',
+                    showDivider: true,
                   },
                 ]}
               />
@@ -581,6 +603,8 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
                       // @ts-ignore
                       handleInputChange('partner_fee', value);
                     },
+                    prefixLabel: '%',
+                    showDivider: true,
                   },
                 ]}
               />
@@ -607,6 +631,8 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
                       // @ts-ignore
                       handleInputChange('partner_additional_fee', value);
                     },
+                    prefixLabel: '%',
+                    showDivider: true,
                   },
                 ]}
               />
