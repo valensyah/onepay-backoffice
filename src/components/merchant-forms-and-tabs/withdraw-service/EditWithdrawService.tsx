@@ -38,6 +38,8 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
   const [pg, setPg] = useState<number>();
   const [optionsDataPaymentGateway, setOptionsDataPaymentGateway] = useState<OptionData[]>([]);
   const [loading_search, setLoadingSearch] = useState<boolean>(false);
+  const [loadingSelectPG, setLoadingSelectPG] = useState<boolean>(false);
+  const [isSelecting, setIsSelecting] = useState<boolean>(false);
 
   const [list_available_pr_init, setListAvailablePRInit] = useState<AssignPaymentMethod[]>([]);
   const [list_available_pr, setListAvailablePR] = useState<AssignPaymentMethod[]>([]);
@@ -99,11 +101,9 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
   };
 
   async function getListBillerPG(loadMore = false) {
+    if (loadingSelectPG) return;
     try {
-      if (!loadMore) {
-        setLoadingSearch(true);
-      }
-
+      setLoadingSelectPG(true);
       const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
       const response = await axios.get('/master-pg/filter', {
         params: {
@@ -113,20 +113,39 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
         },
       });
 
-      const total = response.data.total || 0;
+      const pg_list = response.data;
+      const total = pg_list.total || 0;
 
-      const pg_list: any = response.data;
-      setOptionsDataPaymentGateway(
-        Array.from(
-          new Set(
-            pg_list.data.map((pg: MasterPG) => ({
-              label: pg.name,
-              value: pg.id,
-            }))
+      // Check if we've reached the end based on total count
+      const hasMore = newOffset + pg_list.data.length < total;
+
+      if (loadMore) {
+        // Append to existing options
+        setOptionsDataPaymentGateway((prevOptions) => {
+          const newPGs = pg_list.data.map((pg: MasterPG) => ({
+            label: pg.name,
+            value: pg.id,
+          }));
+
+          // Combine and deduplicate
+          const combinedOptions = [...prevOptions, ...newPGs];
+          return Array.from(new Map(combinedOptions.map((item) => [item.value, item])).values());
+        });
+      } else {
+        // Replace existing options
+        setOptionsDataPaymentGateway(
+          Array.from(
+            new Set(
+              pg_list.data.map((pg: MasterPG) => ({
+                label: pg.name,
+                value: pg.id,
+              }))
+            )
           )
-        )
-      );
+        );
+      }
 
+      // Update pagination state with total
       setPgPagination({
         ...pgPagination,
         offset: newOffset,
@@ -135,9 +154,14 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
       });
     } catch (err: any) {
       toast({
-        description: err.response.data.toString(),
+        description: err.response?.data?.toString() || 'An error occurred',
         ...defaultErrorToastProps,
       });
+    } finally {
+      setLoadingSelectPG(false);
+      if (!loadMore) {
+        setLoadingSearch(false);
+      }
     }
   }
 
@@ -174,7 +198,6 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
     if (!loadMore) {
       setLoading(true);
     }
-
     try {
       const newOffset = loadMore ? trxPagination.offset + trxPagination.limit : 0;
       const response = await axios.get('/assign-payment-method-filter', {
@@ -250,27 +273,20 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
 
   useEffect(() => {
     getListTrx();
-  }, []);
+  }, [pg, debouncedSearch]);
 
   useEffect(() => {
-    if (debouncedPgName.length === 0) {
-      // Load initial data saat kosong
-      getListBillerPG();
-    } else if (debouncedPgName.length >= 4) {
-      // Hanya search jika minimal 4 karakter
-      getListBillerPG();
-    }
-    setTimeout(() => {
-      setLoadingSearch(false);
-    }, 500);
-  }, [debouncedPgName]);
+    console.log('debouncedPgName changed:', debouncedPgName);
 
-  useEffect(() => {
-    getListTrx();
-    setTimeout(() => {
-      setLoadingSearch(false);
-    }, 500);
-  }, [debouncedSearch, pg]);
+    setPgPagination((prev) => ({
+      ...prev,
+      offset: 0,
+      hasMore: true,
+      total: 0,
+    }));
+
+    getListBillerPG(false);
+  }, [debouncedPgName]); // Cuma ini aja
 
   return (
     <Flex direction={'column'} p={'24px 24px'} gap={'16px'}>
@@ -292,13 +308,19 @@ export function EditWithdrawService(props: EditTopupServiceProps) {
             gap={'8px'}
             forms={[
               {
-                key: 'selecy_pg',
+                key: 'select_pg',
                 type: 'dropdown',
                 value: pg,
                 placeholder: 'Select PG...',
                 isClearable: true,
                 options: optionsDataPaymentGateway,
-                onChange: setPg,
+                onChange: (value: number) => {
+                  if (!value) {
+                    setPgName('');
+                  }
+                  setPg(value);
+                  setIsSelecting(true);
+                },
                 onInputChange: (inputValue: string) => {
                   setPgName(inputValue);
                 },

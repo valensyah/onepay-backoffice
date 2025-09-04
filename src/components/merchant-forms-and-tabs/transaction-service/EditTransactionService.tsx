@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { useDebounce } from 'use-debounce';
 import { TransactionServiceAcordionItemSelect } from './TransactionServiceAcordionItemSelect';
+import { get, set } from 'lodash';
 
 interface EditTransactionServiceProps {
   loading?: boolean;
@@ -59,6 +60,8 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
   const [pg, setPg] = useState<number>();
   const [optionsDataPaymentGateway, setOptionsDataPaymentGateway] = useState<OptionData[]>([]);
   const [loading_search, setLoadingSearch] = useState<boolean>(false);
+  const [loadingSelectPG, setLoadingSelectPG] = useState<boolean>(false);
+  const [isSelecting, setIsSelecting] = useState<boolean>(false);
 
   const [list_available_pr_init, setListAvailablePRInit] = useState<AssignPaymentMethod[]>([]);
   const [list_available_pr, setListAvailablePR] = useState<AssignPaymentMethod[]>([]);
@@ -124,11 +127,9 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
   };
 
   async function getListBillerPG(loadMore = false) {
+    if (loadingSelectPG) return; // Prevent multiple simultaneous calls
     try {
-      if (!loadMore) {
-        setLoadingSearch(true);
-      }
-
+      setLoadingSelectPG(true);
       const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
 
       const response = await axios.get('/master-pg/filter', {
@@ -184,6 +185,7 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
         ...defaultErrorToastProps,
       });
     } finally {
+      setLoadingSelectPG(false);
       if (!loadMore) {
         setLoadingSearch(false);
       }
@@ -264,34 +266,27 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
 
   // Function to load more payment gateways
   function loadMorePG() {
-    if (pgPagination.hasMore) {
+    if (pgPagination.hasMore && !loadingSelectPG) {
       getListBillerPG(true);
     }
   }
 
   useEffect(() => {
     getListTrx();
-  }, []);
+  }, [pg, debouncedSearch]);
 
   useEffect(() => {
-    if (debouncedPgName.length === 0) {
-      // Load initial data saat kosong
-      getListBillerPG();
-    } else if (debouncedPgName.length >= 4) {
-      // Hanya search jika minimal 4 karakter
-      getListBillerPG();
-    }
-    setTimeout(() => {
-      setLoadingSearch(false);
-    }, 3000);
+    console.log('debouncedPgName changed:', debouncedPgName);
+
+    setPgPagination((prev) => ({
+      ...prev,
+      offset: 0,
+      hasMore: true,
+      total: 0,
+    }));
+
+    getListBillerPG(false);
   }, [debouncedPgName]);
-
-  useEffect(() => {
-    getListTrx();
-    setTimeout(() => {
-      setLoadingSearch(false);
-    }, 500);
-  }, [debouncedSearch, pg]);
 
   return (
     <Flex direction={'column'} p={'24px 24px'} gap={'16px'}>
@@ -313,13 +308,19 @@ export function EditTransactionService(props: EditTransactionServiceProps) {
             gap={'8px'}
             forms={[
               {
-                key: 'selecy_pg',
+                key: 'select_pg',
                 type: 'dropdown',
                 value: pg,
                 placeholder: 'Select PG...',
                 isClearable: true,
                 options: optionsDataPaymentGateway,
-                onChange: setPg,
+                onChange: (value: number) => {
+                  if (!value) {
+                    setPgName('');
+                  }
+                  setPg(value);
+                  setIsSelecting(true);
+                },
                 onInputChange: (inputValue: string) => {
                   setPgName(inputValue);
                 },
