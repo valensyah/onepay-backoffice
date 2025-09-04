@@ -11,7 +11,7 @@ import { TransferServiceAcordionItemSelect } from './TransferServiceAcordionItem
 import { defaultErrorToastProps } from '@/util';
 import { OptionData } from '@/components/form/interface';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
-import { get } from 'lodash';
+import { get, set } from 'lodash';
 
 interface EditTransferServiceProps {
   loading?: boolean;
@@ -58,6 +58,8 @@ export function EditTransferService(props: EditTransferServiceProps) {
   const [pg, setPg] = useState<number>();
   const [optionsDataPaymentGateway, setOptionsDataPaymentGateway] = useState<OptionData[]>([]);
   const [loading_search, setLoadingSearch] = useState<boolean>(false);
+  const [loadingSelectPG, setLoadingSelectPG] = useState<boolean>(false);
+  const [isSelecting, setIsSelecting] = useState<boolean>(false);
 
   const [list_available_pr_init, setListAvailablePRInit] = useState<AssignPaymentMethod[]>([]);
   const [list_available_pr, setListAvailablePR] = useState<AssignPaymentMethod[]>([]);
@@ -119,66 +121,70 @@ export function EditTransferService(props: EditTransferServiceProps) {
   };
 
   async function getListBillerPG(loadMore = false) {
-    try {
-      const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
+    if (loadingSelectPG) return;
+    if (loading)
+      try {
+    setLoadingSearch(true);
+        const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
 
-      const response = await axios.get('/master-pg/filter', {
-        params: {
-          limit: pgPagination.limit,
-          offset: newOffset,
-          name: debouncedPgName,
-        },
-      });
-
-      const pg_list = response.data;
-      const total = pg_list.total || 0;
-
-      // Check if we've reached the end based on total count
-      const hasMore = newOffset + pg_list.data.length < total;
-
-      if (loadMore) {
-        // Append to existing options
-        setOptionsDataPaymentGateway((prevOptions) => {
-          const newPGs = pg_list.data.map((pg: MasterPG) => ({
-            label: pg.name,
-            value: pg.id,
-          }));
-
-          // Combine and deduplicate
-          const combinedOptions = [...prevOptions, ...newPGs];
-          return Array.from(new Map(combinedOptions.map((item) => [item.value, item])).values());
+        const response = await axios.get('/master-pg/filter', {
+          params: {
+            limit: pgPagination.limit,
+            offset: newOffset,
+            name: debouncedPgName,
+          },
         });
-      } else {
-        // Replace existing options
-        setOptionsDataPaymentGateway(
-          Array.from(
-            new Set(
-              pg_list.data.map((pg: MasterPG) => ({
-                label: pg.name,
-                value: pg.id,
-              }))
-            )
-          )
-        );
-      }
 
-      // Update pagination state with total
-      setPgPagination({
-        ...pgPagination,
-        offset: newOffset,
-        hasMore,
-        total,
-      });
-    } catch (err: any) {
-      toast({
-        description: err.response?.data?.toString() || 'An error occurred',
-        ...defaultErrorToastProps,
-      });
-    } finally {
-      if (!loadMore) {
-        setLoadingSearch(false);
+        const pg_list = response.data;
+        const total = pg_list.total || 0;
+
+        // Check if we've reached the end based on total count
+        const hasMore = newOffset + pg_list.data.length < total;
+
+        if (loadMore) {
+          // Append to existing options
+          setOptionsDataPaymentGateway((prevOptions) => {
+            const newPGs = pg_list.data.map((pg: MasterPG) => ({
+              label: pg.name,
+              value: pg.id,
+            }));
+
+            // Combine and deduplicate
+            const combinedOptions = [...prevOptions, ...newPGs];
+            return Array.from(new Map(combinedOptions.map((item) => [item.value, item])).values());
+          });
+        } else {
+          // Replace existing options
+          setOptionsDataPaymentGateway(
+            Array.from(
+              new Set(
+                pg_list.data.map((pg: MasterPG) => ({
+                  label: pg.name,
+                  value: pg.id,
+                }))
+              )
+            )
+          );
+        }
+
+        // Update pagination state with total
+        setPgPagination({
+          ...pgPagination,
+          offset: newOffset,
+          hasMore,
+          total,
+        });
+      } catch (err: any) {
+        toast({
+          description: err.response?.data?.toString() || 'An error occurred',
+          ...defaultErrorToastProps,
+        });
+      } finally {
+        setLoadingSelectPG(false);
+        if (!loadMore) {
+          setLoadingSearch(false);
+        }
       }
-    }
   }
 
   async function handleFilterChange() {
@@ -290,10 +296,19 @@ export function EditTransferService(props: EditTransferServiceProps) {
 
   useEffect(() => {
     getListTrx();
-  }, [pg, debouncedPgName]);
+  }, [pg, debouncedSearch]);
 
   useEffect(() => {
-    getListBillerPG();
+    console.log('debouncedPgName changed:', debouncedPgName);
+
+    setPgPagination((prev) => ({
+      ...prev,
+      offset: 0,
+      hasMore: true,
+      total: 0,
+    }));
+
+    getListBillerPG(false);
   }, [debouncedPgName]);
 
   return (
@@ -316,16 +331,23 @@ export function EditTransferService(props: EditTransferServiceProps) {
             gap={'8px'}
             forms={[
               {
-                key: 'selecy_pg',
+                key: 'select_pg',
                 type: 'dropdown',
                 value: pg,
                 placeholder: 'Select PG...',
                 isClearable: true,
                 options: optionsDataPaymentGateway,
-                onChange: setPg,
-                onInputChange(inputValue) {
+                onChange: (value: number) => {
+                  if (!value) {
+                    setPgName('');
+                  }
+                  setPg(value);
+                  setIsSelecting(true);
+                },
+                onInputChange: (inputValue: string) => {
                   setPgName(inputValue);
                 },
+                onMenuScrollToBottom: loadMorePG,
               },
             ]}
           />
