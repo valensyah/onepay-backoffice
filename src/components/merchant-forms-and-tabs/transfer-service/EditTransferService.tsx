@@ -122,69 +122,68 @@ export function EditTransferService(props: EditTransferServiceProps) {
 
   async function getListBillerPG(loadMore = false) {
     if (loadingSelectPG) return;
-    if (loading)
-      try {
-    setLoadingSearch(true);
-        const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
+    try {
+      setLoadingSearch(true);
+      const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
 
-        const response = await axios.get('/master-pg/filter', {
-          params: {
-            limit: pgPagination.limit,
-            offset: newOffset,
-            name: debouncedPgName,
-          },
-        });
-
-        const pg_list = response.data;
-        const total = pg_list.total || 0;
-
-        // Check if we've reached the end based on total count
-        const hasMore = newOffset + pg_list.data.length < total;
-
-        if (loadMore) {
-          // Append to existing options
-          setOptionsDataPaymentGateway((prevOptions) => {
-            const newPGs = pg_list.data.map((pg: MasterPG) => ({
-              label: pg.name,
-              value: pg.id,
-            }));
-
-            // Combine and deduplicate
-            const combinedOptions = [...prevOptions, ...newPGs];
-            return Array.from(new Map(combinedOptions.map((item) => [item.value, item])).values());
-          });
-        } else {
-          // Replace existing options
-          setOptionsDataPaymentGateway(
-            Array.from(
-              new Set(
-                pg_list.data.map((pg: MasterPG) => ({
-                  label: pg.name,
-                  value: pg.id,
-                }))
-              )
-            )
-          );
-        }
-
-        // Update pagination state with total
-        setPgPagination({
-          ...pgPagination,
+      const response = await axios.get('/master-pg/filter', {
+        params: {
+          limit: pgPagination.limit,
           offset: newOffset,
-          hasMore,
-          total,
+          name: debouncedPgName,
+        },
+      });
+
+      const pg_list = response.data;
+      const total = pg_list.total || 0;
+
+      // Check if we've reached the end based on total count
+      const hasMore = newOffset + pg_list.data.length < total;
+
+      if (loadMore) {
+        // Append to existing options
+        setOptionsDataPaymentGateway((prevOptions) => {
+          const newPGs = pg_list.data.map((pg: MasterPG) => ({
+            label: pg.name,
+            value: pg.id,
+          }));
+
+          // Combine and deduplicate
+          const combinedOptions = [...prevOptions, ...newPGs];
+          return Array.from(new Map(combinedOptions.map((item) => [item.value, item])).values());
         });
-      } catch (err: any) {
-        toast({
-          description: err.response?.data?.toString() || 'An error occurred',
-          ...defaultErrorToastProps,
-        });
-      } finally {
-        setLoadingSelectPG(false);
-        if (!loadMore) {
-          setLoadingSearch(false);
-        }
+      } else {
+        // Replace existing options
+        setOptionsDataPaymentGateway(
+          Array.from(
+            new Set(
+              pg_list.data.map((pg: MasterPG) => ({
+                label: pg.name,
+                value: pg.id,
+              }))
+            )
+          )
+        );
       }
+
+      // Update pagination state with total
+      setPgPagination({
+        ...pgPagination,
+        offset: newOffset,
+        hasMore,
+        total,
+      });
+    } catch (err: any) {
+      toast({
+        description: err.response?.data?.toString() || 'An error occurred',
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setLoadingSelectPG(false);
+      if (!loadMore) {
+        setLoadingSearch(false);
+      }
+    }
   }
 
   async function handleFilterChange() {
