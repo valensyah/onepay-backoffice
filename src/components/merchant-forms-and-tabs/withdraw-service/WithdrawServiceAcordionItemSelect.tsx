@@ -187,8 +187,8 @@ export function WithdrawServiceAcordionItemSelect(props: WithdrawServiceAcordion
           <Flex direction={'column'} bg={'#FFF'} gap={6}></Flex>
 
           {/* row 1 */}
-          <Flex mb="10px" direction="column" gap="10px">
-            <Flex direction="row" align="center" justify="space-between">
+          <Flex mb="10px" direction="column" gap={'10px'}>
+            <Flex direction="row" align="center" justify="space-between" px={'12px'}>
               {/* Label di kiri */}
               <Text fontSize="sm" color="gray.600" fontWeight="bold" textAlign="left">
                 Harga Jual
@@ -253,6 +253,7 @@ export function WithdrawServiceAcordionItemSelect(props: WithdrawServiceAcordion
               py={'12px'}
               borderRadius="8px"
               background={'#F6F7F8'}
+              px={'12px'}
             >
               {/* Label di kiri */}
               <Text fontSize="sm" color="gray.600" fontWeight="bold" textAlign="left">
@@ -379,7 +380,7 @@ export function WithdrawServiceAcordionItemSelect(props: WithdrawServiceAcordion
             </Flex>
 
             {/* row 3 */}
-            <Flex direction={'row'} align={'center'} justify={'space-between'}>
+            <Flex direction={'row'} align={'center'} justify={'space-between'} px={'12px'}>
               <Text fontSize="sm" color="gray.600" fontWeight="bold" minW="150px" textAlign="left">
                 Fee Aggregator
               </Text>
@@ -464,6 +465,8 @@ export function WithdrawServiceAcordionItemSelect(props: WithdrawServiceAcordion
                       // @ts-ignore
                       handleInputChange('third_party_fee', value);
                     },
+                    prefixLabel: '%',
+                    showDivider: true,
                   },
                 ]}
               />
@@ -490,6 +493,8 @@ export function WithdrawServiceAcordionItemSelect(props: WithdrawServiceAcordion
                       // @ts-ignore
                       handleInputChange('third_party_additional_fee', value);
                     },
+                    prefixLabel: '%',
+                    showDivider: true,
                   },
                 ]}
               />
@@ -516,6 +521,8 @@ export function WithdrawServiceAcordionItemSelect(props: WithdrawServiceAcordion
                       // @ts-ignore
                       handleInputChange('company_fee', value);
                     },
+                    prefixLabel: '%',
+                    showDivider: true,
                   },
                 ]}
               />
@@ -542,6 +549,8 @@ export function WithdrawServiceAcordionItemSelect(props: WithdrawServiceAcordion
                       // @ts-ignore
                       handleInputChange('company_additional_fee', value);
                     },
+                    prefixLabel: '%',
+                    showDivider: true,
                   },
                 ]}
               />
@@ -568,6 +577,8 @@ export function WithdrawServiceAcordionItemSelect(props: WithdrawServiceAcordion
                       // @ts-ignore
                       handleInputChange('team_fee', value);
                     },
+                    prefixLabel: '%',
+                    showDivider: true,
                   },
                 ]}
               />
@@ -594,6 +605,8 @@ export function WithdrawServiceAcordionItemSelect(props: WithdrawServiceAcordion
                       // @ts-ignore
                       handleInputChange('team_additional_fee', value);
                     },
+                    prefixLabel: '%',
+                    showDivider: true,
                   },
                 ]}
               />
@@ -620,6 +633,8 @@ export function WithdrawServiceAcordionItemSelect(props: WithdrawServiceAcordion
                       // @ts-ignore
                       handleInputChange('partner_fee', value);
                     },
+                    prefixLabel: '%',
+                    showDivider: true,
                   },
                 ]}
               />
@@ -646,6 +661,8 @@ export function WithdrawServiceAcordionItemSelect(props: WithdrawServiceAcordion
                       // @ts-ignore
                       handleInputChange('partner_additional_fee', value);
                     },
+                    prefixLabel: '%',
+                    showDivider: true,
                   },
                 ]}
               />
