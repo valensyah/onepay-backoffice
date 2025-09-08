@@ -442,8 +442,8 @@ export default function ModalSwitchPg({
             <AButton
               width={'full'}
               border={'1px'}
-              disabled={isButtonDisabled()}
-              isDisabled={isButtonDisabled()}
+              disabled={isButtonDisabled() || loading}
+              isDisabled={isButtonDisabled() || loading}
               onClick={() => {
                 if (step === SwitchStep.SELECT_PG) {
                   handleSwitch();
