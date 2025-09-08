@@ -100,18 +100,16 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
     }
   }
 
-  function formatNumber(data: string | number) {
+  function formatNumber(data: number) {
     const value = Number(String(data).replace(/[^\d.]/g, ''));
-    return value < 0 ? '0' : value.toLocaleString();
+    return value < 0 ? '0' : value.toLocaleString('en-US');
   }
 
-  function dynamicFormatValue(amount: number | string, type: string) {
+  function dynamicFormatValue(amount: number, type: string) {
     if (type == FeeType.AMOUNT) {
       return formatNumber(amount);
     } else if (type == FeeType.PERCENT) {
       return ParseFloat(String(amount));
-    } else {
-      return 'SELECT TYPE';
     }
   }
 
@@ -274,8 +272,8 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
                       ],
                       onChange(base_system_fee_type: FeeType) {
                         handleInputChange('base_system_fee', 0);
-                        handleInputChange('base_system_fee_type', base_system_fee_type);
                         handleInputChange('base_fee', 0);
+                        handleInputChange('base_system_fee_type', base_system_fee_type);
                         handleInputChange('base_fee_type', base_system_fee_type);
                       },
                     },
@@ -283,16 +281,17 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
                 />
               </Flex>
 
-              <Flex
-                gap="16px"
-                w="50%"
-                justify="flex-start"
-                background={'#F6F7F8'}
-              >
+              <Flex gap="16px" w="50%" justify="flex-start" background={'#F6F7F8'}>
                 {/* IDR Input menggunakan XForm */}
                 <Box flex="0.5">
                   <Flex direction="column" gap="4px">
-                    <Text fontSize="12px" color="black" fontWeight="medium" textAlign="center" marginRight={'auto'}>
+                    <Text
+                      fontSize="12px"
+                      color="black"
+                      fontWeight="medium"
+                      textAlign="center"
+                      marginRight={'auto'}
+                    >
                       Fee System
                     </Text>
                     <XForm
@@ -333,7 +332,13 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
 
                 <Box flex="0.5">
                   <Flex direction="column" gap="4px">
-                    <Text fontSize="12px" color="black" fontWeight="medium" textAlign="center" marginRight={'auto'}>
+                    <Text
+                      fontSize="12px"
+                      color="black"
+                      fontWeight="medium"
+                      textAlign="center"
+                      marginRight={'auto'}
+                    >
                       Base Fee
                     </Text>
                     <XForm
@@ -352,7 +357,7 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
                               handleInputChange('base_fee', value);
                             } else {
                               const numValue = parseFloat(value.replace(/,/g, ''));
-                              if (value > 100) {
+                              if (numValue > 100) {
                                 alert('Maximal is 100%');
                                 handleInputChange('base_fee', 100);
                                 return;
