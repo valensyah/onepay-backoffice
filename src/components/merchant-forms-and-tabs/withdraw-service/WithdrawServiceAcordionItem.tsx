@@ -187,7 +187,7 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
       <AccordionPanel pb={4}>
         <Flex direction={'column'} bg={'#FFF'} gap={6}>
           {/* row 1 - Harga Jual */}
-          <Flex mb="12px" direction="column">
+          <Flex mb="10px" direction="column" gap="10px">
             <Flex direction="row" align="center" justify="space-between">
               {/* Label di kiri */}
               <Text fontSize="sm" color="gray.600" fontWeight="bold" textAlign="left">
@@ -249,8 +249,10 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
               direction="row"
               align="center"
               justify="space-between"
-              background={'#F6F7F8'}
+              alignItems={'center'}
+              py={'12px'}
               borderRadius="8px"
+              background={'#F6F7F8'}
             >
               {/* Label di kiri */}
               <Text fontSize="sm" color="gray.600" fontWeight="bold" textAlign="left">
@@ -285,13 +287,12 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
                 gap="16px"
                 w="50%"
                 justify="flex-start"
-                marginTop={'15px'}
-                marginBottom={'40px'}
+                background={'#F6F7F8'}
               >
                 {/* IDR Input menggunakan XForm */}
                 <Box flex="0.5">
                   <Flex direction="column" gap="4px">
-                    <Text fontSize="12px" color="gray.400" fontWeight="normal" textAlign="center" marginRight={'180px'}>
+                    <Text fontSize="12px" color="black" fontWeight="medium" textAlign="center" marginRight={'auto'}>
                       Fee System
                     </Text>
                     <XForm
@@ -332,7 +333,7 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
 
                 <Box flex="0.5">
                   <Flex direction="column" gap="4px">
-                    <Text fontSize="12px" color="gray.400" fontWeight="normal" textAlign="center" marginRight={'180px'}>
+                    <Text fontSize="12px" color="black" fontWeight="medium" textAlign="center" marginRight={'auto'}>
                       Base Fee
                     </Text>
                     <XForm
