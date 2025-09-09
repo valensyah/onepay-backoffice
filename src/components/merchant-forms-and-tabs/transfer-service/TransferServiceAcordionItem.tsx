@@ -243,9 +243,9 @@ export function TransferServiceAcordionItem(props: TransferServiceAcordionItemPr
                 />
               </Flex>
 
-              <Flex gap="16px" w={'50%'} justify="flex-start">
+              <Flex gap="16px" w={'50%'} justify="flex-end">
                 {/* IDR Input menggunakan XForm */}
-                  <Flex direction="column" gap="4px">
+                  <Flex direction="column" w={'50%'} gap="4px">
                     <Text fontSize="12px" color="gray.400" fontWeight="normal" textAlign="left" w={'100%'}>
                       Fee System
                     </Text>
@@ -287,7 +287,7 @@ export function TransferServiceAcordionItem(props: TransferServiceAcordionItemPr
                 {/* <Box flex="0.5">
                 </Box> */}
 
-                  <Flex direction="column" gap="4px">
+                  <Flex direction="column" w={'50%'} gap="4px">
                     <Text fontSize="12px" color="gray.400" fontWeight="normal" textAlign="left" w={'100%'}>
                       Base Fee
                     </Text>
