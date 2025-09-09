@@ -123,7 +123,7 @@ export function EditTransferService(props: EditTransferServiceProps) {
   async function getListBillerPG(loadMore = false) {
     if (loadingSelectPG) return;
     try {
-      setLoadingSearch(true);
+      setLoadingSelectPG(true);
       const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
 
       const response = await axios.get('/master-pg/filter', {
