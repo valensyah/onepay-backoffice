@@ -185,25 +185,25 @@ const TransactionCard = ({ data, filterDate }: Props) => {
             <Grid templateColumns="repeat(4, 1fr)" gap={4}>
               <StatItem
                 label="Settled"
-                value={data.count_transaction.count_settled_transaction.toLocaleString("en-US")}
+                value={Number(data.count_transaction.count_settled_transaction).toLocaleString("en-US")}
                 percentage={settledPercentage}
                 color="#10B981"
               />
               <StatItem
                 label="Paid"
-                value={data.count_transaction.count_paid_transaction.toLocaleString("en-US")}
+                value={Number(data.count_transaction.count_paid_transaction).toLocaleString("en-US")}
                 percentage={paidPercentage}
                 color="#3B82F6"
               />
               <StatItem
                 label="Unpaid"
-                value={data.count_transaction.count_unpaid_transaction.toLocaleString("en-US")}
+                value={Number(data.count_transaction.count_unpaid_transaction).toLocaleString("en-US")}
                 percentage={unpaidPercentage}
                 color="#F59E0B"
               />
               <StatItem
                 label="Failed"
-                value={data.count_transaction.count_failed_transaction.toLocaleString("en-US")}
+                value={Number(data.count_transaction.count_failed_transaction).toLocaleString("en-US")}
                 percentage={failedPercentage}
                 color="#EF4444"
               />
@@ -241,19 +241,19 @@ const TransactionCard = ({ data, filterDate }: Props) => {
             <Grid templateColumns="repeat(3, 1fr)" gap={4}>
               <StatItem
                 label="Success"
-                value={data.count_transfer.count_send_money_success.toLocaleString("en-US")}
+                value={Number(data.count_transfer.count_send_money_success).toLocaleString("en-US")}
                 percentage={successPercentage}
                 color="#10B981"
               />
               <StatItem
                 label="Process"
-                value={data.count_transfer.count_send_money_on_process.toLocaleString("en-US")}
+                value={Number(data.count_transfer.count_send_money_on_process).toLocaleString("en-US")}
                 percentage={processPercentage}
                 color="#F59E0B"
               />
               <StatItem
                 label="Failed"
-                value={data.count_transfer.count_send_money_failed.toLocaleString("en-US")}
+                value={Number(data.count_transfer.count_send_money_failed).toLocaleString("en-US")}
                 percentage={transferFailedPercentage}
                 color="#EF4444"
               />
