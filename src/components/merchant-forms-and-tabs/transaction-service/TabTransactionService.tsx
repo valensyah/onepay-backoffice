@@ -62,10 +62,12 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
   const [selectedToSwitchPg, setSelectedToSwitchPg] = useState<AssignPaymentMethod | null>(null);
   const [selectedPraId, setSelectedPraId] = useState<number | undefined>(undefined);
   // Update the bulkData state to include both assign_payment_method and payment_resource_access_id
-  const [bulkData, setBulkData] = useState<{
+  const [bulkData, setBulkData] = useState<
+    {
       assign_payment_method: AssignPaymentMethod;
       payment_resource_access_id: number;
-    }[]>(
+    }[]
+  >(
     Object.values(group_payment_resources).map((x) => ({
       assign_payment_method: x[0].assign_payment_method,
       payment_resource_access_id: x[0].id, // This is the PaymentResourceAccess ID
@@ -127,12 +129,12 @@ export function TabTransactionService(props: TabTransactionServiceProps) {
           </Text>
         </Flex>
         <Flex gap={'8px'}>
-          <AButton
-            variant={'secondary'}
-            onClick={handleBulkSwitch}
-          >
-            Bulk Switch PG
-          </AButton>
+          {/*<AButton*/}
+          {/*  variant={'secondary'}*/}
+          {/*  onClick={handleBulkSwitch}*/}
+          {/*>*/}
+          {/*  Bulk Switch PG*/}
+          {/*</AButton>*/}
           <AButton
             variant={'primary'}
             onClick={() =>
