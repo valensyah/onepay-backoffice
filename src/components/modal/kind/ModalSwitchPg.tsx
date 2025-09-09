@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AssignPaymentMethod } from 'data-design/src/entity/AssignPaymentMethod.entity';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { Merchant } from 'data-design/src/entity/Merchant.entity';
@@ -26,6 +26,9 @@ import { XForm } from '@/components/form/XForm';
 import { useRouter } from 'next/navigation';
 import { SearchIcon } from '@chakra-ui/icons';
 import { set } from 'lodash';
+import { defaultErrorToastProps } from '@/util';
+import { useDebounce } from 'use-debounce';
+import InfiniteScroll from 'react-infinite-scroll-component';
 
 interface ModalSwitchPgProps {
   type: 'bulk' | 'single';
@@ -118,39 +121,129 @@ export default function ModalSwitchPg({
   typeTransaction,
 }: ModalSwitchPgProps) {
   const [step, setStep] = React.useState<SwitchStep>(SwitchStep.SELECT_PG);
-  const [loadPgOptions, setLoadPgOptions] = React.useState<boolean>(false);
-  const [pgOptions, setPgOptions] = React.useState<MasterPG[]>([]);
   const [selectedPg, setSelectedPg] = React.useState<MasterPG | null>(null);
   const [confirmationText, setConfirmationText] = useState<string>('');
-  const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
-  const router = useRouter();
+  const [loadingSelectPG, setLoadingSelectPG] = useState<boolean>(false);
   const toast = useToast();
+  const [pgOptions, setPgOptions] = useState<MasterPG[]>([]);
+  const [loadingPg, setLoadingPg] = useState<boolean>(false);
+  const requestIdRef = useRef(0);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [debouncedSearch] = useDebounce(searchQuery, 500);
+  const didInitialFetchRef = useRef(false);
 
-  const getListPG = useCallback(() => {
-    setLoadPgOptions(true);
-    if (step === SwitchStep.SELECT_PG) {
-      axios
-        .get('/master-pg/filter')
-        .then((res) => {
-          setPgOptions(res.data.data);
-        })
-        .finally(() => {
-          setLoadPgOptions(false);
+  const [pgPagination, setPgPagination] = useState({
+    limit: 10,
+    offset: 0,
+    hasMore: true,
+    total: 0,
+  });
+
+  const getListPG = useCallback(
+    async (loadMore: boolean = false) => {
+      if (loadingPg) {
+        if (loadMore) return;
+      }
+
+      const id = ++requestIdRef.current;
+      setLoadingPg(true);
+      try {
+        const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
+        const hasQuery = debouncedSearch.trim().length > 0;
+        const endpoint = '/master-pg/filter';
+
+        const params: any = {
+          limit: pgPagination.limit,
+          offset: newOffset,
+        };
+
+        if (hasQuery) {
+          params.name = debouncedSearch;
+        }
+
+        const res = await axios.get(endpoint, { params });
+        const payload = res.data;
+        const dataArray: MasterPG[] = Array.isArray(payload?.data)
+          ? payload.data
+          : Array.isArray(payload)
+          ? payload
+          : [];
+
+        const total: number =
+          typeof payload?.total === 'number'
+            ? payload.total
+            : // fallback kasar jika backend tidak mengirim `total`
+              newOffset + dataArray.length;
+
+        // Drop jika ini bukan request terbaru (mencegah balapan)
+        if (id !== requestIdRef.current) return;
+
+        // Hitung hasMore sebelum set state
+        const hasMore = newOffset + dataArray.length < total;
+
+        setPgOptions((prev) => {
+          if (loadMore) {
+            // append + dedupe by id
+            const combined = [...prev, ...dataArray];
+            const deduped = Array.from(new Map(combined.map((pg) => [pg.id, pg])).values());
+            return deduped;
+          }
+          // fresh load (replace)
+          return dataArray;
         });
-    }
-  }, [step]);
 
-  useEffect(() => {
-    getListPG();
-  }, [getListPG]);
+        setPgPagination((prev) => ({
+          ...prev,
+          offset: newOffset,
+          hasMore,
+          total,
+        }));
+      } catch (err: any) {
+        toast({
+          description: err?.response?.data?.toString() || err?.message || 'Failed to fetch PG list',
+          ...defaultErrorToastProps,
+        });
+      } finally {
+        // masih request yang sama? baru matikan loading
+        if (id === requestIdRef.current) setLoadingPg(false);
+      }
+    },
+    [debouncedSearch, loadingPg, pgPagination.limit, pgPagination.offset, toast]
+  );
 
   // Reset modal state when it opens/closes
   useEffect(() => {
     if (isOpen) {
-      resetState();
+      resetState(); // reset UI lain
+      setSearchQuery(''); // kosongkan pencarian
+      // fresh fetch
+      getListPG(false);
     }
-  }, [isOpen, type]); // Added type dependency
+  }, [isOpen, type]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    // Kalau belum pernah fetch setelah modal dibuka, skip.
+    if (!didInitialFetchRef.current) {
+      didInitialFetchRef.current = true;
+      return;
+    }
+
+    // Ini hanya jalan saat user ganti query
+    getListPG(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedSearch, isOpen]);
+
+  // Reset flag ketika modal ditutup
+  useEffect(() => {
+    if (!isOpen) {
+      didInitialFetchRef.current = false;
+    }
+  }, [isOpen]);
+
+  const fetchMorePG = () => getListPG(true);
 
   const handleSwitch = () => {
     if (step === SwitchStep.SELECT_PG) {
@@ -378,39 +471,40 @@ export default function ModalSwitchPg({
         </ModalHeader>
         <Divider></Divider>
         <ModalBody>
-          {step === SwitchStep.SELECT_PG && (
-            <Flex
-              direction={'column'}
-              py={'16px'}
-              borderRadius={'8px'}
-              mb={'16px'}
-              align={'center'}
-              gap={'8px'}
-            >
-              <InputGroup>
-                <InputLeftElement pointerEvents="none" color="gray.300" fontSize="1.2em">
-                  <SearchIcon />
-                </InputLeftElement>
-                <Input
-                  placeholder="Search PG..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </InputGroup>
-            </Flex>
-          )}
-          {step === SwitchStep.SELECT_PG && !loadPgOptions ? (
-            <SwitchPgSelectPg
-              pgOptions={pgOptions}
-              currentPg={currentPg}
-              bulkData={bulkData}
-              type={type}
-              searchQuery={searchQuery}
-              onSelect={(pg) => {
-                setSelectedPg(pg);
-                console.log(pg, currentPg);
-              }}
-            />
+          {step === SwitchStep.SELECT_PG ? (
+            <>
+              <Flex
+                direction="column"
+                py="16px"
+                borderRadius="8px"
+                mb="16px"
+                align="center"
+                gap="8px"
+              >
+                <InputGroup>
+                  <InputLeftElement pointerEvents="none" color="gray.300" fontSize="1.2em">
+                    <SearchIcon />
+                  </InputLeftElement>
+                  <Input
+                    placeholder="Search PG..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                </InputGroup>
+              </Flex>
+
+              <SwitchPgSelectPg
+                pgOptions={pgOptions}
+                hasMore={pgPagination.hasMore}
+                fetchMore={fetchMorePG}
+                loading={loadingPg}
+                currentPg={currentPg}
+                bulkData={bulkData}
+                type={type}
+                searchQuery={searchQuery}
+                onSelect={(pg) => setSelectedPg(pg)}
+              />
+            </>
           ) : (
             <SwitchPgConfirm
               currentPg={currentPg}
@@ -450,7 +544,6 @@ export default function ModalSwitchPg({
                 } else {
                   handleConfirm();
                 }
-                loading && setLoading(true);
               }}
             >
               {step === SwitchStep.SELECT_PG ? 'Switch' : 'Confirm'}
@@ -469,6 +562,9 @@ function SwitchPgSelectPg({
   bulkData,
   type,
   searchQuery,
+  hasMore,
+  fetchMore,
+  loading,
 }: {
   pgOptions: MasterPG[];
   onSelect: (pg: MasterPG) => void;
@@ -479,35 +575,36 @@ function SwitchPgSelectPg({
   }[];
   type: 'bulk' | 'single';
   searchQuery?: string;
+  hasMore: boolean;
+  fetchMore: () => void;
+  loading: boolean;
 }) {
   const [selectedPg, setSelectedPg] = useState<MasterPG | null>(null);
 
   const isCurrentPg = (pg: MasterPG) => {
     if (type === 'bulk' && bulkData && bulkData.length > 0) {
-      const result = bulkData.some((item) => item.assign_payment_method.pg.id === pg.id);
-      return result;
+      // cek apakah salah satu PRA di bulk sekarang memakai PG ini
+      return bulkData.some((item) => item.assign_payment_method.pg.id === pg.id);
     }
-
-    // For single mode, only use currentPg
-    const result = currentPg?.pg.id === pg.id;
-    return result;
+    return currentPg?.pg.id === pg.id;
   };
 
-  // Filter PG options based on search query
+  // Filter client-side (opsional; server-side search tetap lewat API)
   const filteredPgOptions = pgOptions.filter((pg) => {
     if (!searchQuery) return true;
-
-    const query = searchQuery.toLowerCase();
+    const q = searchQuery.toLowerCase();
     return (
-      pg.name.toLowerCase().includes(query) ||
-      pg.pg_code.toLowerCase().includes(query) ||
-      pg.status.toLowerCase().includes(query)
+      pg.name.toLowerCase().includes(q) ||
+      pg.pg_code.toLowerCase().includes(q) ||
+      pg.status.toLowerCase().includes(q)
     );
   });
 
+  const showEmpty = !loading && filteredPgOptions.length === 0;
+
   return (
-    <Flex direction={'column'} gap={'16px'} maxH={'600px'} overflowY={'auto'}>
-      {filteredPgOptions.length === 0 ? (
+    <Flex direction={'column'} gap={'16px'}>
+      {showEmpty ? (
         <Flex direction={'column'} align={'center'} justify={'center'} py={'40px'} gap={'8px'}>
           <Text color={'#7E8587'} fontSize={'16px'} fontWeight={'semibold'}>
             No Payment Gateways Found
@@ -517,60 +614,84 @@ function SwitchPgSelectPg({
           </Text>
         </Flex>
       ) : (
-        filteredPgOptions.map((pg, i) => {
-          const isDisabled = isCurrentPg(pg);
-          return (
-            <Card
-              key={pg.id}
-              padding={'0px'}
-              cursor={isDisabled ? 'not-allowed' : 'pointer'}
-              border={selectedPg?.id === pg.id ? '1px' : 'none'}
-              color={selectedPg?.id === pg.id ? '#2394E5' : 'initial'}
-              opacity={isDisabled ? 0.5 : 1}
-              position={'relative'}
-              onClick={() => {
-                if (!isDisabled) {
-                  setSelectedPg(pg);
-                  onSelect(pg);
-                }
-              }}
-            >
-              <CardBody
-                padding={'16px'}
-                border={'1px'}
-                borderColor={'#E5E5E5'}
-                borderRadius={'8px'}
-              >
-                <Flex direction={'row'} justify={'space-between'} alignItems={'center'}>
-                  <Flex direction={'column'}>
-                    <Flex align={'center'} gap={'8px'}>
-                      <Text fontWeight={'semibold'} fontSize={'17px'} mb={'4px'}>
-                        {pg.name}
-                      </Text>
-                      {isDisabled && (
-                        <Badge
-                          bg={'rgba(126, 133, 135, 0.1)'}
-                          color={'#7E8587'}
-                          height={'fit-content'}
-                          fontSize={'10px'}
-                        >
-                          Current PG
-                        </Badge>
-                      )}
-                    </Flex>
-                    <Text fontWeight={'light'} color={'#555770'} fontSize={'12px'}>
-                      {pg.pg_code}
-                    </Text>
-                  </Flex>
+        <InfiniteScroll
+          dataLength={filteredPgOptions.length}
+          next={fetchMore}
+          hasMore={hasMore}
+          loader={
+            <Text color="#7E8587" fontSize="14px" textAlign="center" my="8px">
+              Loading...
+            </Text>
+          }
+          endMessage={
+            !searchQuery && filteredPgOptions.length > 0 ? (
+              <Text color="#7E8587" fontSize="12px" textAlign="center" my="8px">
+                — No more results —
+              </Text>
+            ) : null
+          }
+          height="60vh"
+          scrollThreshold={0.9}
+        >
+          <Flex direction={'column'} gap={'16px'}>
+            {filteredPgOptions.map((pg) => {
+              const disabled = isCurrentPg(pg);
+              const selected = selectedPg?.id === pg.id;
+              return (
+                <Card
+                  key={pg.id}
+                  padding="0px"
+                  cursor={disabled ? 'not-allowed' : 'pointer'}
+                  border={selected ? '1px' : 'none'}
+                  color={selected ? '#2394E5' : 'initial'}
+                  opacity={disabled ? 0.5 : 1}
+                  position="relative"
+                  onClick={() => {
+                    if (!disabled) {
+                      setSelectedPg(pg);
+                      onSelect(pg);
+                    }
+                  }}
+                >
+                  <CardBody padding="16px" border="1px" borderColor="#E5E5E5" borderRadius="8px">
+                    <Flex direction="row" justify="space-between" alignItems="center">
+                      <Flex direction="column">
+                        <Flex align="center" gap="8px">
+                          <Text fontWeight="semibold" fontSize="17px" mb="4px">
+                            {pg.name}
+                          </Text>
+                          {disabled && (
+                            <Badge
+                              bg="rgba(126, 133, 135, 0.1)"
+                              color="#7E8587"
+                              height="fit-content"
+                              fontSize="10px"
+                            >
+                              Current PG
+                            </Badge>
+                          )}
+                        </Flex>
+                        <Text fontWeight="light" color="#555770" fontSize="12px">
+                          {pg.pg_code}
+                        </Text>
+                      </Flex>
 
-                  <Badge bg={'#15C59314'} color={'#15C593'} height={'fit-content'}>
-                    {pg.status}
-                  </Badge>
-                </Flex>
-              </CardBody>
-            </Card>
-          );
-        })
+                      <Badge bg="#15C59314" color="#15C593" height="fit-content">
+                        {pg.status}
+                      </Badge>
+                    </Flex>
+                  </CardBody>
+                </Card>
+              );
+            })}
+          </Flex>
+        </InfiniteScroll>
+      )}
+
+      {loading && filteredPgOptions.length === 0 && (
+        <Text color="#7E8587" fontSize="14px" textAlign="center" my="8px">
+          Loading...
+        </Text>
       )}
     </Flex>
   );
@@ -596,10 +717,10 @@ function SwitchPgConfirm({
   type: 'bulk' | 'single';
 }) {
   const listPgName = () => {
-    const names = bulkData?.map((item: any) => item.pg.name);
-    const removeDuplicate = [...new Set(names)];
-    return removeDuplicate;
+    const names = bulkData?.map((item) => item.assign_payment_method.pg.name) ?? [];
+    return [...new Set(names)];
   };
+
   return (
     <Flex direction={'column'} gap={'16px'}>
       <Card marginTop={'20px'} marginBottom={'20px'}>

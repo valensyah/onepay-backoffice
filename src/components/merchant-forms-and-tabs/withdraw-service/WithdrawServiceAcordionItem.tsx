@@ -186,7 +186,7 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
         <Flex direction={'column'} bg={'#FFF'} gap={6}>
           {/* row 1 - Harga Jual */}
           <Flex mb="10px" direction="column" gap="10px">
-            <Flex direction="row" align="center" justify="space-between">
+            <Flex direction="row" align="center" justify="space-between" px={'12px'}>
               {/* Label di kiri */}
               <Text fontSize="sm" color="gray.600" fontWeight="bold" textAlign="left">
                 Harga Jual
@@ -251,6 +251,7 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
               py={'12px'}
               borderRadius="8px"
               background={'#F6F7F8'}
+              px={'12px'}
             >
               {/* Label di kiri */}
               <Text fontSize="sm" color="gray.600" fontWeight="bold" textAlign="left">
@@ -377,7 +378,7 @@ export function WithdrawServiceAcordionItem(props: WithdrawServiceAccordionItemP
             </Flex>
 
             {/* row 3 */}
-            <Flex direction={'row'} align={'center'} justify={'space-between'}>
+            <Flex direction={'row'} align={'center'} justify={'space-between'} px={'12px'}>
               <Text fontSize="sm" color="gray.600" fontWeight="bold" minW="150px" textAlign="left">
                 Fee Aggregator
               </Text>
