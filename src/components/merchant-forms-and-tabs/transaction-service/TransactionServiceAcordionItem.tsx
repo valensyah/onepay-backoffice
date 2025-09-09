@@ -218,7 +218,7 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
           </Flex>
 
           {/* row 2 */}
-          <Flex direction={'column'}>
+          <Flex direction={'column'} bg={'gray.100'} p={4}>
             <Flex direction="row" align="center" justify="space-between">
               {/* Label di kiri */}
               <Text fontSize="sm" color="gray.600" fontWeight="bold" minW="150px" textAlign="left">
@@ -234,6 +234,7 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
                       type: 'dropdown',
                       value: formData.base_system_fee_type,
                       isClearable: false,
+                      placeholder: "Select Type",
                       options: [
                         { label: 'AMOUNT', value: 'AMOUNT' },
                         { label: 'PERCENT', value: 'PERCENT' },
@@ -252,6 +253,7 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
               <Flex gap="16px" w="70%" justify="flex-start">
                 {/* IDR Input menggunakan XForm */}
                 <Box flex="0.5">
+                  <Text fontSize="xs" color="gray.400">Fee System</Text>
                   <XForm
                     gap={'0px'}
                     forms={[
@@ -289,6 +291,7 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
                 </Box>
 
                 <Box flex="0.5">
+                  <Text fontSize="xs" color="gray.400">Base Fee</Text>
                   <XForm
                     gap={'0px'}
                     forms={[
@@ -391,6 +394,59 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
                 gap={'8px'}
                 forms={[
                   {
+                    label: 'One-Pay Fixed (%)',
+                    key: 'company_fee',
+                    placeholder: 'Type percentage ...',
+                    type: 'number',
+                    isRequired: true,
+                    value: formData.company_fee ? ParseFloat(String(formData.company_fee)) : 0,
+                    onChange: (value: string) => {
+                      const numValue = parseFloat(value.replace(/,/g, ''));
+                      if (numValue > 100) {
+                        alert('Maximal is 100%');
+                        handleInputChange('company_fee', 100);
+                        return;
+                      }
+
+                      // @ts-ignore
+                      handleInputChange('company_fee', value);
+                    },
+                  },
+                ]}
+              />
+              <XForm
+                gap={'8px'}
+                forms={[
+                  {
+                    label: 'One-Pay Additional (%)',
+                    key: 'company_additional_fee',
+                    placeholder: 'Type percentage ...',
+                    type: 'number',
+                    isRequired: true,
+                    value: formData.company_additional_fee
+                      ? ParseFloat(String(formData.company_additional_fee))
+                      : 0,
+                    onChange: (value: string) => {
+                      const numValue = parseFloat(value.replace(/,/g, ''));
+                      if (numValue > 100) {
+                        alert('Maximal is 100%');
+                        handleInputChange('company_additional_fee', 100);
+                        return;
+                      }
+
+                      // @ts-ignore
+                      handleInputChange('company_additional_fee', value);
+                    },
+                  },
+                ]}
+              />
+              
+            </Flex>
+            <Flex direction={'column'} gap={'12px'} w={'100%'}>
+              <XForm
+                gap={'8px'}
+                forms={[
+                  {
                     label: 'Thrid party Fixed (%)',
                     key: 'third_party_fee',
                     placeholder: 'Type percentage ...',
@@ -435,58 +491,6 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
 
                       // @ts-ignore
                       handleInputChange('third_party_additional_fee', value);
-                    },
-                  },
-                ]}
-              />
-            </Flex>
-            <Flex direction={'column'} gap={'12px'} w={'100%'}>
-              <XForm
-                gap={'8px'}
-                forms={[
-                  {
-                    label: 'One-Pay Fixed (%)',
-                    key: 'company_fee',
-                    placeholder: 'Type percentage ...',
-                    type: 'number',
-                    isRequired: true,
-                    value: formData.company_fee ? ParseFloat(String(formData.company_fee)) : 0,
-                    onChange: (value: string) => {
-                      const numValue = parseFloat(value.replace(/,/g, ''));
-                      if (numValue > 100) {
-                        alert('Maximal is 100%');
-                        handleInputChange('company_fee', 100);
-                        return;
-                      }
-
-                      // @ts-ignore
-                      handleInputChange('company_fee', value);
-                    },
-                  },
-                ]}
-              />
-              <XForm
-                gap={'8px'}
-                forms={[
-                  {
-                    label: 'One-Pay Additional (%)',
-                    key: 'company_additional_fee',
-                    placeholder: 'Type percentage ...',
-                    type: 'number',
-                    isRequired: true,
-                    value: formData.company_additional_fee
-                      ? ParseFloat(String(formData.company_additional_fee))
-                      : 0,
-                    onChange: (value: string) => {
-                      const numValue = parseFloat(value.replace(/,/g, ''));
-                      if (numValue > 100) {
-                        alert('Maximal is 100%');
-                        handleInputChange('company_additional_fee', 100);
-                        return;
-                      }
-
-                      // @ts-ignore
-                      handleInputChange('company_additional_fee', value);
                     },
                   },
                 ]}
