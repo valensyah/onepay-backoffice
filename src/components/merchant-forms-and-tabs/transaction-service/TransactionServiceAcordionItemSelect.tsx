@@ -418,6 +418,60 @@ export function TransactionServiceAcordionItemSelect(props: TransactionServiceAc
                 gap={'8px'}
                 forms={[
                   {
+                    label: 'Third party Fixed (%)',
+                    key: 'third_party_fee',
+                    placeholder: 'Type percentage ...',
+                    type: 'number',
+                    isRequired: true,
+                    value: formData.third_party_fee
+                      ? ParseFloat(String(formData.third_party_fee))
+                      : 0,
+                    onChange: (value: string) => {
+                      const numValue = parseFloat(value.replace(/,/g, ''));
+                      if (numValue > 100) {
+                        alert('Maximal is 100%');
+                        handleInputChange('third_party_fee', 100);
+                        return;
+                      }
+
+                      // @ts-ignore
+                      handleInputChange('third_party_fee', value);
+                    },
+                  },
+                ]}
+              />
+              <XForm
+                gap={'8px'}
+                forms={[
+                  {
+                    label: 'Third party Additional (%)',
+                    key: 'third_party_additional_fee',
+                    placeholder: 'Type percentage ...',
+                    type: 'number',
+                    isRequired: true,
+                    value: formData.third_party_additional_fee
+                      ? ParseFloat(String(formData.third_party_additional_fee))
+                      : 0,
+                    onChange: (value: string) => {
+                      const numValue = parseFloat(value.replace(/,/g, ''));
+                      if (numValue > 100) {
+                        alert('Maximal is 100%');
+                        handleInputChange('third_party_additional_fee', 100);
+                        return;
+                      }
+
+                      // @ts-ignore
+                      handleInputChange('third_party_additional_fee', value);
+                    },
+                  },
+                ]}
+              />
+            </Flex>
+            <Flex direction={'column'} gap={'12px'} w={'100%'}>
+              <XForm
+                gap={'8px'}
+                forms={[
+                  {
                     label: 'One-Pay Fixed (%)',
                     key: 'company_fee',
                     placeholder: 'Type percentage ...',
@@ -460,61 +514,6 @@ export function TransactionServiceAcordionItemSelect(props: TransactionServiceAc
 
                       // @ts-ignore
                       handleInputChange('company_additional_fee', value);
-                    },
-                  },
-                ]}
-              />
-              
-            </Flex>
-            <Flex direction={'column'} gap={'12px'} w={'100%'}>
-              <XForm
-                gap={'8px'}
-                forms={[
-                  {
-                    label: 'Thrid party Fixed (%)',
-                    key: 'third_party_fee',
-                    placeholder: 'Type percentage ...',
-                    type: 'number',
-                    isRequired: true,
-                    value: formData.third_party_fee
-                      ? ParseFloat(String(formData.third_party_fee))
-                      : 0,
-                    onChange: (value: string) => {
-                      const numValue = parseFloat(value.replace(/,/g, ''));
-                      if (numValue > 100) {
-                        alert('Maximal is 100%');
-                        handleInputChange('third_party_fee', 100);
-                        return;
-                      }
-
-                      // @ts-ignore
-                      handleInputChange('third_party_fee', value);
-                    },
-                  },
-                ]}
-              />
-              <XForm
-                gap={'8px'}
-                forms={[
-                  {
-                    label: 'Thrid party Additional (%)',
-                    key: 'third_party_additional_fee',
-                    placeholder: 'Type percentage ...',
-                    type: 'number',
-                    isRequired: true,
-                    value: formData.third_party_additional_fee
-                      ? ParseFloat(String(formData.third_party_additional_fee))
-                      : 0,
-                    onChange: (value: string) => {
-                      const numValue = parseFloat(value.replace(/,/g, ''));
-                      if (numValue > 100) {
-                        alert('Maximal is 100%');
-                        handleInputChange('third_party_additional_fee', 100);
-                        return;
-                      }
-
-                      // @ts-ignore
-                      handleInputChange('third_party_additional_fee', value);
                     },
                   },
                 ]}
