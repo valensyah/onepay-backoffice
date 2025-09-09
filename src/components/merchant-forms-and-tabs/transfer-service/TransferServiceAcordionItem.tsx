@@ -211,7 +211,7 @@ export function TransferServiceAcordionItem(props: TransferServiceAcordionItemPr
           </Flex>
 
           {/* row 2 */}
-          <Flex direction={'column'} px={'16px'} py={'8px'} align={'center'} bg={'#F6F7F8'}>
+          <Flex direction={'column'} px={'16px'} py={'8px'} bg={'#F6F7F8'}>
             <Flex direction="row" align="center" justify="space-between">
               {/* Label di kiri */}
               <Flex gap="16px" align="center" w={'50%'} justify="flex-start">
