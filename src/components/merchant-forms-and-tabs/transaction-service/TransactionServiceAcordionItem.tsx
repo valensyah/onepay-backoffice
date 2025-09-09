@@ -218,7 +218,7 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
           </Flex>
 
           {/* row 2 */}
-          <Flex direction={'column'}>
+          <Flex direction={'column'} bg={'gray.100'} p={4}>
             <Flex direction="row" align="center" justify="space-between">
               {/* Label di kiri */}
               <Text fontSize="sm" color="gray.600" fontWeight="bold" minW="150px" textAlign="left">
@@ -234,6 +234,7 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
                       type: 'dropdown',
                       value: formData.base_system_fee_type,
                       isClearable: false,
+                      placeholder: "Select Type",
                       options: [
                         { label: 'AMOUNT', value: 'AMOUNT' },
                         { label: 'PERCENT', value: 'PERCENT' },
@@ -252,6 +253,7 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
               <Flex gap="16px" w="70%" justify="flex-start">
                 {/* IDR Input menggunakan XForm */}
                 <Box flex="0.5">
+                  <Text fontSize="xs" color="gray.400">Fee System</Text>
                   <XForm
                     gap={'0px'}
                     forms={[
@@ -289,6 +291,7 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
                 </Box>
 
                 <Box flex="0.5">
+                  <Text fontSize="xs" color="gray.400">Base Fee</Text>
                   <XForm
                     gap={'0px'}
                     forms={[
@@ -391,7 +394,7 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Thrid party Fixed (%)',
+                    label: 'Third party Fixed (%)',
                     key: 'third_party_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
@@ -417,7 +420,7 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Thrid party Additional (%)',
+                    label: 'Third party Additional (%)',
                     key: 'third_party_additional_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
@@ -492,6 +495,7 @@ export function TransactionServiceAcordionItem(props: TransactionServiceAcordion
                 ]}
               />
             </Flex>
+            
             <Flex direction={'column'} gap={'12px'} w={'100%'}>
               <XForm
                 gap={'8px'}

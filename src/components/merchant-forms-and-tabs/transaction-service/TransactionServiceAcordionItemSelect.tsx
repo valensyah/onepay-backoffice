@@ -242,77 +242,80 @@ export function TransactionServiceAcordionItemSelect(props: TransactionServiceAc
           </Flex>
 
           {/* row 2 */}
-          <Flex direction={'column'}>
+          <Flex direction={'column'} bg={'gray.100'} p={4}>
             <Flex direction="row" align="center" justify="space-between">
               {/* Label di kiri */}
               <Text fontSize="sm" color="gray.600" fontWeight="bold" minW="150px" textAlign="left">
                 Harga Dasar
               </Text>
-              <Flex gap="1px" w="50%" justify="flex-start">
+                <Flex gap="1px" w="50%" justify="flex-start">
                 <XForm
                   w={'50%'}
                   gap={'0px'}
                   forms={[
-                    {
-                      key: 'base_system_fee_type',
-                      type: 'dropdown',
-                      value: formData.base_system_fee_type,
-                      isClearable: false,
-                      options: [
-                        { label: 'AMOUNT', value: 'AMOUNT' },
-                        { label: 'PERCENT', value: 'PERCENT' },
-                      ],
-                      onChange(base_system_fee_type: FeeType) {
-                        handleInputChange('base_system_fee', 0);
-                        handleInputChange('base_system_fee_type', base_system_fee_type);
-                        handleInputChange('base_fee', 0);
-                        handleInputChange('base_fee_type', base_system_fee_type);
-                      },
+                  {
+                    key: 'base_system_fee_type',
+                    type: 'dropdown',
+                    value: formData.base_system_fee_type,
+                    isClearable: false,
+                    placeholder: "Select Type",
+                    options: [
+                    { label: 'AMOUNT', value: 'AMOUNT' },
+                    { label: 'PERCENT', value: 'PERCENT' },
+                    ],
+                    onChange(base_system_fee_type: FeeType) {
+                    handleInputChange('base_system_fee', 0);
+                    handleInputChange('base_system_fee_type', base_system_fee_type);
+                    handleInputChange('base_fee', 0);
+                    handleInputChange('base_fee_type', base_system_fee_type);
                     },
+                  },
                   ]}
                 />
-              </Flex>
+                </Flex>
 
               <Flex gap="16px" w="70%" justify="flex-start">
                 {/* IDR Input menggunakan XForm */}
                 <Box flex="0.5">
+                  <Text fontSize="xs" color="gray.400">Fee System</Text>
                   <XForm
-                    gap={'0px'}
-                    forms={[
-                      {
-                        key: 'base_system_fee',
-                        placeholder:
-                          formData.base_system_fee_type == 'AMOUNT'
-                            ? 'Type amount ...'
-                            : 'Type percentage ...',
-                        type: 'number',
-                        value: dynamicFormatValue(
-                          formData.base_system_fee,
-                          formData.base_system_fee_type
-                        ),
-                        onChange: (value) => {
-                          if (formData.base_system_fee_type == 'AMOUNT') {
-                            handleInputChange('base_system_fee', value);
-                          } else {
-                            const numValue = parseFloat(value.replace(/,/g, ''));
-                            if (numValue > 100) {
-                              alert('Maximal is 100%');
-                              handleInputChange('base_system_fee', 100);
-                              return;
-                            }
+                  gap={'0px'}
+                  forms={[
+                    {
+                    key: 'base_system_fee',
+                    placeholder:
+                      formData.base_system_fee_type == 'AMOUNT'
+                      ? 'Type amount ...'
+                      : 'Type percentage ...',
+                    type: 'number',
+                    value: dynamicFormatValue(
+                      formData.base_system_fee,
+                      formData.base_system_fee_type
+                    ),
+                    onChange: (value) => {
+                      if (formData.base_system_fee_type == 'AMOUNT') {
+                      handleInputChange('base_system_fee', value);
+                      } else {
+                      const numValue = parseFloat(value.replace(/,/g, ''));
+                      if (numValue > 100) {
+                        alert('Maximal is 100%');
+                        handleInputChange('base_system_fee', 100);
+                        return;
+                      }
 
-                            // @ts-ignore
-                            handleInputChange('base_system_fee', value);
-                          }
-                        },
-                        prefixLabel: formData.base_system_fee_type == 'AMOUNT' ? 'IDR' : '%',
-                        showDivider: true,
-                      },
-                    ]}
+                      // @ts-ignore
+                      handleInputChange('base_system_fee', value);
+                      }
+                    },
+                    prefixLabel: formData.base_system_fee_type == 'AMOUNT' ? 'IDR' : '%',
+                    showDivider: true,
+                    },
+                  ]}
                   />
                 </Box>
 
                 <Box flex="0.5">
+                  <Text fontSize="xs" color="gray.400">Base Fee</Text>
                   <XForm
                     gap={'0px'}
                     forms={[
@@ -415,7 +418,7 @@ export function TransactionServiceAcordionItemSelect(props: TransactionServiceAc
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Thrid party Fixed (%)',
+                    label: 'Third party Fixed (%)',
                     key: 'third_party_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
@@ -441,7 +444,7 @@ export function TransactionServiceAcordionItemSelect(props: TransactionServiceAc
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Thrid party Additional (%)',
+                    label: 'Third party Additional (%)',
                     key: 'third_party_additional_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
