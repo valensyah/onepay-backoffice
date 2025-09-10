@@ -395,7 +395,7 @@ export function TransferServiceAcordionItem(props: TransferServiceAcordionItemPr
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Third party Fixed (%)',
+                    label: 'Third party Fixed',
                     key: 'third_party_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
@@ -423,7 +423,7 @@ export function TransferServiceAcordionItem(props: TransferServiceAcordionItemPr
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Third party Additional (%)',
+                    label: 'Third party Additional',
                     key: 'third_party_additional_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
@@ -453,7 +453,7 @@ export function TransferServiceAcordionItem(props: TransferServiceAcordionItemPr
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'One-Pay Fixed (%)',
+                    label: 'One-Pay Fixed',
                     key: 'company_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
@@ -479,7 +479,7 @@ export function TransferServiceAcordionItem(props: TransferServiceAcordionItemPr
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'One-Pay Additional (%)',
+                    label: 'One-Pay Additional',
                     key: 'company_additional_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
@@ -509,7 +509,7 @@ export function TransferServiceAcordionItem(props: TransferServiceAcordionItemPr
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Team Fixed (%)',
+                    label: 'Team Fixed',
                     key: 'team_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
@@ -535,7 +535,7 @@ export function TransferServiceAcordionItem(props: TransferServiceAcordionItemPr
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Team Additional (%)',
+                    label: 'Team Additional',
                     key: 'team_additional_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
@@ -565,7 +565,7 @@ export function TransferServiceAcordionItem(props: TransferServiceAcordionItemPr
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Partner Fixed (%)',
+                    label: 'Partner Fixed',
                     key: 'partner_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
@@ -591,7 +591,7 @@ export function TransferServiceAcordionItem(props: TransferServiceAcordionItemPr
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Partner Additional (%)',
+                    label: 'Partner Additional',
                     key: 'partner_additional_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
