@@ -232,11 +232,10 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
           </Flex>
 
           {/* row 2 */}
-          <Flex direction={'column'} px={'16px'} py={'8px'} align={'center'} bg={'#F6F7F8'}>
+          <Flex direction={'column'} px={'16px'} py={'8px'} bg={'#F6F7F8'}>
             <Flex direction="row" align="center" justify="space-between">
               {/* Label di kiri */}
               <Flex gap="16px" align="center" w={'50%'} justify="flex-start">
-
                 <Text fontSize="sm" color="#14142B" fontWeight="400" minW={'105px'} textAlign="left">
                   Harga Dasar
                 </Text>
@@ -266,7 +265,7 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
 
               <Flex gap="16px" w={'50%'} justify="flex-start">
                 {/* IDR Input menggunakan XForm */}
-                  <Flex direction="column" gap="4px">
+                  <Flex direction="column" w={'50%'} gap="4px">
                     <Text fontSize="12px" color="gray.400" fontWeight="normal" textAlign="left" w={'100%'}>
                       Fee System
                     </Text>
@@ -308,7 +307,7 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
                 {/* <Box flex="0.5">
                 </Box> */}
 
-                  <Flex direction="column" gap="4px">
+                  <Flex direction="column" w={'50%'} gap="4px">
                     <Text fontSize="12px" color="gray.400" fontWeight="normal" textAlign="left" w={'100%'}>
                       Base Fee
                     </Text>
@@ -416,63 +415,7 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'One-Pay Fixed (%)',
-                    key: 'company_fee',
-                    placeholder: 'Type percentage ...',
-                    type: 'number',
-                    isRequired: true,
-                    value: formData.company_fee ? ParseFloat(String(formData.company_fee)) : 0,
-                    onChange: (value: string) => {
-                      const numValue = parseFloat(value.replace(/,/g, ''));
-                      if (numValue > 100) {
-                        alert('Maximal is 100%');
-                        handleInputChange('company_fee', 100);
-                        return;
-                      }
-
-                      // @ts-ignore
-                      handleInputChange('company_fee', value);
-                    },
-                    prefixLabel: '%',
-                    showDivider: true,
-                  },
-                ]}
-              />
-              <XForm
-                gap={'8px'}
-                forms={[
-                  {
-                    label: 'One-Pay Additional (%)',
-                    key: 'company_additional_fee',
-                    placeholder: 'Type percentage ...',
-                    type: 'number',
-                    isRequired: true,
-                    value: formData.company_additional_fee
-                      ? ParseFloat(String(formData.company_additional_fee))
-                      : 0,
-                    onChange: (value: string) => {
-                      const numValue = parseFloat(value.replace(/,/g, ''));
-                      if (numValue > 100) {
-                        alert('Maximal is 100%');
-                        handleInputChange('company_additional_fee', 100);
-                        return;
-                      }
-
-                      // @ts-ignore
-                      handleInputChange('company_additional_fee', value);
-                    },
-                    prefixLabel: '%',
-                    showDivider: true,
-                  },
-                ]}
-              />
-            </Flex>
-            <Flex direction={'column'} gap={'12px'} w={'100%'}>
-              <XForm
-                gap={'8px'}
-                forms={[
-                  {
-                    label: 'Thrid party Fixed (%)',
+                    label: 'Third party Fixed',
                     key: 'third_party_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
@@ -500,7 +443,7 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Thrid party Additional (%)',
+                    label: 'Third party Additional',
                     key: 'third_party_additional_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
@@ -530,7 +473,63 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Team Fixed (%)',
+                    label: 'One-Pay Fixed',
+                    key: 'company_fee',
+                    placeholder: 'Type percentage ...',
+                    type: 'number',
+                    isRequired: true,
+                    value: formData.company_fee ? ParseFloat(String(formData.company_fee)) : 0,
+                    onChange: (value: string) => {
+                      const numValue = parseFloat(value.replace(/,/g, ''));
+                      if (numValue > 100) {
+                        alert('Maximal is 100%');
+                        handleInputChange('company_fee', 100);
+                        return;
+                      }
+
+                      // @ts-ignore
+                      handleInputChange('company_fee', value);
+                    },
+                    prefixLabel: '%',
+                    showDivider: true,
+                  },
+                ]}
+              />
+              <XForm
+                gap={'8px'}
+                forms={[
+                  {
+                    label: 'One-Pay Additional',
+                    key: 'company_additional_fee',
+                    placeholder: 'Type percentage ...',
+                    type: 'number',
+                    isRequired: true,
+                    value: formData.company_additional_fee
+                      ? ParseFloat(String(formData.company_additional_fee))
+                      : 0,
+                    onChange: (value: string) => {
+                      const numValue = parseFloat(value.replace(/,/g, ''));
+                      if (numValue > 100) {
+                        alert('Maximal is 100%');
+                        handleInputChange('company_additional_fee', 100);
+                        return;
+                      }
+
+                      // @ts-ignore
+                      handleInputChange('company_additional_fee', value);
+                    },
+                    prefixLabel: '%',
+                    showDivider: true,
+                  },
+                ]}
+              />
+            </Flex>
+            <Flex direction={'column'} gap={'12px'} w={'100%'}>
+              <XForm
+                gap={'8px'}
+                forms={[
+                  {
+                    label: 'Team Fixed',
                     key: 'team_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
@@ -556,7 +555,7 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Team Additional (%)',
+                    label: 'Team Additional',
                     key: 'team_additional_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
@@ -586,7 +585,7 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Partner Fixed (%)',
+                    label: 'Partner Fixed',
                     key: 'partner_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
@@ -612,7 +611,7 @@ export function TransferServiceAcordionItemSelect(props: TransferServiceAcordion
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Partner Additional (%)',
+                    label: 'Partner Additional',
                     key: 'partner_additional_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
