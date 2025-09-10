@@ -446,7 +446,7 @@ export function WithdrawServiceAcordionItemSelect(props: WithdrawServiceAcordion
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Thrid party Fixed',
+                    label: 'Third party Fixed',
                     key: 'third_party_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
@@ -474,7 +474,7 @@ export function WithdrawServiceAcordionItemSelect(props: WithdrawServiceAcordion
                 gap={'8px'}
                 forms={[
                   {
-                    label: 'Thrid party Additional',
+                    label: 'Third party Additional',
                     key: 'third_party_additional_fee',
                     placeholder: 'Type percentage ...',
                     type: 'number',
