@@ -14,7 +14,7 @@ import {
   Portal,
   Text,
   useDisclosure,
-  useToast
+  useToast,
 } from '@chakra-ui/react';
 import axios from 'axios';
 import {
@@ -35,21 +35,18 @@ interface MerchantBadgeProps {
 
 export function MerchantBadge(props: MerchantBadgeProps) {
   const router = useRouter();
-  const {id} = router.query;
-  const [isLoadedDataInit, setIsLoadedDataInit] = useState(false)
+  const { id } = router.query;
+  const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const is_verified = props.merchant?.status === MerchantStatus.VERIFIED;
   const is_verified_pm =
-    props.merchant?.payment_method_status ===
-    MerchantPaymentMethodStatus.VERIFIED;
+    props.merchant?.payment_method_status === MerchantPaymentMethodStatus.VERIFIED;
   const modalUpdate = useDisclosure();
   const [loading, setLoading] = useState<boolean>(false);
   const [list_partner, setListPartner] = useState<IPagination<Merchant>>({
     total: 0,
     data: [],
   });
-  const [list_partner_assign, setListPartnerAssign] = useState<
-    MerchantPartner[]
-  >([]);
+  const [list_partner_assign, setListPartnerAssign] = useState<MerchantPartner[]>([]);
   const [selections, setSelections] = useState([{ value: '', label: '' }]);
   const toast = useToast();
 
@@ -60,12 +57,12 @@ export function MerchantBadge(props: MerchantBadgeProps) {
         (
           await axios.get('/partner-filter', {
             params: {
-              limit : 9999,
+              limit: 9999,
               offset: 0,
               name: '',
             },
           })
-        ).data,
+        ).data
       );
     } catch (err: any) {
       console.log(err.response.data.toString());
@@ -83,14 +80,11 @@ export function MerchantBadge(props: MerchantBadgeProps) {
     try {
       await axios.post('/partner-assign', {
         partner: selections
-          .map(
-            (selection) =>
-              partner.find((p: any) => p.name === selection.value)?.id,
-          )
+          .map((selection) => partner.find((p: any) => p.name === selection.value)?.id)
           .filter(Boolean),
         merchant: props.merchant?.id,
       }),
-      await getPartner();
+        await getPartner();
       toast({
         status: 'success',
         description: 'Assign success',
@@ -110,7 +104,7 @@ export function MerchantBadge(props: MerchantBadgeProps) {
     try {
       const response = await axios.get('/partner-assign', {
         params: {
-          merchant: id
+          merchant: id,
         },
       });
       setListPartnerAssign(response.data);
@@ -137,9 +131,7 @@ export function MerchantBadge(props: MerchantBadgeProps) {
 
   const handleSelectChange = (selectedValue: any, index: any) => {
     const newSelections = [...selections];
-    const optionSelected = initialOptions.find(
-      (option) => option.value === selectedValue,
-    );
+    const optionSelected = initialOptions.find((option) => option.value === selectedValue);
 
     newSelections[index] = optionSelected || { value: '', label: '' };
 
@@ -167,7 +159,7 @@ export function MerchantBadge(props: MerchantBadgeProps) {
       }
     } else if (index === selections.length - 1) {
       const remainingOptions = initialOptions.filter(
-        (opt) => !newSelections.find((sel) => sel.value === opt.value),
+        (opt) => !newSelections.find((sel) => sel.value === opt.value)
       );
       if (remainingOptions.length > 0) {
         newSelections.push({ value: '', label: '' });
@@ -180,8 +172,7 @@ export function MerchantBadge(props: MerchantBadgeProps) {
     const selectedValues = selections.map((selection) => selection.value);
     return initialOptions.filter(
       (option) =>
-        !selectedValues.includes(option.value) ||
-        option.value === selections[index]?.value,
+        !selectedValues.includes(option.value) || option.value === selections[index]?.value
     );
   };
 
@@ -196,9 +187,7 @@ export function MerchantBadge(props: MerchantBadgeProps) {
           <Box key={index} mb={4}>
             <XInputSelect
               placeholder={`Select option ${index + 1}`}
-              onChange={(selectedValue) =>
-                handleSelectChange(selectedValue, index)
-              }
+              onChange={(selectedValue) => handleSelectChange(selectedValue, index)}
               options={optionsAvailable}
               value={selection.value}
               type={'dropdown'}
@@ -220,13 +209,7 @@ export function MerchantBadge(props: MerchantBadgeProps) {
   }, [list_partner.data]);
 
   return (
-    <Flex
-      gap={'32px'}
-      p={'24px 32px'}
-      bg={'#FFF'}
-      borderRadius={9}
-      align={'center'}
-    >
+    <Flex gap={'32px'} p={'24px 32px'} bg={'#FFF'} borderRadius={9} align={'center'}>
       <Portal>{openModal()}</Portal>
       <Flex direction={'column'} align={'center'} gap={'8px'}>
         <Image
@@ -304,54 +287,34 @@ export function MerchantBadge(props: MerchantBadgeProps) {
               Sales Partner
             </Text>
             <Text fontWeight={600} fontSize={'16px'}>
-              {list_partner_assign
-                .map((partner) => partner.partner.name)
-                .join(', ')}
+              {list_partner_assign.map((partner) => partner.partner.name).join(', ')}
             </Text>
           </Flex>
         )}
       </Flex>
-      {props.merchant?.status === MerchantStatus.VERIFIED &&
-        list_partner_assign.length === 0 && (
-          <Flex
-            direction={'row'}
-            marginTop={'15px'}
-            justify={'right'}
-            marginLeft={'120px'}
+      {props.merchant?.status === MerchantStatus.VERIFIED && list_partner_assign.length === 0 && (
+        <Flex direction={'row'} marginTop={'15px'} justify={'right'} marginLeft={'120px'}>
+          <AButton
+            variant={'primary'}
+            onClick={modalUpdate.onOpen}
+            style={{
+              transition: 'background-color 0.3s ease',
+            }}
           >
-            <AButton
-              variant={'primary'}
-              onClick={modalUpdate.onOpen}
-              style={{
-                transition: 'background-color 0.3s ease',
-              }}
-              _hover={{
-                backgroundColor: '#ff0000',
-              }}
-            >
-              Assign to A Partner
-            </AButton>
-          </Flex>
-        )}
+            Assign to A Partner
+          </AButton>
+        </Flex>
+      )}
     </Flex>
   );
 
   function openModal() {
     return (
-      <Modal
-        isOpen={modalUpdate.isOpen}
-        onClose={modalUpdate.onClose}
-        isCentered
-      >
+      <Modal isOpen={modalUpdate.isOpen} onClose={modalUpdate.onClose} isCentered>
         <ModalOverlay />
         <ModalContent>
           <Flex py={6}>
-            <Image
-              src={'/icons/partner-merchant.svg'}
-              mr={3}
-              width={'80px'}
-              pl={6}
-            ></Image>
+            <Image src={'/icons/partner-merchant.svg'} mr={3} width={'80px'} pl={6}></Image>
           </Flex>
           <Flex direction={'column'} marginLeft={'25px'}>
             <Heading my={'auto'} fontWeight={'bold'} fontSize={'xl'}>
@@ -368,16 +331,17 @@ export function MerchantBadge(props: MerchantBadgeProps) {
           <ModalFooter>
             <Button
               onClick={modalUpdate.onClose}
-              color={'white'}
-               
+              bgColor={'white'}
+              color={'#2394E5'}
+              border={'solid 1px #2394E5'}
               mr={3}
             >
               Cancel
             </Button>
             <Button
               bgColor={'white'}
-              color={'#E70000'}
-              border={'solid 1px #E70000'}
+              color={'#2394E5'}
+              border={'solid 1px #2394E5'}
               onClick={() => {
                 modalUpdate.onClose();
                 assignMerchantToPartner(list_partner.data);

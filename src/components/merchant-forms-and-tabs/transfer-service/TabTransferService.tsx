@@ -17,6 +17,7 @@ import ModalSwitchPg from '@/components/modal/kind/ModalSwitchPg';
 import { PaymentResourceAccess } from 'data-design/src/entity/PaymentResourceAccess.entity';
 import { AssignPaymentMethod } from 'data-design/src/entity/AssignPaymentMethod.entity';
 import _ from 'lodash';
+import { defaultErrorToastProps } from '@/util';
 
 interface TabTransferServiceProps {
   loading?: boolean;
@@ -65,7 +66,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
   const [loading_search, setLoadingSearch] = useState<boolean>(false);
 
   const [dataSubmit, setDataSubmit] = useState<TransferServiceItemRequest[]>([]);
-  const [list_pra_disburs, setListPRADisburs] = useState<PaymentResourceDisbursement[]>([]);
+  const [list_pra_disburs, setListPRADisburs] = useState<any>([]);
   const [selectedToSwitchPg, setSelectedToSwitchPg] = useState<PaymentResourceDisbursement | null>(
     null
   );
@@ -87,10 +88,38 @@ export function TabTransferService(props: TabTransferServiceProps) {
     }))
   );
 
+  // const [loadingMore, setLoadingMore] = useState<boolean>(false);
+  const [pgPagination, setPgPagination] = useState({
+    limit: 20,
+    offset: 0,
+    hasMore: true,
+    total: 0
+  });
+
+  const [trxPagination, setTrxPagination] = useState({
+    limit: 20,
+    offset: 0,
+    hasMore: true,
+    total: 0
+  });
+  const [list_available_pr, setListAvailablePR] = useState<AssignPaymentMethod[]>([]);
+  const [list_available_pr_init, setListAvailablePRInit] = useState<AssignPaymentMethod[]>([]);
+  const [sortedDataAvailablePR, setSortedDataAvailablePR] = useState<AssignPaymentMethod[]>(sortDataGroup(list_available_pr));
+  
+  function sortDataGroup(list: AssignPaymentMethod[]): AssignPaymentMethod[] {
+    return list.slice().sort((a, b) => {
+      return a.channel.name.localeCompare(b.channel.name);
+    });
+  }
+
   const fetchMoreData = () => {
     let data = list_pra_disburs ?? []; // Provide a default empty array if data is undefined
     if (items.length >= data.length) {
-      setHasMore(false); // No more data to load
+      if (trxPagination.hasMore) {
+        getListTrx(true);
+      } else {
+        setHasMore(false);
+      }
       return;
     }
 
@@ -106,7 +135,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
     const lowerCaseValue = value.toLowerCase();
 
     if (value) {
-      const filteredItems = list.filter((item) =>
+      const filteredItems = list.filter((item: any) =>
         item.assign_payment_method.channel.name.toLowerCase().includes(lowerCaseValue)
       );
       setItems(filteredItems.slice(0, 10));
@@ -157,7 +186,12 @@ export function TabTransferService(props: TabTransferServiceProps) {
   async function init() {
     setLoading(true);
     try {
-      const response = await axios.get(`/get-pra-disburs-merchant/${id}`);
+      const response = await axios.get(`/get-pra-disburs-merchant/${id}`, {
+        params: {
+          limit: 10,
+          offset: 0,
+        }
+      });
 
       const sortedData = sortData(response.data);
 
@@ -168,6 +202,72 @@ export function TabTransferService(props: TabTransferServiceProps) {
       alert(err.response.data.toString());
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function  getListTrx(loadMore = false) {
+    if (!loadMore) {
+      setLoading(true);
+    }
+
+    try {
+      const newOffset = loadMore ? trxPagination.offset + trxPagination.limit : 0;
+      const response = await axios.get(`/get-pra-disburs-merchant/${id}`, {
+        params: {
+          limit: trxPagination.limit,
+          offset: newOffset,
+        }
+      });
+
+      const responseData = response.data;
+      const total = responseData.total || 0;
+      const response_data = responseData.data;
+
+      // Check if we've reached the end based on total count
+      const hasMore = newOffset + response_data.length < total;
+
+      if (loadMore) {
+        // Append to existing data
+        setListAvailablePR(prevList => {
+          const combinedList = [...prevList, ...response_data];
+          return combinedList;
+        });
+
+        // Update sorted data
+        setSortedDataAvailablePR(prevSorted => {
+          const newSortedData = sortDataGroup([...prevSorted, ...response_data]);
+          setItems((prevItems: string | any[]) => [...prevItems, ...newSortedData.slice(prevItems.length, prevItems.length + 10)]);
+          return newSortedData;
+        });
+      } else {
+        // Replace existing data
+        setListAvailablePRInit(response_data);
+        setListAvailablePR(response_data);
+
+        const sortedData = sortDataGroup(response_data);
+        setSortedDataAvailablePR(sortedData);
+        setItems(sortedData.slice(0, 10));
+        setHasMore(sortedData.length > 10);
+      }
+
+      // Update pagination state with total
+      setTrxPagination({
+        ...trxPagination,
+        offset: newOffset,
+        hasMore,
+        total
+      });
+
+      console.log("Total items:", total, "Has more:", hasMore);
+    } catch (err: any) {
+      toast({
+        description: err.response?.data?.toString() || 'An error occurred',
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      if (!loadMore) {
+        setLoading(false);
+      }
     }
   }
 
@@ -299,8 +399,8 @@ export function TabTransferService(props: TabTransferServiceProps) {
                           data={data}
                           key={data.id}
                           onSubmit={submit}
-                          onSwitchPg={(item) => {
-                            setSelectedToSwitchPg(item);
+                          onSwitchPg={(dataPg: PaymentResourceDisbursement) => {
+                            setSelectedToSwitchPg(dataPg);
                             setType('single');
                             setOpenModalSwitchPg(true);
                           }}
@@ -351,3 +451,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
     </Flex>
   );
 }
+function toast(arg0: any) {
+  throw new Error('Function not implemented.');
+}
+

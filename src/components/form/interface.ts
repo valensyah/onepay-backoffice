@@ -69,6 +69,10 @@ export interface XFormItemNumber extends XFormBase {
   formatter?: Intl.NumberFormat;
   min?: number;
   precision?: number;
+  prefixLabel?: string;
+  showDivider?: boolean;
+  prefixWidth?: number;
+  prefixTooltip?: string;
 }
 
 export interface XFormItemDate extends XFormBase {
@@ -88,6 +92,7 @@ export interface XFormItemDropdown extends XFormBase {
   type: 'dropdown';
   options?: OptionData[];
   isClearable?: boolean;
+  onInputChange?: (inputValue: string) => void;
   onMenuScrollToBottom?(): void;
 }
 

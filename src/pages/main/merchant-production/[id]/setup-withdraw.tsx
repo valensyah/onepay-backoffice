@@ -161,37 +161,36 @@ export default function (props: WithAdminPageProps) {
   }, []);
 
   return (
-    <TemplateAuth
-      bgHeight={280}
-      admin={props.admin}>
-      <Flex
-        direction={'column'}
-        gap={'20px'}>
+    <TemplateAuth bgHeight={280} admin={props.admin}>
+      <Flex direction={'column'} gap={'20px'}>
         <PageStep
-          items={[{
-            label: 'Merchant',
-            href: '#'
-          }, {
-            label: 'Verified Merchant',
-            href: `/main/merchant-production`
-          }, {
-            label: 'Detail',
-            href: `/main/merchant-production/${id}`
-          }, {
-            label: 'Setup Withdraw Service'
-          }]} />
+          items={[
+            {
+              label: 'Merchant',
+              href: '#',
+            },
+            {
+              label: 'Verified Merchant',
+              href: `/main/merchant-production`,
+            },
+            {
+              label: 'Detail',
+              href: `/main/merchant-production/${id}`,
+            },
+            {
+              label: 'Setup Withdraw Service',
+            },
+          ]}
+        />
         <Back />
-        <Flex
-          direction={'column'}
-          bg={'#FFF'}
-          gap={'16px'}>
+        <Flex direction={'column'} bg={'#FFF'} gap={'16px'}>
           <EditWithdrawService
             onSubmit={submit}
             loading_submit={loading_submit}
             data_pra_withdraw={list_req_item}
-            selectedIds={list_req_item.map(x => x.assign_payment_method_id)}
+            selectedIds={list_req_item.map((x) => x.assign_payment_method_id)}
             onSelected={onSelected}
-            loading={loading}  
+            loading={loading}
             merchant_base_url={props.merchant_base_url}
             loadingMore={loadingMore}
             setLoadingMore={setLoadingMore}
@@ -199,35 +198,24 @@ export default function (props: WithAdminPageProps) {
         </Flex>
       </Flex>
 
-      <ModalInfo
-        withoutClose
-        mdWidth={450}
-        setOnModalReady={setModal}
-        title={''}
-      >
+      <ModalInfo withoutClose mdWidth={450} setOnModalReady={setModal} title={''}>
         <FeeYesNoModal
           loading={loading_submit}
           onCancel={() => modal?.close()}
-          onConfirm={onSubmitConfirm} />
+          onConfirm={onSubmitConfirm}
+        />
       </ModalInfo>
 
-      <ModalInfo
-        withoutClose
-        mdWidth={450}
-        setOnModalReady={setModalSuccess}
-        title={''}>
+      <ModalInfo withoutClose mdWidth={450} setOnModalReady={setModalSuccess} title={''}>
         <FeeSuccessModal
           onOK={() => {
             modal_success?.close();
             modal?.close();
-            window.location.href = `/main/merchant-production/${id}`
-          }} />
+            window.location.href = `/main/merchant-production/${id}`;
+          }}
+        />
       </ModalInfo>
-      <ModalInfo
-        mdWidth={'769px'}
-        setOnModalReady={setModalDuplicateChannel}
-        title={''}
-      >
+      <ModalInfo mdWidth={'769px'} setOnModalReady={setModalDuplicateChannel} title={''}>
         <PaymentResourceDuplicateModal
           data={dataDuplicate}
           merchant_base_url={props.merchant_base_url}

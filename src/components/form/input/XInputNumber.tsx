@@ -1,7 +1,5 @@
-import { Input, NumberDecrementStepper, NumberIncrementStepper, NumberInput, NumberInputField, NumberInputStepper } from "@chakra-ui/react";
 import { InputNumber } from "../../input-number";
 import { XFormItem, XFormItemNumber } from "../interface";
-import { XFormLabel } from "../XFormLabel";
 
 interface XInputNumberProps extends XFormItemNumber {}
 
@@ -18,6 +16,11 @@ export function XInputNumber(props: XInputNumberProps) {
       noStepper={props.noStepper}
       addEndNotation={props.addEndNotation}
       precision={props.precision}
-      onKeyDown={props.onKeyDown} />
+      onKeyDown={props.onKeyDown} 
+      prefixLabel={props.prefixLabel}
+      showDivider={props.showDivider}
+      prefixWidth={props.prefixWidth}
+      prefixTooltip={props.prefixTooltip}
+      />
   );
 }
