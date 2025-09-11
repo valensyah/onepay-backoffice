@@ -23,6 +23,7 @@ interface Props {
 enum TYPE {
   AMOUNT = "AMOUNT",
   TRANSFER = "TRANSFER",
+  WITHDRAW = "WITHDRAW",
 }
 
 export default function SelectChannel({ data, selectedPg, merchantId, type, loading }: Props) {
@@ -60,10 +61,10 @@ export default function SelectChannel({ data, selectedPg, merchantId, type, load
         merchant_id: Number(merchantId),
         base_system_fee_type: TYPE.AMOUNT,
         base_fee_type: TYPE.AMOUNT,
-        type: TYPE.TRANSFER,
+        type: TYPE[type as keyof typeof TYPE],
       };
       console.log(payload)
-      
+
       const res = await axios.post(
         "/private-post-pra-disburse",
         {
@@ -153,7 +154,7 @@ export default function SelectChannel({ data, selectedPg, merchantId, type, load
               onChange={(el) => handleAddChannel(el)}
               placeholder={"Exclude Channel..."}
               style={{ width: "100%" }}
-              options={ filteredExcludedChannels.map((el: MasterChannel) => { return { label: el.name, value: el.name } }) }
+              options={filteredExcludedChannels.map((el: MasterChannel) => { return { label: el.name, value: el.name } })}
             />
           </Flex>
 

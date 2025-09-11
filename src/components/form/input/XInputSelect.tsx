@@ -3,6 +3,7 @@ import { OptionData, XFormItemDropdown } from '../interface';
 import { Box } from '@chakra-ui/react';
 
 interface XInputSelectProps extends XFormItemDropdown {
+  onInputChange?: any;
   clearValue?: boolean;
   onMenuScrollToBottom?: () => void;
 }
@@ -23,6 +24,9 @@ export function XInputSelect(props: XInputSelectProps) {
         onChange={(option: SingleValue<OptionData>) =>
           props.onChange && props.onChange(option?.value)
         }
+        onInputChange={(inputValue) => {
+          props.onInputChange && props.onInputChange(inputValue);
+        }}
         placeholder={props.placeholder}
         isDisabled={props.disabled}
         isOptionDisabled={(option) => option === selectedOption || option.is_disable === true}

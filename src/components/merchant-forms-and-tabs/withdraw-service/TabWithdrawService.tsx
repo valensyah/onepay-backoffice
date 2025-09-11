@@ -31,7 +31,7 @@ interface TabWithdrawServiceProps {
 
 export interface WithdrawServiceRequest {
   merchant_id?: number
-  list_pra_withdraw: WithdrawServiceItemRequest[]
+  list_pra_disburs: WithdrawServiceItemRequest[]
 }
 
 export interface WithdrawServiceItemRequest {
@@ -84,17 +84,20 @@ export function TabWithdrawService(props: TabWithdrawServiceProps) {
     list_pra_withdraw ? list_pra_withdraw.slice(0, 10) : []
   );
 
-  const [hasMore, setHasMore] = useState(
-    (list_pra_withdraw?.length ?? 0) > 10
-  );
+  const [hasMore, setHasMore] = useState(true);
 
-  const fetchMoreData = () => {
-    let data = list_pra_withdraw ? sortData(list_pra_withdraw) : [];
+  const [trxPagination, setTrxPagination] = useState({
+    offset: 0,
+    limit: 10,
+  })
+
+  const fetchMoreData = async () => {
+    await getMoreList();
+    let data = list_pra_withdraw ?? [];
     if (items.length >= data.length) {
       setHasMore(false); // No more data to load
       return;
     }
-    setItems((prevItems: any) => [...prevItems, ...data.slice(prevItems.length, prevItems.length + 10)]);
   };
 
   const handleSearchChange = (value: string) => {
@@ -130,7 +133,7 @@ export function TabWithdrawService(props: TabWithdrawServiceProps) {
     try {
       const body: WithdrawServiceRequest = {
         merchant_id: Number(id),
-        list_pra_withdraw: dataSubmit
+        list_pra_disburs: dataSubmit
       };
       await axios.post('/payment-resources-disbursement-item', body);
       props.onRefresh && props.onRefresh();
@@ -150,21 +153,56 @@ export function TabWithdrawService(props: TabWithdrawServiceProps) {
   async function init() {
     setLoading(true);
     try {
-      const response = await axios.get<PaymentResourceDisbursement[]>(`/get-pra-withdraw-merchant/${id}`);
+      const response = await axios.get<PaymentResourceDisbursement[]>(`/get-pra-withdraw-merchant/${id}`, {
+        params: {
+          offset: trxPagination.offset,
+          limit: trxPagination.limit,
+        }
+      });
+      setTrxPagination({
+        offset: trxPagination.offset + trxPagination.limit,
+        limit: trxPagination.limit,
+      })
 
       const sortedData = sortData(response.data);
 
-      setListPRAWithdraw(sortedData);
+      setListPRAWithdraw([...list_pra_withdraw, ...sortedData]);
       setBulkData(sortedData.map((item) => ({
         assign_payment_method: item.assign_payment_method,
         payment_resource_access_id: item.id, // This is the PaymentResourceDisbursement ID (which acts as PRA ID for withdraw)
       })))
       setItems(sortedData ? sortedData.slice(0, 10) : [])
-      setHasMore((sortedData?.length ?? 0) > 10);
     } catch (err: any) {
       alert(err.response.data.toString());
     } finally {
       setLoading(false);
+    }
+  }
+
+  const getMoreList = async () => {
+    try {
+      const response = await axios.get<PaymentResourceDisbursement[]>(`/get-pra-withdraw-merchant/${id}`, {
+        params: {
+          offset: trxPagination.offset,
+          limit: trxPagination.limit,
+        }
+      });
+      setTrxPagination({
+        offset: trxPagination.offset + trxPagination.limit,
+        limit: trxPagination.limit,
+      })
+
+      const sortedData = sortData(response.data);
+      const data = [...list_pra_withdraw, ...sortedData];
+      setListPRAWithdraw(data);
+      setBulkData([...bulkData, ...sortedData.map((item) => ({
+        assign_payment_method: item.assign_payment_method,
+        payment_resource_access_id: item.id, // This is the PaymentResourceDisbursement ID (which acts as PRA ID for withdraw)
+      }))])
+
+      setItems([...items, ...sortedData ?? []])
+    } catch (err: any) {
+      alert(err.response.data.toString());
     }
   }
 
