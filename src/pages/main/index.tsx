@@ -55,21 +55,27 @@ export default function (props: WithAdminPageProps) {
 
   // Fetch profit data saat filterDate berubah
   useEffect(() => {
-    const startDate = moment(range_date[0]).format('YYYY-MM-DD');
-    const endDate = moment(range_date[1]).format('YYYY-MM-DD');
-    setProfitLoading(true);
-    axios
-      .get('/profit-total', {
-        params: { start_date: startDate, end_date: endDate },
-      })
-      .then((res) => setProfitData(res.data))
-      .catch((err) => {
-        toast({
-          ...defaultErrorToastProps,
-          description: err.response?.data?.toString() || 'Failed to fetch profit data',
-        });
-      })
-      .finally(() => setProfitLoading(false));
+    if (range_date[0] && range_date[1]) {
+      const startDate = moment(range_date[0]).format('YYYY-MM-DD');
+      const endDate = moment(range_date[1]).format('YYYY-MM-DD');
+      setProfitLoading(true);
+      if (!startDate || !endDate) {
+        setProfitLoading(false);
+        return;
+      }
+      axios
+        .get('/profit-total', {
+          params: { start_date: startDate, end_date: endDate },
+        })
+        .then((res) => setProfitData(res.data))
+        .catch((err) => {
+          toast({
+            ...defaultErrorToastProps,
+            description: err.response?.data?.toString() || 'Failed to fetch profit data',
+          });
+        })
+        .finally(() => setProfitLoading(false));
+    }
   }, [range_date, toast]);
 
   // need to pass the other attribute to component
@@ -170,13 +176,11 @@ export default function (props: WithAdminPageProps) {
     );
   }, [selectedPgTreshold, pgThreshold.pg_daily_limit_stats]);
 
-  // useEffect(() => {
-  //   init();
-  // }, []);
-
   useEffect(() => {
-    init();
-  }, [range_date]); // Remove selectedPgTreshold from dependencies
+    if (range_date[0] && range_date[1]) {
+      init();
+    }
+  }, [range_date]);
 
   useEffect(() => {
     profitCompanyHandler();
