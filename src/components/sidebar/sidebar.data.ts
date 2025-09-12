@@ -175,6 +175,13 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     ],
   },
   {
+    label: "Whitelist IP",
+    href: "/main/whitelist-ip",
+    logo: "/icons/whitelist.svg",
+    logoActive: "/icons/whitelist-red.svg",
+    code: ["whitelist-ip"],
+  },
+  {
     label: "Void & Refund",
     href: "/main/void-refund",
     logo: "/icons/icon-menu-refund.svg",
