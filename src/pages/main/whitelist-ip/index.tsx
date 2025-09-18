@@ -21,7 +21,7 @@ export default function(props: WithAdminPageProps) {
     data: []
   });
   const [page, setPage] = useState<number>(0);
-  const [limit, setLimit] = useState<number>(1000);
+  const [limit, setLimit] = useState<number>(10);
   const total_page = Math.ceil(whitelist.total / limit);
   const [ip, setIP] = useState<string>('');
   const [isAddIPModalOpen, setIsAddIPModalOpen] = useState<boolean>(false);
@@ -40,18 +40,23 @@ export default function(props: WithAdminPageProps) {
     is_rate_limit: false,
   });
   const [ipCreateData, setIPCreateData] = useState<any>({});
-  const [hasMore, setHasMore] = useState<boolean>(whitelist.data.length === 6);
+  const [hasMore, setHasMore] = useState<boolean>(whitelist.data.length === limit);
 
   async function getWhitelistIP() {
     setLoading(true);
     try {
-      setWhitelist((await axios.get('/whitelist-ip', {
+      const response = (await axios.get('/whitelist-ip', {
         params: {
           limit,
-          offset: page * limit,
+          offset: 0,
           ip
         }
-      })).data);
+      })).data
+      setWhitelist({
+        total: response.total,
+        data: response.data,
+      });
+      setHasMore(response.data.length === limit);
     } catch (err: any) {
       alert(err.response.data.toString());
     } finally {
@@ -61,25 +66,31 @@ export default function(props: WithAdminPageProps) {
 
   async function fetchMoreData() {
     console.log("test")
+    console.log(page)
+    
     try {
+      const morePage = page + 1;
       const response = (await axios.get('/whitelist-ip', {
         params: {
           limit,
-          offset: page * limit,
+          offset: morePage * limit,
           ip
         }
       })).data
-      if (limit >= response.data.length) {
+      if (response.data.length < limit) {
+        setWhitelist(prev => ({
+          data: [...prev.data, ...response.data],
+          total: response.total,
+        }));
         setHasMore(false); // No more data to load
         return;
       }
       setWhitelist(prev => ({
-        ...prev,
         data: [...prev.data, ...response.data],
-        total: prev.total + response.total,
+        total: response.total,
       }));
-      setPage(prev => prev + 1);
       setHasMore(response.data.length === limit);
+      setPage(morePage);
     } catch (err: any) {
       alert(err.response.data.toString());
     } finally {
@@ -130,8 +141,9 @@ export default function(props: WithAdminPageProps) {
   }
 
   useEffect(() => {
+    setPage(0)
     getWhitelistIP();
-  }, [page, limit, ip]);
+  }, [limit, ip]);
 
   return (
     <TemplateAuth
@@ -183,93 +195,97 @@ export default function(props: WithAdminPageProps) {
             w={'100%'} 
             maxHeight={"calc(70vh)"}
             overflow={'auto'}
+            id="scrollableDiv"
           >
-            <Grid
-              templateColumns={'repeat(2, 1fr)'}
-              gap={'16px'}
-            >
-              {
-                whitelist.data.map((item, index) => {
-                  return <Flex
-                      key={index}
-                      w={'100%'}
-                      p={'16px'}
-                      direction={'column'}
-                      gap={'10px'}
-                      rounded={'lg'}
-                      border={'solid 1px #D7E1E4'}
-                  >
-                      <Flex
-                          direction={'row'}
-                          justify={'space-between'}
-                      >
-                          <Text fontWeight={'600'}>{item.ip}</Text>
-                          <AButton 
-                            bg={'transparent'}
-                            color={'#0085E4'}
-                            onClick={() => {
-                              const is_cash_in = item.whitelist_flow_types.find(val => val.flowType.code === "CASH_IN");
-                              const is_cash_out = item.whitelist_flow_types.find(val => val.flowType.code === "CASH_OUT");
-                              const is_rate_limit = item.whitelist_flow_types.find(val => val.flowType.code === "RATE_LIMIT");
-                              setSelectedIP(item.id);
-                              setSelectedIPData({
-                                ip: item.ip,
-                                is_cash_in: is_cash_in?.flowType.code === "CASH_IN" || false,
-                                is_cash_out: is_cash_out?.flowType.code === "CASH_OUT" || false,
-                                is_rate_limit: is_rate_limit?.flowType.code === "RATE_LIMIT" || false,
-                              });
-                              setIsEditIPModalOpen(true);
-                            }}
-                            w={'fit-content'} h={'fit-content'} p={'0px'}>Edit</AButton>
-                      </Flex>
-                      <Divider />
-                      <Flex
+            <Flex direction={'column'}>
+              <InfiniteScroll
+                dataLength={whitelist.data.length}
+                next={fetchMoreData}
+                hasMore={hasMore}
+                loader={<h4>Loading...</h4>}
+                scrollThreshold={0.9}
+                scrollableTarget="scrollableDiv"
+              >
+                <Grid
+                  templateColumns={'repeat(2, 1fr)'}
+                  gap={'16px'}
+                >
+                  {
+                    whitelist.data.map((item, index) => {
+                      return <Flex
+                          key={index}
+                          w={'100%'}
+                          p={'16px'}
                           direction={'column'}
-                          gap={'8px'}
+                          gap={'10px'}
+                          rounded={'lg'}
+                          border={'solid 1px #D7E1E4'}
                       >
-                          <Text 
-                              color={'#7E8587'} 
-                              fontWeight={'400'} 
-                              fontSize={'15px'}
-                          >
-                              Access Service
-                          </Text>
-                          <Flex 
+                          <Flex
                               direction={'row'}
-                              gap={'10px'}
+                              justify={'space-between'}
                           >
-                              {
-                                ['CASH_IN', 'CASH_OUT', 'RATE_LIMIT'].map((value, index) => {
-                                  const type = item.whitelist_flow_types.find(x => x.flowType.code === value);
-                                  function capitalizeFirstLetter(val: string): any {
-                                      const word = val.toLowerCase();
-                                      const rewrite = word.split('_');
-                                      return rewrite.map(x => x.charAt(0).toUpperCase() + String(x).slice(1)).join(' ');
-                                  }
-                                  return <AButton key={index} rounded={'md'} py={'4px'} px={'8px'} bg={type ? '#06C2701A' : '#F5DEE3'} color={type ? '#06C270' : '#E70000'}>
-                                    <Flex gap={'10px'} alignItems={'center'}>
-                                      <Text fontSize={'15px'}>{capitalizeFirstLetter(value)}</Text>
-                                      {
-                                        type ? <IconCheck /> : <IconCross />
+                              <Text fontWeight={'600'}>{item.ip}</Text>
+                              <AButton 
+                                bg={'transparent'}
+                                color={'#0085E4'}
+                                onClick={() => {
+                                  const is_cash_in = item.whitelist_flow_types.find(val => val.flowType.code === "CASH_IN");
+                                  const is_cash_out = item.whitelist_flow_types.find(val => val.flowType.code === "CASH_OUT");
+                                  const is_rate_limit = item.whitelist_flow_types.find(val => val.flowType.code === "RATE_LIMIT");
+                                  setSelectedIP(item.id);
+                                  setSelectedIPData({
+                                    ip: item.ip,
+                                    is_cash_in: is_cash_in?.flowType.code === "CASH_IN" || false,
+                                    is_cash_out: is_cash_out?.flowType.code === "CASH_OUT" || false,
+                                    is_rate_limit: is_rate_limit?.flowType.code === "RATE_LIMIT" || false,
+                                  });
+                                  setIsEditIPModalOpen(true);
+                                }}
+                                w={'fit-content'} h={'fit-content'} p={'0px'}>Edit</AButton>
+                          </Flex>
+                          <Divider />
+                          <Flex
+                              direction={'column'}
+                              gap={'8px'}
+                          >
+                              <Text 
+                                  color={'#7E8587'} 
+                                  fontWeight={'400'} 
+                                  fontSize={'15px'}
+                              >
+                                  Access Service
+                              </Text>
+                              <Flex 
+                                  direction={'row'}
+                                  gap={'10px'}
+                              >
+                                  {
+                                    ['CASH_IN', 'CASH_OUT', 'RATE_LIMIT'].map((value, index) => {
+                                      const type = item.whitelist_flow_types.find(x => x.flowType.code === value);
+                                      function capitalizeFirstLetter(val: string): any {
+                                          const word = val.toLowerCase();
+                                          const rewrite = word.split('_');
+                                          return rewrite.map(x => x.charAt(0).toUpperCase() + String(x).slice(1)).join(' ');
                                       }
-                                    </Flex>
-                                  </AButton>
-                                })
-                              }
+                                      return <AButton key={index} rounded={'md'} py={'4px'} px={'8px'} bg={type ? '#06C2701A' : '#F5DEE3'} color={type ? '#06C270' : '#E70000'}>
+                                        <Flex gap={'10px'} alignItems={'center'}>
+                                          <Text fontSize={'15px'}>{capitalizeFirstLetter(value)}</Text>
+                                          {
+                                            type ? <IconCheck /> : <IconCross />
+                                          }
+                                        </Flex>
+                                      </AButton>
+                                    })
+                                  }
+                              </Flex>
                           </Flex>
                       </Flex>
-                  </Flex>
-                })
-              }
-            </Grid>
-            {/* <InfiniteScroll
-              dataLength={whitelist.data.length}
-              next={fetchMoreData}
-              hasMore={hasMore}
-              height={hasMore ? '60vh' : 0}
-              loader={<h4>Loading...</h4>}
-            >
-            </InfiniteScroll> */}
+                    })
+                  }
+                </Grid>
+              </InfiniteScroll>
+            </Flex>
           </Flex>
         </Flex>
       </Flex>
