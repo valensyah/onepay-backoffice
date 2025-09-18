@@ -929,7 +929,7 @@ export default function (props: WithAdminPageProps) {
                         if (type === Type.TRANSFER_VA) {
                           return 'TRANSFER VA';
                         } else if (
-                          (type === Type.TRANSFER || Type.WITHDRAW) &&
+                          (type === Type.TRANSFER || type === Type.WITHDRAW) &&
                           channels.includes(channel_code)
                         ) {
                           return 'TRANSFER EWALLET';
