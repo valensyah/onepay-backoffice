@@ -114,6 +114,7 @@ const page_permission = [
   { page: 'transaction', perm: 'transaction' },
   { page: 'void-refund', perm: 'void-refund' },
   { page: 'watchlist-fraud', perm: 'watchlist-fraud' },
+  { page: 'whitelist-ip', perm: 'whitelist-ip' },
 ];
 
 function check_perm(page_name: string, admin: Admin) {

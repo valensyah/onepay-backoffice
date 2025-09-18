@@ -12,7 +12,7 @@ import { AddIPModal } from '@/components/modal/kind/AddIPModal';
 import { EditIPModal } from '@/components/modal/kind/EditIPModal';
 import InfiniteScroll from 'react-infinite-scroll-component';
 
-export const getServerSideProps = generateGetServerSideProps('admin');
+export const getServerSideProps = generateGetServerSideProps('whitelist-ip');
 
 export default function(props: WithAdminPageProps) {
   const [loading, setLoading] = useState<boolean>(false);
