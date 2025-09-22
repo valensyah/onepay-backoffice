@@ -44,11 +44,11 @@ export default function Summary(props: SummaryProps) {
             <Flex direction={'column'} gap={'16px'}>
                 <Flex direction={'column'} gap={'2px'}>
                     <Text color={'#7E8587'} fontSize={'17px'} fontWeight={400}>Amount</Text>
-                    <Text color={'#555770'} fontSize={'18px'} fontWeight={'semibold'}>{formatRupiah(inquiry?.amount || 10000000)}</Text>
+                    <Text color={'#555770'} fontSize={'18px'} fontWeight={'semibold'}>{formatRupiah(inquiry?.amount || 0)}</Text>
                 </Flex>
                 <Flex direction={'column'} gap={'2px'}>
                     <Text color={'#7E8587'} fontSize={'17px'} fontWeight={400}>Fee</Text>
-                    <Text color={'#555770'} fontSize={'18px'} fontWeight={'semibold'}>{formatRupiah(inquiry?.pg_fee_final + inquiry?.pg_additional_fee_final || 10000000)}</Text>
+                    <Text color={'#555770'} fontSize={'18px'} fontWeight={'semibold'}>{formatRupiah(inquiry?.pg_fee_final + inquiry?.pg_additional_fee_final || 0)}</Text>
                 </Flex>
             </Flex>
             <Flex direction={'column'}>
