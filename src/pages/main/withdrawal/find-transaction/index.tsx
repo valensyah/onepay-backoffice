@@ -27,14 +27,40 @@ export const getServerSideProps = generateGetServerSideProps('withdrawal');
 
 export default function (props: WithAdminPageProps) {
     const [loading, setLoading] = useState<boolean>(false);
+    const [checkingStatus, setCheckingStatus] = useState<boolean>(false);
     const [partnerReff, setPartnerReff] = useState<string>('');
     const [withdrawalData, setWithdrawalData] = useState<WithdrawalData | null>(null);
     const [hasSearched, setHasSearched] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
 
 
-    const findWithdrawal = async () => {
-        if (!partnerReff.trim()) {
+    const checkStatus = async () => {
+        if (!withdrawalData) return;
+
+        try {
+            setCheckingStatus(true);
+            setError(null);
+
+            await axios.put('/withdrawal-check-status', {
+                partner_reff: withdrawalData.partner_reff
+            });
+
+            // Refresh data after status check
+            await findWithdrawal(withdrawalData.partner_reff);
+        } catch (err: any) {
+            setError(err.response?.data?.toString() || 'Gagal memeriksa status');
+        } finally {
+            setCheckingStatus(false);
+        }
+    };
+
+    const handleFindClick = () => {
+        findWithdrawal();
+    };
+
+    const findWithdrawal = async (reff?: string) => {
+        const searchReff = reff || partnerReff;
+        if (!searchReff.trim()) {
             setError('Silakan masukkan partner reff terlebih dahulu');
             return;
         }
@@ -44,7 +70,7 @@ export default function (props: WithAdminPageProps) {
         setHasSearched(true);
 
         try {
-            const response = await axios.get(`/withdrawal/${partnerReff}`);
+            const response = await axios.get(`/withdrawal/${searchReff}`);
             setWithdrawalData(response.data);
         } catch (err: any) {
             setWithdrawalData(null);
@@ -121,7 +147,7 @@ export default function (props: WithAdminPageProps) {
                             color="white"
                             px="32px"
                             isLoading={loading}
-                            onClick={findWithdrawal}
+                            onClick={handleFindClick}
                             _hover={{ bg: '#0077CC' }}>
                             Find Withdrawal
                         </AButton>
@@ -204,7 +230,9 @@ export default function (props: WithAdminPageProps) {
                                     bg="#0095FF"
                                     color="white"
                                     mt="16px"
-                                    _hover={{ bg: '#0077CC' }}>
+                                    _hover={{ bg: '#0077CC' }}
+                                    onClick={checkStatus}
+                                    isLoading={checkingStatus}>
                                     Check Status
                                 </AButton>
                             </Flex>
