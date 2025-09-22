@@ -10,21 +10,53 @@ import { GeneralConstant } from 'data-design/src/entity/GeneralConstant.entity';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../../cookies.util';
 
-export const getServerSideProps = generateGetServerSideProps('constants');
+interface WithdrawalData {
+    id: number;
+    partner_reff: string;
+    amount: number;
+    pg_fee_final: number;
+    pg_additional_fee_final: number;
+    status: string;
+    pg_name: string;
+    channel_name: string;
+    account_number: string;
+    account_name: string;
+}
+
+export const getServerSideProps = generateGetServerSideProps('withdrawal');
 
 export default function (props: WithAdminPageProps) {
     const [loading, setLoading] = useState<boolean>(false);
-    const [list_general_constant, setListGeneralConstant] = useState<IPagination<GeneralConstant>>({
-        total: 0,
-        data: []
-    });
-    const [page, setPage] = useState<number>(0);
-    const [limit, setLimit] = useState<number>(10);
-    const total_page = Math.ceil(list_general_constant.total / limit);
+    const [partnerReff, setPartnerReff] = useState<string>('');
+    const [withdrawalData, setWithdrawalData] = useState<WithdrawalData | null>(null);
+    const [hasSearched, setHasSearched] = useState<boolean>(false);
+    const [error, setError] = useState<string | null>(null);
 
 
-    useEffect(() => {
-    }, [page, limit]);
+    const findWithdrawal = async () => {
+        if (!partnerReff.trim()) {
+            setError('Silakan masukkan partner reff terlebih dahulu');
+            return;
+        }
+
+        setLoading(true);
+        setError(null);
+        setHasSearched(true);
+
+        try {
+            const response = await axios.get(`/withdrawal/${partnerReff}`);
+            setWithdrawalData(response.data);
+        } catch (err: any) {
+            setWithdrawalData(null);
+            if (err.response?.status === 400) {
+                setError('Riwayat withdrawal tidak ditemukan');
+            } else {
+                setError(err.response?.data?.toString() || 'Terjadi kesalahan');
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <TemplateAuth
@@ -79,6 +111,8 @@ export default function (props: WithAdminPageProps) {
                                 fontSize: '16px'
                             }}
                             placeholder="Type Partner Reff ..."
+                            value={partnerReff}
+                            onChange={(e) => setPartnerReff(e.target.value)}
                         />
                         <AButton
                             size="lg"
@@ -86,78 +120,96 @@ export default function (props: WithAdminPageProps) {
                             bg="#0095FF"
                             color="white"
                             px="32px"
+                            isLoading={loading}
+                            onClick={findWithdrawal}
                             _hover={{ bg: '#0077CC' }}>
                             Find Withdrawal
                         </AButton>
                     </Flex>
-                    <Flex
-                        direction="column"
-                        w="100%"
-                        maxW="800px"
-                        mt="40px"
-                        gap="16px">
+                    {!hasSearched && (
+                        <Text color="gray.500" mt="40px" fontSize="lg">
+                            Silakan masukkan partner reff terlebih dahulu
+                        </Text>
+                    )}
+                    {error && (
+                        <Text color="red.500" mt="40px" fontSize="lg">
+                            {error}
+                        </Text>
+                    )}
+                    {withdrawalData && (
                         <Flex
                             direction="column"
-                            bg="gray.100"
-                            borderRadius="12px"
-                            p="24px"
+                            w="100%"
+                            maxW="800px"
+                            mt="40px"
                             gap="16px">
-                            <Flex justify="space-between" align="center">
-                                <Text color="gray.600">Partner Ref#</Text>
-                                <Text fontWeight="600">126312716232</Text>
+                            <Flex
+                                direction="column"
+                                bg="gray.100"
+                                borderRadius="12px"
+                                p="24px"
+                                gap="16px">
+                                <Flex justify="space-between" align="center">
+                                    <Text color="gray.600">Partner Ref#</Text>
+                                    <Text fontWeight="600">{withdrawalData.partner_reff}</Text>
+                                </Flex>
+                                <Flex justify="space-between" align="center">
+                                    <Text color="gray.600">Amount</Text>
+                                    <Text fontWeight="600">Rp. {withdrawalData.amount.toLocaleString()}</Text>
+                                </Flex>
+                                <Flex justify="space-between" align="center">
+                                    <Text color="gray.600">Fee Final</Text>
+                                    <Text fontWeight="600">Rp. {withdrawalData.pg_fee_final.toLocaleString()}</Text>
+                                </Flex>
+                                <Flex justify="space-between" align="center">
+                                    <Text color="gray.600">Additional Fee Final</Text>
+                                    <Text fontWeight="600">Rp. {withdrawalData.pg_additional_fee_final.toLocaleString()}</Text>
+                                </Flex>
+                                <Flex justify="space-between" align="center">
+                                    <Text color="gray.600">Status</Text>
+                                    <Text color="orange.500" fontWeight="500">{withdrawalData.status}</Text>
+                                </Flex>
                             </Flex>
-                            <Flex justify="space-between" align="center">
-                                <Text color="gray.600">Amount</Text>
-                                <Text fontWeight="600">Rp. 50.000.000</Text>
-                            </Flex>
-                            <Flex justify="space-between" align="center">
-                                <Text color="gray.600">Fee</Text>
-                                <Text fontWeight="600">Rp. 2.000</Text>
-                            </Flex>
-                            <Flex justify="space-between" align="center">
-                                <Text color="gray.600">Status</Text>
-                                <Text color="orange.500" fontWeight="500">On Process</Text>
-                            </Flex>
-                        </Flex>
 
-                        <Flex
-                            direction="column"
-                            bg="gray.100"
-                            borderRadius="12px"
-                            p="24px"
-                            gap="16px"
-                            mt="8px">
-                            <Flex justify="space-between" align="center">
-                                <Text color="gray.600">Payment Gateway</Text>
-                                <Text fontWeight="600">#Paylabs 2</Text>
+                            <Flex
+                                direction="column"
+                                bg="gray.100"
+                                borderRadius="12px"
+                                p="24px"
+                                gap="16px"
+                                mt="8px">
+                                <Flex justify="space-between" align="center">
+                                    <Text color="gray.600">Payment Gateway</Text>
+                                    <Text fontWeight="600">{withdrawalData.pg_name}</Text>
+                                </Flex>
+                                <Flex justify="space-between" align="center">
+                                    <Text color="gray.600">Channel Bank</Text>
+                                    <Text fontWeight="600">{withdrawalData.channel_name}</Text>
+                                </Flex>
+                                <Flex justify="space-between" align="center">
+                                    <Text color="gray.600">Account Number</Text>
+                                    <Text fontWeight="600">{withdrawalData.account_number}</Text>
+                                </Flex>
+                                <Flex justify="space-between" align="center">
+                                    <Text color="gray.600">Account Name</Text>
+                                    <Text fontWeight="600">{withdrawalData.account_name}</Text>
+                                </Flex>
                             </Flex>
-                            <Flex justify="space-between" align="center">
-                                <Text color="gray.600">Channel Bank</Text>
-                                <Text fontWeight="600">Bank Central Asia</Text>
-                            </Flex>
-                            <Flex justify="space-between" align="center">
-                                <Text color="gray.600">Account Number</Text>
-                                <Text fontWeight="600">1123453445</Text>
-                            </Flex>
-                            <Flex justify="space-between" align="center">
-                                <Text color="gray.600">Account Name</Text>
-                                <Text fontWeight="600">PT Teknik INdo Mekar</Text>
-                            </Flex>
-                        </Flex>
 
-                        <Flex justify="center" w="100%" mb="40px">
-                            <AButton
-                                size="lg"
-                                width={"250px"}
-                                borderRadius={12}
-                                bg="#0095FF"
-                                color="white"
-                                mt="16px"
-                                _hover={{ bg: '#0077CC' }}>
-                                Check Status
-                            </AButton>
+                            <Flex justify="center" w="100%" mb="40px">
+                                <AButton
+                                    size="lg"
+                                    width={"250px"}
+                                    borderRadius={12}
+                                    bg="#0095FF"
+                                    color="white"
+                                    mt="16px"
+                                    _hover={{ bg: '#0077CC' }}>
+                                    Check Status
+                                </AButton>
+                            </Flex>
                         </Flex>
-                    </Flex>
+                    )}
                 </Flex>
             </Flex>
         </TemplateAuth>
