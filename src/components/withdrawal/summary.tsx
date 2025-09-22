@@ -7,6 +7,7 @@ import Link from "next/link";
 import axios from "axios";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
+import { formatRupiah } from "../input-number";
 
 interface SummaryProps {
     confirm?: (isOpen: boolean) => void;
@@ -14,17 +15,17 @@ interface SummaryProps {
 export default function Summary(props: SummaryProps) {
     const { confirm } = props;
     const [otp, setOtp] = useState('');
+    const [inquiry, setInquiry] = useState<any>({});
     const searchParams = useSearchParams();
     const token = searchParams.get('token');
     const router = useRouter();
 
     async function getInquiry() {
         try {
-            const response = (await axios.get(`/withdrawal-inquiry/${token}`)).data;
-            console.log(response);
+            setInquiry((await axios.get(`/withdrawal-inquiry/${token}`)).data);
         } catch (error) {
             console.log(error);
-            router.push('/main/withdrawal');
+            // router.push('/main/withdrawal');
         }
     }
 
@@ -35,19 +36,19 @@ export default function Summary(props: SummaryProps) {
         <Flex direction={'column'} w={'100%'} gap={'20px'}>
             <Flex bgGradient={'linear(to-r, #EDF6FF 77.69%, #E1D6FE 105.28%)'} w={'100%'} direction={'column'} gap={'20px'} py={'16px'} px={'20px'} rounded={'lg'}>
                 <Flex direction={'column'} gap={'0px'}>
-                    <Text color={'#0085E4'} fontSize={'18px'} fontWeight={'semibold'}>PT. Tekno Indo Mekar</Text>
-                    <Text color={'#7E8587'} fontSize={'17px'} fontWeight={400}>19123782934234</Text>
+                    <Text color={'#0085E4'} fontSize={'18px'} fontWeight={'semibold'}>{inquiry?.account_name || '-'}</Text>
+                    <Text color={'#7E8587'} fontSize={'17px'} fontWeight={400}>{inquiry?.account_number || '-'}</Text>
                 </Flex>
-                <Text color={'#555770'} fontSize={'18px'} fontWeight={'semibold'}>Bank Central Asia</Text>
+                <Text color={'#555770'} fontSize={'18px'} fontWeight={'semibold'}>{inquiry?.channel_name || '-'}</Text>
             </Flex>
             <Flex direction={'column'} gap={'16px'}>
                 <Flex direction={'column'} gap={'2px'}>
                     <Text color={'#7E8587'} fontSize={'17px'} fontWeight={400}>Amount</Text>
-                    <Text color={'#555770'} fontSize={'18px'} fontWeight={'semibold'}>Rp. 5,000,000 </Text>
+                    <Text color={'#555770'} fontSize={'18px'} fontWeight={'semibold'}>{formatRupiah(inquiry?.amount || 10000000)}</Text>
                 </Flex>
                 <Flex direction={'column'} gap={'2px'}>
                     <Text color={'#7E8587'} fontSize={'17px'} fontWeight={400}>Fee</Text>
-                    <Text color={'#555770'} fontSize={'18px'} fontWeight={'semibold'}>Rp. 2,500 </Text>
+                    <Text color={'#555770'} fontSize={'18px'} fontWeight={'semibold'}>{formatRupiah(inquiry?.pg_fee_final + inquiry?.pg_additional_fee_final || 10000000)}</Text>
                 </Flex>
             </Flex>
             <Flex direction={'column'}>
