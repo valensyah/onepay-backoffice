@@ -152,6 +152,13 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
   //   code: 'fee-management',
   // },
   {
+    label: "Withdrawal",
+    href: "/main/withdrawal",
+    logo: "/icons/withdrawal.svg",
+    logoActive: "/icons/withdrawal-blue.svg",
+    code: ["withdrawal"],
+  },
+  {
     label: "Multi Biller",
     href: "/main/multi-biller",
     logo: "/icons/arrow-swap.svg",

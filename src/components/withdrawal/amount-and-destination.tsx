@@ -1,0 +1,166 @@
+import { Flex, Spinner, Text } from "@chakra-ui/react";
+import Link from "next/link";
+import { AButton } from "../button/AButton";
+import { XForm } from "../form/XForm";
+import Image from "next/image";
+import { useState, useEffect } from "react";
+import axios from "axios";
+import { MasterChannel } from "data-design/src/entity/MasterChannel.entity";
+import { useRouter } from "next/navigation";
+
+interface AmountAndDestinationProps {
+    selectedChannel: string
+    setSelectedChannel: (channel: string) => void
+    acc_number: number
+    setAccNumber: (acc_number: number) => void
+    amount: number
+    setAmount: (amount: number) => void
+}
+
+export default function AmountAndDestination(props: AmountAndDestinationProps) {
+    const { selectedChannel, setSelectedChannel, acc_number, setAccNumber, amount, setAmount } = props;
+    const router = useRouter();
+    const [channel, setChannel] = useState<{
+        label: string
+        value: string
+    }[]>([]);
+    const [loading, setLoading] = useState<boolean>(false);
+
+    async function getChannel() {
+        setLoading(true)
+        try {
+            const response = (await axios.get('/multi-biller/channel/filter', { 
+                params: {
+                    limit: 9999,
+                    offset: 0,
+                    group: 'WITHDRAW',
+                }
+            })).data;
+            setChannel(response?.data?.map((mc: MasterChannel) => ({
+                label: mc.name,
+                value: mc.channel_code,
+            })) || []);
+            setLoading(false)
+        } catch (error: any) {
+            setLoading(false);
+            alert(error.response.data.toString());
+        }
+    }
+
+    async function handleInquiryAccount() {
+        router.push(`/main/withdrawal?token=${'rtywuqiwe-8172683-ysgdas-26172'}`);
+    }
+    useEffect(() => {
+        getChannel();
+    }, []);
+    return (
+        <Flex direction={'column'} w={'100%'} gap={'40px'}>
+            {
+                loading ? (
+                    <Flex direction={'column'} justify="center" gap={'8px'} align="center" h="120px">
+                        <Spinner size="lg" />
+                        <Text fontSize={'14px'} fontWeight={400} color={'#7A7575'}>Loading ...</Text>
+                    </Flex>
+                ) : <>
+                    <Flex bgGradient={'linear(to-r, #EDF6FF 77.69%, #E1D6FE 105.28%)'} w={'100%'} direction={'column'} gap={'16px'} py={'16px'} px={'20px'} rounded={'lg'}>
+                        <Flex direction={'column'} gap={'4px'}>
+                            <Text color={'#252525'} fontSize={'16px'} fontWeight={'semibold'} mb={'4px'}>Balance PG Paylabs #2</Text>
+                            <Text color={'#0085E4'} fontSize={'22px'} fontWeight={'semibold'}>Rp 1000.000.000</Text>
+                        </Flex>
+                        <Flex direction={'row'} gap={'8px'} alignItems={'center'}>
+                            <Image src={'/icons/icon-info-blue.svg'} width={18} height={18} alt={'icon info blue'} />
+                            <Text color={'#555770'} fontWeight={'semibold'} fontSize={'12px'}>Balance shown includes Balance Merchant, OnePay, Aggregator, and Other Sharing Fee</Text>
+                        </Flex>
+                    </Flex>
+                    <Flex direction={'row'} gap={'2%'} w={'100%'} flexWrap={'wrap'}>
+                        <Flex direction={'column'} flexBasis={'49%'}>
+                            <Flex gap={'8px'}>
+                                <Text fontSize={'14px'} fontWeight={'bold'} color={'#7A7575'}>Channel Destination</Text>
+                                <Text fontSize={'14px'} fontWeight={'bold'} color={'#FF3B3B'}>*</Text>
+                            </Flex>
+                            <XForm
+                                color={'#7A7575'}
+                                w={'100%'}
+                                forms={[
+                                {
+                                    key: 'channel',
+                                    placeholder: 'Select channel',
+                                    type: 'dropdown',
+                                    options: channel,
+                                    value: selectedChannel,
+                                    onChange: (e) => {
+                                        setSelectedChannel(e);
+                                    },
+                                    required: true,
+                                },
+                                ]}
+                            />
+                        </Flex>
+                        <Flex direction={'column'} flexBasis={'49%'}>
+                            <Flex gap={'8px'}>
+                                <Text fontSize={'14px'} fontWeight={'bold'} color={'#7A7575'}>Account Number</Text>
+                                <Text fontSize={'14px'} fontWeight={'bold'} color={'#FF3B3B'}>*</Text>
+                            </Flex>
+                            <XForm
+                                color={'#7A7575'}
+                                w={'100%'}
+                                forms={[
+                                {
+                                    key: 'account_number',
+                                    placeholder: 'Type account number',
+                                    type: 'number',
+                                    value: acc_number,
+                                    onChange: (e) => {
+                                        setAccNumber(e);
+                                    },
+                                    required: true,
+                                },
+                                ]}
+                            />
+                        </Flex>
+                        <Flex direction={'column'} flexBasis={'100%'} mt={'16px'}>
+                            <Flex gap={'8px'}>
+                                <Text fontSize={'14px'} fontWeight={'bold'} color={'#7A7575'}>Amount</Text>
+                                <Text fontSize={'14px'} fontWeight={'bold'} color={'#FF3B3B'}>*</Text>
+                            </Flex>
+                            <XForm
+                                color={'#7A7575'}
+                                w={'100%'}
+                                forms={[
+                                {
+                                    key: 'amount',
+                                    placeholder: 'Type amount',
+                                    type: 'number',
+                                    value: amount,
+                                    onChange: (e) => {
+                                        setAmount(e);
+                                    },
+                                    required: true,
+                                },
+                                ]}
+                            />
+                        </Flex>
+                    </Flex>
+                    <Flex justify={'start'} gap={'16px'}>
+                        <AButton rounded={'full'} bg={'transparent'} color={'#7E8587'} border={'1px'} borderColor={'#7E8587'} py={'10px'} px={'24px'}>
+                            <Link href={`/main/withdrawal`} passHref style={{ width: '100%', height: '100%' }}>
+                                <Text fontWeight={700}>Cancel</Text>
+                            </Link>
+                        </AButton>
+                        <AButton 
+                            rounded={'full'} 
+                            bg={'#0085E4'} 
+                            color={'white'} 
+                            py={'10px'} 
+                            px={'24px'}
+                            isDisabled={!selectedChannel}
+                            onClick={() => handleInquiryAccount()}
+                        >
+                            <Text fontWeight={700}>Inquiry Account</Text>
+                        </AButton>
+                    </Flex>
+                </>
+            }
+        </Flex>
+    )
+}
