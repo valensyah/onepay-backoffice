@@ -61,7 +61,7 @@ export default function (props: WithAdminPageProps) {
     const findWithdrawal = async (reff?: string) => {
         const searchReff = reff || partnerReff;
         if (!searchReff.trim()) {
-            setError('Silakan masukkan partner reff terlebih dahulu');
+            setError('Please enter the partner reff first');
             return;
         }
 
@@ -75,9 +75,9 @@ export default function (props: WithAdminPageProps) {
         } catch (err: any) {
             setWithdrawalData(null);
             if (err.response?.status === 400) {
-                setError('Riwayat withdrawal tidak ditemukan');
+                setError('Withdrawal history not found');
             } else {
-                setError(err.response?.data?.toString() || 'Terjadi kesalahan');
+                setError(err.response?.data?.toString() || 'An error occurred');
             }
         } finally {
             setLoading(false);
@@ -157,7 +157,7 @@ export default function (props: WithAdminPageProps) {
                     )}
                     {error && (
                         <>
-                            {error === 'Riwayat withdrawal tidak ditemukan' ? (
+                            {error === 'Withdrawal history not found' ? (
                                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '80px' }}>
                                     <Image src="/withdrawal-not-found.png" alt="Search by partner reff" width="200px" mt="20px" />
                                     <Text mt="2" fontSize="lg" color="gray.600">
