@@ -9,6 +9,7 @@ import axios from 'axios';
 import { GeneralConstant } from 'data-design/src/entity/GeneralConstant.entity';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../../cookies.util';
+import { Back } from '@/components/back/Back';
 
 interface WithdrawalData {
     id: number;
@@ -97,18 +98,19 @@ export default function (props: WithAdminPageProps) {
                             href: '/main/withdrawal',
                         },
                         {
-                            label: 'Find Transaction',
+                            label: 'Find Withdrawal',
                         },
                     ]}
                 />
                 <Flex
-                    justify={'space-between'}>
+                    direction={'column'}
+                    gap={'10px'}>
                     <Text
                         fontSize={'1.9em'}
                         fontWeight={900}>
                         Find Withdrawal
                     </Text>
-
+                    <Back />
                 </Flex>
                 <Flex
                     borderRadius={'12px'}
