@@ -1,6 +1,6 @@
 'use client'
 
-import { Flex, Text } from "@chakra-ui/react"
+import { Flex, Spinner, Text } from "@chakra-ui/react"
 import { XForm } from "@/components/form/XForm"
 import { Checkbox } from "@chakra-ui/react"
 import { AButton } from "@/components/button/AButton"
@@ -122,27 +122,29 @@ export function EditIPModal({
                 ]}
             />
         </Flex>
-        <Flex direction={'row'} justify={'space-between'} py={'12px'} px={'10px'} borderBottom={'1px'} borderColor={'#F0EEEE'}>
-            <Flex direction={'column'}>
-                <Text fontSize={'12px'} fontWeight={'bold'} color={'#000000'}>Cash In</Text>
-                <Text fontSize={'11px'} fontWeight={'light'} color={'#7E8587'}>Allowed to access the Transaction via API</Text>
-            </Flex>
-            <Checkbox isChecked={is_cash_in} onChange={(val) => setIsCashIn(val.target.checked)} />
-        </Flex>
-        <Flex direction={'row'} justify={'space-between'} py={'12px'} px={'10px'} borderBottom={'1px'} borderColor={'#F0EEEE'}>
-            <Flex direction={'column'}>
-                <Text fontSize={'12px'} fontWeight={'bold'} color={'#000000'}>Cash Out</Text>
-                <Text fontSize={'11px'} fontWeight={'light'} color={'#7E8587'}>Allowed to access the Disbursement via API</Text>
-            </Flex>
-            <Checkbox isChecked={is_cash_out} onChange={(val) => setIsCashOut(val.target.checked)} />
-        </Flex>
-        <Flex direction={'row'} justify={'space-between'} py={'12px'} px={'10px'} borderBottom={'1px'} borderColor={'#F0EEEE'}>
-            <Flex direction={'column'}>
-                <Text fontSize={'12px'} fontWeight={'bold'} color={'#000000'}>Rate Limit</Text>
-                <Text fontSize={'11px'} fontWeight={'light'} color={'#7E8587'}>Maximum of 1200 requests every 10 minutes. limit is exceeded</Text>
-            </Flex>
-            <Checkbox isChecked={is_rate_limit} onChange={(val) => setIsRateLimit(val.target.checked)} />
-        </Flex>
+        {
+            loading ? <Flex justify={'center'} h={'full'} align={'center'} direction={'column'} gap={'8px'} py={'16px'}>
+                <Spinner size={'md'} />
+                <Text fontWeight={400} fontSize={'14px'} color={'#252525'}>Loading ...</Text>
+            </Flex> : flow_type?.data.map((item: any, index: number) => {
+                return <Flex direction={'row'} justify={'space-between'} py={'12px'} px={'10px'} borderBottom={'1px'} borderColor={'#F0EEEE'}>
+                    <Flex direction={'column'}>
+                        <Text fontSize={'12px'} fontWeight={'bold'} color={'#000000'}>{ item.name }</Text>
+                        <Text fontSize={'11px'} fontWeight={'light'} color={'#7E8587'}>{ item.description }</Text>
+                    </Flex>
+                    {
+                        item.code === "CASH_IN" && <Checkbox isChecked={is_cash_in} onChange={(val) => setIsCashIn(val.target.checked)} />
+                    }
+                    {
+                        item.code === "CASH_OUT" && <Checkbox isChecked={is_cash_out} onChange={(val) => setIsCashOut(val.target.checked)} />
+                    }
+                    {
+                        item.code === "RATE_LIMIT" && <Checkbox isChecked={is_rate_limit} onChange={(val) => setIsRateLimit(val.target.checked)} />
+                    }
+                    
+                </Flex>
+            })
+        }
       </Flex>
       <Flex mt={'16px'} gap={'24px'} w={'100%'}>
         <AButton w={'48%'} bg={'transparent'} color={'#7E8587'} border={'1px'} borderColor={'#7E8587'} onClick={onClose}>Cancel</AButton>

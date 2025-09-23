@@ -2,8 +2,8 @@ import { AButton } from '@/components/button/AButton';
 import { PageStep } from '@/components/page-step/PageStep';
 import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { TemplateAuth } from '@/template-auth';
-import { IPagination } from '@/util';
-import { Box, Divider, Flex, Grid, Image, Text, Modal, ModalOverlay, ModalContent, ModalHeader, ModalFooter, ModalBody, ModalCloseButton, Icon } from '@chakra-ui/react';
+import { defaultErrorToastProps, IPagination } from '@/util';
+import { useToast, Divider, Flex, Grid, Image, Text, Modal, ModalOverlay, ModalContent, ModalHeader, ModalFooter, ModalBody, ModalCloseButton, Icon } from '@chakra-ui/react';
 import axios from 'axios';
 import { WhitelistIP } from 'data-design/src/entity/WhitelistIP.entity';
 import { useEffect, useState } from 'react';
@@ -41,6 +41,7 @@ export default function(props: WithAdminPageProps) {
   });
   const [ipCreateData, setIPCreateData] = useState<any>({});
   const [hasMore, setHasMore] = useState<boolean>(whitelist.data.length === limit);
+  const toast = useToast();
 
   async function getWhitelistIP() {
     setLoading(true);
@@ -58,7 +59,10 @@ export default function(props: WithAdminPageProps) {
       });
       setHasMore(response.data.length === limit);
     } catch (err: any) {
-      alert(err.response.data.toString());
+      toast({
+        description: err.toString(),
+        ...defaultErrorToastProps,
+      });
     } finally {
       setLoading(false);
     }
@@ -92,7 +96,10 @@ export default function(props: WithAdminPageProps) {
       setHasMore(response.data.length === limit);
       setPage(morePage);
     } catch (err: any) {
-      alert(err.response.data.toString());
+      toast({
+        description: err.toString(),
+        ...defaultErrorToastProps,
+      });
     } finally {
       setLoading(false);
     }
@@ -114,9 +121,20 @@ export default function(props: WithAdminPageProps) {
         whitelistAssign: whitelistAssign.map(x => ({ ...x, ip_id: selectedIP }))
       });
       setIsEditIPModalOpen(false);
+      toast({
+        title: 'Success',
+        description: 'IP address updated',
+        status: 'success',
+        duration: 3000,
+        isClosable: true,
+        position: 'top'
+      });
       getWhitelistIP();
     } catch (err: any) {
-        alert(err.response.data.toString());
+      toast({
+        description: err.toString(),
+        ...defaultErrorToastProps,
+      });
     } finally {
         setLoading(false);
     }
@@ -124,12 +142,23 @@ export default function(props: WithAdminPageProps) {
 
   async function confirmCreate() {
     try {
-        await axios.post('/whitelist-flow-type', ipCreateData);
-        setIsAddIPModalOpen(false);
-        setIsConfirmCreate(false)
-        getWhitelistIP();
+      await axios.post('/whitelist-flow-type', ipCreateData);
+      setIsAddIPModalOpen(false);
+      setIsConfirmCreate(false);
+      toast({
+        title: 'Success',
+        description: 'IP address updated',
+        status: 'success',
+        duration: 3000,
+        isClosable: true,
+        position: 'top'
+      });
+      getWhitelistIP();
     } catch (err: any) {
-        alert(err.response.data.toString());
+      toast({
+        description: err.toString(),
+        ...defaultErrorToastProps,
+      });
     } finally {
         setLoading(false);
     }
