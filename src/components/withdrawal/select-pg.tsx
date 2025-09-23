@@ -27,7 +27,7 @@ export default function SelectPg(props: SelectPgProps) {
             const response = (await axios.get('/master-pg/filter')).data
             setPgCode(response?.data?.map((item: MasterPG) => ({
                 label: item.name,
-                value: item.pg_code,
+                value: item.id,
             })))
             setLoading(false)
         } catch (err: any) {
@@ -37,7 +37,7 @@ export default function SelectPg(props: SelectPgProps) {
     }
 
     async function handleSelectPg() {
-        router.push(`/main/withdrawal?pg_code=${selectedPgCode}`);
+        router.push(`/main/withdrawal?pg_id=${selectedPgCode}`);
     }
 
     useEffect(() => {
@@ -63,7 +63,7 @@ export default function SelectPg(props: SelectPgProps) {
                                 w={'100%'}
                                 forms={[
                                 {
-                                    key: 'pg_code',
+                                    key: 'pg_id',
                                     placeholder: 'Select PG',
                                     type: 'dropdown',
                                     options: pgCode,
@@ -86,7 +86,7 @@ export default function SelectPg(props: SelectPgProps) {
                                 isDisabled={!selectedPgCode}
                                 onClick={() => handleSelectPg()}
                             >
-                                <Text fontWeight={700}>Ceck Available Balance</Text>
+                                <Text fontWeight={700}>Check Available Balance</Text>
                             </AButton>
                         </Flex>
                     </>

@@ -105,13 +105,13 @@ export default function Withdrawal(props: WithAdminPageProps) {
                     !params.get('partner_reff') && <Flex w={'100%'} justify={'center'} gap={'8px'} py={'16px'} alignItems={'center'}>
                         <Text color={'#0085E4'}>Select PG</Text>
                         <Divider w={'15px'} />
-                        <Text color={ params && (params.get('pg_code') || params.get('token')) ? '#0085E4' : '#555770' }>Amount & Destination</Text>
+                        <Text color={ params && (params.get('pg_id') || params.get('token')) ? '#0085E4' : '#555770' }>Amount & Destination</Text>
                         <Divider w={'15px'} />
                         <Text color={ params && params.get('token') ? '#0085E4' : '#555770' }>Summary</Text>
                     </Flex>
                 }
                 {
-                    (!params.get('pg_code') && 
+                    (!params.get('pg_id') && 
                     !params.get('token')) && 
                     !params.get('partner_reff') &&
                     <SelectPg 
@@ -120,7 +120,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
                     />
                 }
                 {
-                    params.get('pg_code') && <AmountAndDestination 
+                    params.get('pg_id') && <AmountAndDestination 
                         selectedChannel={selectedChannel} 
                         setSelectedChannel={setSelectedChannel} 
                         acc_number={acc_number}
