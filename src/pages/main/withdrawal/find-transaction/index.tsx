@@ -125,7 +125,7 @@ export default function (props: WithAdminPageProps) {
                         fontSize="24px"
                         fontWeight="bold"
                         mb="20px">
-                        Find Withdrawal
+                        Track your withdrawal
                     </Text>
                     <Flex gap="16px" w="100%" maxW="800px">
                         <input
@@ -149,18 +149,27 @@ export default function (props: WithAdminPageProps) {
                             isLoading={loading}
                             onClick={handleFindClick}
                             _hover={{ bg: '#0077CC' }}>
-                            Find Withdrawal
+                            Track Withdrawal
                         </AButton>
                     </Flex>
                     {!hasSearched && (
-                        <Text color="gray.500" mt="40px" fontSize="lg">
-                            Silakan masukkan partner reff terlebih dahulu
-                        </Text>
+                        <Image src="/withdrawal-find.png" alt="Search by partner reff" width="200px" mt="20px" />
                     )}
                     {error && (
-                        <Text color="red.500" mt="40px" fontSize="lg">
-                            {error}
-                        </Text>
+                        <>
+                            {error === 'Riwayat withdrawal tidak ditemukan' ? (
+                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '80px' }}>
+                                    <Image src="/withdrawal-not-found.png" alt="Search by partner reff" width="200px" mt="20px" />
+                                    <Text mt="2" fontSize="lg" color="gray.600">
+                                        Partner Reff Not Found
+                                    </Text>
+                                </div>
+                            ) : (
+                                <Text color="red.500" mt="40px" fontSize="lg">
+                                    {error}
+                                </Text>
+                            )}
+                        </>
                     )}
                     {withdrawalData && (
                         <Flex
