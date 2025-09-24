@@ -112,6 +112,10 @@ export default function Withdrawal(props: WithAdminPageProps) {
     }
   }
 
+  function trackWithdrawal () {
+    window.location.href = '/main/withdrawal/find-withdrawal'
+  }
+
   useEffect(() => {
     const partner_reff = params && params.get('partner_reff');
     if (partner_reff) {
@@ -130,7 +134,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
                 <Text fontSize={'1.9em'} fontWeight={900}>
                     Withdrawal
                 </Text>
-                <AButton bg={'#0085E4'} py={'8px'} px={'16px'} rounded={'full'} color={'white'}>
+                <AButton bg={'#0085E4'} py={'8px'} px={'16px'} rounded={'full'} color={'white'} onClick={trackWithdrawal}>
                     <Flex gap={'8px'}>
                         <Image
                             src={'/icons/find-transaction.svg'}
