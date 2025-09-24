@@ -39,11 +39,11 @@ export default function Withdrawal(props: WithAdminPageProps) {
     try {
       setLoading(true);
       const res = (await axios.post(`/withdraw-process`, {
-          channel_id: params.get('channel_id'),
-          account_number: acc_number,
-          amount: amount,
-          token: params.get("token"),
-          otp: otp,
+          channel_id: Number(params.get('channel_id')),
+          account_number: String(acc_number),
+          amount: Number(amount),
+          token: String(params.get("token")),
+          otp: String(otp),
       })).data;
       toast({
         title: res?.message,
