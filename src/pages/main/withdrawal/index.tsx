@@ -29,6 +29,8 @@ export default function Withdrawal(props: WithAdminPageProps) {
   const [isVerified, setIsVerified] = useState<boolean>(false);
   const [withdrawal, setWithdrawal] = useState<any>();
   const [copied, setCopied] = useState<boolean>(false);
+  const [otp, setOtp] = useState('');
+  const [channel_id, setChannelId] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(false);
   const toast = useToast();
 
@@ -36,7 +38,13 @@ export default function Withdrawal(props: WithAdminPageProps) {
     setIsModalOpen(false);
     try {
       setLoading(true);
-      const res = (await axios.post(`/withdraw-process`)).data;
+      const res = (await axios.post(`/withdraw-process`, {
+          channel_id: params.get('channel_id'),
+          account_number: acc_number,
+          amount: amount,
+          token: params.get("token"),
+          otp: otp,
+      })).data;
       toast({
         title: res?.message,
         status: 'success',
@@ -102,7 +110,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
         status: 'success',
         position: 'top'
       });
-      router.replace(`/main/withdrawal?token=${res?.token}`);
+      router.replace(`/main/withdrawal?channel_id=${selectedChannel}&token=${res?.token}`);
     } catch (error: any) {
       setLoading(false);
       toast({
@@ -181,7 +189,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
                     />
                 }
                 {
-                    params.get('token') && <Summary confirm={setIsModalOpen} />
+                    params.get('token') && <Summary otp={otp} setOtp={setOtp} confirm={setIsModalOpen} />
                 }
                 { params.get('partner_reff') && <>
                     {loading ? <Flex w={'100%'} direction={'column'} align={'center'} justify={'center'} py={'16px'} gap={'8px'}>

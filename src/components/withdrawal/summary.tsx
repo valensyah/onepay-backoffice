@@ -12,10 +12,11 @@ import { defaultErrorToastProps } from "@/util";
 
 interface SummaryProps {
     confirm?: (isOpen: boolean) => void;
+    otp?: string;
+    setOtp?: (otp: string) => void;
 }
 export default function Summary(props: SummaryProps) {
-    const { confirm } = props;
-    const [otp, setOtp] = useState('');
+    const { confirm, otp, setOtp } = props;
     const [inquiry, setInquiry] = useState<any>({});
     const searchParams = useSearchParams();
     const token = searchParams.get('token');
@@ -73,7 +74,7 @@ export default function Summary(props: SummaryProps) {
                         type: 'text',
                         value: otp,
                         onChange: (e) => {
-                            setOtp(e);
+                            setOtp?.(e);
                         },
                         required: true,
                     },
