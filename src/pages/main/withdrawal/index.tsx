@@ -43,13 +43,11 @@ export default function Withdrawal(props: WithAdminPageProps) {
         position: 'top'
       });
       router.replace(`/main/withdrawal?partner_reff=${res?.partner_reff}`);
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
       setLoading(false);
       toast({
-        title: 'Failed to confirm transfer',
-        status: 'error',
-        position: 'top'
+        description: error.response.data.tosString(),
+        ...defaultErrorToastProps
       })
     }
   }
@@ -60,8 +58,11 @@ export default function Withdrawal(props: WithAdminPageProps) {
       const res = (await axios.get(`/withdrawal/${params.get('partner_reff')}`)).data;
       setWithdrawal(res);
       setLoading(false);
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
+      toast({
+        description: error.response.data.tosString(),
+        ...defaultErrorToastProps
+      })
       setLoading(false);
     }
   }
@@ -81,7 +82,10 @@ export default function Withdrawal(props: WithAdminPageProps) {
     //   setCopied(true);
     //   setTimeout(() => setCopied(false), 2000); // reset after 2s
     } catch (err) {
-      console.error("Failed to copy: ", err);
+      toast({
+        description: 'Failed to copy: ' + err,
+        ...defaultErrorToastProps
+      });
     }
   };
 
@@ -200,11 +204,11 @@ export default function Withdrawal(props: WithAdminPageProps) {
                             <Flex direction={'column'} gap={'16px'} w={'100%'}>
                                 <Flex direction={'row'} alignItems={'center'} justify={'space-between'} w={'100%'}>
                                     <Text color={'#7E8587'} fontSize={'15px'} fontWeight={400}>Amount</Text>
-                                    <Text color={'#555770'} fontSize={'18px'} fontWeight={600}>{formatRupiah(withdrawal?.amount || 0)}</Text>
+                                    <Text color={'#555770'} fontSize={'18px'} fontWeight={600}>{formatRupiah(Number(withdrawal?.amount) || 0)}</Text>
                                 </Flex>
                                 <Flex direction={'row'} alignItems={'center'} justify={'space-between'} w={'100%'}>
                                     <Text color={'#7E8587'} fontSize={'15px'} fontWeight={400}>Fee</Text>
-                                    <Text color={'#555770'} fontSize={'18px'} fontWeight={600}>{formatRupiah(withdrawal?.pg_fee_final + withdrawal?.pg_additional_fee_final || 0)}</Text>
+                                    <Text color={'#555770'} fontSize={'18px'} fontWeight={600}>{formatRupiah(Number(withdrawal?.pg_fee_final) + Number(withdrawal?.pg_additional_fee_final) || 0)}</Text>
                                 </Flex>
                                 <Flex direction={'row'} alignItems={'center'} justify={'space-between'} w={'100%'}>
                                     <Text color={'#7E8587'} fontSize={'15px'} fontWeight={400}>Status</Text>

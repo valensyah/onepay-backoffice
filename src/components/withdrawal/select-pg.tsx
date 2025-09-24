@@ -1,11 +1,11 @@
-import { Flex, Spinner, Text } from "@chakra-ui/react";
-import Link from "next/link";
+import { Flex, Spinner, Text, useToast } from "@chakra-ui/react";
 import { AButton } from "../button/AButton";
 import { XForm } from "../form/XForm";
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { MasterPG } from "data-design/src/entity/MasterPG.entity";
 import { useRouter } from "next/navigation";
+import { defaultErrorToastProps } from "@/util";
 
 interface SelectPgProps {
     selectedPgCode: { label: string | undefined, value: number }
@@ -20,6 +20,7 @@ export default function SelectPg(props: SelectPgProps) {
         value: string
     }[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
+    const toast = useToast();
 
     async function getPG() {
         setLoading(true);
@@ -32,7 +33,10 @@ export default function SelectPg(props: SelectPgProps) {
             setLoading(false)
         } catch (err: any) {
             setLoading(false)
-            alert(err.response.data.toString());
+            toast({
+                description: err.response.data.tosString(),
+                ...defaultErrorToastProps
+            })
         }
     }
 
