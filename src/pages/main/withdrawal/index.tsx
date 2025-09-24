@@ -14,8 +14,9 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import { formatRupiah } from "@/components/input-number";
 import { useToast } from "@chakra-ui/react";
+import { defaultErrorToastProps } from "@/util";
 
-export const getServerSideProps = generateGetServerSideProps('whitelist-ip');
+export const getServerSideProps = generateGetServerSideProps('withdrawal');
 
 export default function Withdrawal(props: WithAdminPageProps) {
   const params = useSearchParams();
@@ -98,13 +99,12 @@ export default function Withdrawal(props: WithAdminPageProps) {
         position: 'top'
       });
       router.replace(`/main/withdrawal?token=${res?.token}`);
-    } catch (error) {
+    } catch (error: any) {
       setLoading(false);
       toast({
-        title: 'Failed to inquiry',
-        status: 'error',
-        position: 'top'
-      })
+          description: error.response.data.toString(),
+          ...defaultErrorToastProps,
+      });
     }
   }
 

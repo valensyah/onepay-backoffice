@@ -1,4 +1,4 @@
-import { Flex, Text } from "@chakra-ui/react";
+import { Flex, Text, useToast } from "@chakra-ui/react";
 import Image from 'next/image';
 import { XForm } from "../form/XForm";
 import { useEffect, useState } from "react";
@@ -8,6 +8,7 @@ import axios from "axios";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { formatRupiah } from "../input-number";
+import { defaultErrorToastProps } from "@/util";
 
 interface SummaryProps {
     confirm?: (isOpen: boolean) => void;
@@ -19,13 +20,19 @@ export default function Summary(props: SummaryProps) {
     const searchParams = useSearchParams();
     const token = searchParams.get('token');
     const router = useRouter();
+    const toast = useToast();
 
     async function getInquiry() {
         try {
             setInquiry((await axios.get(`/withdrawal-inquiry/${token}`)).data);
-        } catch (error) {
-            console.log(error);
-            // router.push('/main/withdrawal');
+        } catch (error: any) {
+            toast({
+                description: error.response.data.toString(),
+                ...defaultErrorToastProps,
+            });
+            setTimeout(() => {
+                router.push('/main/withdrawal');
+            }, 1800)
         }
     }
 

@@ -1,4 +1,4 @@
-import { Flex, Spinner, Text } from "@chakra-ui/react";
+import { Flex, Spinner, Text, useToast } from "@chakra-ui/react";
 import Link from "next/link";
 import { AButton } from "../button/AButton";
 import { XForm } from "../form/XForm";
@@ -7,6 +7,7 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import { MasterChannel } from "data-design/src/entity/MasterChannel.entity";
 import { formatRupiah } from "../input-number";
+import { defaultErrorToastProps } from "@/util";
 
 interface AmountAndDestinationProps {
     selectedChannel: string
@@ -36,6 +37,7 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
     }[]>([]);
     const [balance, setBalance] = useState<{ status: string, message: string, balance: number }>();
     const [loading, setLoading] = useState<boolean>(false);
+    const toast = useToast();
 
     async function getChannel() {
         setLoading(true)
@@ -63,13 +65,15 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
             const response = (await axios.get(`/balance-pg/${pg.id}`)).data;
             setBalance(response);
         } catch (error: any) {
-            alert(error.response.data.toString());
+            toast({
+                description: error.response.data.toString(),
+                ...defaultErrorToastProps,
+            });
         }
     }
 
     async function handleInquiryAccount() {
         handleInquiry();
-        // router.push(`/main/withdrawal?token=${'rtywuqiwe-8172683-ysgdas-26172'}`);
     }
     useEffect(() => {
         getChannel();
