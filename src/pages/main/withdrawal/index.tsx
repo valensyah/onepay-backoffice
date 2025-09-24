@@ -110,7 +110,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
         status: 'success',
         position: 'top'
       });
-      router.replace(`/main/withdrawal?channel_id=${selectedChannel}&token=${res?.token}`);
+      router.replace(`/main/withdrawal?channel_id=${selectedChannel.value}&token=${res?.token}`);
     } catch (error: any) {
       setLoading(false);
       toast({
