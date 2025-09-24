@@ -22,7 +22,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
   const params = useSearchParams();
   const router = useRouter();
   const [selectedPgCode, setSelectedPgCode] = useState<{ label: string | undefined, value: number }>({ label: '-', value: 0 });
-  const [selectedChannel, setSelectedChannel] = useState<string>('');
+  const [selectedChannel, setSelectedChannel] =useState<{ label: string | undefined, value: number }>({ label: '-', value: 0 });
   const [acc_number, setAccNumber] = useState<number>(0);
   const [amount, setAmount] = useState<number>(0);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
@@ -92,10 +92,10 @@ export default function Withdrawal(props: WithAdminPageProps) {
   async function handleInquiry() {
     try {
       const res = (await axios.post(`/withdraw-inquiry`, {
-        channel_id: selectedChannel,
-        account_number: acc_number,
+        channel_id: Number(selectedChannel.value),
+        account_number: String(acc_number),
         amount: Number(amount),
-        pg_id: selectedPgCode,
+        pg_id: Number(selectedPgCode.value),
       })).data;
       toast({
         title: res?.message,

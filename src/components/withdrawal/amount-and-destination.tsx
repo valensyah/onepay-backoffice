@@ -10,8 +10,8 @@ import { formatRupiah } from "../input-number";
 import { defaultErrorToastProps } from "@/util";
 
 interface AmountAndDestinationProps {
-    selectedChannel: string
-    setSelectedChannel: (channel: string) => void
+    selectedChannel: { label: string | undefined, value: number }
+    setSelectedChannel: (channel: { label: string | undefined, value: number }) => void
     acc_number: number
     setAccNumber: (acc_number: number) => void
     amount: number
@@ -116,9 +116,10 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                                     placeholder: 'Select channel',
                                     type: 'dropdown',
                                     options: channel,
-                                    value: selectedChannel,
+                                    value: selectedChannel?.value,
                                     onChange: (e) => {
-                                        setSelectedChannel(e);
+                                        const channelSelect = channel.find((x) => Number(x.value) === Number(e));
+                                        setSelectedChannel({ label: channelSelect?.label, value: Number(channelSelect?.value) });
                                     },
                                     required: true,
                                 },
