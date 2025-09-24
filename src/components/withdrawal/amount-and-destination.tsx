@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { MasterChannel } from "data-design/src/entity/MasterChannel.entity";
-import { useRouter } from "next/navigation";
+import { formatRupiah } from "../input-number";
 
 interface AmountAndDestinationProps {
     selectedChannel: string
@@ -15,15 +15,26 @@ interface AmountAndDestinationProps {
     setAccNumber: (acc_number: number) => void
     amount: number
     setAmount: (amount: number) => void
+    handleInquiry: () => void
+    pg: { name: string, id: number }
 }
 
 export default function AmountAndDestination(props: AmountAndDestinationProps) {
-    const { selectedChannel, setSelectedChannel, acc_number, setAccNumber, amount, setAmount } = props;
-    const router = useRouter();
+    const { 
+        selectedChannel, 
+        setSelectedChannel, 
+        acc_number, 
+        setAccNumber, 
+        amount, 
+        setAmount, 
+        handleInquiry, 
+        pg 
+    } = props;
     const [channel, setChannel] = useState<{
         label: string
         value: string
     }[]>([]);
+    const [balance, setBalance] = useState<{ status: string, message: string, balance: number }>();
     const [loading, setLoading] = useState<boolean>(false);
 
     async function getChannel() {
@@ -38,7 +49,7 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
             })).data;
             setChannel(response?.data?.map((mc: MasterChannel) => ({
                 label: mc.name,
-                value: mc.channel_code,
+                value: mc.id,
             })) || []);
             setLoading(false)
         } catch (error: any) {
@@ -47,11 +58,22 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
         }
     }
 
+    async function getBalance() {
+        try {
+            const response = (await axios.get(`/balance-pg/${pg.id}`)).data;
+            setBalance(response);
+        } catch (error: any) {
+            alert(error.response.data.toString());
+        }
+    }
+
     async function handleInquiryAccount() {
-        router.push(`/main/withdrawal?token=${'rtywuqiwe-8172683-ysgdas-26172'}`);
+        handleInquiry();
+        // router.push(`/main/withdrawal?token=${'rtywuqiwe-8172683-ysgdas-26172'}`);
     }
     useEffect(() => {
         getChannel();
+        getBalance();
     }, []);
     return (
         <Flex direction={'column'} w={'100%'} gap={'40px'}>
@@ -64,8 +86,8 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                 ) : <>
                     <Flex bgGradient={'linear(to-r, #EDF6FF 77.69%, #E1D6FE 105.28%)'} w={'100%'} direction={'column'} gap={'16px'} py={'16px'} px={'20px'} rounded={'lg'}>
                         <Flex direction={'column'} gap={'4px'}>
-                            <Text color={'#252525'} fontSize={'16px'} fontWeight={'semibold'} mb={'4px'}>Balance PG Paylabs #2</Text>
-                            <Text color={'#0085E4'} fontSize={'22px'} fontWeight={'semibold'}>Rp 1000.000.000</Text>
+                            <Text color={'#252525'} fontSize={'16px'} fontWeight={'semibold'} mb={'4px'}>Balance PG {pg.name}</Text>
+                            <Text color={'#0085E4'} fontSize={'22px'} fontWeight={'semibold'}>{formatRupiah(balance?.balance || 0)}</Text>
                         </Flex>
                         <Flex direction={'row'} gap={'8px'} alignItems={'center'}>
                             <Image src={'/icons/icon-info-blue.svg'} width={18} height={18} alt={'icon info blue'} />

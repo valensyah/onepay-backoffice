@@ -20,7 +20,7 @@ export const getServerSideProps = generateGetServerSideProps('whitelist-ip');
 export default function Withdrawal(props: WithAdminPageProps) {
   const params = useSearchParams();
   const router = useRouter();
-  const [selectedPgCode, setSelectedPgCode] = useState<string>('');
+  const [selectedPgCode, setSelectedPgCode] = useState<{ label: string | undefined, value: number }>({ label: '-', value: 0 });
   const [selectedChannel, setSelectedChannel] = useState<string>('');
   const [acc_number, setAccNumber] = useState<number>(0);
   const [amount, setAmount] = useState<number>(0);
@@ -33,13 +33,30 @@ export default function Withdrawal(props: WithAdminPageProps) {
 
   async function handleConfirmTransfer() {
     setIsModalOpen(false);
-    router.replace(`/main/withdrawal?partner_reff=${withdrawal?.partner_reff || '-'}`);
+    try {
+      setLoading(true);
+      const res = (await axios.post(`/withdraw-process`)).data;
+      toast({
+        title: res?.message,
+        status: 'success',
+        position: 'top'
+      });
+      router.replace(`/main/withdrawal?partner_reff=${res?.partner_reff}`);
+    } catch (error) {
+      console.log(error);
+      setLoading(false);
+      toast({
+        title: 'Failed to confirm transfer',
+        status: 'error',
+        position: 'top'
+      })
+    }
   }
 
   async function findWithdraw() {
     try {
       setLoading(true);
-      const res = (await axios.get(`/withdrawal/${126312716232}`)).data;
+      const res = (await axios.get(`/withdrawal/${params.get('partner_reff')}`)).data;
       setWithdrawal(res);
       setLoading(false);
     } catch (error) {
@@ -66,6 +83,30 @@ export default function Withdrawal(props: WithAdminPageProps) {
       console.error("Failed to copy: ", err);
     }
   };
+
+  async function handleInquiry() {
+    try {
+      const res = (await axios.post(`/withdraw-inquiry`, {
+        channel_id: selectedChannel,
+        account_number: acc_number,
+        amount: Number(amount),
+        pg_id: selectedPgCode,
+      })).data;
+      toast({
+        title: res?.message,
+        status: 'success',
+        position: 'top'
+      });
+      router.replace(`/main/withdrawal?token=${res?.token}`);
+    } catch (error) {
+      setLoading(false);
+      toast({
+        title: 'Failed to inquiry',
+        status: 'error',
+        position: 'top'
+      })
+    }
+  }
 
   useEffect(() => {
     const partner_reff = params && params.get('partner_reff');
@@ -127,6 +168,8 @@ export default function Withdrawal(props: WithAdminPageProps) {
                         setAccNumber={setAccNumber}
                         amount={amount}
                         setAmount={setAmount}
+                        handleInquiry={handleInquiry}
+                        pg={{ name: selectedPgCode?.label || '-', id: selectedPgCode?.value || 0 }}
                     />
                 }
                 {

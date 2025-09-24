@@ -8,8 +8,8 @@ import { MasterPG } from "data-design/src/entity/MasterPG.entity";
 import { useRouter } from "next/navigation";
 
 interface SelectPgProps {
-    selectedPgCode: string
-    setSelectedPgCode: (pgCode: string) => void
+    selectedPgCode: { label: string | undefined, value: number }
+    setSelectedPgCode: (pgCode: { label: string | undefined, value: number }) => void
 }
 
 export default function SelectPg(props: SelectPgProps) {
@@ -37,7 +37,7 @@ export default function SelectPg(props: SelectPgProps) {
     }
 
     async function handleSelectPg() {
-        router.push(`/main/withdrawal?pg_id=${selectedPgCode}`);
+        router.push(`/main/withdrawal?pg_id=${selectedPgCode.value}`);
     }
 
     useEffect(() => {
@@ -67,9 +67,11 @@ export default function SelectPg(props: SelectPgProps) {
                                     placeholder: 'Select PG',
                                     type: 'dropdown',
                                     options: pgCode,
-                                    value: selectedPgCode,
+                                    value: selectedPgCode?.value,
                                     onChange: (e) => {
-                                        setSelectedPgCode(e);
+                                        const pg = pgCode.find((x) => Number(x.value) === Number(e));
+                                        console.log(pg)
+                                        setSelectedPgCode({ label: pg?.label, value: Number(pg?.value) });
                                     },
                                     required: true,
                                 },
