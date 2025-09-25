@@ -57,7 +57,7 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
         } catch (error: any) {
             setLoading(false);
             toast({
-                description: error.response.data.tosString(),
+                description: error.response.data.toString(),
                 ...defaultErrorToastProps
             })
         }

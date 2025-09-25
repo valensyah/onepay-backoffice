@@ -54,7 +54,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
     } catch (error: any) {
       setLoading(false);
       toast({
-        description: error.response.data.tosString(),
+        description: error.response.data.toString(),
         ...defaultErrorToastProps
       })
     }
@@ -68,7 +68,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
       setLoading(false);
     } catch (error: any) {
       toast({
-        description: error.response.data.tosString(),
+        description: error.response.data.toString(),
         ...defaultErrorToastProps
       })
       setLoading(false);
@@ -203,7 +203,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
                             <Image src={'/icons/transaction-process.svg'} objectFit="containe" width={94} height={82} alt={""} />
                             <Text color={'#252525'} fontSize={'22px'} fontWeight={'semibold'}>Your Withdrawal is Being Processed</Text>
                         </Flex>
-                        <Flex direction={'column'} gap={'10px'} py={'16px'} px={'20px'} rounded={'lg'} border={'0.5px'} shadow={'sm'} borderColor={'#7E8587'} bg={'#F5F4F5'}>
+                        <Flex direction={'column'} gap={'10px'} py={'16px'} px={'20px'} rounded={'lg'} borderWidth={'0.5px'} borderColor={'#7E8587'} bg={'#F5F4F5'}>
                             <Flex direction={'column'} gap={'4px'}>
                                 <Flex gap={'10px'} alignItems={'center'}>
                                     <Text color={'#252525'} fontSize={'22px'} fontWeight={'semibold'}>{withdrawal?.partner_reff || '-'}</Text>
@@ -233,7 +233,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
                                 </Flex>
                             </Flex>
                         </Flex>
-                        <Flex direction={'column'} gap={'10px'} py={'16px'} px={'20px'} rounded={'lg'} border={'0.5px'} shadow={'sm'} borderColor={'#7E8587'} bg={'#F5F4F5'}>
+                        <Flex direction={'column'} gap={'10px'} py={'16px'} px={'20px'} rounded={'lg'} borderWidth={'0.5px'} borderColor={'#7E8587'} bg={'#F5F4F5'}>
                             <Flex direction={'column'} gap={'16px'} w={'100%'}>
                                 <Flex direction={'row'} alignItems={'center'} justify={'space-between'} w={'100%'}>
                                     <Text color={'#7E8587'} fontSize={'15px'} fontWeight={400}>Payment Gateway</Text>

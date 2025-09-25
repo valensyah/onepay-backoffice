@@ -34,7 +34,7 @@ export default function SelectPg(props: SelectPgProps) {
         } catch (err: any) {
             setLoading(false)
             toast({
-                description: err.response.data.tosString(),
+                description: err.response.data.toString(),
                 ...defaultErrorToastProps
             })
         }
