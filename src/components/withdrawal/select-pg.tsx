@@ -7,6 +7,7 @@ import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { useRouter } from 'next/navigation';
 import { defaultErrorToastProps } from '@/util';
 import { useDebounce } from 'use-debounce';
+import { de } from 'date-fns/locale';
 
 interface SelectPgProps {
   selectedPgCode: { label: string | undefined; value: number };
@@ -39,10 +40,6 @@ export default function SelectPg(props: SelectPgProps) {
     if (loadingSelectPG) return;
     
     try {
-      setLoadingSelectPG(true);
-      if (!loadMore) {
-        setLoading(true);
-      }
 
       const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
       const response = await axios.get('/master-pg/filter', {
@@ -122,6 +119,7 @@ export default function SelectPg(props: SelectPgProps) {
   useEffect(() => {
     getPG();
   }, []);
+
   return (
     <Flex direction={'column'} w={'100%'} gap={'40px'}>
       {loading ? (
@@ -174,7 +172,10 @@ export default function SelectPg(props: SelectPgProps) {
               py={'10px'}
               px={'24px'}
               isDisabled={!selectedPgCode || !selectedPgCode.value}
-              onClick={() => handleSelectPg()}
+              onClick={() => {
+                handleSelectPg();
+                setSelectedPgCode({ label: undefined, value: 0 });
+              }}
             >
               <Text fontWeight={700}>Check Available Balance</Text>
             </AButton>

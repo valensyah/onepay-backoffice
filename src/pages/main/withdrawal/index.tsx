@@ -229,7 +229,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
               setAmount={setAmount}
               handleInquiry={handleInquiry}
               pg={{
-              name: selectedPgCode?.label ?? '-',
+              name: selectedPgCode?.label || '',
               id: selectedPgCode?.value || Number(params.get('pg_id')) || 0,
               }}
             />
