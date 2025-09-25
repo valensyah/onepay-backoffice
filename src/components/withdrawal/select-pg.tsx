@@ -7,7 +7,6 @@ import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { useRouter } from 'next/navigation';
 import { defaultErrorToastProps } from '@/util';
 import { useDebounce } from 'use-debounce';
-import { de } from 'date-fns/locale';
 
 interface SelectPgProps {
   selectedPgCode: { label: string | undefined; value: number };

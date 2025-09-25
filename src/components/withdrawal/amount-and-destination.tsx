@@ -150,53 +150,28 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
 
   return (
     <Flex direction={'column'} w={'100%'} gap={'40px'}>
-      {loading ? (
-        <Flex direction={'column'} justify="center" gap={'8px'} align="center" h="120px">
-          <Spinner size="lg" />
-          <Text fontSize={'14px'} fontWeight={400} color={'#7A7575'}>
-            Loading ...
-          </Text>
-        </Flex>
-      ) : (
-        <>
-          <Flex
-            bgGradient={'linear(to-r, #EDF6FF 77.69%, #E1D6FE 105.28%)'}
-            w={'100%'}
-            direction={'column'}
-            gap={'16px'}
-            py={'16px'}
-            px={'20px'}
-            rounded={'lg'}
-          >
+      {
+        loading ? (
+          <Flex direction={'column'} justify="center" gap={'8px'} align="center" h="120px">
+            <Spinner size="lg" />
+            <Text fontSize={'14px'} fontWeight={400} color={'#7A7575'}>Loading ...</Text>
+          </Flex>
+        ) : <>
+          <Flex bgGradient={'linear(to-r, #EDF6FF 77.69%, #E1D6FE 105.28%)'} w={'100%'} direction={'column'} gap={'16px'} py={'16px'} px={'20px'} rounded={'lg'}>
             <Flex direction={'column'} gap={'4px'}>
-              <Text color={'#252525'} fontSize={'16px'} fontWeight={'semibold'} mb={'4px'}>
-                Balance PG {balance?.pg_name ?? 'N/A'}
-              </Text>
-              <Text color={'#0085E4'} fontSize={'22px'} fontWeight={'semibold'}>
-                {formatRupiah(Number(balance?.balance) || 0)}
-              </Text>
+              <Text color={'#252525'} fontSize={'16px'} fontWeight={'semibold'} mb={'4px'}>Balance PG {pg.name}</Text>
+              <Text color={'#0085E4'} fontSize={'22px'} fontWeight={'semibold'}>{formatRupiah(Number(balance?.balance) || 0)}</Text>
             </Flex>
             <Flex direction={'row'} gap={'8px'} alignItems={'center'}>
-              <Image
-                src={'/icons/icon-info-blue.svg'}
-                width={18}
-                height={18}
-                alt={'icon info blue'}
-              />
-              <Text color={'#555770'} fontWeight={'semibold'} fontSize={'12px'}>
-                Balance shown includes Balance Merchant, OnePay, Aggregator, and Other Sharing Fee
-              </Text>
+              <Image src={'/icons/icon-info-blue.svg'} width={18} height={18} alt={'icon info blue'} />
+              <Text color={'#555770'} fontWeight={'semibold'} fontSize={'12px'}>Includes Balance from Merchant, OnePay, Aggregator, and Other Sharing Fee</Text>
             </Flex>
           </Flex>
           <Flex direction={'row'} gap={'2%'} w={'100%'} flexWrap={'wrap'}>
             <Flex direction={'column'} flexBasis={'49%'}>
               <Flex gap={'8px'}>
-                <Text fontSize={'14px'} fontWeight={'bold'} color={'#7A7575'}>
-                  Channel Destination
-                </Text>
-                <Text fontSize={'14px'} fontWeight={'bold'} color={'#FF3B3B'}>
-                  *
-                </Text>
+                <Text fontSize={'14px'} fontWeight={'bold'} color={'#7A7575'}>Channel Destination</Text>
+                <Text fontSize={'14px'} fontWeight={'bold'} color={'#FF3B3B'}>*</Text>
               </Flex>
               <XForm
                 color={'#7A7575'}
@@ -210,10 +185,7 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                     value: selectedChannel?.value,
                     onChange: (e) => {
                       const channelSelect = channel.find((x) => Number(x.value) === Number(e));
-                      setSelectedChannel({
-                        label: channelSelect?.label,
-                        value: Number(channelSelect?.value),
-                      });
+                      setSelectedChannel({ label: channelSelect?.label, value: Number(channelSelect?.value) });
                     },
                     onInputChange: (inputValue: string) => {
                       setChannelName(inputValue);
@@ -226,12 +198,8 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
             </Flex>
             <Flex direction={'column'} flexBasis={'49%'}>
               <Flex gap={'8px'}>
-                <Text fontSize={'14px'} fontWeight={'bold'} color={'#7A7575'}>
-                  Account Number
-                </Text>
-                <Text fontSize={'14px'} fontWeight={'bold'} color={'#FF3B3B'}>
-                  *
-                </Text>
+                <Text fontSize={'14px'} fontWeight={'bold'} color={'#7A7575'}>Account Number</Text>
+                <Text fontSize={'14px'} fontWeight={'bold'} color={'#FF3B3B'}>*</Text>
               </Flex>
               <XForm
                 color={'#7A7575'}
@@ -246,18 +214,23 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                       setAccNumber(e);
                     },
                     required: true,
+                    onKeyDown: (e) => {
+                      if (e.key !== "Backspace" && e.key !== "Delete" && Number.isNaN(Number(e.key))) {
+                        e.preventDefault();
+                      }
+                    },
+                    style: {
+                      border: '1px',
+                      borderColor: '#A0A3BD'
+                    },
                   },
                 ]}
               />
             </Flex>
             <Flex direction={'column'} flexBasis={'100%'} mt={'16px'}>
               <Flex gap={'8px'}>
-                <Text fontSize={'14px'} fontWeight={'bold'} color={'#7A7575'}>
-                  Amount
-                </Text>
-                <Text fontSize={'14px'} fontWeight={'bold'} color={'#FF3B3B'}>
-                  *
-                </Text>
+                <Text fontSize={'14px'} fontWeight={'bold'} color={'#7A7575'}>Amount</Text>
+                <Text fontSize={'14px'} fontWeight={'bold'} color={'#FF3B3B'}>*</Text>
               </Flex>
               <XForm
                 color={'#7A7575'}
@@ -267,62 +240,46 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                     key: 'amount',
                     placeholder: 'Type amount',
                     type: 'number',
-                    value: amount,
+                    value: amount.toLocaleString('en-US'),
                     onChange: (e) => {
-                      setAmount(e);
+                      const num = Number(e.replace(/\./g, ''));
+                      setAmount(num);
                     },
                     required: true,
+                    style: {
+                      border: '1px',
+                      borderColor: '#A0A3BD'
+                    },
+                    onKeyDown: (e) => {
+                      if (e.key !== "Backspace" && e.key !== "Delete" && e.key !== "." && Number.isNaN(Number(e.key))) {
+                        e.preventDefault();
+                      }
+                    },
                   },
                 ]}
               />
             </Flex>
-            {Number(balance?.balance) < amount ? (
-              <Text alignSelf="center" color="red" fontWeight="bold" paddingTop={'4px'}>
-                Insufficient balance
-              </Text>
-            ) : null}
           </Flex>
           <Flex justify={'start'} gap={'16px'}>
-            <AButton
-              rounded={'full'}
-              bg={'transparent'}
-              color={'#7E8587'}
-              border={'1px'}
-              borderColor={'#7E8587'}
-              py={'10px'}
-              px={'24px'}
-            >
-              <Link
-                href={`/main/withdrawal`}
-                passHref
-                style={{ width: '100%', height: '100%' }}
-                onClick={() => {
-                  setSelectedChannel({ label: undefined, value: 0 });
-                  setAccNumber(0);
-                  setAmount(0);
-                }}
-              >
+            <AButton rounded={'full'} bg={'transparent'} color={'#7E8587'} border={'1px'} borderColor={'#7E8587'} py={'10px'} px={'24px'}>
+              <Link href={`/main/withdrawal`} passHref style={{ width: '100%', height: '100%' }}>
                 <Text fontWeight={700}>Cancel</Text>
               </Link>
             </AButton>
-
             <AButton
               rounded={'full'}
               bg={'#0085E4'}
               color={'white'}
               py={'10px'}
               px={'24px'}
-              isDisabled={
-                !selectedChannel || Number(balance?.balance) < amount || !amount || amount === 0
-              }
+              isDisabled={!selectedChannel}
               onClick={() => handleInquiryAccount()}
             >
-              <Text fontWeight={700}>Inquiry Account</Text>
+              <Text fontWeight={700}>Check Account</Text>
             </AButton>
-            
           </Flex>
         </>
-      )}
+      }
     </Flex>
-  );
+  )
 }
