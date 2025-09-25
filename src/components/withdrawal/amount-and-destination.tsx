@@ -159,7 +159,7 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
         ) : <>
           <Flex bgGradient={'linear(to-r, #EDF6FF 77.69%, #E1D6FE 105.28%)'} w={'100%'} direction={'column'} gap={'16px'} py={'16px'} px={'20px'} rounded={'lg'}>
             <Flex direction={'column'} gap={'4px'}>
-              <Text color={'#252525'} fontSize={'16px'} fontWeight={'semibold'} mb={'4px'}>Balance PG {pg.name}</Text>
+              <Text color={'#252525'} fontSize={'16px'} fontWeight={'semibold'} mb={'4px'}>Balance PG {balance?.pg_name}</Text>
               <Text color={'#0085E4'} fontSize={'22px'} fontWeight={'semibold'}>{formatRupiah(Number(balance?.balance) || 0)}</Text>
             </Flex>
             <Flex direction={'row'} gap={'8px'} alignItems={'center'}>
