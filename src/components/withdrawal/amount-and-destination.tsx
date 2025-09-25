@@ -48,6 +48,7 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
   }>();
   const [loading, setLoading] = useState<boolean>(false);
   const [loadingSelectChannel, setLoadingSelectChannel] = useState<boolean>(false);
+  const [loadingCheckAccount, setLoadingCheckAccount] = useState<boolean>(false);
   const [channel_name, setChannelName] = useState<string>('');
   const [debouncedChannelName] = useDebounce(channel_name, 500);
   const toast = useToast();
@@ -135,7 +136,14 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
   }
 
   async function handleInquiryAccount() {
-    handleInquiry();
+    setLoadingCheckAccount(true);
+    try {
+      await handleInquiry();
+    } catch (error) {
+      console.error('Error checking account:', error);
+    } finally {
+      setLoadingCheckAccount(false);
+    }
   }
 
   useEffect(() => {
@@ -316,7 +324,7 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                 Insufficient balance
               </Text>
             ) : null}
-            {amount <= 10000 && amount >=100000000 ? (
+            {amount < 10000 && amount > 100000000 ? (
               <Text alignSelf="center" color="red" fontWeight="bold" paddingTop={'4px'}>
                 Amount must be between 10,000 and 100,000,000
               </Text>
@@ -357,11 +365,12 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                 !selectedChannel.value ||
                 !acc_number ||
                 !amount ||
-                Number(balance?.balance) < amount
-              || amount <= 10000 || amount >=100000000
+                Number(balance?.balance) < amount ||
+                amount < 10000 ||
+                amount > 100000000
               }
               onClick={() => handleInquiryAccount()}
-              isLoading={loading}
+              isLoading={loadingCheckAccount || loadingSelectChannel}
             >
               <Text fontWeight={700}>Check Account</Text>
             </AButton>

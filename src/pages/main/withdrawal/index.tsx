@@ -527,6 +527,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
               bg={'#0085E4'}
               rounded={'full'}
               onClick={() => handleConfirmTransfer()}
+              isLoading={loading}
             >
               Confirm Transfer
             </AButton>
