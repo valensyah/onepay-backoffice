@@ -69,7 +69,7 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
           limit: channelPagination.limit,
           offset: newOffset,
           group: 'WITHDRAW',
-          q: debouncedChannelName,
+          name: debouncedChannelName,
         },
       });
 
