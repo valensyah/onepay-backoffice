@@ -173,7 +173,6 @@ export default function SelectPg(props: SelectPgProps) {
               isDisabled={!selectedPgCode || !selectedPgCode.value}
               onClick={() => {
                 handleSelectPg();
-                setSelectedPgCode({ label: undefined, value: 0 });
               }}
             >
               <Text fontWeight={700}>Check Available Balance</Text>
