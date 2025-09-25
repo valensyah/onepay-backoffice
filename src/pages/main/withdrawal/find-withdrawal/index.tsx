@@ -46,6 +46,8 @@ export default function (props: WithAdminPageProps) {
         switch (status) {
             case 'SUCCESS':
                 return <Badge colorScheme="green">SUCCESS</Badge>;
+            case 'ON_PROCESS':
+                return <Badge colorScheme="yellow">ON PROCESS</Badge>;
             case 'FAILED':
                 return <Badge colorScheme="red">FAILED</Badge>;
             default:
