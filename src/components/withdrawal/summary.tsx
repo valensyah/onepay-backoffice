@@ -16,7 +16,7 @@ interface SummaryProps {
   setOtp?: (otp: string) => void;
   setSelectedPgCode: (pgCode: { label: string | undefined; value: number }) => void;
   setSelectedChannel: (channel: { label: string | undefined; value: number }) => void;
-  setAccNumber: (accNumber: number) => void;
+  setAccNumber: (accNumber: string) => void;
   setAmount: (amount: number) => void;
 }
 export default function Summary(props: SummaryProps) {
@@ -278,7 +278,7 @@ export default function Summary(props: SummaryProps) {
             handleCancelWithdrawal(); // Call the cancellation function
             setSelectedPgCode({ label: undefined, value: 0 });
             setSelectedChannel({ label: undefined, value: 0 });
-            setAccNumber(0);
+            setAccNumber('0');
             setAmount(0);
             setOtp?.('');
           }}

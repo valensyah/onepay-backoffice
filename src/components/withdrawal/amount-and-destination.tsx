@@ -13,8 +13,8 @@ import { useDebounce } from 'use-debounce';
 interface AmountAndDestinationProps {
   selectedChannel: { label: string | undefined; value: number };
   setSelectedChannel: (channel: { label: string | undefined; value: number }) => void;
-  acc_number: number;
-  setAccNumber: (acc_number: number) => void;
+  acc_number: string;
+  setAccNumber: (acc_number: string) => void;
   amount: number;
   setAmount: (amount: number) => void;
   handleInquiry: () => void;
@@ -247,17 +247,18 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                   {
                     key: 'account_number',
                     placeholder: 'Type account number',
-                    type: 'number',
+                    type: 'text',
                     value: acc_number,
                     onChange: (e) => {
-                      setAccNumber(e);
+                      const onlyNums = e.replace(/\D/g, '');
+                      setAccNumber(onlyNums);
                     },
                     required: true,
                     onKeyDown: (e) => {
                       if (
                         e.key !== 'Backspace' &&
                         e.key !== 'Delete' &&
-                        Number.isNaN(Number(e.key))
+                        !/[0-9]/.test(e.key)
                       ) {
                         e.preventDefault();
                       }
@@ -339,7 +340,7 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                 onClick={() => {
                   setSelectedPgCode({ label: undefined, value: 0 });
                   setSelectedChannel({ label: undefined, value: 0 });
-                  setAccNumber(0);
+                  setAccNumber('0');
                   setAmount(0);
                 }}
               >
