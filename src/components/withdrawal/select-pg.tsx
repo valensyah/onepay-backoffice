@@ -6,6 +6,7 @@ import axios from 'axios';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { useRouter } from 'next/navigation';
 import { defaultErrorToastProps } from '@/util';
+import { useDebounce } from 'use-debounce';
 
 interface SelectPgProps {
   selectedPgCode: { label: string | undefined; value: number };
@@ -22,31 +23,101 @@ export default function SelectPg(props: SelectPgProps) {
     }[]
   >([]);
   const [loading, setLoading] = useState<boolean>(false);
+  const [loadingSelectPG, setLoadingSelectPG] = useState<boolean>(false);
+  const [pg_name, setPgName] = useState<string>('');
+  const [debouncedPgName] = useDebounce(pg_name, 500);
   const toast = useToast();
 
-  async function getPG() {
-    setLoading(true);
+  const [pgPagination, setPgPagination] = useState({
+    limit: 10,
+    offset: 0,
+    hasMore: true,
+    total: 0,
+  });
+
+  async function getPG(loadMore = false) {
+    if (loadingSelectPG) return;
+    
     try {
-      const response = (await axios.get('/master-pg/filter')).data;
-      setPgCode(
-        response?.data?.map((item: MasterPG) => ({
-          label: item.name,
-          value: item.id,
-        }))
-      );
-      setLoading(false);
+      setLoadingSelectPG(true);
+      if (!loadMore) {
+        setLoading(true);
+      }
+
+      const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
+      const response = await axios.get('/master-pg/filter', {
+        params: {
+          limit: pgPagination.limit,
+          offset: newOffset,
+          name: debouncedPgName,
+        },
+      });
+
+      const pg_list = response.data;
+      const total = pg_list.total || 0;
+
+      // Check if we've reached the end based on total count
+      const hasMore = newOffset + pg_list.data.length < total;
+
+      const newPGOptions = pg_list.data.map((item: MasterPG) => ({
+        label: item.name,
+        value: item.id.toString(), // Convert to string to match existing type
+      }));
+
+      if (loadMore) {
+        // Append to existing options
+        setPgCode((prevOptions) => {
+          // Combine and deduplicate based on value
+          const combinedOptions = [...prevOptions, ...newPGOptions];
+          return Array.from(new Map(combinedOptions.map((item) => [item.value, item])).values());
+        });
+      } else {
+        // Replace existing options
+        setPgCode(newPGOptions);
+      }
+
+      // Update pagination state with total
+      setPgPagination({
+        ...pgPagination,
+        offset: newOffset,
+        hasMore,
+        total,
+      });
+
     } catch (err: any) {
-      setLoading(false);
       toast({
-        description: err.response.data.tosString(),
+        description: err.response?.data?.toString() || 'An error occurred',
         ...defaultErrorToastProps,
       });
+    } finally {
+      setLoadingSelectPG(false);
+      if (!loadMore) {
+        setLoading(false);
+      }
+    }
+  }
+
+  function loadMorePG() {
+    if (pgPagination.hasMore) {
+      getPG(true);
     }
   }
 
   async function handleSelectPg() {
     router.push(`/main/withdrawal?pg_id=${selectedPgCode.value}`);
   }
+
+  useEffect(() => {
+    // Reset pagination when search term changes
+    setPgPagination((prev) => ({
+      ...prev,
+      offset: 0,
+      hasMore: true,
+      total: 0,
+    }));
+    
+    getPG(false);
+  }, [debouncedPgName]);
 
   useEffect(() => {
     getPG();
@@ -86,6 +157,10 @@ export default function SelectPg(props: SelectPgProps) {
                     console.log(pg);
                     setSelectedPgCode({ label: pg?.label, value: Number(pg?.value) });
                   },
+                  onInputChange: (inputValue: string) => {
+                    setPgName(inputValue);
+                  },
+                  onMenuScrollToBottom: loadMorePG,
                   required: true,
                 },
               ]}

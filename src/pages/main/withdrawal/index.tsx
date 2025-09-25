@@ -219,7 +219,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
           {!params.get('pg_id') && !params.get('token') && !params.get('partner_reff') && (
             <SelectPg selectedPgCode={selectedPgCode} setSelectedPgCode={setSelectedPgCode} />
           )}
-            {selectedPgCode?.value !== 0 && params.get('pg_id') && (
+            {params.get('pg_id') && (
             <AmountAndDestination
               selectedChannel={selectedChannel}
               setSelectedChannel={setSelectedChannel}
@@ -230,7 +230,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
               handleInquiry={handleInquiry}
               pg={{
               name: selectedPgCode?.label ?? '-',
-              id: selectedPgCode?.value ?? 0,
+              id: selectedPgCode?.value || Number(params.get('pg_id')) || 0,
               }}
             />
             )}
