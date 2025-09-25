@@ -18,12 +18,12 @@ interface SummaryProps {
   setSelectedChannel: (channel: { label: string | undefined; value: number }) => void;
   setAccNumber: (accNumber: number) => void;
   setAmount: (amount: number) => void;
+  isLoadingWithdraw?: boolean;
 }
 export default function Summary(props: SummaryProps) {
-  const { confirm, otp, setOtp, setSelectedPgCode, setSelectedChannel, setAccNumber, setAmount } = props;
+  const { confirm, otp, setOtp, setSelectedPgCode, setSelectedChannel, setAccNumber, setAmount, isLoadingWithdraw } = props;
   const [inquiry, setInquiry] = useState<any>({});
   const [isCancelling, setIsCancelling] = useState(false); // Loading state for cancellation
-  const [loadingVerify, setLoadingVerify] = useState(false); // Loading state for OTP verification
   const [loading, setLoading] = useState(false); // Loading state for confirmation
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
@@ -140,7 +140,6 @@ export default function Summary(props: SummaryProps) {
 
   // Validate OTP before confirming
   function handleConfirmWithdraw() {
-    setLoadingVerify(true);
     // Check if OTP is empty
     if (!otp || otp.trim() === '') {
       toast({
@@ -148,7 +147,6 @@ export default function Summary(props: SummaryProps) {
         description: 'Please enter the OTP sent to your email.',
         ...defaultErrorToastProps,
       });
-      setLoadingVerify(false);
       return;
     }
 
@@ -159,7 +157,6 @@ export default function Summary(props: SummaryProps) {
         description: 'OTP must be at least 6 characters long.',
         ...defaultErrorToastProps,
       });
-      setLoadingVerify(false);
       return;
     }
 
@@ -170,12 +167,10 @@ export default function Summary(props: SummaryProps) {
         description: 'OTP should contain only numbers.',
         ...defaultErrorToastProps,
       });
-      setLoadingVerify(false);
       return;
     }
 
-    confirm?.(true);
-    setLoadingVerify(false);
+    confirm?.(true);  
   }
 
   useEffect(() => {
@@ -302,7 +297,7 @@ export default function Summary(props: SummaryProps) {
           px={'24px'}
           onClick={handleConfirmWithdraw}
           disabled={!otp || otp.trim() === '' || otp.trim().length < 6 || isCancelling}
-          isLoading={loadingVerify}
+          isLoading={isLoadingWithdraw}
         >
           <Text fontWeight={700}>Verify & Withdraw</Text>
         </AButton>

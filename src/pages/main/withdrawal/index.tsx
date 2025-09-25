@@ -26,6 +26,7 @@ import axios from 'axios';
 import { formatRupiah } from '@/components/input-number';
 import { useToast } from '@chakra-ui/react';
 import { defaultErrorToastProps } from '@/util';
+import { set } from 'lodash';
 
 export const getServerSideProps = generateGetServerSideProps('withdrawal');
 
@@ -40,6 +41,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
     label: string | undefined;
     value: number;
   }>({ label: '-', value: 0 });
+  const [isLoadingWithdraw, setIsLoadingWithdraw] = useState<boolean>(false);
   const [acc_number, setAccNumber] = useState<number>(0);
   const [amount, setAmount] = useState<number>(0);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
@@ -55,6 +57,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
     setIsModalOpen(false);
     try {
       setLoading(true);
+      setIsLoadingWithdraw(true);
       const res = (
         await axios.post(`/withdraw-process`, {
           channel_id: Number(params.get('channel_id')),
@@ -72,12 +75,14 @@ export default function Withdrawal(props: WithAdminPageProps) {
       router.replace(`/main/withdrawal?partner_reff=${res?.partner_reff}`);
     } catch (error: any) {
       setLoading(false);
+      setIsLoadingWithdraw(false);
       toast({
         description: error.response.data.toString(),
         ...defaultErrorToastProps,
       });
     } finally {
       setLoading(false);
+      setIsLoadingWithdraw(false);
     }
   }
 
@@ -259,6 +264,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
               setSelectedChannel={setSelectedChannel}
               setAccNumber={setAccNumber}
               setAmount={setAmount}
+              isLoadingWithdraw={isLoadingWithdraw}
             />
           )}
           {params.get('partner_reff') && (
@@ -527,7 +533,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
               bg={'#0085E4'}
               rounded={'full'}
               onClick={() => handleConfirmTransfer()}
-              isLoading={loading}
+              isLoading={isLoadingWithdraw}
             >
               Confirm Transfer
             </AButton>
