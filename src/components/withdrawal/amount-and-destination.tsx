@@ -19,6 +19,7 @@ interface AmountAndDestinationProps {
   setAmount: (amount: number) => void;
   handleInquiry: () => void;
   pg: { name: string; id: number };
+  setSelectedPgCode: (pgCode: { label: string | undefined; value: number }) => void;
 }
 
 export default function AmountAndDestination(props: AmountAndDestinationProps) {
@@ -31,6 +32,7 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
     setAmount,
     handleInquiry,
     pg,
+    setSelectedPgCode,
   } = props;
   const [channel, setChannel] = useState<
     {
@@ -325,7 +327,17 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
               py={'10px'}
               px={'24px'}
             >
-              <Link href={`/main/withdrawal`} passHref style={{ width: '100%', height: '100%' }}>
+              <Link
+                href={`/main/withdrawal`}
+                passHref
+                style={{ width: '100%', height: '100%' }}
+                onClick={() => {
+                  setSelectedPgCode({ label: undefined, value: 0 });
+                  setSelectedChannel({ label: undefined, value: 0 });
+                  setAccNumber(0);
+                  setAmount(0);
+                }}
+              >
                 <Text fontWeight={700}>Cancel</Text>
               </Link>
             </AButton>
@@ -335,7 +347,13 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
               color={'white'}
               py={'10px'}
               px={'24px'}
-              isDisabled={!selectedChannel || !selectedChannel.value || !acc_number || !amount || Number(balance?.balance) < amount}
+              isDisabled={
+                !selectedChannel ||
+                !selectedChannel.value ||
+                !acc_number ||
+                !amount ||
+                Number(balance?.balance) < amount
+              }
               onClick={() => handleInquiryAccount()}
             >
               <Text fontWeight={700}>Check Account</Text>
