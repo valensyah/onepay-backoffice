@@ -316,6 +316,11 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                 Insufficient balance
               </Text>
             ) : null}
+            {amount <= 10000 && amount >=100000000 ? (
+              <Text alignSelf="center" color="red" fontWeight="bold" paddingTop={'4px'}>
+                Amount must be between 10,000 and 100,000,000
+              </Text>
+            ) : null}
           </Flex>
           <Flex justify={'start'} gap={'16px'}>
             <AButton
@@ -353,6 +358,7 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                 !acc_number ||
                 !amount ||
                 Number(balance?.balance) < amount
+              || amount <= 10000 || amount >=100000000
               }
               onClick={() => handleInquiryAccount()}
               isLoading={loading}
