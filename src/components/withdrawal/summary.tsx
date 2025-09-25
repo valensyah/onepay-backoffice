@@ -8,7 +8,7 @@ import axios from 'axios';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import { formatRupiah } from '../input-number';
-import { defaultErrorToastProps } from '@/util';
+import { defaultErrorToastProps, defaultSuccessToastProps } from '@/util';
 
 interface SummaryProps {
   confirm?: (isOpen: boolean) => void;
@@ -18,6 +18,7 @@ interface SummaryProps {
 export default function Summary(props: SummaryProps) {
   const { confirm, otp, setOtp } = props;
   const [inquiry, setInquiry] = useState<any>({});
+  const [isCancelling, setIsCancelling] = useState(false); // Loading state for cancellation
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
   const router = useRouter();
@@ -71,9 +72,75 @@ export default function Summary(props: SummaryProps) {
     }
   }
 
+  async function handleCancelWithdrawal() {
+    if (!token) {
+      toast({
+        title: 'Error',
+        description: 'No withdrawal token found.',
+        ...defaultErrorToastProps,
+      });
+      router.push('/main/withdrawal');
+      return;
+    }
+
+    try {
+      setIsCancelling(true);
+
+      // Call the API to cancel the withdrawal
+      await axios.delete(`/withdrawal-inquiry/${token}`);
+
+      // Show success message
+      toast({
+        title: 'Withdrawal Cancelled',
+        description: 'Your withdrawal has been successfully cancelled.',
+        ...defaultSuccessToastProps,
+      });
+
+      // Clean up session storage
+      sessionStorage.removeItem('token');
+
+      // Redirect after success
+      setTimeout(() => {
+        router.push('/main/withdrawal');
+      }, 1000);
+    } catch (error: any) {
+      console.error('Cancel withdrawal error:', error);
+
+      let errorMessage = 'Failed to cancel withdrawal';
+
+      if (error.response?.data) {
+        if (typeof error.response.data === 'string') {
+          errorMessage = error.response.data;
+        } else if (error.response.data.message) {
+          errorMessage = error.response.data.message;
+        } else if (error.response.data.error) {
+          errorMessage = error.response.data.error;
+        }
+      }
+
+      toast({
+        title: 'Cancellation Failed',
+        description: errorMessage,
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setIsCancelling(false);
+    }
+  }
+
   useEffect(() => {
-    getInquiry();
-  }, []);
+    if (token) {
+      getInquiry();
+    } else {
+      toast({
+        title: 'Missing Token',
+        description: 'No withdrawal token found. Please start a new withdrawal process.',
+        ...defaultErrorToastProps,
+      });
+      router.push('/main/withdrawal');
+    }
+  }, [token]);
+
   return (
     <Flex direction={'column'} w={'100%'} gap={'20px'}>
       <Flex
@@ -159,9 +226,11 @@ export default function Summary(props: SummaryProps) {
           py={'10px'}
           px={'24px'}
           onClick={() => {
-            sessionStorage.removeItem('token'); // Remove the token
-            router.push('/main/withdrawal'); // Redirect to withdrawal page
+            handleCancelWithdrawal(); // Call the cancellation function
           }}
+          isLoading={isCancelling}
+          loadingText="Cancelling..."
+          disabled={isCancelling}
         >
           <Text fontWeight={700}>Cancel</Text>
         </AButton>
@@ -174,6 +243,7 @@ export default function Summary(props: SummaryProps) {
           onClick={() => {
             confirm?.(true);
           }}
+          disabled={!otp || otp.length < 6 || isCancelling}
         >
           <Text fontWeight={700}>Verify & Withdraw</Text>
         </AButton>
