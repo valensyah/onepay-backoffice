@@ -73,9 +73,11 @@ export default function Withdrawal(props: WithAdminPageProps) {
     } catch (error: any) {
       setLoading(false);
       toast({
-        description: error.response.data.tosString(),
+        description: error.response.data.toString(),
         ...defaultErrorToastProps,
       });
+    } finally {
+      setLoading(false);
     }
   }
 
