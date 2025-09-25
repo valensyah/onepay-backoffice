@@ -176,9 +176,10 @@ export default function(props: WithAdminPageProps) {
       getWhitelistIP();
     } catch (err: any) {
       toast({
-        description: err.toString(),
+        description: err?.response?.data.toString(),
         ...defaultErrorToastProps,
       });
+      setIsConfirmCreate(false);
     } finally {
         setLoading(false);
     }

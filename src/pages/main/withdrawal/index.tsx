@@ -42,7 +42,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
     value: number;
   }>({ label: '-', value: 0 });
   const [isLoadingWithdraw, setIsLoadingWithdraw] = useState<boolean>(false);
-  const [acc_number, setAccNumber] = useState<number>(0);
+  const [acc_number, setAccNumber] = useState<string>('0');
   const [amount, setAmount] = useState<number>(0);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [isVerified, setIsVerified] = useState<boolean>(false);
