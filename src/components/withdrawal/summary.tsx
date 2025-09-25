@@ -280,6 +280,7 @@ export default function Summary(props: SummaryProps) {
             setSelectedChannel({ label: undefined, value: 0 });
             setAccNumber(0);
             setAmount(0);
+            setOtp?.('');
           }}
           isLoading={isCancelling}
           loadingText="Cancelling..."
