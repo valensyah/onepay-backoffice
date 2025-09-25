@@ -474,7 +474,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
                         setIsVerified(false);
                         setSelectedPgCode({ label: undefined, value: 0 });
                         setSelectedChannel({ label: undefined, value: 0 });
-                        setAccNumber(0);
+                        setAccNumber('0');
                         setAmount(0);
                         setOtp?.('');
                       }}
