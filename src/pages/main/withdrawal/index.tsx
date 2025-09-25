@@ -472,6 +472,11 @@ export default function Withdrawal(props: WithAdminPageProps) {
                       px={'59px'}
                       onClick={() => {
                         setIsVerified(false);
+                        setSelectedPgCode({ label: undefined, value: 0 });
+                        setSelectedChannel({ label: undefined, value: 0 });
+                        setAccNumber(0);
+                        setAmount(0);
+                        setOtp?.('');
                       }}
                     >
                       <Link href={'/main/withdrawal'} passHref>
