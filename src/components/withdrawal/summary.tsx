@@ -44,7 +44,7 @@ export default function Summary(props: SummaryProps) {
         <Flex direction={'column'} w={'100%'} gap={'20px'}>
             <Flex bgGradient={'linear(to-r, #EDF6FF 77.69%, #E1D6FE 105.28%)'} w={'100%'} direction={'column'} gap={'20px'} py={'16px'} px={'20px'} rounded={'lg'}>
                 <Flex direction={'column'} gap={'0px'}>
-                    <Text color={'#0085E4'} fontSize={'18px'} fontWeight={'semibold'}>{inquiry?.account_name || '-'}</Text>
+                    <Text color={'#0085E4'} fontSize={'20px'} fontWeight={'semibold'}>{inquiry?.account_name || '-'}</Text>
                     <Text color={'#7E8587'} fontSize={'17px'} fontWeight={400}>{inquiry?.account_number || '-'}</Text>
                 </Flex>
                 <Text color={'#555770'} fontSize={'18px'} fontWeight={'semibold'}>{inquiry?.channel_name || '-'}</Text>
@@ -75,6 +75,11 @@ export default function Summary(props: SummaryProps) {
                         value: otp,
                         onChange: (e) => {
                             setOtp?.(e);
+                        },
+                        onKeyDown: (e) => {
+                            if (e.key !== "Backspace" && e.key !== "Delete" && Number.isNaN(Number(e.key))) {
+                                e.preventDefault();
+                            }
                         },
                         required: true,
                     },

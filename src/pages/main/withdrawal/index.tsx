@@ -101,9 +101,9 @@ export default function Withdrawal(props: WithAdminPageProps) {
     try {
       const res = (await axios.post(`/withdraw-inquiry`, {
         channel_id: selectedChannel,
-        account_number: acc_number,
+        account_number: String(acc_number),
         amount: Number(amount),
-        pg_id: selectedPgCode,
+        pg_id: selectedPgCode.value,
       })).data;
       toast({
         title: res?.message,
@@ -134,11 +134,18 @@ export default function Withdrawal(props: WithAdminPageProps) {
                 items={[{
                 label: 'Withdrawal'
             }]} />
-            <Flex justify={'space-between'} mb={'38px'}>
+            <Flex justify={'space-between'}>
                 <Text fontSize={'1.9em'} fontWeight={900}>
                     Withdrawal
                 </Text>
-                <AButton bg={'#0085E4'} py={'8px'} px={'16px'} rounded={'full'} color={'white'}>
+                <AButton 
+                  bg={'#0085E4'} 
+                  py={'8px'} 
+                  px={'16px'} 
+                  rounded={'full'} 
+                  color={'white'} 
+                  isDisabled={params.get('token') || params.get('pg_id') || params.get('partner_reff') ? true : false}
+                >
                     <Flex gap={'8px'}>
                         <Image
                             src={'/icons/find-transaction.svg'}
@@ -157,9 +164,9 @@ export default function Withdrawal(props: WithAdminPageProps) {
                 {
                     !params.get('partner_reff') && <Flex w={'100%'} justify={'center'} gap={'8px'} py={'16px'} alignItems={'center'}>
                         <Text color={'#0085E4'}>Select PG</Text>
-                        <Divider w={'15px'} />
+                        <Divider w={'15px'} h={'1.5px'} bg={ params && (params.get('pg_id') || params.get('token')) ? '#0085E4' : '#555770' } />
                         <Text color={ params && (params.get('pg_id') || params.get('token')) ? '#0085E4' : '#555770' }>Amount & Destination</Text>
-                        <Divider w={'15px'} />
+                        <Divider w={'15px'} h={'1.5px'} bg={ params && params.get('token') ? '#0085E4' : '#555770' } />
                         <Text color={ params && params.get('token') ? '#0085E4' : '#555770' }>Summary</Text>
                     </Flex>
                 }
@@ -272,7 +279,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
             <ModalContent>
                 <ModalHeader p={'24px'} borderBottom={'1px'} borderColor={'#D9DBE9'} color={'#6E7191'} fontSize={'16px'}>Confirm Transfer</ModalHeader>
                 <ModalBody py={'20px'}>
-                    <Text px={'20px'} pb={'20px'}>Are you sure want to proceed with this Transfer? you can review the details before Transfer</Text>
+                    <Text pb={'20px'}>Are you sure want to proceed with this Transfer? you can review the details before Transfer</Text>
                 </ModalBody>
                 <ModalFooter w={'100%'} pb={'40px'}>
                     <AButton w={'50%'} py={'13px'} color={'#0085E4'} bg={'#FFFFFF'} border={'1px'} borderColor={'#0085E4'} rounded={'full'} onClick={() => {setIsModalOpen(false)}}>Review Detail</AButton>
