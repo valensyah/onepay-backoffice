@@ -263,7 +263,6 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                     },
                     required: true,
                     style: {
-                      border: '2px',
                       borderColor: '#A0A3BD',
                     },
                     onKeyDown: (e) => {
