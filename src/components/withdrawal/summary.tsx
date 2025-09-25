@@ -23,6 +23,7 @@ export default function Summary(props: SummaryProps) {
   const { confirm, otp, setOtp, setSelectedPgCode, setSelectedChannel, setAccNumber, setAmount } = props;
   const [inquiry, setInquiry] = useState<any>({});
   const [isCancelling, setIsCancelling] = useState(false); // Loading state for cancellation
+  const [loading, setLoading] = useState(false); // Loading state for confirmation
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
   const router = useRouter();
@@ -30,8 +31,10 @@ export default function Summary(props: SummaryProps) {
 
   async function getInquiry() {
     try {
+      setLoading(true);
       setInquiry((await axios.get(`/withdrawal-inquiry/${token}`)).data);
     } catch (error: any) {
+      setLoading(false);
       console.log('Error details:', error.response); // Debug log
 
       let errorMessage = 'Failed to fetch inquiry data';
@@ -73,6 +76,8 @@ export default function Summary(props: SummaryProps) {
       setTimeout(() => {
         router.push('/main/withdrawal');
       }, 2000);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -290,6 +295,7 @@ export default function Summary(props: SummaryProps) {
           px={'24px'}
           onClick={handleConfirmWithdraw}
           disabled={!otp || otp.trim() === '' || otp.trim().length < 6 || isCancelling}
+          isLoading={loading}
         >
           <Text fontWeight={700}>Verify & Withdraw</Text>
         </AButton>

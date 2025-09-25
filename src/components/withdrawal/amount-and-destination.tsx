@@ -355,6 +355,7 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                 Number(balance?.balance) < amount
               }
               onClick={() => handleInquiryAccount()}
+              isLoading={loading}
             >
               <Text fontWeight={700}>Check Account</Text>
             </AButton>
