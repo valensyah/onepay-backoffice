@@ -4,7 +4,7 @@ import { Pagination } from '@/components/pagination/Pagination';
 import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
 import { IPagination } from '@/util';
-import { Flex, Image, Text } from '@chakra-ui/react';
+import { Badge, Flex, Image, Text } from '@chakra-ui/react';
 import axios from 'axios';
 import { GeneralConstant } from 'data-design/src/entity/GeneralConstant.entity';
 import { useEffect, useState } from 'react';
@@ -34,6 +34,24 @@ export default function (props: WithAdminPageProps) {
     const [hasSearched, setHasSearched] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
 
+
+    const formatRupiah = (amount: number) => {
+        // Convert to integer to remove decimal places
+        const integerAmount = Math.floor(amount);
+        // Format with thousand separators
+        return `Rp. ${integerAmount.toLocaleString('id-ID')}`;
+    };
+
+    const getStatusStyle = (status: string) => {
+        switch (status) {
+            case 'SUCCESS':
+                return <Badge colorScheme="green">SUCCESS</Badge>;
+            case 'FAILED':
+                return <Badge colorScheme="red">FAILED</Badge>;
+            default:
+                return <Badge>{status}</Badge>;
+        }
+    };
 
     const checkStatus = async () => {
         if (!withdrawalData) return;
@@ -121,6 +139,8 @@ export default function (props: WithAdminPageProps) {
                     position="relative"
                     overflow="hidden"
                     paddingTop={"40px"}
+                    paddingLeft={"20px"}
+                    paddingRight={"20px"}
                 >
                     <Text
                         as="h2"
@@ -135,7 +155,7 @@ export default function (props: WithAdminPageProps) {
                                 width: '100%',
                                 padding: '12px 24px',
                                 border: '1px solid #E2E8F0',
-                                borderRadius: '12px',
+                                borderRadius: '100px',
                                 fontSize: '16px'
                             }}
                             placeholder="Type Partner Reff ..."
@@ -144,7 +164,7 @@ export default function (props: WithAdminPageProps) {
                         />
                         <AButton
                             size="lg"
-                            borderRadius={12}
+                            borderRadius="full"
                             bg="#0095FF"
                             color="white"
                             px="32px"
@@ -179,32 +199,35 @@ export default function (props: WithAdminPageProps) {
                             w="100%"
                             maxW="800px"
                             mt="40px"
-                            gap="16px">
+                            gap="16px"
+                        >
                             <Flex
                                 direction="column"
                                 bg="gray.100"
                                 borderRadius="12px"
                                 p="24px"
-                                gap="16px">
+                                gap="16px"
+                                backgroundColor="#F5F4F5"
+                                border={"0.5px solid #7E8587"}>
                                 <Flex justify="space-between" align="center">
                                     <Text color="gray.600">Partner Ref#</Text>
                                     <Text fontWeight="600">{withdrawalData.partner_reff}</Text>
                                 </Flex>
                                 <Flex justify="space-between" align="center">
                                     <Text color="gray.600">Amount</Text>
-                                    <Text fontWeight="600">Rp. {withdrawalData.amount.toLocaleString()}</Text>
+                                    <Text fontWeight="600">{formatRupiah(withdrawalData.amount)}</Text>
                                 </Flex>
                                 <Flex justify="space-between" align="center">
                                     <Text color="gray.600">Fee Final</Text>
-                                    <Text fontWeight="600">Rp. {withdrawalData.pg_fee_final.toLocaleString()}</Text>
+                                    <Text fontWeight="600">{formatRupiah(withdrawalData.pg_fee_final)}</Text>
                                 </Flex>
                                 <Flex justify="space-between" align="center">
                                     <Text color="gray.600">Additional Fee Final</Text>
-                                    <Text fontWeight="600">Rp. {withdrawalData.pg_additional_fee_final.toLocaleString()}</Text>
+                                    <Text fontWeight="600">{formatRupiah(withdrawalData.pg_additional_fee_final)}</Text>
                                 </Flex>
                                 <Flex justify="space-between" align="center">
                                     <Text color="gray.600">Status</Text>
-                                    <Text color="orange.500" fontWeight="500">{withdrawalData.status}</Text>
+                                    {getStatusStyle(withdrawalData.status)}
                                 </Flex>
                             </Flex>
 
@@ -214,7 +237,9 @@ export default function (props: WithAdminPageProps) {
                                 borderRadius="12px"
                                 p="24px"
                                 gap="16px"
-                                mt="8px">
+                                mt="8px"
+                                backgroundColor="#F5F4F5"
+                                border={"0.5px solid #7E8587"}>
                                 <Flex justify="space-between" align="center">
                                     <Text color="gray.600">Payment Gateway</Text>
                                     <Text fontWeight="600">{withdrawalData.pg_name}</Text>
@@ -237,7 +262,7 @@ export default function (props: WithAdminPageProps) {
                                 <AButton
                                     size="lg"
                                     width={"250px"}
-                                    borderRadius={12}
+                                    borderRadius="full"
                                     bg="#0095FF"
                                     color="white"
                                     mt="16px"
