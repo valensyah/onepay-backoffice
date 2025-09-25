@@ -256,7 +256,7 @@ export default function Summary(props: SummaryProps) {
           onClick={() => {
             confirm?.(true);
           }}
-          disabled={!otp || otp.length < 6 || isCancelling}
+          disabled={!otp?.trim() || otp.length < 6 || isCancelling}
         >
           <Text fontWeight={700}>Verify & Withdraw</Text>
         </AButton>
