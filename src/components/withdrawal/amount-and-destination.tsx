@@ -57,7 +57,7 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
         } catch (error: any) {
             setLoading(false);
             toast({
-                description: error.response.data.tosString(),
+                description: error.response.data.toString(),
                 ...defaultErrorToastProps
             })
         }
@@ -98,7 +98,7 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                         </Flex>
                         <Flex direction={'row'} gap={'8px'} alignItems={'center'}>
                             <Image src={'/icons/icon-info-blue.svg'} width={18} height={18} alt={'icon info blue'} />
-                            <Text color={'#555770'} fontWeight={'semibold'} fontSize={'12px'}>Balance shown includes Balance Merchant, OnePay, Aggregator, and Other Sharing Fee</Text>
+                            <Text color={'#555770'} fontWeight={'semibold'} fontSize={'12px'}>Includes Balance from Merchant, OnePay, Aggregator, and Other Sharing Fee</Text>
                         </Flex>
                     </Flex>
                     <Flex direction={'row'} gap={'2%'} w={'100%'} flexWrap={'wrap'}>
@@ -144,6 +144,15 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                                         setAccNumber(e);
                                     },
                                     required: true,
+                                    onKeyDown: (e) => {
+                                        if (e.key !== "Backspace" && e.key !== "Delete" && Number.isNaN(Number(e.key))) {
+                                            e.preventDefault();
+                                        }
+                                    },
+                                    style: {
+                                        border: '1px',
+                                        borderColor: '#A0A3BD'
+                                    },
                                 },
                                 ]}
                             />
@@ -161,11 +170,21 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                                     key: 'amount',
                                     placeholder: 'Type amount',
                                     type: 'number',
-                                    value: amount,
+                                    value: amount.toLocaleString('en-US'),
                                     onChange: (e) => {
-                                        setAmount(e);
+                                        const num = Number(e.replace(/\./g, ''));
+                                        setAmount(num);
                                     },
                                     required: true,
+                                    style: {
+                                        border: '1px',
+                                        borderColor: '#A0A3BD'
+                                    },
+                                    onKeyDown: (e) => {
+                                        if (e.key !== "Backspace" && e.key !== "Delete" && e.key !== "." && Number.isNaN(Number(e.key))) {
+                                            e.preventDefault();
+                                        }
+                                    },
                                 },
                                 ]}
                             />
@@ -186,7 +205,7 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                             isDisabled={!selectedChannel}
                             onClick={() => handleInquiryAccount()}
                         >
-                            <Text fontWeight={700}>Inquiry Account</Text>
+                            <Text fontWeight={700}>Check Account</Text>
                         </AButton>
                     </Flex>
                 </>
