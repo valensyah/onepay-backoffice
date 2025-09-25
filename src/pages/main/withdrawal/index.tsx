@@ -54,7 +54,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
     } catch (error: any) {
       setLoading(false);
       toast({
-        description: error.response.data.tosString(),
+        description: error.response.data.toString(),
         ...defaultErrorToastProps
       })
     }
@@ -68,7 +68,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
       setLoading(false);
     } catch (error: any) {
       toast({
-        description: error.response.data.tosString(),
+        description: error.response.data.toString(),
         ...defaultErrorToastProps
       })
       setLoading(false);
@@ -138,11 +138,19 @@ export default function Withdrawal(props: WithAdminPageProps) {
                 items={[{
                 label: 'Withdrawal'
             }]} />
-            <Flex justify={'space-between'} mb={'38px'}>
+            <Flex justify={'space-between'}>
                 <Text fontSize={'1.9em'} fontWeight={900}>
                     Withdrawal
                 </Text>
-                <AButton bg={'#0085E4'} py={'8px'} px={'16px'} rounded={'full'} color={'white'} onClick={trackWithdrawal}>
+                <AButton 
+                  bg={'#0085E4'} 
+                  py={'8px'} 
+                  px={'16px'} 
+                  rounded={'full'} 
+                  color={'white'}
+                  onClick={trackWithdrawal}
+                  isDisabled={params.get('token') || params.get('pg_id') || params.get('partner_reff') ? true : false}
+                >
                     <Flex gap={'8px'}>
                         <Image
                             src={'/icons/find-transaction.svg'}
@@ -161,9 +169,9 @@ export default function Withdrawal(props: WithAdminPageProps) {
                 {
                     !params.get('partner_reff') && <Flex w={'100%'} justify={'center'} gap={'8px'} py={'16px'} alignItems={'center'}>
                         <Text color={'#0085E4'}>Select PG</Text>
-                        <Divider w={'15px'} />
+                        <Divider w={'15px'} h={'1.5px'} bg={ params && (params.get('pg_id') || params.get('token')) ? '#0085E4' : '#555770' } />
                         <Text color={ params && (params.get('pg_id') || params.get('token')) ? '#0085E4' : '#555770' }>Amount & Destination</Text>
-                        <Divider w={'15px'} />
+                        <Divider w={'15px'} h={'1.5px'} bg={ params && params.get('token') ? '#0085E4' : '#555770' } />
                         <Text color={ params && params.get('token') ? '#0085E4' : '#555770' }>Summary</Text>
                     </Flex>
                 }
@@ -200,7 +208,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
                             <Image src={'/icons/transaction-process.svg'} objectFit="containe" width={94} height={82} alt={""} />
                             <Text color={'#252525'} fontSize={'22px'} fontWeight={'semibold'}>Your Withdrawal is Being Processed</Text>
                         </Flex>
-                        <Flex direction={'column'} gap={'10px'} py={'16px'} px={'20px'} rounded={'lg'} border={'0.5px'} shadow={'sm'} borderColor={'#7E8587'} bg={'#F5F4F5'}>
+                        <Flex direction={'column'} gap={'10px'} py={'16px'} px={'20px'} rounded={'lg'} borderWidth={'0.5px'} borderColor={'#7E8587'} bg={'#F5F4F5'}>
                             <Flex direction={'column'} gap={'4px'}>
                                 <Flex gap={'10px'} alignItems={'center'}>
                                     <Text color={'#252525'} fontSize={'22px'} fontWeight={'semibold'}>{withdrawal?.partner_reff || '-'}</Text>
@@ -230,7 +238,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
                                 </Flex>
                             </Flex>
                         </Flex>
-                        <Flex direction={'column'} gap={'10px'} py={'16px'} px={'20px'} rounded={'lg'} border={'0.5px'} shadow={'sm'} borderColor={'#7E8587'} bg={'#F5F4F5'}>
+                        <Flex direction={'column'} gap={'10px'} py={'16px'} px={'20px'} rounded={'lg'} borderWidth={'0.5px'} borderColor={'#7E8587'} bg={'#F5F4F5'}>
                             <Flex direction={'column'} gap={'16px'} w={'100%'}>
                                 <Flex direction={'row'} alignItems={'center'} justify={'space-between'} w={'100%'}>
                                     <Text color={'#7E8587'} fontSize={'15px'} fontWeight={400}>Payment Gateway</Text>
@@ -276,7 +284,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
             <ModalContent>
                 <ModalHeader p={'24px'} borderBottom={'1px'} borderColor={'#D9DBE9'} color={'#6E7191'} fontSize={'16px'}>Confirm Transfer</ModalHeader>
                 <ModalBody py={'20px'}>
-                    <Text px={'20px'} pb={'20px'}>Are you sure want to proceed with this Transfer? you can review the details before Transfer</Text>
+                    <Text pb={'20px'}>Are you sure want to proceed with this Transfer? you can review the details before Transfer</Text>
                 </ModalBody>
                 <ModalFooter w={'100%'} pb={'40px'}>
                     <AButton w={'50%'} py={'13px'} color={'#0085E4'} bg={'#FFFFFF'} border={'1px'} borderColor={'#0085E4'} rounded={'full'} onClick={() => {setIsModalOpen(false)}}>Review Detail</AButton>
