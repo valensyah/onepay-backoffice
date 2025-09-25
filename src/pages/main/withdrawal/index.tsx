@@ -1,28 +1,45 @@
-import { AButton } from "@/components/button/AButton";
-import { PageStep } from "@/components/page-step/PageStep";
-import { TemplateAuth } from "@/template-auth";
-import { Divider, Flex, Text, Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody, ModalFooter, Spinner } from "@chakra-ui/react";
-import Image from "next/image";
-import { generateGetServerSideProps, WithAdminPageProps } from "cookies.util";
-import { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
-import SelectPg from "@/components/withdrawal/select-pg";
-import AmountAndDestination from "@/components/withdrawal/amount-and-destination";
-import Summary from "@/components/withdrawal/summary";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import axios from "axios";
-import { formatRupiah } from "@/components/input-number";
-import { useToast } from "@chakra-ui/react";
-import { defaultErrorToastProps } from "@/util";
+import { AButton } from '@/components/button/AButton';
+import { PageStep } from '@/components/page-step/PageStep';
+import { TemplateAuth } from '@/template-auth';
+import {
+  Divider,
+  Flex,
+  Text,
+  Modal,
+  ModalOverlay,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  Spinner,
+} from '@chakra-ui/react';
+import Image from 'next/image';
+import { generateGetServerSideProps, WithAdminPageProps } from 'cookies.util';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
+import SelectPg from '@/components/withdrawal/select-pg';
+import AmountAndDestination from '@/components/withdrawal/amount-and-destination';
+import Summary from '@/components/withdrawal/summary';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import axios from 'axios';
+import { formatRupiah } from '@/components/input-number';
+import { useToast } from '@chakra-ui/react';
+import { defaultErrorToastProps } from '@/util';
 
 export const getServerSideProps = generateGetServerSideProps('withdrawal');
 
 export default function Withdrawal(props: WithAdminPageProps) {
   const params = useSearchParams();
   const router = useRouter();
-  const [selectedPgCode, setSelectedPgCode] = useState<{ label: string | undefined, value: number }>({ label: '-', value: 0 });
-  const [selectedChannel, setSelectedChannel] =useState<{ label: string | undefined, value: number }>({ label: '-', value: 0 });
+  const [selectedPgCode, setSelectedPgCode] = useState<{
+    label: string | undefined;
+    value: number;
+  }>({ label: '-', value: 0 });
+  const [selectedChannel, setSelectedChannel] = useState<{
+    label: string | undefined;
+    value: number;
+  }>({ label: '-', value: 0 });
   const [acc_number, setAccNumber] = useState<number>(0);
   const [amount, setAmount] = useState<number>(0);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
@@ -38,25 +55,27 @@ export default function Withdrawal(props: WithAdminPageProps) {
     setIsModalOpen(false);
     try {
       setLoading(true);
-      const res = (await axios.post(`/withdraw-process`, {
+      const res = (
+        await axios.post(`/withdraw-process`, {
           channel_id: Number(params.get('channel_id')),
           account_number: String(acc_number),
           amount: Number(amount),
-          token: String(params.get("token")),
+          token: String(params.get('token')),
           otp: String(otp),
-      })).data;
+        })
+      ).data;
       toast({
         title: res?.message,
         status: 'success',
-        position: 'top'
+        position: 'top',
       });
       router.replace(`/main/withdrawal?partner_reff=${res?.partner_reff}`);
     } catch (error: any) {
       setLoading(false);
       toast({
-        description: error.response.data.toString(),
-        ...defaultErrorToastProps
-      })
+        description: error.response.data.tosString(),
+        ...defaultErrorToastProps,
+      });
     }
   }
 
@@ -68,60 +87,68 @@ export default function Withdrawal(props: WithAdminPageProps) {
       setLoading(false);
     } catch (error: any) {
       toast({
-        description: error.response.data.toString(),
-        ...defaultErrorToastProps
-      })
+        description: error.response.data.tosString(),
+        ...defaultErrorToastProps,
+      });
       setLoading(false);
     }
   }
 
   function formatWithdrawalStatus(status: string) {
-    return String(status).split('_')[0].toLowerCase().charAt(0).toUpperCase() + String(status).split("_")[0].slice(1).toLowerCase() + " " + String(status).split('_')[1].toLowerCase().charAt(0).toUpperCase() + String(status).split("_")[1].slice(1).toLowerCase()
+    return (
+      String(status).split('_')[0].toLowerCase().charAt(0).toUpperCase() +
+      String(status).split('_')[0].slice(1).toLowerCase() +
+      ' ' +
+      String(status).split('_')[1].toLowerCase().charAt(0).toUpperCase() +
+      String(status).split('_')[1].slice(1).toLowerCase()
+    );
   }
 
-  async function handleCopy(textToCopy: string){
+  async function handleCopy(textToCopy: string) {
     try {
       await navigator.clipboard.writeText(textToCopy);
       toast({
         title: 'Copied to clipboard',
         status: 'success',
-        position: 'top'
+        position: 'top',
       });
-    //   setCopied(true);
-    //   setTimeout(() => setCopied(false), 2000); // reset after 2s
+      //   setCopied(true);
+      //   setTimeout(() => setCopied(false), 2000); // reset after 2s
     } catch (err) {
       toast({
         description: 'Failed to copy: ' + err,
-        ...defaultErrorToastProps
+        ...defaultErrorToastProps,
       });
     }
-  };
+  }
 
   async function handleInquiry() {
     try {
-      const res = (await axios.post(`/withdraw-inquiry`, {
-        channel_id: Number(selectedChannel.value),
-        account_number: String(acc_number),
-        amount: Number(amount),
-        pg_id: Number(selectedPgCode.value),
-      })).data;
+      const res = (
+        await axios.post(`/withdraw-inquiry`, {
+          channel_id: Number(selectedChannel.value),
+          account_number: String(acc_number),
+          amount: Number(amount),
+          pg_id: Number(selectedPgCode.value),
+        })
+      ).data;
       toast({
         title: res?.message,
         status: 'success',
-        position: 'top'
+        position: 'top',
       });
       router.replace(`/main/withdrawal?channel_id=${selectedChannel.value}&token=${res?.token}`);
     } catch (error: any) {
       setLoading(false);
       toast({
-          description: error.response.data.toString(),
-          ...defaultErrorToastProps,
+        description: error.response.data.toString(),
+        ...defaultErrorToastProps,
       });
     }
   }
 
-  function trackWithdrawal () {
-    window.location.href = '/main/withdrawal/find-withdrawal'
+  function trackWithdrawal() {
+    window.location.href = '/main/withdrawal/find-withdrawal';
   }
 
   useEffect(() => {
@@ -129,7 +156,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
     if (partner_reff) {
       findWithdraw();
     }
-  }, [params])
+  }, [params]);
 
   return (
     <TemplateAuth admin={props.admin}>
@@ -176,8 +203,8 @@ export default function Withdrawal(props: WithAdminPageProps) {
                     </Flex>
                 }
                 {
-                    (!params.get('pg_id') && 
-                    !params.get('token')) && 
+                    !params.get('pg_id') && 
+                    !params.get('token') && 
                     !params.get('partner_reff') &&
                     <SelectPg 
                         selectedPgCode={selectedPgCode} 
@@ -193,7 +220,10 @@ export default function Withdrawal(props: WithAdminPageProps) {
                         amount={amount}
                         setAmount={setAmount}
                         handleInquiry={handleInquiry}
-                        pg={{ name: selectedPgCode?.label || '-', id: selectedPgCode?.value || 0 }}
+                        pg={{
+                          name: selectedPgCode?.label || '',
+                          id: selectedPgCode?.value || Number(params.get('pg_id')) || 0,
+                        }}
                     />
                 }
                 {
