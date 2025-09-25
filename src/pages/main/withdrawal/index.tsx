@@ -224,6 +224,7 @@ export default function Withdrawal(props: WithAdminPageProps) {
                           name: selectedPgCode?.label || '',
                           id: selectedPgCode?.value || Number(params.get('pg_id')),
                         }}
+                        setSelectedPgCode={setSelectedPgCode}
                     />
                 }
                 {
