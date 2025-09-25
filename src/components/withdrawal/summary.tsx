@@ -132,6 +132,41 @@ export default function Summary(props: SummaryProps) {
     }
   }
 
+  // Validate OTP before confirming
+  function handleConfirmWithdraw() {
+    // Check if OTP is empty
+    if (!otp || otp.trim() === '') {
+      toast({
+        title: 'OTP Required',
+        description: 'Please enter the OTP sent to your email.',
+        ...defaultErrorToastProps,
+      });
+      return;
+    }
+
+    // Check OTP length
+    if (otp.trim().length < 6) {
+      toast({
+        title: 'Invalid OTP',
+        description: 'OTP must be at least 6 characters long.',
+        ...defaultErrorToastProps,
+      });
+      return;
+    }
+
+    // Check if OTP contains only numbers
+    if (!/^\d+$/.test(otp.trim())) {
+      toast({
+        title: 'Invalid OTP Format',
+        description: 'OTP should contain only numbers.',
+        ...defaultErrorToastProps,
+      });
+      return;
+    }
+
+    confirm?.(true);
+  }
+
   useEffect(() => {
     if (token) {
       getInquiry();
@@ -253,10 +288,8 @@ export default function Summary(props: SummaryProps) {
           color={'white'}
           py={'10px'}
           px={'24px'}
-          onClick={() => {
-            confirm?.(true);
-          }}
-          disabled={!otp?.trim() || otp.length < 6 || isCancelling}
+          onClick={handleConfirmWithdraw}
+          disabled={!otp || otp.trim() === '' || otp.trim().length < 6 || isCancelling}
         >
           <Text fontWeight={700}>Verify & Withdraw</Text>
         </AButton>
