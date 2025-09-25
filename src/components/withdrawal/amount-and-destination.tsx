@@ -271,10 +271,6 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                         e.preventDefault();
                       }
                     },
-                    style: {
-                      border: '1px',
-                      borderColor: '#A0A3BD',
-                    },
                   },
                 ]}
               />
