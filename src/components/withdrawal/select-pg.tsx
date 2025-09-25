@@ -24,6 +24,8 @@ export default function SelectPg(props: SelectPgProps) {
   >([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [loadingSelectPG, setLoadingSelectPG] = useState<boolean>(false);
+  const [loadingBalance, setLoadingBalance] = useState<boolean>(false);
+
   const [pg_name, setPgName] = useState<string>('');
   const [debouncedPgName] = useDebounce(pg_name, 500);
   const toast = useToast();
@@ -37,9 +39,8 @@ export default function SelectPg(props: SelectPgProps) {
 
   async function getPG(loadMore = false) {
     if (loadingSelectPG) return;
-    
-    try {
 
+    try {
       const newOffset = loadMore ? pgPagination.offset + pgPagination.limit : 0;
       const response = await axios.get('/master-pg/filter', {
         params: {
@@ -79,7 +80,6 @@ export default function SelectPg(props: SelectPgProps) {
         hasMore,
         total,
       });
-
     } catch (err: any) {
       toast({
         description: err.response?.data?.toString() || 'An error occurred',
@@ -100,24 +100,19 @@ export default function SelectPg(props: SelectPgProps) {
   }
 
   async function handleSelectPg() {
+    setLoadingBalance(true); // Start loading balance
     router.push(`/main/withdrawal?pg_id=${selectedPgCode.value}`);
   }
 
   useEffect(() => {
-    // Reset pagination when search term changes
     setPgPagination((prev) => ({
       ...prev,
       offset: 0,
       hasMore: true,
       total: 0,
     }));
-    
     getPG(false);
   }, [debouncedPgName]);
-
-  useEffect(() => {
-    getPG();
-  }, []);
 
   return (
     <Flex direction={'column'} w={'100%'} gap={'40px'}>
@@ -174,7 +169,7 @@ export default function SelectPg(props: SelectPgProps) {
               onClick={() => {
                 handleSelectPg();
               }}
-              isLoading={loading}
+              isLoading={loadingBalance}
             >
               <Text fontWeight={700}>Check Available Balance</Text>
             </AButton>

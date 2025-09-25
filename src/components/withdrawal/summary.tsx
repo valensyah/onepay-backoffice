@@ -18,9 +18,10 @@ interface SummaryProps {
   setSelectedChannel: (channel: { label: string | undefined; value: number }) => void;
   setAccNumber: (accNumber: string) => void;
   setAmount: (amount: number) => void;
+  isLoadingWithdraw?: boolean;
 }
 export default function Summary(props: SummaryProps) {
-  const { confirm, otp, setOtp, setSelectedPgCode, setSelectedChannel, setAccNumber, setAmount } = props;
+  const { confirm, otp, setOtp, setSelectedPgCode, setSelectedChannel, setAccNumber, setAmount, isLoadingWithdraw } = props;
   const [inquiry, setInquiry] = useState<any>({});
   const [isCancelling, setIsCancelling] = useState(false); // Loading state for cancellation
   const [loading, setLoading] = useState(false); // Loading state for confirmation
@@ -169,7 +170,7 @@ export default function Summary(props: SummaryProps) {
       return;
     }
 
-    confirm?.(true);
+    confirm?.(true);  
   }
 
   useEffect(() => {
@@ -296,7 +297,7 @@ export default function Summary(props: SummaryProps) {
           px={'24px'}
           onClick={handleConfirmWithdraw}
           disabled={!otp || otp.trim() === '' || otp.trim().length < 6 || isCancelling}
-          isLoading={loading}
+          isLoading={isLoadingWithdraw}
         >
           <Text fontWeight={700}>Verify & Withdraw</Text>
         </AButton>
