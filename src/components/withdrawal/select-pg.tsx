@@ -174,6 +174,7 @@ export default function SelectPg(props: SelectPgProps) {
               onClick={() => {
                 handleSelectPg();
               }}
+              isLoading={loading}
             >
               <Text fontWeight={700}>Check Available Balance</Text>
             </AButton>
