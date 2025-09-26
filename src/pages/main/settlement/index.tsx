@@ -955,7 +955,8 @@ export default function (props: WithAdminPageProps) {
               )}
               {queryPg &&
                 (queryPg.toLowerCase().includes('paylabs') ||
-                  queryPg.toLowerCase().includes('jatelindo')) && (
+                  queryPg.toLowerCase().includes('jatelindo') ||
+                  queryPg.toLowerCase().includes('jtl')) && (
                   <Flex p={'12px 18px'} justify={'flex-end'} gap={4}>
                     <Button
                       isLoading={loading}
