@@ -152,6 +152,13 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
   //   code: 'fee-management',
   // },
   {
+    label: "Withdrawal",
+    href: "/main/withdrawal",
+    logo: "/icons/withdrawal.svg",
+    logoActive: "/icons/withdrawal-blue.svg",
+    code: ["withdrawal"],
+  },
+  {
     label: "Multi Biller",
     href: "/main/multi-biller",
     logo: "/icons/arrow-swap.svg",
@@ -173,6 +180,13 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
         code: ["setup-biller"],
       },
     ],
+  },
+  {
+    label: "Whitelist IP",
+    href: "/main/whitelist-ip",
+    logo: "/icons/whitelist.svg",
+    logoActive: "/icons/whitelist-red.svg",
+    code: ["whitelist-ip"],
   },
   {
     label: "Void & Refund",

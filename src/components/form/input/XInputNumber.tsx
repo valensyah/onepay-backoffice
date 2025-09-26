@@ -21,6 +21,7 @@ export function XInputNumber(props: XInputNumberProps) {
       showDivider={props.showDivider}
       prefixWidth={props.prefixWidth}
       prefixTooltip={props.prefixTooltip}
+      style={props.style}
       />
   );
 }
