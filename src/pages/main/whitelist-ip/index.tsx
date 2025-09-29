@@ -261,7 +261,6 @@ export default function(props: WithAdminPageProps) {
                   next={fetchMoreData}
                   hasMore={hasMore}
                   loader={<h4>Loading...</h4>}
-                  scrollThreshold={0.9}
                   scrollableTarget="scrollableDiv"
                 >
                   <Grid
@@ -273,6 +272,7 @@ export default function(props: WithAdminPageProps) {
                         return <Flex
                             key={index}
                             w={'100%'}
+                            h={{ base: 'fit-content', '2xl': '210px' }}
                             p={'16px'}
                             direction={'column'}
                             gap={'10px'}
@@ -283,24 +283,28 @@ export default function(props: WithAdminPageProps) {
                                 direction={'row'}
                                 justify={'space-between'}
                             >
-                                <Text fontWeight={'600'}>{item.ip}</Text>
+                                <Text fontWeight={'600'} fontSize={{ base: '16px', '2xl': '26px' }}>{item.ip}</Text>
                                 <AButton 
                                   bg={'transparent'}
                                   color={'#0085E4'}
                                   onClick={() => {
                                     getWhitelistByID(item.id);
                                   }}
-                                  w={'fit-content'} h={'fit-content'} p={'0px'}>Edit</AButton>
+                                  w={'fit-content'} h={'fit-content'} p={'0px'}
+                                  fontSize={{ base: '16px', '2xl': '26px' }}
+                                >Edit</AButton>
                             </Flex>
                             <Divider />
                             <Flex
                                 direction={'column'}
                                 gap={'8px'}
+                                h={'full'}
+                                justify={'end'}
                             >
                                 <Text 
                                     color={'#7E8587'} 
                                     fontWeight={'400'} 
-                                    fontSize={'15px'}
+                                    fontSize={{ base: '15px', '2xl': '24px' }}
                                 >
                                     Access Service
                                 </Text>
@@ -313,7 +317,7 @@ export default function(props: WithAdminPageProps) {
                                         const type = item.whitelist_flow_types.find(x => x.flowType.code === value.code);
                                         return <AButton key={index} rounded={'md'} py={'4px'} px={'8px'} bg={type ? '#06C2701A' : '#F5DEE3'} color={type ? '#06C270' : '#E70000'}>
                                           <Flex gap={'10px'} alignItems={'center'}>
-                                            <Text fontSize={'15px'}>{value.name}</Text>
+                                            <Text fontSize={{ base: '15px', '2xl': '24px' }}>{value.name}</Text>
                                             {
                                               type ? <IconCheck /> : <IconCross />
                                             }
