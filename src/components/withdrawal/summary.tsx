@@ -206,7 +206,7 @@ export default function Summary(props: SummaryProps) {
           </Text>
         </Flex>
         <Text color={'#555770'} fontSize={'18px'} fontWeight={'semibold'}>
-          {inquiry?.channel_name || '-'}
+          {inquiry?.channel.name || '-'}
         </Text>
       </Flex>
       <Flex direction={'column'} gap={'16px'}>

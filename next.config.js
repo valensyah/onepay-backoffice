@@ -4,7 +4,7 @@ const lastCommitCommand = "git rev-parse HEAD";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  reactStrictMode: true,
+  reactStrictMode: false,
   swcMinify: true,
   poweredByHeader: false,
   webpack: (config) => {

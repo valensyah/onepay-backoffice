@@ -159,7 +159,6 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
   }, [debouncedChannelName]);
 
   useEffect(() => {
-    getChannel();
     getBalance();
   }, []);
 
