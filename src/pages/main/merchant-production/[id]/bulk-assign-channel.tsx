@@ -332,7 +332,7 @@ export default function (props: WithAdminPageProps) {
                                   }
 
                                   // @ts-ignore
-                                  handleInputChange('base_system_fee', value);
+                                  onInputChange('base_system_fee', value);
                                 }
                               },
                               prefixLabel: inputs.base_system_fee_type == 'AMOUNT' ? 'IDR' : '%',
