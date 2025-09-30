@@ -368,7 +368,7 @@ export default function (props: WithAdminPageProps) {
                                   onInputChange('base_fee', value);
                                 } else {
                                   const numValue = parseFloat(value.replace(/,/g, ''));
-                                  if (value > 100) {
+                                  if (numValue > 100) {
                                     alert('Maximal is 100%');
                                     onInputChange('base_fee', 100);
                                     return;
