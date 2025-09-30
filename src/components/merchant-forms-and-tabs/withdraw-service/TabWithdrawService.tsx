@@ -103,19 +103,15 @@ export function TabWithdrawService(props: TabWithdrawServiceProps) {
 
   const handleSearchChange = (value: string) => {
     setLoadingSearch(true);
-    const list = list_pra_withdraw ? sortData(list_pra_withdraw) : [];
-    const lowerCaseValue = value.toLowerCase();
-
-    if (value) {
-      const filteredItems = list.filter(item => item.assign_payment_method.channel.name.toLowerCase().includes(lowerCaseValue));
-      setItems(filteredItems.slice(0, 10));
-      setHasMore(filteredItems.length > 10);
-    } else {
-      setItems(list.slice(0, 10));
-      setHasMore(list.length > 10);
-    }
-
     setSearch(value);
+
+    // Reset pagination when searching
+    setTrxPagination({
+      offset: 0,
+      limit: 10,
+      hasMore: true,
+      total: 0
+    });
   };
 
   function sortData(list: PaymentResourceDisbursement[]): PaymentResourceDisbursement[] {
@@ -196,6 +192,7 @@ export function TabWithdrawService(props: TabWithdrawServiceProps) {
         params: {
           offset: newOffset,
           limit: trxPagination.limit,
+          search: search || undefined
         }
       });
 
@@ -234,8 +231,39 @@ export function TabWithdrawService(props: TabWithdrawServiceProps) {
   }, [])
 
   useEffect(() => {
-    setLoadingSearch(false)
-  }, [debouncedSearch])
+    const fetchData = async () => {
+      try {
+        const response = await axios.get(`/get-pra-withdraw-merchant/${id}`, {
+          params: {
+            offset: 0,
+            limit: trxPagination.limit,
+            search: debouncedSearch
+          }
+        });
+
+        const responseData = response.data;
+        const total = responseData.total || 0;
+        const data = responseData.data || [];
+        const sortedData = sortData(data);
+
+        setListPRAWithdraw(sortedData);
+        setBulkData(sortedData.map((item) => ({
+          assign_payment_method: item.assign_payment_method,
+          payment_resource_access_id: item.id,
+        })));
+        setItems(sortedData);
+        setHasMore(sortedData.length < total);
+      } catch (err: any) {
+        alert(err.response?.data?.toString() || 'Error searching data');
+      } finally {
+        setLoadingSearch(false);
+      }
+    };
+
+    if (debouncedSearch !== undefined) {
+      fetchData();
+    }
+  }, [debouncedSearch, id, trxPagination.limit]);
 
   return (
     <Flex
@@ -296,7 +324,7 @@ export function TabWithdrawService(props: TabWithdrawServiceProps) {
                     next={fetchMoreData}
                     hasMore={hasMore}
                     height={600}
-                    loader={<h4>Loading...</h4>}
+                    loader={<h4></h4>}
                   >
                     <Accordion allowToggle>
                       {
