@@ -265,11 +265,7 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
                       borderColor: '#A0A3BD',
                     },
                     onKeyDown: (e) => {
-                      if (
-                        e.key !== 'Backspace' &&
-                        e.key !== 'Delete' &&
-                        !/[0-9]/.test(e.key)
-                      ) {
+                      if (e.key !== 'Backspace' && e.key !== 'Delete' && !/[0-9]/.test(e.key)) {
                         e.preventDefault();
                       }
                     },
@@ -338,20 +334,15 @@ export default function AmountAndDestination(props: AmountAndDestinationProps) {
               borderColor={'#7E8587'}
               py={'10px'}
               px={'24px'}
+              onClick={() => {
+                setSelectedPgCode({ label: undefined, value: 0 });
+                setSelectedChannel({ label: undefined, value: 0 });
+                setAccNumber('0');
+                setAmount(0);
+                window.location.href = '/main/withdrawal';
+              }}
             >
-              <Link
-                href={`/main/withdrawal`}
-                passHref
-                style={{ width: '100%', height: '100%' }}
-                onClick={() => {
-                  setSelectedPgCode({ label: undefined, value: 0 });
-                  setSelectedChannel({ label: undefined, value: 0 });
-                  setAccNumber('0');
-                  setAmount(0);
-                }}
-              >
-                <Text fontWeight={700}>Cancel</Text>
-              </Link>
+              <Text fontWeight={700}>Cancel</Text>
             </AButton>
             <AButton
               rounded={'full'}
