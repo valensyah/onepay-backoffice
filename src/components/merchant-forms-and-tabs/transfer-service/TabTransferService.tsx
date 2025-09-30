@@ -97,7 +97,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
   });
 
   const [trxPagination, setTrxPagination] = useState({
-    limit: 20,
+    limit: 10,
     offset: 0,
     hasMore: true,
     total: 0
@@ -129,23 +129,31 @@ export function TabTransferService(props: TabTransferServiceProps) {
     ]);
   };
 
-  const handleSearchChange = (value: string) => {
+  const handleSearchChange = async (value: string) => {
     setLoadingSearch(true);
-    const list = list_pra_disburs || [];
-    const lowerCaseValue = value.toLowerCase();
-
-    if (value) {
-      const filteredItems = list.filter((item: any) =>
-        item.assign_payment_method.channel.name.toLowerCase().includes(lowerCaseValue)
-      );
-      setItems(filteredItems.slice(0, 10));
-      setHasMore(filteredItems.length > 10);
-    } else {
-      setItems(list.slice(0, 10));
-      setHasMore(list.length > 10);
+    try {
+      setSearch(value);
+      const list = list_pra_disburs || [];
+      const lowerCaseValue = value.toLowerCase();
+      if (value) {
+        const response = await axios.get(`/get-pra-disburs-merchant/${id}`, {
+          params: {
+            limit: 10,
+            offset: 0,
+            channel: lowerCaseValue
+          }
+        });
+        setItems(response.data.slice(0, 10));
+        setHasMore(response.data.length > 10);
+      } else {
+        setItems(list.slice(0, 10));
+        setHasMore(list.length > 10);
+      }
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoadingSearch(false);
     }
-
-    setSearch(value);
   };
 
   function handleBulkSwitch() {
