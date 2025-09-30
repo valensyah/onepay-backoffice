@@ -15,7 +15,6 @@ import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { useSearchParams } from 'next/navigation';
 import { defaultErrorToastProps } from '@/util';
 import { FeeType } from 'data-design/src/entity/fee-type.enum';
-import { on } from 'events';
 
 export const getServerSideProps = generateGetServerSideProps('merchant-verified');
 
