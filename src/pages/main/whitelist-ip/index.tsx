@@ -22,7 +22,7 @@ export default function(props: WithAdminPageProps) {
     data: []
   });
   const [page, setPage] = useState<number>(0);
-  const [limit, setLimit] = useState<number>(10);
+  const [limit, setLimit] = useState<number>(15);
   const [ip, setIP] = useState<string>('');
   const [isAddIPModalOpen, setIsAddIPModalOpen] = useState<boolean>(false);
   const [isEditIPModalOpen, setIsEditIPModalOpen] = useState<boolean>(false);
