@@ -9,7 +9,7 @@ import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import { PaymentResourceDisbursement } from 'data-design/src/entity/PaymentResourceDisbursement.entity';
 import { FeeType } from 'data-design/src/entity/fee-type.enum';
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { useDebounce } from 'use-debounce';
 import { TransferServiceAcordionItem } from './TransferServiceAcordionItem';
@@ -99,13 +99,13 @@ export function TabTransferService(props: TabTransferServiceProps) {
   const [trxPagination, setTrxPagination] = useState({
     limit: 10,
     offset: 0,
-    hasMore: true,
+    hasMore: false,
     total: 0
   });
   const [list_available_pr, setListAvailablePR] = useState<AssignPaymentMethod[]>([]);
   const [list_available_pr_init, setListAvailablePRInit] = useState<AssignPaymentMethod[]>([]);
   const [sortedDataAvailablePR, setSortedDataAvailablePR] = useState<AssignPaymentMethod[]>(sortDataGroup(list_available_pr));
-  
+
   function sortDataGroup(list: AssignPaymentMethod[]): AssignPaymentMethod[] {
     return list.slice().sort((a, b) => {
       return a.channel.name.localeCompare(b.channel.name);
@@ -122,20 +122,25 @@ export function TabTransferService(props: TabTransferServiceProps) {
     setLoadingSearch(true);
     try {
       const list = list_pra_disburs || [];
-      const lowerCaseValue = value.toLowerCase();
       if (value) {
         const response = await axios.get(`/get-pra-disburs-merchant/${id}`, {
           params: {
             limit: 10,
             offset: 0,
-            channel: lowerCaseValue
+            channel: value.toLowerCase()
           }
         });
-        setItems(response.data.slice(0, 10));
-        setHasMore(response.data.length > 10);
+        const sortedData = sortData(response.data)
+        setItems(sortedData.slice(0, 10));
+        setTrxPagination(prev => ({
+        ...prev,
+        offset: 0,
+        hasMore: response.data.length >= 10,
+        total: response.data.length,
+      }));
+        setHasMore(response.data.length >= 10);
       } else {
-        setItems(list.slice(0, 10));
-        setHasMore(list.length > 10);
+        getListTrx(false)
       }
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -180,50 +185,22 @@ export function TabTransferService(props: TabTransferServiceProps) {
   }
 
   async function init() {
-    setLoading(true);
     try {
-      const response = await axios.get(`/get-pra-disburs-merchant/${id}`, {
-        params: {
-          limit: 10,
-          offset: 0,
-        }
-      });
-
-      const sortedData = sortData(response.data);
-
-      setListPRADisburs(sortedData);
-      setItems(sortedData ? sortedData.slice(0, 10) : []);
-      setHasMore((sortedData?.length ?? 0) > 10);
-    } catch (err: any) {
-      alert(err.response.data.toString());
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function getListTrx(loadMore = false) {
-    try {
-      const newOffset = loadMore ? trxPagination.offset + trxPagination.limit : 0;
       const resp = await axios.get(`/get-pra-disburs-merchant/${id}`, {
-        params: { limit: trxPagination.limit, offset: newOffset },
+        params: { limit: 10, offset: 0 },
       });
 
       const responseData = resp.data;
-      const total = trxPagination.total + responseData.length;
-
-      if (responseData.length === 0) {
-        setHasMore(false);
-        return
-      }
-      setItems(prev => [...prev, ...responseData]); // safe append
-
+      const total = responseData.length;
+      const sortedData = sortData(responseData);
+      setItems(sortedData.slice(0, 10)); // safe append
       setTrxPagination(prev => ({
         ...prev,
-        offset: newOffset,
-        total: prev.total + total,
+        offset: 0,
+        total: total,
       }));
 
-      setHasMore(newOffset + responseData.length < total);
+      setHasMore(responseData.length >= trxPagination.limit);
     } catch (err) {
       console.error('getListTrx err', err);
     } finally {
@@ -231,9 +208,41 @@ export function TabTransferService(props: TabTransferServiceProps) {
     }
   }
 
+  async function getListTrx(loadMore = false) {
+    try {
+      if (!hasMore) return;
+      const newOffset = loadMore ? trxPagination.offset + trxPagination.limit : 0;
+      const resp = await axios.get(`/get-pra-disburs-merchant/${id}`, {
+        params: { limit: trxPagination.limit, offset: newOffset, channel: search ? search.toLowerCase() : '' },
+      });
+
+      const responseData = resp.data;
+      const total = trxPagination.total + responseData.length;
+      if (responseData.length === 0) {
+        setHasMore(false);
+        return
+      }
+
+      const sortedData = sortData(responseData);
+      setItems(prev => [...prev, ...sortedData]); // safe append
+
+      setTrxPagination(prev => ({
+        ...prev,
+        offset: newOffset,
+        total: prev.total + total,
+        hasMore: responseData.length >= 10
+      }));
+
+      setHasMore(responseData.length >= 10);
+      return
+    } catch (err) {
+      console.error('getListTrx err', err);
+    }
+  }
+
   useEffect(() => {
     setLoading(true);
-    getListTrx(false); // initial load
+    init() // initial load
   }, []);
 
   useEffect(() => {
@@ -253,7 +262,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
     );
   }, [list_pra_disburs]);
 
-  console.log(hasMore)
+  console.log(hasMore, items)
 
   return (
     <Flex direction={'column'} p={'24px 24px'} gap={'16px'}>
@@ -346,7 +355,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
                 dataLength={items.length}
                 next={fetchMoreData}
                 hasMore={hasMore}
-                height="60vh"
+                height={600}
                 loader={<h4>Loading...</h4>}
               >
                 <Accordion allowToggle>
