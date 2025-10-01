@@ -16,6 +16,7 @@ import {
   Modal,
   ModalContent,
   ModalOverlay,
+  ModalHeader,
   Text,
   useToast,
   Image,
@@ -54,6 +55,7 @@ import { ChakraJsonDisplay } from '@/components/json/json-formatter';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
 import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
+import { DateRangeFilter } from '@/components/table-search-filter/DateRangeFilter';
 
 // TransactionGridItem component
 interface TransactionGridItemProps {
@@ -110,6 +112,7 @@ export default function (props: WithAdminPageProps) {
   const [queryMerchant, setQueryMerchant] = useState<string>('');
   const [callback_url, setCallbackUrl] = useState<string>('');
   const [fraud_description, setFraudTransaction] = useState<string>('');
+  const [isAdvancedFilterOpen, setIsAdvancedFilterOpen] = useState<boolean>(false);
   const [list_transaction, setListTransaction] = useState<IPagination<Transaction>>({
     total: 0,
     data: [],
@@ -710,60 +713,38 @@ export default function (props: WithAdminPageProps) {
         <ShadowContainer p={0}>
           <Flex direction={'column'} w={'100%'} gap={'12px'}>
             <Flex p={'12px'} justify={'space-between'}>
-              <Flex gap={'10px'} flexWrap={'wrap'} align={'center'}>
-                <TableSearchFilter
-                  query={q}
-                  onQueryChange={handleQueryChange}
-                  onDatesChange={setRangeDate}
-                  placeholder="Search "
-                  dates={range_date}
-                  disabledDateFilter={true}
-                  enableTooltip={true}
-                  tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
-                />
-                <TableSearchFilter
-                  query={queryMerchant}
-                  onQueryChange={setQueryMerchant}
-                  onDatesChange={setRangeDate}
-                  dates={range_date}
-                  enabledDropdownFilter={true}
-                  placeholder={'Merchant'}
-                  options={optionsMerchant}
-                  disabledDateFilter={true}
-                  clearValue={queryMerchant === ''}
-                />
-                <TableSearchFilter
-                  query={queryStatus}
-                  onQueryChange={setQueryStatus}
-                  onDatesChange={setRangeDate}
-                  dates={range_date}
-                  enabledDropdownFilter={true}
-                  placeholder={'Status'}
-                  options={optionsStatus}
-                  clearValue={queryStatus === ''}
-                />
-                <TableSearchFilter
-                  query={pg}
-                  onQueryChange={setPg}
-                  onDatesChange={setRangeDate}
-                  dates={range_date}
-                  enabledDropdownFilter={true}
-                  placeholder={'Search by PG'}
-                  options={pgList}
-                  disabledDateFilter={true}
-                  clearValue={pg === ''}
-                />
-              </Flex>
+              <TableSearchFilter
+              query={q}
+              onQueryChange={handleQueryChange}
+              onDatesChange={setRangeDate}
+              placeholder="Search "
+              dates={range_date}
+              disabledDateFilter={true}
+              enableTooltip={true}
+              tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
+              />
+              <Flex gap={2}>
+              <AButton
+                isLoading={loading}
+                bgColor={'white'}
+                color={'#2394E5'}
+                borderWidth={'1px'} 
+                borderColor={'#2394E5'}
+                onClick={() => setIsAdvancedFilterOpen(true)}
+              >
+                Advanced Filter
+              </AButton>
               <AButton
                 isLoading={loading}
                 onClick={exportList}
                 bgColor={'white'}
-                color={'#2394E5'}
+                color={'#2394E5'} 
                 borderWidth={'1px'}
                 borderColor={'#2394E5'}
               >
-                Export
+                Export This
               </AButton>
+              </Flex>
             </Flex>
             <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
               <XTable
@@ -958,9 +939,8 @@ export default function (props: WithAdminPageProps) {
                         } else if (trx.data_ovo.length > 0) {
                           return 'OVO';
                         } else if (trx.data_virtual_account.length > 0) {
-                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
-                            trx.data_virtual_account[0].virtual_account_number
-                          }`;
+                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${trx.data_virtual_account[0].virtual_account_number
+                            }`;
                         } else {
                           // Handle the case where the properties are undefined
                           return 'Data not available';
@@ -1144,6 +1124,84 @@ export default function (props: WithAdminPageProps) {
         </ShadowContainer>
       </Flex>
       <ModalExportLoading setOnModalReady={setModalExport} progressExport={progressExport} />
+
+      <Modal isOpen={isAdvancedFilterOpen} onClose={() => setIsAdvancedFilterOpen(false)} >
+        <ModalOverlay />
+        <ModalContent>
+          <ModalHeader>Advanced Filter</ModalHeader>
+          <ModalCloseButton />
+          <ModalBody>
+            <Flex direction="column" gap="20px" pb={6}>
+              <DateRangeFilter
+                query={q}
+                onQueryChange={handleQueryChange}
+                onDatesChange={setRangeDate}
+                placeholder="Search "
+                dates={range_date}
+                enabledDropdownFilter={false}
+                enableTooltip={true}
+                tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
+              />
+              <TableSearchFilter
+                query={queryMerchant}
+                onQueryChange={setQueryMerchant}
+                onDatesChange={setRangeDate}
+                dates={range_date}
+                enabledDropdownFilter={true}
+                placeholder={'Merchant'}
+                options={optionsMerchant}
+                disabledDateFilter={true}
+                clearValue={queryMerchant === ''}
+              />
+              <TableSearchFilter
+                query={queryStatus}
+                onQueryChange={setQueryStatus}
+                onDatesChange={setRangeDate}
+                dates={range_date}
+                enabledDropdownFilter={true}
+                placeholder={'Status'}
+                options={optionsStatus}
+                clearValue={queryStatus === ''}
+                disabledDateFilter={true}
+              />
+              <TableSearchFilter
+                query={pg}
+                onQueryChange={setPg}
+                onDatesChange={setRangeDate}
+                dates={range_date}
+                enabledDropdownFilter={true}
+                placeholder={'Search by PG'}
+                options={pgList}
+                disabledDateFilter={true}
+                clearValue={pg === ''}
+              />
+            </Flex>
+          </ModalBody>
+          <ModalFooter>
+            <Flex gap="12px" justify="flex-end" w="100%">
+              <Button variant="ghost" onClick={() => {
+                setQ('');
+                setQueryMerchant('');
+                setQueryStatus('');
+                setPg('');
+                setRangeDate([moment().startOf('month').toDate(), moment().endOf('month').toDate()]);
+                setPage(0);
+                getListTransaction();
+                setIsAdvancedFilterOpen(false);
+              }}>
+                Reset
+              </Button>
+              <Button colorScheme="blue" onClick={() => {
+                setPage(0);
+                getListTransaction();
+                setIsAdvancedFilterOpen(false);
+              }}>
+                Apply Filter
+              </Button>
+            </Flex>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
     </TemplateAuth>
   );
 
@@ -1188,31 +1246,31 @@ export default function (props: WithAdminPageProps) {
                 {props.admin.role.list_role_permission
                   .map((rp: RolePermission) => rp.permission?.label.toLowerCase())
                   .includes('core-log') && (
-                  <Flex
-                    align={'center'}
-                    position={'relative'}
-                    cursor={'pointer'}
-                    onClick={() => {
-                      showLogStatus(trx);
-                      setCallbackUrl('');
-                    }}
-                  >
-                    {/* <Link
+                    <Flex
+                      align={'center'}
+                      position={'relative'}
+                      cursor={'pointer'}
+                      onClick={() => {
+                        showLogStatus(trx);
+                        setCallbackUrl('');
+                      }}
+                    >
+                      {/* <Link
                       href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}
                     > */}
-                    <Box position={'absolute'} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={'20px'}
-                        h={'20px'}
-                        objectFit={'contain'}
-                        src={'/icons/icon-log-status.svg'}
-                      />
-                    </Box>
-                    <Text ml={8}>Log Status</Text>
-                    {/* </Link> */}
-                  </Flex>
-                )}
+                      <Box position={'absolute'} zIndex={99}>
+                        <Image
+                          ml={1}
+                          w={'20px'}
+                          h={'20px'}
+                          objectFit={'contain'}
+                          src={'/icons/icon-log-status.svg'}
+                        />
+                      </Box>
+                      <Text ml={8}>Log Status</Text>
+                      {/* </Link> */}
+                    </Flex>
+                  )}
                 <Flex
                   align={'center'}
                   position={'relative'}
