@@ -59,8 +59,8 @@ export default function SelectChannel({ data, selectedPg, merchantId, type, load
         pg_name: selectedPg.label,
         exclude_channels,
         merchant_id: Number(merchantId),
-        base_system_fee_type: TYPE.AMOUNT,
-        base_fee_type: TYPE.AMOUNT,
+        base_system_fee_type: data.base_system_fee_type as TYPE,
+        base_fee_type: data.base_fee_type as TYPE,
         type: TYPE[type as keyof typeof TYPE],
       };
       console.log(payload)

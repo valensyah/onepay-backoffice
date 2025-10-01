@@ -109,13 +109,10 @@ export default function (props: WithAdminPageProps) {
   async function getPG() {
     try {
       const response = await axios.get('/master-pg/filter');
-      console.log('Response data from /master-pg/filter:', response.data); // Debugging log
-
       // Validate and map data
       const pgData = response.data.data
         .map((el: MasterPG) => {
           if (!el.name || !el.id) {
-            console.error('Invalid data format:', el); // Log invalid data
             return null;
           }
           return { label: el.name, value: el.id };
@@ -124,7 +121,6 @@ export default function (props: WithAdminPageProps) {
 
       setDataPg(pgData);
     } catch (err: any) {
-      console.error('Error fetching payment gateways:', err); // Log error details
       toast({
         description: err.response?.data?.toString() || 'Error fetching payment gateways',
         ...defaultErrorToastProps,
@@ -135,7 +131,7 @@ export default function (props: WithAdminPageProps) {
   useEffect(() => {
     getPG();
   }, []);
-  console.log(params.get('type'));
+
   return (
     <TemplateAuth admin={props.admin}>
       <Flex direction={'column'} gap={'20px'}>
@@ -182,7 +178,6 @@ export default function (props: WithAdminPageProps) {
                       if (el) {
                         const matchPg = dataPg.find((pg: LabelValue) => pg.value === el);
                         setSelectedPg(matchPg || { label: '', value: '' });
-                        console.log(matchPg);
                       } else {
                         setSelectedPg({ label: '', value: '' });
                       }
@@ -423,22 +418,29 @@ export default function (props: WithAdminPageProps) {
                       <XForm
                         gap={'0px'}
                         forms={[
+                          // Ganti value aggregator_additional_fee menggunakan ParseFloat
                           {
                             key: 'aggregator_additional_fee',
                             placeholder: 'Type percentage ...',
                             type: 'number',
                             value: inputs.aggregator_additional_fee
-                              ? parseFloat(String(inputs.aggregator_additional_fee))
-                              : 0,
+                              ? ParseFloat(String(inputs.aggregator_additional_fee)) // ✅ Gunakan ParseFloat seperti base_fee
+                              : '0', // ✅ Return string, bukan number
                             onChange: (value: string) => {
                               const numValue = parseFloat(value.replace(/,/g, ''));
                               if (numValue > 100) {
-                                alert('Maximal is 100%');
+                                toast({
+                                  title: 'Input Error',
+                                  description: 'The maximum allowed value is 100%.',
+                                  status: 'error',
+                                  duration: 4000,
+                                  isClosable: true,
+                                  position: 'top',
+                                });
                                 onInputChange('aggregator_additional_fee', 100);
                                 return;
                               }
-
-                              // @ts-ignore
+                              // ✅ Store original value untuk preserve decimal input
                               onInputChange('aggregator_additional_fee', value);
                             },
                             prefixLabel: '%',
@@ -456,141 +458,132 @@ export default function (props: WithAdminPageProps) {
                   </Text>
                 </Flex>
                 <Flex direction={'row'} gap={'12px'}>
-                <Flex direction={'row'} gap={'12px'} w={'100%'}>
-                  <XForm
-                    gap={'8px'}
-                    forms={[
-                      {
-                        label: 'Third party Fixed',
-                        key: 'tpa_idr',
-                        placeholder: `Type percentage ...`,
-                        isRequired: true,
-                        type: 'number',
-                        value: inputs.third_party_fee,
-                        onChange: (value) => {
-                          const numValue = parseFloat(value.replace(/,/g, ''));
-                          if (numValue > 100) {
-                            toast({
-                              title: 'Input Error',
-                              description: 'The maximum allowed value is 100%.',
-                              status: 'error',
-                              duration: 4000,
-                              isClosable: true,
-                              position: 'top',
-                            });
-                            onInputChange('third_party_fee', 100);
-                            return;
-                          }
-                          onInputChange(
-                            'third_party_fee',
-                            numValue < 1 || isNaN(numValue) ? 0 : numValue
-                          );
+                  <Flex direction={'row'} gap={'12px'} w={'100%'}>
+                    <XForm
+                      gap={'8px'}
+                      forms={[
+                        {
+                          label: 'Third party Fixed',
+                          key: 'tpa_idr',
+                          placeholder: `Type percentage ...`,
+                          isRequired: true,
+                          type: 'number',
+                          value: inputs.third_party_fee ? ParseFloat(String(inputs.third_party_fee)) : 0,
+                          onChange: (value : string) => {
+                            const numValue = parseFloat(value.replace(/,/g, ''));
+                            if (numValue > 100) {
+                              toast({
+                                title: 'Input Error',
+                                description: 'The maximum allowed value is 100%.',
+                                status: 'error',
+                                duration: 4000,
+                                isClosable: true,
+                                position: 'top',
+                              });
+                              onInputChange('third_party_fee', 100);
+                              return;
+                            }
+                            onInputChange('third_party_fee', value);
+                          },
+                          showDivider: true,
+                          prefixLabel: '%',
                         },
-                        showDivider: true,
-                        prefixLabel: '%',
-                      },
-                    ]}
-                  />
-                  <XForm
-                    gap={'8px'}
-                    forms={[
-                      {
-                        label: 'Onepay Fixed',
-                        key: 'of_idr',
-                        placeholder: `Type percentage ...`,
-                        isRequired: true,
-                        type: 'number',
-                        value: inputs.company_fee,
-                        onChange: (value) => {
-                          const numValue = parseFloat(value.replace(/,/g, ''));
-                          if (numValue > 100) {
-                            toast({
-                              title: 'Input Error',
-                              description: 'The maximum allowed value is 100%.',
-                              status: 'error',
-                              duration: 4000,
-                              isClosable: true,
-                              position: 'top',
-                            });
-                            onInputChange('company_fee', 100);
-                            return;
-                          }
-                          onInputChange(
-                            'company_fee',
-                            numValue < 1 || isNaN(numValue) ? 0 : numValue
-                          );
+                      ]}
+                    />
+                    <XForm
+                      gap={'8px'}
+                      forms={[
+                        {
+                          label: 'Onepay Fixed',
+                          key: 'of_idr',
+                          placeholder: `Type percentage ...`,
+                          isRequired: true,
+                          type: 'number',
+                          value: inputs.company_fee ? ParseFloat(String(inputs.company_fee)) : 0,
+                          onChange: (value: string) => {
+                            const numValue = parseFloat(value.replace(/,/g, ''));
+                            if (numValue > 100) {
+                              toast({
+                                title: 'Input Error',
+                                description: 'The maximum allowed value is 100%.',
+                                status: 'error',
+                                duration: 4000,
+                                isClosable: true,
+                                position: 'top',
+                              });
+                              onInputChange('company_fee', 100);
+                              return;
+                            }
+                            onInputChange('company_fee', value)
+                          },
+                          showDivider: true,
+                          prefixLabel: '%',
                         },
-                        showDivider: true,
-                        prefixLabel: '%',
-                      },
-                    ]}
-                  />
-                  <XForm
-                    gap={'8px'}
-                    forms={[
-                      {
-                        label: 'Team Fixed',
-                        key: 'tf_idr',
-                        placeholder: `Type percentage ...`,
-                        isRequired: true,
-                        type: 'number',
-                        value: inputs.team_fee,
-                        onChange: (value) => {
-                          const numValue = parseFloat(value.replace(/,/g, ''));
-                          if (numValue > 100) {
-                            toast({
-                              title: 'Input Error',
-                              description: 'The maximum allowed value is 100%.',
-                              status: 'error',
-                              duration: 4000,
-                              isClosable: true,
-                              position: 'top',
-                            });
-                            onInputChange('team_fee', 100);
-                            return;
-                          }
-                          onInputChange('team_fee', numValue < 1 || isNaN(numValue) ? 0 : numValue);
+                      ]}
+                    />
+                    <XForm
+                      gap={'8px'}
+                      forms={[
+                        {
+                          label: 'Team Fixed',
+                          key: 'tf_idr',
+                          placeholder: `Type percentage ...`,
+                          isRequired: true,
+                          type: 'number',
+                          value: inputs.team_fee ? ParseFloat(String(inputs.team_fee)) : 0,
+                          onChange: (value: string) => {
+                            const numValue = parseFloat(value.replace(/,/g, ''));
+                            if (numValue > 100) {
+                              toast({
+                                title: 'Input Error',
+                                description: 'The maximum allowed value is 100%.',
+                                status: 'error',
+                                duration: 4000,
+                                isClosable: true,
+                                position: 'top',
+                              });
+                              onInputChange('team_fee', 100);
+                              return;
+                            }
+                            onInputChange('team_fee', value); 
+                          },
+                          showDivider: true,
+                          prefixLabel: '%',
                         },
-                        showDivider: true,
-                        prefixLabel: '%',
-                      },
-                    ]}
-                  />
-                  <XForm
-                    gap={'8px'}
-                    forms={[
-                      {
-                        label: 'Partner Fixed',
-                        key: 'pf_idr',
-                        placeholder: `Type percentage ...`,
-                        isRequired: true,
-                        type: 'number',
-                        value: inputs.partner_fee,
-                        onChange: (value) => {
-                          const numValue = parseFloat(value.replace(/,/g, ''));
-                          if (numValue > 100) {
-                            toast({
-                              title: 'Input Error',
-                              description: 'The maximum allowed value is 100%.',
-                              status: 'error',
-                              duration: 4000,
-                              isClosable: true,
-                              position: 'top',
-                            });
-                            onInputChange('partner_fee', 100);
-                            return;
-                          }
-                          onInputChange(
-                            'partner_fee',
-                            numValue < 1 || isNaN(numValue) ? 0 : numValue
-                          );
+                      ]}
+                    />
+                    <XForm
+                      gap={'8px'}
+                      forms={[
+                        {
+                          label: 'Partner Fixed',
+                          key: 'pf_idr',
+                          placeholder: `Type percentage ...`,
+                          isRequired: true,
+                          type: 'number',
+                          value: inputs.partner_fee ? ParseFloat(String(inputs.partner_fee)) : 0,
+                          onChange: (value: string) => {
+                            const numValue = parseFloat(value.replace(/,/g, ''));
+                            if (numValue > 100) {
+                              toast({
+                                title: 'Input Error',
+                                description: 'The maximum allowed value is 100%.',
+                                status: 'error',
+                                duration: 4000,
+                                isClosable: true,
+                                position: 'top',
+                              });
+                              onInputChange('partner_fee', 100);
+                              return;
+                            }
+                            onInputChange('partner_fee', value);
+                          },
+                          showDivider: true,
+                          prefixLabel: '%',
                         },
-                        showDivider: true,
-                        prefixLabel: '%',
-                      },
-                    ]}
-                  />
-                </Flex>
+                      ]}
+                    />
+                  </Flex>
                 </Flex>
                 <Flex direction={'row'} gap={'12px'} w={'100%'}>
                   <XForm
@@ -602,8 +595,8 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: 'number',
-                        value: inputs.third_party_additional_fee,
-                        onChange: (value) => {
+                        value: inputs.third_party_additional_fee ? ParseFloat(String(inputs.third_party_additional_fee)) : 0,
+                        onChange: (value: string) => {
                           const numValue = parseFloat(value.replace(/,/g, ''));
                           if (numValue > 100) {
                             toast({
@@ -617,10 +610,7 @@ export default function (props: WithAdminPageProps) {
                             onInputChange('third_party_additional_fee', 100);
                             return;
                           }
-                          onInputChange(
-                            'third_party_additional_fee',
-                            numValue < 1 || isNaN(numValue) ? 0 : numValue
-                          );
+                          onInputChange('third_party_additional_fee', value);
                         },
                         showDivider: true,
                         prefixLabel: '%',
@@ -636,8 +626,8 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: 'number',
-                        value: inputs.company_additional_fee,
-                        onChange: (value) => {
+                        value: inputs.company_additional_fee ? ParseFloat(String(inputs.company_additional_fee)) : 0,
+                        onChange: (value: string) => {
                           const numValue = parseFloat(value.replace(/,/g, ''));
                           if (numValue > 100) {
                             toast({
@@ -651,10 +641,7 @@ export default function (props: WithAdminPageProps) {
                             onInputChange('company_additional_fee', 100);
                             return;
                           }
-                          onInputChange(
-                            'company_additional_fee',
-                            numValue < 1 || isNaN(numValue) ? 0 : numValue
-                          );
+                          onInputChange('company_additional_fee', value);
                         },
                         showDivider: true,
                         prefixLabel: '%',
@@ -670,8 +657,8 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: 'number',
-                        value: inputs.team_additional_fee,
-                        onChange: (value) => {
+                        value: inputs.team_additional_fee ? ParseFloat(String(inputs.team_additional_fee)) : 0,
+                        onChange: (value: string) => {
                           const numValue = parseFloat(value.replace(/,/g, ''));
                           if (numValue > 100) {
                             toast({
@@ -685,10 +672,7 @@ export default function (props: WithAdminPageProps) {
                             onInputChange('team_additional_fee', 100);
                             return;
                           }
-                          onInputChange(
-                            'team_additional_fee',
-                            numValue < 1 || isNaN(numValue) ? 0 : numValue
-                          );
+                          onInputChange('team_additional_fee', value);
                         },
                         showDivider: true,
                         prefixLabel: '%',
@@ -704,8 +688,8 @@ export default function (props: WithAdminPageProps) {
                         placeholder: `Type amount ...`,
                         isRequired: true,
                         type: 'number',
-                        value: inputs.partner_additional_fee,
-                        onChange: (value) => {
+                        value: inputs.partner_additional_fee ? ParseFloat(String(inputs.partner_additional_fee)) : 0,
+                        onChange: (value: string) => {
                           const numValue = parseFloat(value.replace(/,/g, ''));
                           if (numValue > 100) {
                             toast({
@@ -719,10 +703,7 @@ export default function (props: WithAdminPageProps) {
                             onInputChange('partner_additional_fee', 100);
                             return;
                           }
-                          onInputChange(
-                            'partner_additional_fee',
-                            numValue < 1 || isNaN(numValue) ? 0 : numValue
-                          );
+                          onInputChange('partner_additional_fee', value);
                         },
                         showDivider: true,
                         prefixLabel: '%',
