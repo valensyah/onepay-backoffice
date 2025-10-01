@@ -70,7 +70,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
   const [selectedToSwitchPg, setSelectedToSwitchPg] = useState<PaymentResourceDisbursement | null>(
     null
   );
-  const [items, setItems] = useState(list_pra_disburs ? list_pra_disburs.slice(0, 10) : []);
+  const [items, setItems] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState((list_pra_disburs?.length ?? 0) > 10);
   const [type, setType] = useState<'bulk' | 'single'>('single');
   const [openModalSwitchPg, setOpenModalSwitchPg] = useState<boolean>(false);
@@ -113,26 +113,14 @@ export function TabTransferService(props: TabTransferServiceProps) {
   }
 
   const fetchMoreData = () => {
-    let data = list_pra_disburs ?? []; // Provide a default empty array if data is undefined
-    if (items.length >= data.length) {
-      if (trxPagination.hasMore) {
-        getListTrx(true);
-      } else {
-        setHasMore(false);
-      }
-      return;
+    if (hasMore) {
+      getListTrx(true);
     }
-
-    setItems((prevItems: any) => [
-      ...prevItems,
-      ...data.slice(prevItems.length, prevItems.length + 10),
-    ]);
   };
 
   const handleSearchChange = async (value: string) => {
     setLoadingSearch(true);
     try {
-      setSearch(value);
       const list = list_pra_disburs || [];
       const lowerCaseValue = value.toLowerCase();
       if (value) {
@@ -213,78 +201,43 @@ export function TabTransferService(props: TabTransferServiceProps) {
     }
   }
 
-  async function  getListTrx(loadMore = false) {
-    if (!loadMore) {
-      setLoading(true);
-    }
-
+  async function getListTrx(loadMore = false) {
     try {
       const newOffset = loadMore ? trxPagination.offset + trxPagination.limit : 0;
-      const response = await axios.get(`/get-pra-disburs-merchant/${id}`, {
-        params: {
-          limit: trxPagination.limit,
-          offset: newOffset,
-        }
+      const resp = await axios.get(`/get-pra-disburs-merchant/${id}`, {
+        params: { limit: trxPagination.limit, offset: newOffset },
       });
 
-      const responseData = response.data;
-      const total = responseData.total || 0;
-      const response_data = responseData.data;
+      const responseData = resp.data;
+      const total = trxPagination.total + responseData.length;
 
-      // Check if we've reached the end based on total count
-      const hasMore = newOffset + response_data.length < total;
-
-      if (loadMore) {
-        // Append to existing data
-        setListAvailablePR(prevList => {
-          const combinedList = [...prevList, ...response_data];
-          return combinedList;
-        });
-
-        // Update sorted data
-        setSortedDataAvailablePR(prevSorted => {
-          const newSortedData = sortDataGroup([...prevSorted, ...response_data]);
-          setItems((prevItems: string | any[]) => [...prevItems, ...newSortedData.slice(prevItems.length, prevItems.length + 10)]);
-          return newSortedData;
-        });
-      } else {
-        // Replace existing data
-        setListAvailablePRInit(response_data);
-        setListAvailablePR(response_data);
-
-        const sortedData = sortDataGroup(response_data);
-        setSortedDataAvailablePR(sortedData);
-        setItems(sortedData.slice(0, 10));
-        setHasMore(sortedData.length > 10);
+      if (responseData.length === 0) {
+        setHasMore(false);
+        return
       }
+      setItems(prev => [...prev, ...responseData]); // safe append
 
-      // Update pagination state with total
-      setTrxPagination({
-        ...trxPagination,
+      setTrxPagination(prev => ({
+        ...prev,
         offset: newOffset,
-        hasMore,
-        total
-      });
+        total: prev.total + total,
+      }));
 
-      console.log("Total items:", total, "Has more:", hasMore);
-    } catch (err: any) {
-      toast({
-        description: err.response?.data?.toString() || 'An error occurred',
-        ...defaultErrorToastProps,
-      });
+      setHasMore(newOffset + responseData.length < total);
+    } catch (err) {
+      console.error('getListTrx err', err);
     } finally {
-      if (!loadMore) {
-        setLoading(false);
-      }
+      setLoading(false);
     }
   }
 
   useEffect(() => {
-    init();
+    setLoading(true);
+    getListTrx(false); // initial load
   }, []);
 
   useEffect(() => {
-    setLoadingSearch(false);
+    handleSearchChange(search)
   }, [debouncedSearch]);
 
   useEffect(() => {
@@ -300,6 +253,8 @@ export function TabTransferService(props: TabTransferServiceProps) {
     );
   }, [list_pra_disburs]);
 
+  console.log(hasMore)
+
   return (
     <Flex direction={'column'} p={'24px 24px'} gap={'16px'}>
       <Flex justify={'space-between'}>
@@ -312,7 +267,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
                 placeholder: 'Search bank name ...',
                 type: 'text',
                 value: search,
-                onChange: handleSearchChange,
+                onChange: setSearch,
               },
             ]}
           />
@@ -342,7 +297,10 @@ export function TabTransferService(props: TabTransferServiceProps) {
           <Spinner />
         </Flex>
       ) : (
-        <Flex direction={'column'} gap={'16px'}>
+        <Flex 
+          direction={'column'} 
+          gap={'16px'}
+        >
           {items.length == 0 ? (
             <Flex
               direction={'column'}
@@ -388,7 +346,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
                 dataLength={items.length}
                 next={fetchMoreData}
                 hasMore={hasMore}
-                height={hasMore ? 600 : 0}
+                height="60vh"
                 loader={<h4>Loading...</h4>}
               >
                 <Accordion allowToggle>
