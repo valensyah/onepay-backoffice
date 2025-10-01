@@ -714,36 +714,36 @@ export default function (props: WithAdminPageProps) {
           <Flex direction={'column'} w={'100%'} gap={'12px'}>
             <Flex p={'12px'} justify={'space-between'}>
               <TableSearchFilter
-              query={q}
-              onQueryChange={handleQueryChange}
-              onDatesChange={setRangeDate}
-              placeholder="Search "
-              dates={range_date}
-              disabledDateFilter={true}
-              enableTooltip={true}
-              tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
+                query={q}
+                onQueryChange={handleQueryChange}
+                onDatesChange={setRangeDate}
+                placeholder="Search "
+                dates={range_date}
+                disabledDateFilter={true}
+                enableTooltip={true}
+                tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
               />
               <Flex gap={2}>
-              <AButton
-                isLoading={loading}
-                bgColor={'white'}
-                color={'#2394E5'}
-                borderWidth={'1px'} 
-                borderColor={'#2394E5'}
-                onClick={() => setIsAdvancedFilterOpen(true)}
-              >
-                Advanced Filter
-              </AButton>
-              <AButton
-                isLoading={loading}
-                onClick={exportList}
-                bgColor={'white'}
-                color={'#2394E5'} 
-                borderWidth={'1px'}
-                borderColor={'#2394E5'}
-              >
-                Export This
-              </AButton>
+                <AButton
+                  isLoading={loading}
+                  bgColor={'white'}
+                  color={'#2394E5'}
+                  borderWidth={'1px'}
+                  borderColor={'#2394E5'}
+                  onClick={() => setIsAdvancedFilterOpen(true)}
+                >
+                  Advanced Filter
+                </AButton>
+                <AButton
+                  isLoading={loading}
+                  onClick={exportList}
+                  bgColor={'white'}
+                  color={'#2394E5'}
+                  borderWidth={'1px'}
+                  borderColor={'#2394E5'}
+                >
+                  Export This
+                </AButton>
               </Flex>
             </Flex>
             <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
@@ -1131,7 +1131,8 @@ export default function (props: WithAdminPageProps) {
           <ModalHeader>Advanced Filter</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
-            <Flex direction="column" gap="20px" pb={6}>
+            <Flex direction="column" gap="5px" pb={6}>
+              <Text fontSize="sm" marginTop={'10px'}>Range Date</Text>
               <DateRangeFilter
                 query={q}
                 onQueryChange={handleQueryChange}
@@ -1142,6 +1143,7 @@ export default function (props: WithAdminPageProps) {
                 enableTooltip={true}
                 tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
               />
+              <Text fontSize="sm" marginTop={'10px'}>Merchant</Text>
               <TableSearchFilter
                 query={queryMerchant}
                 onQueryChange={setQueryMerchant}
@@ -1153,6 +1155,7 @@ export default function (props: WithAdminPageProps) {
                 disabledDateFilter={true}
                 clearValue={queryMerchant === ''}
               />
+              <Text fontSize="sm" marginTop={'10px'}>Status</Text>
               <TableSearchFilter
                 query={queryStatus}
                 onQueryChange={setQueryStatus}
@@ -1164,6 +1167,7 @@ export default function (props: WithAdminPageProps) {
                 clearValue={queryStatus === ''}
                 disabledDateFilter={true}
               />
+              <Text fontSize="sm" marginTop={'10px'}>Multi Select PG</Text>
               <TableSearchFilter
                 query={pg}
                 onQueryChange={setPg}
