@@ -98,7 +98,7 @@ export default function SelectChannel({ data, selectedPg, merchantId, type, load
     try {
       const params = {
         group: type,
-        limit: 500,
+        limit: 9999,
         offset: 0,
       };
       const { data } = await axios.get("/multi-biller/channel", { params });
