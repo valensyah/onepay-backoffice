@@ -79,9 +79,9 @@ export function TabTransferService(props: TabTransferServiceProps) {
     (x) => x.assign_payment_method.channel.group
   );
   const [bulkData, setBulkData] = useState<{
-      assign_payment_method: AssignPaymentMethod;
-      payment_resource_access_id: number;
-    }[]>(
+    assign_payment_method: AssignPaymentMethod;
+    payment_resource_access_id: number;
+  }[]>(
     Object.values(group_payment_resources_disbursement).map((x: PaymentResourceDisbursement[]) => ({
       assign_payment_method: x[0].assign_payment_method,
       payment_resource_access_id: x[0].id, // This is the PaymentResourceAccess ID
@@ -121,27 +121,22 @@ export function TabTransferService(props: TabTransferServiceProps) {
   const handleSearchChange = async (value: string) => {
     setLoadingSearch(true);
     try {
-      const list = list_pra_disburs || [];
-      if (value) {
-        const response = await axios.get(`/get-pra-disburs-merchant/${id}`, {
-          params: {
-            limit: 10,
-            offset: 0,
-            channel: value.toLowerCase()
-          }
-        });
-        const sortedData = sortData(response.data)
-        setItems(sortedData.slice(0, 10));
-        setTrxPagination(prev => ({
+      const response = await axios.get(`/get-pra-disburs-merchant/${id}`, {
+        params: {
+          limit: 10,
+          offset: 0,
+          channel: value.toLowerCase()
+        }
+      });
+      const sortedData = sortData(response.data)
+      setItems(sortedData.slice(0, 10));
+      setTrxPagination(prev => ({
         ...prev,
         offset: 0,
         hasMore: response.data.length >= 10,
         total: response.data.length,
       }));
-        setHasMore(response.data.length >= 10);
-      } else {
-        getListTrx(false)
-      }
+      setHasMore(response.data.length >= 10);
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
@@ -306,8 +301,8 @@ export function TabTransferService(props: TabTransferServiceProps) {
           <Spinner />
         </Flex>
       ) : (
-        <Flex 
-          direction={'column'} 
+        <Flex
+          direction={'column'}
           gap={'16px'}
         >
           {items.length == 0 ? (
@@ -331,20 +326,20 @@ export function TabTransferService(props: TabTransferServiceProps) {
                 No channels have been assigned for Transfer yet. Please set up Transfer Service to
                 continue.
               </Text>
-                { items.length == 0 && !loading && !search && (
+              {items.length == 0 && !loading && !search && (
                 <AButton
                   bgColor={'#0085E4'}
                   onClick={() =>
-                  (window.location.href = `/main/merchant-production/${id}/bulk-assign-channel?type=TRANSFER`)
+                    (window.location.href = `/main/merchant-production/${id}/bulk-assign-channel?type=TRANSFER`)
                   }
                 >
                   Bulk Assign Channel
                   <Image
-                  src={'/icons/clipboard.svg'}
-                  w={'40px'}
-                  h={'40px'}
-                  p={'8px'}
-                  transform={'rotate(90deg)'}
+                    src={'/icons/clipboard.svg'}
+                    w={'40px'}
+                    h={'40px'}
+                    p={'8px'}
+                    transform={'rotate(90deg)'}
                   />
                 </AButton>
               )}
@@ -426,7 +421,3 @@ export function TabTransferService(props: TabTransferServiceProps) {
     </Flex>
   );
 }
-function toast(arg0: any) {
-  throw new Error('Function not implemented.');
-}
-
