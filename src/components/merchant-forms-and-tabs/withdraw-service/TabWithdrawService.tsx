@@ -69,12 +69,12 @@ export function TabWithdrawService(props: TabWithdrawServiceProps) {
   const [loading_search, setLoadingSearch] = useState<boolean>(false);
 
   const [dataSubmit, setDataSubmit] = useState<WithdrawServiceItemRequest[]>([])
-  
+
   const [selectedToSwitchPg, setSelectedToSwitchPg] = useState<PaymentResourceDisbursement | null>(null)
   const [bulkData, setBulkData] = useState<{
-      assign_payment_method: AssignPaymentMethod;
-      payment_resource_access_id: number;
-    }[]>([])
+    assign_payment_method: AssignPaymentMethod;
+    payment_resource_access_id: number;
+  }[]>([])
   const [type, setType] = useState<'bulk' | 'single'>('single')
   const [openModalSwitchPg, setOpenModalSwitchPg] = useState<boolean>(false)
 
@@ -89,32 +89,26 @@ export function TabWithdrawService(props: TabWithdrawServiceProps) {
   const [trxPagination, setTrxPagination] = useState({
     offset: 0,
     limit: 10,
+    hasMore: true,
+    total: 0
   })
 
   const fetchMoreData = async () => {
+    if (!hasMore) return;
     await getMoreList();
-    let data = list_pra_withdraw ?? [];
-    if (items.length >= data.length) {
-      setHasMore(false); // No more data to load
-      return;
-    }
   };
 
   const handleSearchChange = (value: string) => {
     setLoadingSearch(true);
-    const list = list_pra_withdraw ? sortData(list_pra_withdraw) : [];
-    const lowerCaseValue = value.toLowerCase();
-
-    if (value) {
-      const filteredItems = list.filter(item => item.assign_payment_method.channel.name.toLowerCase().includes(lowerCaseValue));
-      setItems(filteredItems.slice(0, 10));
-      setHasMore(filteredItems.length > 10);
-    } else {
-      setItems(list.slice(0, 10));
-      setHasMore(list.length > 10);
-    }
-
     setSearch(value);
+
+    // Reset pagination when searching
+    setTrxPagination({
+      offset: 0,
+      limit: 10,
+      hasMore: true,
+      total: 0
+    });
   };
 
   function sortData(list: PaymentResourceDisbursement[]): PaymentResourceDisbursement[] {
@@ -150,205 +144,228 @@ export function TabWithdrawService(props: TabWithdrawServiceProps) {
     setOpenModalSwitchPg(true)
   }
 
-  async function init() {
-    setLoading(true);
-    try {
-      const response = await axios.get<PaymentResourceDisbursement[]>(`/get-pra-withdraw-merchant/${id}`, {
-        params: {
-          offset: trxPagination.offset,
-          limit: trxPagination.limit,
-        }
-      });
-      setTrxPagination({
-        offset: trxPagination.offset + trxPagination.limit,
-        limit: trxPagination.limit,
-      })
-
-      const sortedData = sortData(response.data);
-
-      setListPRAWithdraw([...list_pra_withdraw, ...sortedData]);
-      setBulkData(sortedData.map((item) => ({
-        assign_payment_method: item.assign_payment_method,
-        payment_resource_access_id: item.id, // This is the PaymentResourceDisbursement ID (which acts as PRA ID for withdraw)
-      })))
-      setItems(sortedData ? sortedData.slice(0, 10) : [])
-    } catch (err: any) {
-      alert(err.response.data.toString());
-    } finally {
-      setLoading(false);
-    }
-  }
+  // Removed init() function as it's now handled by useEffect
 
   const getMoreList = async () => {
     try {
-      const response = await axios.get<PaymentResourceDisbursement[]>(`/get-pra-withdraw-merchant/${id}`, {
+      const newOffset = trxPagination.offset + trxPagination.limit;
+      const response = await axios.get(`/get-pra-withdraw-merchant/${id}`, {
         params: {
-          offset: trxPagination.offset,
+          offset: newOffset,
           limit: trxPagination.limit,
+          search: search || undefined
         }
       });
-      setTrxPagination({
-        offset: trxPagination.offset + trxPagination.limit,
-        limit: trxPagination.limit,
-      })
 
-      const sortedData = sortData(response.data);
-      const data = [...list_pra_withdraw, ...sortedData];
-      setListPRAWithdraw(data);
-      setBulkData([...bulkData, ...sortedData.map((item) => ({
+      const responseData = response.data;
+      const total = responseData.total || 0;
+      const data = responseData.data || [];
+      const sortedData = sortData(data);
+
+      // Check if we have more data based on total count
+      const hasMore = newOffset + data.length < total;
+
+      // Update pagination
+      setTrxPagination(prev => ({
+        ...prev,
+        offset: newOffset,
+        hasMore,
+        total
+      }));
+
+      // Append new data to existing data
+      setListPRAWithdraw(prevList => [...prevList, ...sortedData]);
+      setBulkData(prevBulk => [...prevBulk, ...sortedData.map((item) => ({
         assign_payment_method: item.assign_payment_method,
-        payment_resource_access_id: item.id, // This is the PaymentResourceDisbursement ID (which acts as PRA ID for withdraw)
-      }))])
-
-      setItems([...items, ...sortedData ?? []])
+        payment_resource_access_id: item.id,
+      }))]);
+      setItems(prevItems => [...prevItems, ...sortedData]);
+      setHasMore(hasMore);
     } catch (err: any) {
-      alert(err.response.data.toString());
+      alert(err.response?.data?.toString() || 'Error loading more data');
     }
   }
 
+  // Effect for initial load and search
   useEffect(() => {
-    init();
-  }, [])
+    const fetchInitialData = async () => {
+      setLoading(true);
+      try {
+        const response = await axios.get(`/get-pra-withdraw-merchant/${id}`, {
+          params: {
+            offset: 0,
+            limit: trxPagination.limit,
+            search: debouncedSearch || undefined
+          }
+        });
 
-  useEffect(() => {
-    setLoadingSearch(false)
-  }, [debouncedSearch])
+        const responseData = response.data;
+        const total = responseData.total || 0;
+        const data = responseData.data || [];
+        const sortedData = sortData(data);
+
+        const hasMore = data.length < total;
+
+        setTrxPagination({
+          offset: 0,
+          limit: trxPagination.limit,
+          hasMore,
+          total
+        });
+
+        setListPRAWithdraw(sortedData);
+        setBulkData(sortedData.map((item) => ({
+          assign_payment_method: item.assign_payment_method,
+          payment_resource_access_id: item.id,
+        })));
+        setItems(sortedData);
+        setHasMore(hasMore);
+      } catch (err: any) {
+        alert(err.response?.data?.toString() || 'Error fetching data');
+      } finally {
+        setLoading(false);
+        setLoadingSearch(false);
+      }
+    };
+
+    fetchInitialData();
+  }, [id, debouncedSearch]); // Only re-run on id or search change  
 
   return (
-    <Flex
-      direction={'column'}
-      p={'24px 24px'}
-      gap={'16px'}>
-      <Flex justify={'space-between'}>
-        <Flex
-          direction={'row'}
-          width={'212px'}>
-          <XForm gap={'8px'} forms={[
-            {
-              key: 'account_number',
-              placeholder: 'Search bank name ...',
-              type: 'text',
-              value: search,
-              onChange: handleSearchChange
-            },
-          ]} />
-        </Flex>
-        <Flex gap={'8px'}>
-          <AButton isDisabled={items.length == 0} onClick={() => { 
-            handleBulkSwitch()
-          }} >
-            Switching PG Bulk
-          </AButton>
-          <AButton
-             
-            onClick={() => window.location.href = `/main/merchant-production/${id}/setup-withdraw`}
-          >
-            Setup Withdraw Service
-          </AButton>
-        </Flex>
+  <Flex
+    direction={'column'}
+    p={'24px 24px'}
+    gap={'16px'}>
+    <Flex justify={'space-between'}>
+      <Flex
+        direction={'row'}
+        width={'212px'}>
+        <XForm gap={'8px'} forms={[
+          {
+            key: 'account_number',
+            placeholder: 'Search bank name ...',
+            type: 'text',
+            value: search,
+            onChange: handleSearchChange
+          },
+        ]} />
       </Flex>
+      <Flex gap={'8px'}>
+        <AButton isDisabled={items.length == 0} onClick={() => {
+          handleBulkSwitch()
+        }} >
+          Switching PG Bulk
+        </AButton>
+        <AButton
 
-      {
-        (loading || loading_search) ? (
-          <Flex
-            direction={'column'}
-            align={'center'}
-            gap={'16px'}>
-            <Spinner />
-          </Flex>
-        ) : (
-          <Flex
-            direction={'column'}
-            gap={'16px'}>
-            {
-              (items.length == 0) ? (
-                <BulkSwitcEmpty
-                  type="withdraw"
-                  merchant={props.merchant}
-                />
-              ) : (
-                <Flex direction={'column'}>
-                  <InfiniteScroll
-                    dataLength={items.length}
-                    next={fetchMoreData}
-                    hasMore={hasMore}
-                    height={hasMore ? 600 : 0}
-                    loader={<h4>Loading...</h4>}
-                  >
-                    <Accordion allowToggle>
-                      {
-                        items.map((data: PaymentResourceDisbursement, index: number) => {
-                          const isFirstInGroup = labelDataAccordion !== data.assign_payment_method.channel.group;
-                          labelDataAccordion = data.assign_payment_method.channel.group;
-                          return (
-                            <Flex direction={'column'} key={index}>
-                              {isFirstInGroup && (
-                                <Text fontSize="15px" mb={2} fontWeight={500} color="#7E8587">
-                                  {data.assign_payment_method.channel.group.replace(/_/g, ' ')}
-                                </Text>
-                              )}
-                              <WithdrawServiceAcordionItem
-                                data={data}
-                                key={data.id}
-                                onSubmit={submit}
-                                onSwitchPg={(dataPg: PaymentResourceDisbursement) => {
-                                  setSelectedToSwitchPg(dataPg)
-                                  setType('single')
-                                  setOpenModalSwitchPg(true)
-                                }}
-                              />
-                            </Flex>
-                          )
-                        })}
-                    </Accordion>
-                  </InfiniteScroll>
-                </Flex>
-              )
-            }
-          </Flex>
-        )
-      }
-      <ModalSwitchPg
-        isOpen={openModalSwitchPg}
-        onClose={() => {
-          setOpenModalSwitchPg(false)
-          setSelectedToSwitchPg(null)
-        }}
-        merchant={props.merchant}
-        currentPg={selectedToSwitchPg?.assign_payment_method}
-        currentPraId={selectedToSwitchPg?.id} // Pass the PaymentResourceAccess ID
-        type={type}
-        onRefresh={() => {
-          props.onRefresh && props.onRefresh()
-        }}
-        bulkData={bulkData}
-        typeTransaction={'WITHDRAW'} // Specify the type of transaction"
-        
-      />
-
-      <ModalInfo
-        withoutClose
-        mdWidth={450}
-        setOnModalReady={setModal}
-        title={''}
-      >
-        <FeeYesNoModal
-          loading={loading_submit}
-          onCancel={() => modal?.close()}
-          onConfirm={onSubmitConfirm} />
-      </ModalInfo>
-
-      <ModalInfo
-        withoutClose
-        mdWidth={450}
-        setOnModalReady={setModalSuccess}
-        title={''}>
-        <FeeSuccessModal
-          onOK={() => {
-            modal_success?.close();
-            modal?.close();
-          }} />
-      </ModalInfo>
+          onClick={() => window.location.href = `/main/merchant-production/${id}/setup-withdraw`}
+        >
+          Setup Withdraw Service
+        </AButton>
+      </Flex>
     </Flex>
+
+    {
+      (loading || loading_search) ? (
+        <Flex
+          direction={'column'}
+          align={'center'}
+          gap={'16px'}>
+          <Spinner />
+        </Flex>
+      ) : (
+        <Flex
+          direction={'column'}
+          gap={'16px'}>
+          {
+            (items.length == 0) ? (
+              <BulkSwitcEmpty
+                type="withdraw"
+                merchant={props.merchant}
+              />
+            ) : (
+              <Flex direction={'column'}>
+                <InfiniteScroll
+                  dataLength={items.length}
+                  next={fetchMoreData}
+                  hasMore={hasMore}
+                  height={600}
+                  loader={<h4></h4>}
+                >
+                  <Accordion allowToggle>
+                    {
+                      items.map((data: PaymentResourceDisbursement, index: number) => {
+                        const isFirstInGroup = labelDataAccordion !== data.assign_payment_method.channel.group;
+                        labelDataAccordion = data.assign_payment_method.channel.group;
+                        return (
+                          <Flex direction={'column'} key={index}>
+                            {isFirstInGroup && (
+                              <Text fontSize="15px" mb={2} fontWeight={500} color="#7E8587">
+                                {data.assign_payment_method.channel.group.replace(/_/g, ' ')}
+                              </Text>
+                            )}
+                            <WithdrawServiceAcordionItem
+                              data={data}
+                              key={data.id}
+                              onSubmit={submit}
+                              onSwitchPg={(dataPg: PaymentResourceDisbursement) => {
+                                setSelectedToSwitchPg(dataPg)
+                                setType('single')
+                                setOpenModalSwitchPg(true)
+                              }}
+                            />
+                          </Flex>
+                        )
+                      })}
+                  </Accordion>
+                </InfiniteScroll>
+              </Flex>
+            )
+          }
+        </Flex>
+      )
+    }
+    <ModalSwitchPg
+      isOpen={openModalSwitchPg}
+      onClose={() => {
+        setOpenModalSwitchPg(false)
+        setSelectedToSwitchPg(null)
+      }}
+      merchant={props.merchant}
+      currentPg={selectedToSwitchPg?.assign_payment_method}
+      currentPraId={selectedToSwitchPg?.id} // Pass the PaymentResourceAccess ID
+      type={type}
+      onRefresh={() => {
+        props.onRefresh && props.onRefresh()
+      }}
+      bulkData={bulkData}
+      typeTransaction={'WITHDRAW'} // Specify the type of transaction"
+
+    />
+
+    <ModalInfo
+      withoutClose
+      mdWidth={450}
+      setOnModalReady={setModal}
+      title={''}
+    >
+      <FeeYesNoModal
+        loading={loading_submit}
+        onCancel={() => modal?.close()}
+        onConfirm={onSubmitConfirm} />
+    </ModalInfo>
+
+    <ModalInfo
+      withoutClose
+      mdWidth={450}
+      setOnModalReady={setModalSuccess}
+      title={''}>
+      <FeeSuccessModal
+        onOK={() => {
+          modal_success?.close();
+          modal?.close();
+        }} />
+    </ModalInfo>
+  </Flex>
   );
 }

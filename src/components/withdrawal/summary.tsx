@@ -206,7 +206,7 @@ export default function Summary(props: SummaryProps) {
           </Text>
         </Flex>
         <Text color={'#555770'} fontSize={'18px'} fontWeight={'semibold'}>
-          {inquiry?.channel_name || '-'}
+          {inquiry?.channel?.name || '-'}
         </Text>
       </Flex>
       <Flex direction={'column'} gap={'16px'}>
@@ -282,6 +282,7 @@ export default function Summary(props: SummaryProps) {
             setAccNumber('0');
             setAmount(0);
             setOtp?.('');
+            window.location.href = '/main/withdrawal';
           }}
           isLoading={isCancelling}
           loadingText="Cancelling..."
