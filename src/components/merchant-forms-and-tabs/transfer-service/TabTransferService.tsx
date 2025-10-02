@@ -9,7 +9,7 @@ import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import { PaymentResourceDisbursement } from 'data-design/src/entity/PaymentResourceDisbursement.entity';
 import { FeeType } from 'data-design/src/entity/fee-type.enum';
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { useDebounce } from 'use-debounce';
 import { TransferServiceAcordionItem } from './TransferServiceAcordionItem';
@@ -70,7 +70,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
   const [selectedToSwitchPg, setSelectedToSwitchPg] = useState<PaymentResourceDisbursement | null>(
     null
   );
-  const [items, setItems] = useState(list_pra_disburs ? list_pra_disburs.slice(0, 10) : []);
+  const [items, setItems] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState((list_pra_disburs?.length ?? 0) > 10);
   const [type, setType] = useState<'bulk' | 'single'>('single');
   const [openModalSwitchPg, setOpenModalSwitchPg] = useState<boolean>(false);
@@ -79,9 +79,9 @@ export function TabTransferService(props: TabTransferServiceProps) {
     (x) => x.assign_payment_method.channel.group
   );
   const [bulkData, setBulkData] = useState<{
-      assign_payment_method: AssignPaymentMethod;
-      payment_resource_access_id: number;
-    }[]>(
+    assign_payment_method: AssignPaymentMethod;
+    payment_resource_access_id: number;
+  }[]>(
     Object.values(group_payment_resources_disbursement).map((x: PaymentResourceDisbursement[]) => ({
       assign_payment_method: x[0].assign_payment_method,
       payment_resource_access_id: x[0].id, // This is the PaymentResourceAccess ID
@@ -97,15 +97,15 @@ export function TabTransferService(props: TabTransferServiceProps) {
   });
 
   const [trxPagination, setTrxPagination] = useState({
-    limit: 20,
+    limit: 10,
     offset: 0,
-    hasMore: true,
+    hasMore: false,
     total: 0
   });
   const [list_available_pr, setListAvailablePR] = useState<AssignPaymentMethod[]>([]);
   const [list_available_pr_init, setListAvailablePRInit] = useState<AssignPaymentMethod[]>([]);
   const [sortedDataAvailablePR, setSortedDataAvailablePR] = useState<AssignPaymentMethod[]>(sortDataGroup(list_available_pr));
-  
+
   function sortDataGroup(list: AssignPaymentMethod[]): AssignPaymentMethod[] {
     return list.slice().sort((a, b) => {
       return a.channel.name.localeCompare(b.channel.name);
@@ -113,39 +113,35 @@ export function TabTransferService(props: TabTransferServiceProps) {
   }
 
   const fetchMoreData = () => {
-    let data = list_pra_disburs ?? []; // Provide a default empty array if data is undefined
-    if (items.length >= data.length) {
-      if (trxPagination.hasMore) {
-        getListTrx(true);
-      } else {
-        setHasMore(false);
-      }
-      return;
+    if (hasMore) {
+      getListTrx(true);
     }
-
-    setItems((prevItems: any) => [
-      ...prevItems,
-      ...data.slice(prevItems.length, prevItems.length + 10),
-    ]);
   };
 
-  const handleSearchChange = (value: string) => {
+  const handleSearchChange = async (value: string) => {
     setLoadingSearch(true);
-    const list = list_pra_disburs || [];
-    const lowerCaseValue = value.toLowerCase();
-
-    if (value) {
-      const filteredItems = list.filter((item: any) =>
-        item.assign_payment_method.channel.name.toLowerCase().includes(lowerCaseValue)
-      );
-      setItems(filteredItems.slice(0, 10));
-      setHasMore(filteredItems.length > 10);
-    } else {
-      setItems(list.slice(0, 10));
-      setHasMore(list.length > 10);
+    try {
+      const response = await axios.get(`/get-pra-disburs-merchant/${id}`, {
+        params: {
+          limit: 10,
+          offset: 0,
+          channel: value.toLowerCase()
+        }
+      });
+      const sortedData = sortData(response.data)
+      setItems(sortedData.slice(0, 10));
+      setTrxPagination(prev => ({
+        ...prev,
+        offset: 0,
+        hasMore: response.data.length >= 10,
+        total: response.data.length,
+      }));
+      setHasMore(response.data.length >= 10);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoadingSearch(false);
     }
-
-    setSearch(value);
   };
 
   function handleBulkSwitch() {
@@ -184,99 +180,68 @@ export function TabTransferService(props: TabTransferServiceProps) {
   }
 
   async function init() {
-    setLoading(true);
     try {
-      const response = await axios.get(`/get-pra-disburs-merchant/${id}`, {
-        params: {
-          limit: 10,
-          offset: 0,
-        }
+      const resp = await axios.get(`/get-pra-disburs-merchant/${id}`, {
+        params: { limit: 10, offset: 0 },
       });
 
-      const sortedData = sortData(response.data);
+      const responseData = resp.data;
+      const total = responseData.length;
+      const sortedData = sortData(responseData);
+      setItems(sortedData.slice(0, 10)); // safe append
+      setTrxPagination(prev => ({
+        ...prev,
+        offset: 0,
+        total: total,
+      }));
 
-      setListPRADisburs(sortedData);
-      setItems(sortedData ? sortedData.slice(0, 10) : []);
-      setHasMore((sortedData?.length ?? 0) > 10);
-    } catch (err: any) {
-      alert(err.response.data.toString());
+      setHasMore(responseData.length >= trxPagination.limit);
+    } catch (err) {
+      console.error('getListTrx err', err);
     } finally {
       setLoading(false);
     }
   }
 
-  async function  getListTrx(loadMore = false) {
-    if (!loadMore) {
-      setLoading(true);
-    }
-
+  async function getListTrx(loadMore = false) {
     try {
+      if (!hasMore) return;
       const newOffset = loadMore ? trxPagination.offset + trxPagination.limit : 0;
-      const response = await axios.get(`/get-pra-disburs-merchant/${id}`, {
-        params: {
-          limit: trxPagination.limit,
-          offset: newOffset,
-        }
+      const resp = await axios.get(`/get-pra-disburs-merchant/${id}`, {
+        params: { limit: trxPagination.limit, offset: newOffset, channel: search ? search.toLowerCase() : '' },
       });
 
-      const responseData = response.data;
-      const total = responseData.total || 0;
-      const response_data = responseData.data;
-
-      // Check if we've reached the end based on total count
-      const hasMore = newOffset + response_data.length < total;
-
-      if (loadMore) {
-        // Append to existing data
-        setListAvailablePR(prevList => {
-          const combinedList = [...prevList, ...response_data];
-          return combinedList;
-        });
-
-        // Update sorted data
-        setSortedDataAvailablePR(prevSorted => {
-          const newSortedData = sortDataGroup([...prevSorted, ...response_data]);
-          setItems((prevItems: string | any[]) => [...prevItems, ...newSortedData.slice(prevItems.length, prevItems.length + 10)]);
-          return newSortedData;
-        });
-      } else {
-        // Replace existing data
-        setListAvailablePRInit(response_data);
-        setListAvailablePR(response_data);
-
-        const sortedData = sortDataGroup(response_data);
-        setSortedDataAvailablePR(sortedData);
-        setItems(sortedData.slice(0, 10));
-        setHasMore(sortedData.length > 10);
+      const responseData = resp.data;
+      const total = trxPagination.total + responseData.length;
+      if (responseData.length === 0) {
+        setHasMore(false);
+        return
       }
 
-      // Update pagination state with total
-      setTrxPagination({
-        ...trxPagination,
+      const sortedData = sortData(responseData);
+      setItems(prev => [...prev, ...sortedData]); // safe append
+
+      setTrxPagination(prev => ({
+        ...prev,
         offset: newOffset,
-        hasMore,
-        total
-      });
+        total: prev.total + total,
+        hasMore: responseData.length >= 10
+      }));
 
-      console.log("Total items:", total, "Has more:", hasMore);
-    } catch (err: any) {
-      toast({
-        description: err.response?.data?.toString() || 'An error occurred',
-        ...defaultErrorToastProps,
-      });
-    } finally {
-      if (!loadMore) {
-        setLoading(false);
-      }
+      setHasMore(responseData.length >= 10);
+      return
+    } catch (err) {
+      console.error('getListTrx err', err);
     }
   }
 
   useEffect(() => {
-    init();
+    setLoading(true);
+    init() // initial load
   }, []);
 
   useEffect(() => {
-    setLoadingSearch(false);
+    handleSearchChange(search)
   }, [debouncedSearch]);
 
   useEffect(() => {
@@ -292,6 +257,8 @@ export function TabTransferService(props: TabTransferServiceProps) {
     );
   }, [list_pra_disburs]);
 
+  console.log(hasMore, items)
+
   return (
     <Flex direction={'column'} p={'24px 24px'} gap={'16px'}>
       <Flex justify={'space-between'}>
@@ -304,7 +271,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
                 placeholder: 'Search bank name ...',
                 type: 'text',
                 value: search,
-                onChange: handleSearchChange,
+                onChange: setSearch,
               },
             ]}
           />
@@ -334,7 +301,10 @@ export function TabTransferService(props: TabTransferServiceProps) {
           <Spinner />
         </Flex>
       ) : (
-        <Flex direction={'column'} gap={'16px'}>
+        <Flex
+          direction={'column'}
+          gap={'16px'}
+        >
           {items.length == 0 ? (
             <Flex
               direction={'column'}
@@ -356,20 +326,20 @@ export function TabTransferService(props: TabTransferServiceProps) {
                 No channels have been assigned for Transfer yet. Please set up Transfer Service to
                 continue.
               </Text>
-                { items.length == 0 && !loading && !search && (
+              {items.length == 0 && !loading && !search && (
                 <AButton
                   bgColor={'#0085E4'}
                   onClick={() =>
-                  (window.location.href = `/main/merchant-production/${id}/bulk-assign-channel?type=TRANSFER`)
+                    (window.location.href = `/main/merchant-production/${id}/bulk-assign-channel?type=TRANSFER`)
                   }
                 >
                   Bulk Assign Channel
                   <Image
-                  src={'/icons/clipboard.svg'}
-                  w={'40px'}
-                  h={'40px'}
-                  p={'8px'}
-                  transform={'rotate(90deg)'}
+                    src={'/icons/clipboard.svg'}
+                    w={'40px'}
+                    h={'40px'}
+                    p={'8px'}
+                    transform={'rotate(90deg)'}
                   />
                 </AButton>
               )}
@@ -380,7 +350,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
                 dataLength={items.length}
                 next={fetchMoreData}
                 hasMore={hasMore}
-                height={hasMore ? 600 : 0}
+                height={600}
                 loader={<h4>Loading...</h4>}
               >
                 <Accordion allowToggle>
@@ -451,7 +421,3 @@ export function TabTransferService(props: TabTransferServiceProps) {
     </Flex>
   );
 }
-function toast(arg0: any) {
-  throw new Error('Function not implemented.');
-}
-

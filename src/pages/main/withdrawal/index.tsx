@@ -477,13 +477,12 @@ export default function Withdrawal(props: WithAdminPageProps) {
                         setAccNumber('0');
                         setAmount(0);
                         setOtp?.('');
+                        window.location.href = '/main/withdrawal';
                       }}
                     >
-                      <Link href={'/main/withdrawal'} passHref>
                         <Text w={'100%'} h={'100%'}>
                           Close
-                        </Text>
-                      </Link>
+                        </Text>       
                     </AButton>
                   </Flex>
                 </>
