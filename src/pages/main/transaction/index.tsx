@@ -756,6 +756,7 @@ export default function (props: WithAdminPageProps) {
                   borderColor={'#2394E5'}
                   onClick={() => setIsAdvancedFilterOpen(true)}
                 >
+                  <Image src="/icon-filter.png" alt="Filter" width="16px" height="16px" mr={2} />
                   Advanced Filter
                 </AButton>
                 <AButton
@@ -766,6 +767,7 @@ export default function (props: WithAdminPageProps) {
                   borderWidth={'1px'}
                   borderColor={'#2394E5'}
                 >
+                  <Image src="/icon-export.png" alt="Filter" width="16px" height="16px" mr={2} />
                   Export
                 </AButton>
               </Flex>
