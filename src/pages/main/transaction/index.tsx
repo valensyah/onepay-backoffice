@@ -334,7 +334,7 @@ export default function (props: WithAdminPageProps) {
             start_date: moment(range_date[0]).format('YYYY-MM-DD'),
             end_date: moment(range_date[1]).format('YYYY-MM-DD'),
             id: q,
-            merchant_id: queryMerchant,
+            merchant_name: queryMerchant,
             status: queryStatus,
             pg_name: pg.length > 0 ? pg : undefined,
           },
