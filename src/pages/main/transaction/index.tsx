@@ -766,7 +766,7 @@ export default function (props: WithAdminPageProps) {
                   borderWidth={'1px'}
                   borderColor={'#2394E5'}
                 >
-                  Export This
+                  Export
                 </AButton>
               </Flex>
             </Flex>
