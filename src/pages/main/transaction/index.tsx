@@ -113,13 +113,6 @@ export default function (props: WithAdminPageProps) {
   const [callback_url, setCallbackUrl] = useState<string>('');
   const [fraud_description, setFraudTransaction] = useState<string>('');
   const [isAdvancedFilterOpen, setIsAdvancedFilterOpen] = useState<boolean>(false);
-
-  // Temporary states for advanced filter
-  const [tempQuery, setTempQuery] = useState<string>('');
-  const [tempQueryMerchant, setTempQueryMerchant] = useState<string>('');
-  const [tempQueryStatus, setTempQueryStatus] = useState<string>('');
-  const [tempPg, setTempPg] = useState<string>('');
-  const [tempRangeDate, setTempRangeDate] = useState<Date[]>([]);
   const [list_transaction, setListTransaction] = useState<IPagination<Transaction>>({
     total: 0,
     data: [],
@@ -197,6 +190,13 @@ export default function (props: WithAdminPageProps) {
   const total_page = Math.ceil(list_transaction.total / limit);
   const toast = useToast();
   const [webhookType, setWebhookType] = useState<'PAID' | 'SETTLED'>('PAID');
+
+  // Temporary states for advanced filter
+  const [tempQuery, setTempQuery] = useState<string>('');
+  const [tempQueryMerchant, setTempQueryMerchant] = useState<string>('');
+  const [tempQueryStatus, setTempQueryStatus] = useState<string>('');
+  const [tempPg, setTempPg] = useState<string>('');
+  const [tempRangeDate, setTempRangeDate] = useState<Date[]>([]);
 
   const FRAUD_VARIABLE = {
     UP: 95,
@@ -561,13 +561,14 @@ export default function (props: WithAdminPageProps) {
   // Initialize temporary values when modal is opened
   useEffect(() => {
     if (isAdvancedFilterOpen) {
+      // Always sync temporary values with actual filter values when modal opens
       setTempQuery(q);
       setTempQueryMerchant(queryMerchant);
       setTempQueryStatus(queryStatus);
       setTempPg(pg);
       setTempRangeDate(range_date);
     }
-  }, [isAdvancedFilterOpen]);
+  }, [isAdvancedFilterOpen, q, queryMerchant, queryStatus, pg, range_date]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
@@ -1147,12 +1148,7 @@ export default function (props: WithAdminPageProps) {
         isOpen={isAdvancedFilterOpen}
         onClose={() => {
           setIsAdvancedFilterOpen(false);
-          // Reset temp values when closing without applying
-          setTempQuery(q);
-          setTempQueryMerchant(queryMerchant);
-          setTempQueryStatus(queryStatus);
-          setTempPg(pg);
-          setTempRangeDate(range_date);
+          // Keep the temporary values when closing modal
         }}
       >
         <ModalOverlay />
@@ -1183,6 +1179,7 @@ export default function (props: WithAdminPageProps) {
                 placeholder={'Merchant'}
                 options={optionsMerchant}
                 disabledDateFilter={true}
+                value={tempQueryMerchant}
                 clearValue={tempQueryMerchant === ''}
                 fullWidth={true}
               />
@@ -1195,6 +1192,7 @@ export default function (props: WithAdminPageProps) {
                 enabledDropdownFilter={true}
                 placeholder={'Status'}
                 options={optionsStatus}
+                value={tempQueryStatus}
                 clearValue={tempQueryStatus === ''}
                 disabledDateFilter={true}
                 fullWidth={true}
