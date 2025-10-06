@@ -33,6 +33,9 @@ import {
   PopoverContent,
   Link,
   Card,
+  ModalHeader,
+  TagCloseButton,
+  TagLabel,
 } from '@chakra-ui/react';
 import axios from 'axios';
 import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
@@ -52,6 +55,9 @@ import { OnModalReady } from '@/components/modal/ModalInfo';
 import { ChakraJsonDisplay } from '@/components/json/json-formatter';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
+import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
+import { XInputSelect } from '@/components/form/input/XInputSelect';
+import { channel } from 'diagnostics_channel';
 
 export const getServerSideProps = generateGetServerSideProps('transfer');
 
@@ -118,7 +124,7 @@ export default function (props: WithAdminPageProps) {
   const [queryStatus, setQueryStatus] = useState<string>('');
   const [querymerchantName, setQueryMerchantName] = useState<string>('');
   const [optionsBank, setOptionsBank] = useState<{ label: string; value: string }[]>([]);
-  const [pg, setPg] = useState<string>('');
+  const [pg, setPg] = useState<string[]>([]);
   const [pgList, setPGList] = useState<any>([]);
   const handleQueryChange = (newQuery: string) => {
     setQ(newQuery.trim());
@@ -167,6 +173,8 @@ export default function (props: WithAdminPageProps) {
     UP: 95,
     DOWN: 75,
   };
+
+  const [isAdvanceFilter, setAdvance] = useState<boolean>(false)
 
   async function getListTransaction() {
     setLoading(true);
@@ -465,6 +473,21 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+  const handleRemovePg = (pg: string) => {
+    setPg(prev => prev.filter(item => item !== pg));
+  }
+
+  const resetFilter = () => {
+    setRangeDate([
+      moment().startOf('month').toDate(),
+      moment().endOf('month').toDate(),
+    ]);
+    setQueryBank('');
+    setQueryStatus('');
+    setQueryMerchantName('');
+    setPg([]);
+  }
+
   useEffect(() => {
     getListMerchant();
     getListTransaction();
@@ -482,7 +505,7 @@ export default function (props: WithAdminPageProps) {
       setPage(0);
       getListTransaction();
     }
-  }, [q, queryBank, queryStatus, querymerchantName, pg]);
+  }, [q]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
@@ -501,6 +524,10 @@ export default function (props: WithAdminPageProps) {
           description: 'Date cannot over than 3 month',
           ...defaultErrorToastProps,
         });
+        setRangeDate([
+          moment().startOf('month').toDate(),
+          moment().endOf('month').toDate(),
+        ]);
         setPage(0);
         setListTransaction({
           total: 0,
@@ -509,9 +536,6 @@ export default function (props: WithAdminPageProps) {
         setSummary(DEFAULT_SUMMARY_TRANSACTION);
         return;
       }
-
-      setPage(0);
-      getListTransaction();
     }
   }, [range_date]);
 
@@ -526,7 +550,7 @@ export default function (props: WithAdminPageProps) {
       ).map((bank_name) => ({ label: bank_name, value: bank_name }))
     );
   }, [list_transaction]);
-  console.log(summary);
+  
   return (
     <TemplateAuth admin={props.admin}>
       <Flex direction={'column'} gap={'20px'}>
@@ -655,6 +679,7 @@ export default function (props: WithAdminPageProps) {
             {modalUpdateStatus(transaction)}
             {modalUpdateFraud(transaction)}
             {modalLogStatus(transaction)}
+            {modalAdvanceFilter()}
           </Portal>
         </Flex>
         <ShadowContainer p={0}>
@@ -671,78 +696,20 @@ export default function (props: WithAdminPageProps) {
                     disabledDateFilter={true}
                     clearValue={q === ''}
                   />
-                  <TableSearchFilter
-                    query={querymerchantName}
-                    onQueryChange={setQueryMerchantName}
-                    onDatesChange={setRangeDate}
-                    dates={range_date}
-                    enabledDropdownFilter={true}
-                    placeholder={'All Merchant'}
-                    options={optionsMerchant}
-                    disabledDateFilter={true}
-                    clearValue={querymerchantName === ''}
-                  />
-                  <TableSearchFilter
-                    query={queryStatus}
-                    onQueryChange={setQueryStatus}
-                    onDatesChange={setRangeDate}
-                    dates={range_date}
-                    enabledDropdownFilter={true}
-                    placeholder={'All Status'}
-                    options={optionsStatus}
-                    disabledDateFilter={true}
-                    clearValue={queryStatus === ''}
-                  />
-                  <AButton
-                    isLoading={loading}
-                    bgColor={'white'}
-                    leftIcon={<img src="/icons/filter-group-data.svg" alt="Clear Icon" />}
-                    onClick={() => setShowFilters(!showFilters)}
-                  />
                 </Flex>
-                {showFilters && (
-                  <Flex direction={'revert'} gap={'12px'}>
-                    <TableSearchFilter
-                      query={pg}
-                      onQueryChange={setPg}
-                      onDatesChange={setRangeDate}
-                      dates={range_date}
-                      enabledDropdownFilter={true}
-                      placeholder={'Search by PG'}
-                      options={pgList}
-                      disabledDateFilter={true}
-                      clearValue={pg === ''}
-                    />
-                    <TableSearchFilter
-                      query={queryBank}
-                      onQueryChange={setQueryBank}
-                      onDatesChange={setRangeDate}
-                      dates={range_date}
-                      enabledDropdownFilter={true}
-                      placeholder={'Payment Channel'}
-                      options={optionsBank}
-                      clearValue={queryBank === ''}
-                    />
-                  </Flex>
-                )}
               </Flex>
               <Flex gap={'12px'}>
-                {queryBank && queryStatus && q && querymerchantName && (
-                  <AButton
-                    onClick={() => {
-                      setQ('');
-                      setQueryStatus(''); // replace with the initial value of range_date
-                      setQueryBank('');
-                      setQueryMerchantName(''); // replace with the initial value of queryBank
-                    }}
-                    bgColor={'white'}
-                    color={'#2394E5'}
-                    borderWidth={'1px'}
-                    borderColor={'#2394E5'}
-                  >
-                    Clear All Query
-                  </AButton>
-                )}
+                <AButton
+                  onClick={() => setAdvance(true)}
+                  bgColor={'white'}
+                  color={'#2394E5'}
+                  borderWidth={'1px'}
+                  borderColor={'#2394E5'}
+                  gap={'10px'}
+                >
+                  <Image src='/icons/icon-advance-filter.svg' width={18} height={18} alt='advance-filter' />
+                  Advance filter
+                </AButton>
                 <AButton
                   isLoading={loading}
                   onClick={exportList}
@@ -750,7 +717,9 @@ export default function (props: WithAdminPageProps) {
                   color={'#2394E5'}
                   borderWidth={'1px'}
                   borderColor={'#2394E5'}
+                  gap={'10px'}
                 >
+                  <Image src={'/icons/icon-export-new.svg'} width={17} height={17} alt={'export'} />
                   Export
                 </AButton>
               </Flex>
@@ -1565,5 +1534,119 @@ export default function (props: WithAdminPageProps) {
         />
       </svg>
     );
+  }
+
+  function modalAdvanceFilter() {
+    return (
+      <Modal isOpen={isAdvanceFilter} onClose={() => setAdvance(false)}>
+        <ModalOverlay></ModalOverlay>
+        <ModalContent>
+          <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'} fontSize={'16px'} fontWeight={700} color={'#6E7191'}>Advance Filter</ModalHeader>
+          <ModalBody py={'20px'} px={'24px'}>
+            <Flex direction={'column'} gap={'8px'}>
+              <Flex direction={'column'} gap={'4px'}>
+                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Range Date</Text>
+                <XInputRangeDate
+                  rightItem={
+                    <Image
+                      mr={'12px'}
+                      w={'20px'}
+                      h={'20px'}
+                      objectFit={'contain'}
+                      src={'/icons/icon-calendar.svg'}
+                    />
+                  }
+                  minDate={new Date('2024-04-07')}
+                  type={'range-date'}
+                  dates={range_date}
+                  onDateChange={setRangeDate}
+                  key={''}
+                  style={{
+                    paddingRight: '36px',
+                    width: '100%',
+                    background: 'white',
+                    borderColor: '#D9DBE9'
+                  }}
+                />
+              </Flex>
+              <Flex direction={'column'} gap={'4px'}>
+                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Merchant</Text>
+                <XInputSelect key={''} type={'dropdown'} options={optionsMerchant} onChange={(e) => setQueryMerchantName(e)}/>
+              </Flex>
+              <Flex direction={'column'} gap={'4px'}>
+                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Channel</Text>
+                <XInputSelect key={''} type={'dropdown'} options={optionsBank} onChange={(e) => setQueryBank(e)}/>
+              </Flex>
+              <Flex direction={'column'} gap={'4px'}>
+                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Status</Text>
+                <XInputSelect key={''} type={'dropdown'} options={optionsStatus} onChange={(e) => setQueryStatus(e)}/>
+              </Flex>
+              <Flex direction={'column'} gap={'4px'}>
+                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Multi Select PG</Text>
+                <XInputSelect key={''} type={'dropdown'} value={''} options={pgList} onChange={(e) => {
+                  if (!e) {
+                    return;
+                  }
+                  setPg(prev => [...prev, e]);
+                  setPGList((prev: { label: string; value: string }[]) => prev.filter((item: { label: string; value: string }) => item.value !== e));
+                }}/>
+              </Flex>
+              <Flex flexWrap={'wrap'} gap={'10px'}>
+                {pg.map((item, index) => (
+                  <Tag
+                    key={index}
+                    size="md"
+                    outlineColor={"#2394E5"}
+                    borderRadius={"2.5px"}
+                    background={"transparent"}
+                    m={1}
+                    px={3}
+                  >
+                    <TagLabel color={"#2394E5"}>{item}</TagLabel>
+                    <TagCloseButton
+                      color={"#2394E5"}
+                      onClick={() => handleRemovePg(item)}
+                    />
+                  </Tag>
+                ))}
+              </Flex>
+            </Flex>
+          </ModalBody>
+          <ModalFooter>
+            <Flex gap={'10px'}>
+              <AButton
+                bg={'transparent'}
+                color={'#7E8587'}
+                border={'1px'}
+                borderColor={'#7E8587'}
+                _hover={{
+                  color: '#FFFF',
+                  bg: '#555770'
+                }}
+                onClick={() => {
+                  resetFilter();
+                }}
+              >Reset</AButton>
+              <AButton
+                bg={'#0085E4'}
+                color={'#FFFF'}
+                border={'1px'}
+                borderColor={'transparent'}
+                _hover={{
+                  color: '#0085E4',
+                  bg: '#FFFF',
+                  border: '1px',
+                  borderColor: '#0085E4'
+                }}
+                onClick={() => {
+                  setPage(0);
+                  getListTransaction();
+                }}
+              >Filter</AButton>
+            </Flex>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+    )
   }
 }
