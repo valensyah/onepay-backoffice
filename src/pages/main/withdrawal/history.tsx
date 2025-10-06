@@ -276,7 +276,7 @@ export default function (props: WithAdminPageProps) {
 
       if (diff_day >= 90) {
         toast({
-          description: 'Date cannot over than 3 month',
+          description: 'Date cannot be over 3 months',
           ...defaultErrorToastProps,
         });
         setPage(0);
