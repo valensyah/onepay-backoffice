@@ -36,7 +36,7 @@ import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import { PartnerManagement } from 'data-design/src/entity/PartnerManagement.entity';
 import moment from 'moment';
-import { useEffect, useState, useCallback, use } from 'react';
+import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
 import { AButton } from '@/components/button/AButton';
 import { WithdrawHistoryInternal } from 'data-design/src/entity/WithdrawHistoryInternal.entity';
