@@ -1130,9 +1130,9 @@ export default function (props: WithAdminPageProps) {
         <ModalContent>
           <ModalHeader>Advanced Filter</ModalHeader>
           <ModalCloseButton />
-          <ModalBody>
-            <Flex direction="column" gap="5px" pb={6}>
-              <Text fontSize="sm" marginTop={'10px'}>Range Date</Text>
+          <ModalBody width="100%" p={6}>
+            <Flex direction="column" gap="5px" width="100%">
+              <Text fontSize="sm">Range Date</Text>
               <DateRangeFilter
                 query={q}
                 onQueryChange={handleQueryChange}
@@ -1142,6 +1142,7 @@ export default function (props: WithAdminPageProps) {
                 enabledDropdownFilter={false}
                 enableTooltip={true}
                 tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
+                fullWidth={true}
               />
               <Text fontSize="sm" marginTop={'10px'}>Merchant</Text>
               <TableSearchFilter
@@ -1154,6 +1155,7 @@ export default function (props: WithAdminPageProps) {
                 options={optionsMerchant}
                 disabledDateFilter={true}
                 clearValue={queryMerchant === ''}
+                fullWidth={true}
               />
               <Text fontSize="sm" marginTop={'10px'}>Status</Text>
               <TableSearchFilter
@@ -1166,6 +1168,7 @@ export default function (props: WithAdminPageProps) {
                 options={optionsStatus}
                 clearValue={queryStatus === ''}
                 disabledDateFilter={true}
+                fullWidth={true}
               />
               <Text fontSize="sm" marginTop={'10px'}>Multi Select PG</Text>
               <TableSearchFilter
@@ -1178,6 +1181,7 @@ export default function (props: WithAdminPageProps) {
                 options={pgList}
                 disabledDateFilter={true}
                 clearValue={pg === ''}
+                fullWidth={true}
               />
             </Flex>
           </ModalBody>
