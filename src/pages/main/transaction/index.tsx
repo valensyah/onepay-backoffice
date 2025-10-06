@@ -224,7 +224,7 @@ export default function (props: WithAdminPageProps) {
           end_date: moment(range_date[1]).format('YYYY-MM-DD'),
           id: q,
           merchant_name: queryMerchant,
-          pg_name: pg,
+          pg_name: pg.length > 0 ? pg : undefined,
           status: queryStatus,
         },
       });
@@ -336,7 +336,7 @@ export default function (props: WithAdminPageProps) {
             id: q,
             merchant_id: queryMerchant,
             status: queryStatus,
-            pg_name: pg,
+            pg_name: pg.length > 0 ? pg : undefined,
           },
         });
 
