@@ -36,7 +36,7 @@ import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import { PartnerManagement } from 'data-design/src/entity/PartnerManagement.entity';
 import moment from 'moment';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, use } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
 import { AButton } from '@/components/button/AButton';
 import { WithdrawHistoryInternal } from 'data-design/src/entity/WithdrawHistoryInternal.entity';
@@ -45,6 +45,7 @@ import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
 import { OnModalReady } from '@/components/modal/ModalInfo';
+import { get } from 'lodash';
 
 export const getServerSideProps = generateGetServerSideProps('withdrawal');
 
@@ -52,10 +53,13 @@ export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const toast = useToast();
   const [loading, setLoading] = useState<boolean>(false);
-  const [list_withdraw_history, setListWithdrawHistoryInternal] = useState<IPagination<Merchant>>({
+  const [list_withdraw_history, setListWithdrawHistoryInternal] = useState<
+    IPagination<WithdrawHistoryInternal>
+  >({
     total: 0,
     data: [],
   });
+  // Pagination state - using exact saldo transfer pattern
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
   const total_page = Math.ceil(list_withdraw_history.total / limit);
@@ -97,52 +101,57 @@ export default function (props: WithAdminPageProps) {
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
 
-  // Function to fetch withdrawal history data from the backend
-  const fetchWithdrawalHistory = useCallback(async () => {
+  // Function to fetch withdrawal history data from the backend - follow saldo transfer pattern
+  async function getListWithdrawal() {
+    setLoading(true);
+
+    if (!range_date[0] || !range_date[1]) {
+      return;
+    }
+
+    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
+      toast({
+        description: 'Date cannot be over than 3 months',
+        ...defaultErrorToastProps,
+      });
+      return;
+    }
+
+    const params = {
+      limit,
+      offset: page * limit, // ✅ Exactly like saldo transfer
+      start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+      end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+      search: q,
+      status: querySelectStatus && querySelectStatus !== 'ALL' ? querySelectStatus : undefined,
+    };
+
+    console.log('� API Request params:', params);
+
     try {
-      setLoading(true);
+      const response = await axios.get('/withdrawal-history', { params });
+      console.log('� API Response:', response.data);
 
-      const startDate = range_date[0];
-      const endDate = moment(range_date[1]).set({ h: 23, m: 59, s: 59 });
+      setListWithdrawHistoryInternal(response.data);
 
-      const params = {
-        page: page, // Backend expects 1-based page index
-        limit,
-        search: q,
-        status: querySelectStatus && querySelectStatus !== 'ALL' ? querySelectStatus : undefined,
-        start_date: moment(startDate).format('YYYY-MM-DD'),
-        end_date: moment(endDate).format('YYYY-MM-DD'),
-      }
-
-      const response = await axios.get(`/withdrawal-history`, { params });
-
-      if (response.data.success) {
-        setListWithdrawHistoryInternal({
-          total: response.data.pagination.totalRecords,
-          data: response.data.data,
-        });
-      } else {
+      if (response.data.data.length === 0) {
         toast({
-          title: 'Error',
-          description: response.data.message || 'Failed to fetch withdrawal history',
+          description: 'Data tidak ditemukan atau tidak ada withdrawal',
           ...defaultErrorToastProps,
         });
       }
-    } catch (error: any) {
+    } catch (err: any) {
+      console.error('❌ API Error:', err);
       toast({
-        title: 'Error',
         description:
-          error.response?.data?.message || error.message || 'Failed to fetch withdrawal history',
+          err.response?.data?.message || err.message || 'Failed to fetch withdrawal history',
         ...defaultErrorToastProps,
-      });
-      setListWithdrawHistoryInternal({
-        total: 0,
-        data: [],
       });
     } finally {
       setLoading(false);
+      setIsLoadedDataInit(true);
     }
-  }, [page, limit, q, querySelectStatus, range_date, toast]);
+  }
 
   // Function to export withdrawal history data
   const exportList = async () => {
@@ -181,12 +190,13 @@ export default function (props: WithAdminPageProps) {
       for (let i = 1; i <= totalFile; i++) {
         const data = await axios.get('/withdrawal-export', {
           params: {
-            offset: skip,
+            offset: skip, // ✅ Gunakan skip yang benar untuk export
             limit: take,
             start_date: moment(range_date[0]).format('YYYY-MM-DD'),
             end_date: moment(range_date[1]).format('YYYY-MM-DD'),
             search: q,
-            status: querySelectStatus && querySelectStatus !== 'ALL' ? querySelectStatus : undefined,
+            status:
+              querySelectStatus && querySelectStatus !== 'ALL' ? querySelectStatus : undefined,
           },
         });
 
@@ -229,50 +239,57 @@ export default function (props: WithAdminPageProps) {
     }
   };
 
+  // 1️⃣ Fetch pertama kali
   useEffect(() => {
-    if (range_date.length < 2) {
-      return;
-    }
-
-    const start_date = range_date[0];
-    const end_date = moment(range_date[1]);
-    end_date.set({ h: 23, m: 59, s: 59 });
-
-    const diff_day = end_date.diff(start_date, 'days');
-
-    console.log('Date range changed:', { start_date, end_date, diff_day });
-
-    if (diff_day >= 90) {
-      toast({
-        description: 'Date cannot over than 3 month',
-        ...defaultErrorToastProps,
-      });
-      setPage(0);
-      setListWithdrawHistoryInternal({
-        total: 0,
-        data: [],
-      });
-      return;
-    }
-
-    setPage(0);
-    if (isLoadedDataInit) {
-      fetchWithdrawalHistory();
-    }
-  }, [range_date, fetchWithdrawalHistory, toast, isLoadedDataInit]);
-
-  useEffect(() => {
-    if (isLoadedDataInit) {
-      fetchWithdrawalHistory();
-    }
-  }, [isLoadedDataInit, fetchWithdrawalHistory]);
-
-  useEffect(() => {
-    setIsLoadedDataInit(true);
-    setQ('');
-    setQuerySelectStatus('');
-    setPage(0);
+    getListWithdrawal();
   }, []);
+
+  // 2️⃣ Fetch ketika ganti page atau limit
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      getListWithdrawal();
+    }
+  }, [page, limit]);
+
+  // 3️⃣ Reset ke page 0 + fetch ketika filter berubah
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      setPage((prev) => {
+        if (prev === 0) {
+          getListWithdrawal();
+          return 0;
+        }
+        return 0;
+      });
+    }
+  }, [q, querySelectStatus]);
+  
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      if (range_date.length < 2) {
+        return;
+      }
+
+      const start_date = range_date[0];
+      const end_date = moment(range_date[1]);
+      end_date.set({ h: 23, m: 59, s: 59 });
+
+      const diff_day = end_date.diff(start_date, 'days');
+
+      if (diff_day >= 90) {
+        toast({
+          description: 'Date cannot over than 3 month',
+          ...defaultErrorToastProps,
+        });
+        setPage(0);
+        setListWithdrawHistoryInternal({ total: 0, data: [] });
+        return;
+      }
+
+      setPage(0);
+      getListWithdrawal();
+    }
+  }, [range_date]);
 
   // Function to update withdrawal status
   const updateStatusTransaction = async (trx: WithdrawHistoryInternal) => {
@@ -295,7 +312,7 @@ export default function (props: WithAdminPageProps) {
 
         modalUpdate.onClose();
         // Refresh the data
-        fetchWithdrawalHistory();
+        getListWithdrawal();
       }
     } catch (error: any) {
       console.error('Error updating withdrawal status:', error);
@@ -592,13 +609,8 @@ export default function (props: WithAdminPageProps) {
                 page={page}
                 numberOfPages={total_page}
                 limit={limit}
-                onLimitChange={(newLimit) => {
-                  setLimit(newLimit);
-                  setPage(0);
-                }}
-                onPageChange={(newPage) => {
-                  setPage(newPage);
-                }}
+                onLimitChange={setLimit}
+                onPageChange={setPage}
               />
             </Flex>
           </Flex>
