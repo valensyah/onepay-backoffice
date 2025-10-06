@@ -58,7 +58,7 @@ export function DateRangeFilter(props: DateRangeFilterProps) {
                 onDateChange={props.onDatesChange}
                 key={''}
                 style={{
-                    paddingLeft: '36px',
+                    paddingLeft: props.fullWidth ? '10px' : '36px',
                     width: props.fullWidth ? '400px' : '250px',
                 }}
                 allowEmpty={props.allowEmptyDates}

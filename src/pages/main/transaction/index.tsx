@@ -36,6 +36,7 @@ import {
   PopoverTrigger,
   Code,
   IconButton,
+  Tag, TagLabel, TagCloseButton,
 } from '@chakra-ui/react';
 import { CopyIcon } from '@chakra-ui/icons';
 import axios from 'axios';
@@ -56,6 +57,7 @@ import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
 import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
 import { DateRangeFilter } from '@/components/table-search-filter/DateRangeFilter';
+import { XInputSelect } from "@/components/form/input/XInputSelect";
 
 // TransactionGridItem component
 interface TransactionGridItemProps {
@@ -129,8 +131,9 @@ export default function (props: WithAdminPageProps) {
   const modalLog = useDisclosure();
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
-  const [pg, setPg] = useState<string>('');
+  const [pg, setPg] = useState<string[]>([]);
   const [pgList, setPGList] = useState<{ label: string; value: string }[]>([]);
+  const [selectedPgList, setSelectedPgList] = useState<{ label: string; value: string }[]>([]);
 
   const [optionsStatus] = useState<OptionData[]>([
     {
@@ -195,7 +198,8 @@ export default function (props: WithAdminPageProps) {
   const [tempQuery, setTempQuery] = useState<string>('');
   const [tempQueryMerchant, setTempQueryMerchant] = useState<string>('');
   const [tempQueryStatus, setTempQueryStatus] = useState<string>('');
-  const [tempPg, setTempPg] = useState<string>('');
+  const [tempPg, setTempPg] = useState<string[]>([]);
+  const [tempSelectedPgList, setTempSelectedPgList] = useState<{ label: string; value: string }[]>([]);
   const [tempRangeDate, setTempRangeDate] = useState<Date[]>([]);
 
   const FRAUD_VARIABLE = {
@@ -260,7 +264,7 @@ export default function (props: WithAdminPageProps) {
             id: q,
             merchant_name: queryMerchant,
             status: queryStatus,
-            pg_name: pg,
+            pg_name: pg.length > 0 ? pg : undefined,
           },
         }),
         getSummaryTransaction(),
@@ -566,9 +570,10 @@ export default function (props: WithAdminPageProps) {
       setTempQueryMerchant(queryMerchant);
       setTempQueryStatus(queryStatus);
       setTempPg(pg);
+      setTempSelectedPgList(selectedPgList);
       setTempRangeDate(range_date);
     }
-  }, [isAdvancedFilterOpen, q, queryMerchant, queryStatus, pg, range_date]);
+  }, [isAdvancedFilterOpen, q, queryMerchant, queryStatus, pg, selectedPgList, range_date]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
@@ -1198,18 +1203,46 @@ export default function (props: WithAdminPageProps) {
                 fullWidth={true}
               />
               <Text fontSize="sm" marginTop={'10px'}>Multi Select PG</Text>
-              <TableSearchFilter
-                query={tempPg}
-                onQueryChange={setTempPg}
-                onDatesChange={setTempRangeDate}
-                dates={tempRangeDate}
-                enabledDropdownFilter={true}
-                placeholder={'Search by PG'}
-                options={pgList}
-                disabledDateFilter={true}
-                clearValue={tempPg === ''}
-                fullWidth={true}
-              />
+              <Flex direction="column" gap="5px" width="100%">
+                <XInputSelect
+                  type={"dropdown"}
+                  key={""}
+                  onChange={(value) => {
+                    const selectedPg = pgList.find(pg => pg.value === value);
+                    if (selectedPg && !tempSelectedPgList.some(item => item.value === value)) {
+                      setTempSelectedPgList([...tempSelectedPgList, selectedPg]);
+                      setTempPg([...tempPg, selectedPg.label]);
+                    }
+                  }}
+                  placeholder={"Search PG..."}
+                  style={{ width: "100%" }}
+                  options={pgList.filter(pg => !tempSelectedPgList.some(item => item.value === pg.value))}
+
+                />
+
+                <Flex flexWrap="wrap" gap={2} mt={2}>
+                  {tempSelectedPgList.map((pg) => (
+                    <Tag
+                      key={pg.value}
+                      size="md"
+                      outlineColor={"#2394E5"}
+                      borderRadius={"2.5px"}
+                      background={"transparent"}
+                      m={1}
+                      px={3}
+                    >
+                      <TagLabel color={"#000"}>{pg.label}</TagLabel>
+                      <TagCloseButton
+                        color={"#2394E5"}
+                        onClick={() => {
+                          setTempSelectedPgList(tempSelectedPgList.filter(item => item.value !== pg.value));
+                          setTempPg(tempPg.filter(item => item !== pg.label));
+                        }}
+                      />
+                    </Tag>
+                  ))}
+                </Flex>
+              </Flex>
             </Flex>
           </ModalBody>
           <ModalFooter>
@@ -1219,14 +1252,15 @@ export default function (props: WithAdminPageProps) {
                 setTempQuery('');
                 setTempQueryMerchant('');
                 setTempQueryStatus('');
-                setTempPg('');
+                setTempPg([]);
+                setTempSelectedPgList([]);
                 setTempRangeDate([moment().startOf('month').toDate(), moment().endOf('month').toDate()]);
 
                 // Apply reset values
                 setQ('');
                 setQueryMerchant('');
                 setQueryStatus('');
-                setPg('');
+                setPg([]);
                 setRangeDate([moment().startOf('month').toDate(), moment().endOf('month').toDate()]);
                 setPage(0);
                 getListTransaction();
@@ -1240,6 +1274,7 @@ export default function (props: WithAdminPageProps) {
                 setQueryMerchant(tempQueryMerchant);
                 setQueryStatus(tempQueryStatus);
                 setPg(tempPg);
+                setSelectedPgList(tempSelectedPgList);
                 setRangeDate(tempRangeDate);
                 setPage(0);
                 getListTransaction();
