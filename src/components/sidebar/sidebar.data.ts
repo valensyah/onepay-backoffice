@@ -156,7 +156,18 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
     href: "/main/withdrawal",
     logo: "/icons/withdrawal.svg",
     logoActive: "/icons/withdrawal-blue.svg",
-    code: ["withdrawal"],
+    children: [
+      {
+        label: "Withdrawal",
+        href: "/main/withdrawal",
+        code: ["withdrawal"],
+      },
+      {
+        label: "History Withdrawal",
+        href: "/main/withdrawal/history",
+        code: ["withdrawal"],
+      },
+    ],
   },
   {
     label: "Multi Biller",
