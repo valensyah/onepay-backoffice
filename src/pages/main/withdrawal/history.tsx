@@ -239,31 +239,29 @@ export default function (props: WithAdminPageProps) {
     }
   };
 
-  // 1️⃣ Fetch pertama kali
+  // 1️⃣ Initial fetch
   useEffect(() => {
     getListWithdrawal();
-  }, []);
+    setIsLoadedDataInit(true);
+  }, []); // Hanya jalan sekali
 
-  // 2️⃣ Fetch ketika ganti page atau limit
+  // 2️⃣ Fetch saat pagination berubah (tapi bukan initial render)
   useEffect(() => {
-    if (isLoadedDataInit) {
-      getListWithdrawal();
-    }
-  }, [page, limit]);
+    if (!isLoadedDataInit) return; // Guard clause
+    getListWithdrawal();
+  }, [page, limit, isLoadedDataInit]);
 
-  // 3️⃣ Reset ke page 0 + fetch ketika filter berubah
+  // 3️⃣ Reset page saat filter berubah
   useEffect(() => {
-    if (isLoadedDataInit) {
-      setPage((prev) => {
-        if (prev === 0) {
-          getListWithdrawal();
-          return 0;
-        }
-        return 0;
-      });
+    if (!isLoadedDataInit) return;
+
+    if (page === 0) {
+      getListWithdrawal(); // Langsung fetch kalau sudah di page 0
+    } else {
+      setPage(0); // Set ke 0, nanti useEffect #2 yang handle fetch
     }
   }, [q, querySelectStatus]);
-  
+
   useEffect(() => {
     if (isLoadedDataInit) {
       if (range_date.length < 2) {
