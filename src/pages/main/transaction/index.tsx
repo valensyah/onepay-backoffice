@@ -113,6 +113,13 @@ export default function (props: WithAdminPageProps) {
   const [callback_url, setCallbackUrl] = useState<string>('');
   const [fraud_description, setFraudTransaction] = useState<string>('');
   const [isAdvancedFilterOpen, setIsAdvancedFilterOpen] = useState<boolean>(false);
+
+  // Temporary states for advanced filter
+  const [tempQuery, setTempQuery] = useState<string>('');
+  const [tempQueryMerchant, setTempQueryMerchant] = useState<string>('');
+  const [tempQueryStatus, setTempQueryStatus] = useState<string>('');
+  const [tempPg, setTempPg] = useState<string>('');
+  const [tempRangeDate, setTempRangeDate] = useState<Date[]>([]);
   const [list_transaction, setListTransaction] = useState<IPagination<Transaction>>({
     total: 0,
     data: [],
@@ -550,6 +557,17 @@ export default function (props: WithAdminPageProps) {
     getListMerchant();
     getListTransaction();
   }, []);
+
+  // Initialize temporary values when modal is opened
+  useEffect(() => {
+    if (isAdvancedFilterOpen) {
+      setTempQuery(q);
+      setTempQueryMerchant(queryMerchant);
+      setTempQueryStatus(queryStatus);
+      setTempPg(pg);
+      setTempRangeDate(range_date);
+    }
+  }, [isAdvancedFilterOpen]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
@@ -1125,7 +1143,18 @@ export default function (props: WithAdminPageProps) {
       </Flex>
       <ModalExportLoading setOnModalReady={setModalExport} progressExport={progressExport} />
 
-      <Modal isOpen={isAdvancedFilterOpen} onClose={() => setIsAdvancedFilterOpen(false)} >
+      <Modal
+        isOpen={isAdvancedFilterOpen}
+        onClose={() => {
+          setIsAdvancedFilterOpen(false);
+          // Reset temp values when closing without applying
+          setTempQuery(q);
+          setTempQueryMerchant(queryMerchant);
+          setTempQueryStatus(queryStatus);
+          setTempPg(pg);
+          setTempRangeDate(range_date);
+        }}
+      >
         <ModalOverlay />
         <ModalContent>
           <ModalHeader>Advanced Filter</ModalHeader>
@@ -1134,11 +1163,11 @@ export default function (props: WithAdminPageProps) {
             <Flex direction="column" gap="5px" width="100%">
               <Text fontSize="sm">Range Date</Text>
               <DateRangeFilter
-                query={q}
-                onQueryChange={handleQueryChange}
-                onDatesChange={setRangeDate}
+                query={tempQuery}
+                onQueryChange={setTempQuery}
+                onDatesChange={setTempRangeDate}
                 placeholder="Search "
-                dates={range_date}
+                dates={tempRangeDate}
                 enabledDropdownFilter={false}
                 enableTooltip={true}
                 tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
@@ -1146,41 +1175,41 @@ export default function (props: WithAdminPageProps) {
               />
               <Text fontSize="sm" marginTop={'10px'}>Merchant</Text>
               <TableSearchFilter
-                query={queryMerchant}
-                onQueryChange={setQueryMerchant}
-                onDatesChange={setRangeDate}
-                dates={range_date}
+                query={tempQueryMerchant}
+                onQueryChange={setTempQueryMerchant}
+                onDatesChange={setTempRangeDate}
+                dates={tempRangeDate}
                 enabledDropdownFilter={true}
                 placeholder={'Merchant'}
                 options={optionsMerchant}
                 disabledDateFilter={true}
-                clearValue={queryMerchant === ''}
+                clearValue={tempQueryMerchant === ''}
                 fullWidth={true}
               />
               <Text fontSize="sm" marginTop={'10px'}>Status</Text>
               <TableSearchFilter
-                query={queryStatus}
-                onQueryChange={setQueryStatus}
-                onDatesChange={setRangeDate}
-                dates={range_date}
+                query={tempQueryStatus}
+                onQueryChange={setTempQueryStatus}
+                onDatesChange={setTempRangeDate}
+                dates={tempRangeDate}
                 enabledDropdownFilter={true}
                 placeholder={'Status'}
                 options={optionsStatus}
-                clearValue={queryStatus === ''}
+                clearValue={tempQueryStatus === ''}
                 disabledDateFilter={true}
                 fullWidth={true}
               />
               <Text fontSize="sm" marginTop={'10px'}>Multi Select PG</Text>
               <TableSearchFilter
-                query={pg}
-                onQueryChange={setPg}
-                onDatesChange={setRangeDate}
-                dates={range_date}
+                query={tempPg}
+                onQueryChange={setTempPg}
+                onDatesChange={setTempRangeDate}
+                dates={tempRangeDate}
                 enabledDropdownFilter={true}
                 placeholder={'Search by PG'}
                 options={pgList}
                 disabledDateFilter={true}
-                clearValue={pg === ''}
+                clearValue={tempPg === ''}
                 fullWidth={true}
               />
             </Flex>
@@ -1188,6 +1217,14 @@ export default function (props: WithAdminPageProps) {
           <ModalFooter>
             <Flex gap="12px" justify="flex-end" w="100%">
               <Button variant="ghost" onClick={() => {
+                // Reset temp values
+                setTempQuery('');
+                setTempQueryMerchant('');
+                setTempQueryStatus('');
+                setTempPg('');
+                setTempRangeDate([moment().startOf('month').toDate(), moment().endOf('month').toDate()]);
+
+                // Apply reset values
                 setQ('');
                 setQueryMerchant('');
                 setQueryStatus('');
@@ -1200,6 +1237,12 @@ export default function (props: WithAdminPageProps) {
                 Reset
               </Button>
               <Button colorScheme="blue" onClick={() => {
+                // Apply temp values to actual state
+                setQ(tempQuery);
+                setQueryMerchant(tempQueryMerchant);
+                setQueryStatus(tempQueryStatus);
+                setPg(tempPg);
+                setRangeDate(tempRangeDate);
                 setPage(0);
                 getListTransaction();
                 setIsAdvancedFilterOpen(false);
