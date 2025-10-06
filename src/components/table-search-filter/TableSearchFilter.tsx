@@ -23,6 +23,7 @@ interface TableSearchFilterProps {
   enableTooltip?: boolean;
   tooltipText?: string;
   allowEmptyDates?: boolean; // New prop to allow empty date picker on first load
+  fullWidth?: boolean; // If true, width will be 100%, otherwise 250px
 }
 
 const TYPING_TIME_DELAY = 500;
@@ -41,7 +42,7 @@ export function TableSearchFilter(props: TableSearchFilterProps) {
   }, [props.query]);
 
   return (
-    <Flex align={'center'} gap={'12px'}>
+    <Flex align={'center'} gap={'12px'} width={props.fullWidth ? '400px' : 'auto'}>
       {props.enabledDropdownFilter ? (
         <XInputSelect
           type={'dropdown'}
@@ -49,7 +50,7 @@ export function TableSearchFilter(props: TableSearchFilterProps) {
           value={props.value ?? ''}
           onChange={props.onQueryChange}
           placeholder={props.placeholder ?? 'Select merchant'}
-          style={{ width: '250px' }}
+          style={{ width: props.fullWidth ? '400px' : '250px' }}
           options={props.options}
           clearValue={props.clearValue}
         />
@@ -70,7 +71,7 @@ export function TableSearchFilter(props: TableSearchFilterProps) {
           onChange={setQ}
           style={{
             paddingLeft: '36px',
-            width: '250px',
+            width: props.fullWidth ? '400px' : '250px',
           }}
           {...props}
           enableTooltip={props.enableTooltip}
