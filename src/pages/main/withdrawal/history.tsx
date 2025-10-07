@@ -46,6 +46,8 @@ import { saveAs } from 'file-saver';
 import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
 import { OnModalReady } from '@/components/modal/ModalInfo';
 import { get } from 'lodash';
+import { Type } from '../../../../data-design/src/entity/AssignPaymentMethod.entity';
+import { GroupChannel } from '../../../../data-design/src/entity/MasterChannel.entity';
 
 export const getServerSideProps = generateGetServerSideProps('withdrawal');
 
@@ -105,43 +107,45 @@ export default function (props: WithAdminPageProps) {
   async function getListWithdrawal() {
     setLoading(true);
 
-    if (!range_date[0] || !range_date[1]) {
-      return;
-    }
+    // 💡 Kosongkan dulu agar tampilan tidak menampilkan data lama
+    setListWithdrawHistoryInternal({ total: 0, data: [] });
+
+    if (!range_date[0] || !range_date[1]) return;
 
     if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
       toast({
         description: 'Date cannot be over than 3 months',
         ...defaultErrorToastProps,
       });
+      setLoading(false);
       return;
     }
 
     const params = {
       limit,
-      offset: page * limit, // ✅ Exactly like saldo transfer
+      offset: page * limit,
       start_date: moment(range_date[0]).format('YYYY-MM-DD'),
       end_date: moment(range_date[1]).format('YYYY-MM-DD'),
       search: q,
       status: querySelectStatus && querySelectStatus !== 'ALL' ? querySelectStatus : undefined,
     };
 
-    console.log('� API Request params:', params);
-
     try {
       const response = await axios.get('/withdrawal-history', { params });
-      console.log('� API Response:', response.data);
 
-      setListWithdrawHistoryInternal(response.data);
+      const data = response.data?.data ?? [];
+      const total = response.data?.total ?? 0;
 
-      if (response.data.data.length === 0) {
+      if (!data.length) {
+        setListWithdrawHistoryInternal({ total: 0, data: [] });
         toast({
           description: 'Data tidak ditemukan atau tidak ada withdrawal',
           ...defaultErrorToastProps,
         });
+      } else {
+        setListWithdrawHistoryInternal({ total, data });
       }
     } catch (err: any) {
-      console.error('❌ API Error:', err);
       toast({
         description:
           err.response?.data?.message || err.message || 'Failed to fetch withdrawal history',
@@ -242,14 +246,13 @@ export default function (props: WithAdminPageProps) {
   // 1️⃣ Initial fetch
   useEffect(() => {
     getListWithdrawal();
-    setIsLoadedDataInit(true);
   }, []); // Hanya jalan sekali
 
   // 2️⃣ Fetch saat pagination berubah (tapi bukan initial render)
   useEffect(() => {
     if (!isLoadedDataInit) return; // Guard clause
     getListWithdrawal();
-  }, [page, limit, isLoadedDataInit]);
+  }, [page, limit]);
 
   // 3️⃣ Reset page saat filter berubah
   useEffect(() => {
@@ -260,34 +263,7 @@ export default function (props: WithAdminPageProps) {
     } else {
       setPage(0); // Set ke 0, nanti useEffect #2 yang handle fetch
     }
-  }, [q, querySelectStatus]);
-
-  useEffect(() => {
-    if (isLoadedDataInit) {
-      if (range_date.length < 2) {
-        return;
-      }
-
-      const start_date = range_date[0];
-      const end_date = moment(range_date[1]);
-      end_date.set({ h: 23, m: 59, s: 59 });
-
-      const diff_day = end_date.diff(start_date, 'days');
-
-      if (diff_day >= 90) {
-        toast({
-          description: 'Date cannot be over 3 months',
-          ...defaultErrorToastProps,
-        });
-        setPage(0);
-        setListWithdrawHistoryInternal({ total: 0, data: [] });
-        return;
-      }
-
-      setPage(0);
-      getListWithdrawal();
-    }
-  }, [range_date]);
+  }, [q, querySelectStatus, range_date]);
 
   // Function to update withdrawal status
   const updateStatusTransaction = async (trx: WithdrawHistoryInternal) => {
@@ -354,13 +330,12 @@ export default function (props: WithAdminPageProps) {
       <Modal isOpen={modalUpdate.isOpen} onClose={modalUpdate.onClose} isCentered>
         <ModalOverlay />
         <ModalContent>
-          <Flex py={6} px={6} align="center">
-            <Image src={'/icons/icon-popup-url-circle.svg'} mr={4} width={'80px'} />
+          <Flex pt={4} pb={2} px={4} align="center">
+            <Image src={'/icons/icon-popup-url-circle.svg'} mr={4} width={'40px'} />
             <Text fontWeight={'bold'} fontSize={'xl'}>
               Update Status
             </Text>
           </Flex>
-          <ModalCloseButton />
           <ModalBody>
             <Text fontSize={'md'} mb={4}>
               Are you sure you want to update the status of this transaction?
@@ -372,12 +347,17 @@ export default function (props: WithAdminPageProps) {
                 </Text>
                 <Text fontSize={'sm'}>Partner Reff: {transaction.partner_reff}</Text>
                 <Text fontSize={'sm'}>Amount: {formatRupiah(transaction.amount)}</Text>
-                <Text fontSize={'sm'}>Status: {transaction.status}</Text>
               </Box>
             )}
           </ModalBody>
           <ModalFooter>
-            <Button onClick={modalUpdate.onClose} color={'white'} bgColor={'#2394E5'} mr={3}>
+            <Button
+              onClick={modalUpdate.onClose}
+              color="#2394E5"
+              bgColor="rgba(35,148,229,0.1)"
+              _hover={{ bg: 'rgba(35,148,229,0.2)' }}
+              mr={3}
+            >
               Cancel
             </Button>
             <Button
@@ -489,13 +469,6 @@ export default function (props: WithAdminPageProps) {
                     },
                   },
                   {
-                    label: 'Success Date',
-                    key: 'success_date',
-                    renderValue(trx: WithdrawHistoryInternal) {
-                      return moment(trx.updated_at).format('YYYY-MM-DD HH:mm:ss');
-                    },
-                  },
-                  {
                     label: 'Partner Reff',
                     key: 'partner_reff',
                     renderValue(trx: WithdrawHistoryInternal) {
@@ -550,12 +523,6 @@ export default function (props: WithAdminPageProps) {
                     label: 'Status',
                     key: 'status',
                     renderValue(trx: WithdrawHistoryInternal) {
-                      const statusColors: Record<string, string> = {
-                        SUCCESS: 'green',
-                        FAILED: 'red',
-                        ON_PROCESS: 'orange',
-                      };
-
                       return (
                         <Badge
                           px={2}
@@ -578,7 +545,14 @@ export default function (props: WithAdminPageProps) {
                     label: 'Type',
                     key: 'type',
                     renderValue(trx: WithdrawHistoryInternal) {
-                      return 'Transfer Bank';
+                      const type = trx.channel.group;
+                      if (type === GroupChannel.TRANSFER_VA) {
+                        return 'TRANSFER VA';
+                      } else if (type === GroupChannel.EWALLET) {
+                        return 'TRANSFER EWALLET';
+                      } else {
+                        return 'TRANSFER BANK';
+                      }
                     },
                   },
                   {
