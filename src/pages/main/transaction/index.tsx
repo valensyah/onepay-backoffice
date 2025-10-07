@@ -1249,7 +1249,7 @@ export default function (props: WithAdminPageProps) {
           </ModalBody>
           <ModalFooter>
             <Flex gap="12px" justify="flex-end" w="100%">
-              <Button borderWidth={'1px'} background={'white'} color={'#000'}
+              <Button rounded={20} borderWidth={'1px'} background={'white'} color={'#000'}
                   borderColor={'#cccccc'} onClick={() => {
                 // Reset temp values
                 setTempQuery('');
@@ -1272,6 +1272,7 @@ export default function (props: WithAdminPageProps) {
                 Reset
               </Button>
               <Button
+                rounded={20}
                 colorScheme="blue"
                 isDisabled={
                   !tempRangeDate ||
