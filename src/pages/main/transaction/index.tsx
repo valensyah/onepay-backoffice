@@ -575,18 +575,18 @@ export default function (props: WithAdminPageProps) {
     }
   }, [isAdvancedFilterOpen, q, queryMerchant, queryStatus, pg, selectedPgList, range_date]);
 
-  useEffect(() => {
-    if (isLoadedDataInit) {
-      getListTransaction();
-    }
-  }, [page, limit]);
+  // useEffect(() => {
+  //   if (isLoadedDataInit) {
+  //     getListTransaction();
+  //   }
+  // }, [page, limit]);
 
-  useEffect(() => {
-    if (isLoadedDataInit) {
-      setPage(0);
-      getListTransaction();
-    }
-  }, [q, queryMerchant, queryStatus, pg]);
+  // useEffect(() => {
+  //   if (isLoadedDataInit) {
+  //     setPage(0);
+  //     getListTransaction();
+  //   }
+  // }, [q, queryMerchant, queryStatus, pg]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
@@ -641,7 +641,7 @@ export default function (props: WithAdminPageProps) {
       }
 
       setPage(0);
-      getListTransaction();
+      // getListTransaction();
     }
   }, [range_date]);
 
@@ -1249,7 +1249,8 @@ export default function (props: WithAdminPageProps) {
           </ModalBody>
           <ModalFooter>
             <Flex gap="12px" justify="flex-end" w="100%">
-              <Button variant="ghost" onClick={() => {
+              <Button borderWidth={'1px'} background={'white'} color={'#000'}
+                  borderColor={'#cccccc'} onClick={() => {
                 // Reset temp values
                 setTempQuery('');
                 setTempQueryMerchant('');
@@ -1270,18 +1271,28 @@ export default function (props: WithAdminPageProps) {
               }}>
                 Reset
               </Button>
-              <Button colorScheme="blue" onClick={() => {
-                // Apply temp values to actual state
-                setQ(tempQuery);
-                setQueryMerchant(tempQueryMerchant);
-                setQueryStatus(tempQueryStatus);
-                setPg(tempPg);
-                setSelectedPgList(tempSelectedPgList);
-                setRangeDate(tempRangeDate);
-                setPage(0);
-                getListTransaction();
-                setIsAdvancedFilterOpen(false);
-              }}>
+              <Button
+                colorScheme="blue"
+                isDisabled={
+                  !tempRangeDate ||
+                  tempRangeDate.length < 2 ||
+                  !tempRangeDate[0] ||
+                  !tempRangeDate[1] ||
+                  moment(tempRangeDate[1]).diff(tempRangeDate[0], 'days') >= 90
+                }
+                onClick={() => {
+                  // Apply temp values to actual state
+                  setQ(tempQuery);
+                  setQueryMerchant(tempQueryMerchant);
+                  setQueryStatus(tempQueryStatus);
+                  setPg(tempPg);
+                  setSelectedPgList(tempSelectedPgList);
+                  setRangeDate(tempRangeDate);
+                  setPage(0);
+                  getListTransaction();
+                  setIsAdvancedFilterOpen(false);
+                }}
+              >
                 Apply Filter
               </Button>
             </Flex>
