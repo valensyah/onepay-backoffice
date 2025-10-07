@@ -174,7 +174,8 @@ export default function (props: WithAdminPageProps) {
     DOWN: 75,
   };
 
-  const [isAdvanceFilter, setAdvance] = useState<boolean>(false)
+  const [isAdvanceFilter, setAdvance] = useState<boolean>(false);
+  const [validRange, setValidRange] = useState<boolean>(true);
 
   async function getListTransaction() {
     setLoading(true);
@@ -544,16 +545,16 @@ export default function (props: WithAdminPageProps) {
     end_date.set({ h: 23, m: 59, s: 59 });
 
     const diff_day = end_date.diff(start_date, 'days');
-
+    if (diff_day < 90) {
+      setValidRange(true);
+      return;
+    }
     if (diff_day >= 90) {
+      setValidRange(false);
       toast({
         description: 'Date cannot over than 3 month',
         ...defaultErrorToastProps,
       });
-      setRangeDate([
-        moment().startOf('month').toDate(),
-        moment().endOf('month').toDate(),
-      ]);
       return;
     }
   }, [range_date]);
@@ -1584,9 +1585,14 @@ export default function (props: WithAdminPageProps) {
                     paddingRight: '36px',
                     width: '100%',
                     background: 'white',
-                    borderColor: '#D9DBE9'
+                    borderColor: !validRange ? '#E70000' : '#D9DBE9'
                   }}
                 />
+                {
+                  !validRange && (
+                    <Text fontSize={'12px'} fontWeight={'semibold'} color={'#E70000'}>Date cannot over than 3 month</Text>
+                  )
+                }
               </Flex>
               <Flex direction={'column'} gap={'4px'}>
                 <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Merchant</Text>
@@ -1661,7 +1667,7 @@ export default function (props: WithAdminPageProps) {
                   getListTransaction();
                   setAdvance(false);
                 }}
-                isDisabled={range_date.length < 2}
+                isDisabled={range_date.length < 2 || !validRange}
               >Apply Filter</AButton>
             </Flex>
           </ModalFooter>
