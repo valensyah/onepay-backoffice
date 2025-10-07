@@ -217,6 +217,8 @@ export default function (props: WithAdminPageProps) {
     customQueryStatus?: string;
     customPg?: string[];
     customRangeDate?: Date[];
+    customPage?: number;
+    customLimit?: number;
   }) {
     const effectiveRangeDate = customParams?.customRangeDate || range_date;
     const effectiveQ = customParams?.customQ !== undefined ? customParams.customQ : q;
@@ -254,6 +256,8 @@ export default function (props: WithAdminPageProps) {
     customQueryStatus?: string;
     customPg?: string[];
     customRangeDate?: Date[];
+    customPage?: number;
+    customLimit?: number;
   }) {
     setLoading(true);
 
@@ -262,6 +266,8 @@ export default function (props: WithAdminPageProps) {
     const effectiveQueryMerchant = customParams?.customQueryMerchant !== undefined ? customParams.customQueryMerchant : queryMerchant;
     const effectiveQueryStatus = customParams?.customQueryStatus !== undefined ? customParams.customQueryStatus : queryStatus;
     const effectivePg = customParams?.customPg !== undefined ? customParams.customPg : pg;
+    const effectivePage = customParams?.customPage !== undefined ? customParams.customPage : page;
+    const effectiveLimit = customParams?.customLimit !== undefined ? customParams.customLimit : limit;
 
     if (!effectiveRangeDate[0] || !effectiveRangeDate[1]) {
       return;
@@ -280,8 +286,8 @@ export default function (props: WithAdminPageProps) {
       const [listResponse] = await Promise.all([
         axios.get('/transaction', {
           params: {
-            limit,
-            offset: page * limit,
+            limit: effectiveLimit,
+            offset: effectivePage * effectiveLimit,
             type,
             start_date: moment(effectiveRangeDate[0]).format('YYYY-MM-DD'),
             end_date: moment(effectiveRangeDate[1]).format('YYYY-MM-DD'),
@@ -599,11 +605,11 @@ export default function (props: WithAdminPageProps) {
     }
   }, [isAdvancedFilterOpen, q, queryMerchant, queryStatus, pg, selectedPgList, range_date]);
 
-  // useEffect(() => {
-  //   if (isLoadedDataInit) {
-  //     getListTransaction();
-  //   }
-  // }, [page, limit]);
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      getListTransaction();
+    }
+  }, [page, limit]);
 
   // useEffect(() => {
   //   if (isLoadedDataInit) {
@@ -1300,6 +1306,8 @@ export default function (props: WithAdminPageProps) {
                     customQueryStatus: '',
                     customPg: [],
                     customRangeDate: resetRangeDate,
+                    customPage: 0, // Reset to first page when resetting filter
+                    customLimit: limit,
                   });
 
                   setIsAdvancedFilterOpen(false);
@@ -1333,6 +1341,8 @@ export default function (props: WithAdminPageProps) {
                     customQueryStatus: tempQueryStatus,
                     customPg: tempPg,
                     customRangeDate: tempRangeDate,
+                    customPage: 0, // Reset to first page when applying filter
+                    customLimit: limit,
                   });
 
                   setIsAdvancedFilterOpen(false);
