@@ -1273,7 +1273,13 @@ export default function (props: WithAdminPageProps) {
               </Button>
               <Button
                 colorScheme="blue"
-                isDisabled={!tempRangeDate || tempRangeDate.length < 2 || !tempRangeDate[0] || !tempRangeDate[1]}
+                isDisabled={
+                  !tempRangeDate ||
+                  tempRangeDate.length < 2 ||
+                  !tempRangeDate[0] ||
+                  !tempRangeDate[1] ||
+                  moment(tempRangeDate[1]).diff(tempRangeDate[0], 'days') >= 90
+                }
                 onClick={() => {
                   // Apply temp values to actual state
                   setQ(tempQuery);
