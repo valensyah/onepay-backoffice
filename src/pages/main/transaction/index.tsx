@@ -575,18 +575,18 @@ export default function (props: WithAdminPageProps) {
     }
   }, [isAdvancedFilterOpen, q, queryMerchant, queryStatus, pg, selectedPgList, range_date]);
 
-  useEffect(() => {
-    if (isLoadedDataInit) {
-      getListTransaction();
-    }
-  }, [page, limit]);
+  // useEffect(() => {
+  //   if (isLoadedDataInit) {
+  //     getListTransaction();
+  //   }
+  // }, [page, limit]);
 
-  useEffect(() => {
-    if (isLoadedDataInit) {
-      setPage(0);
-      getListTransaction();
-    }
-  }, [q, queryMerchant, queryStatus, pg]);
+  // useEffect(() => {
+  //   if (isLoadedDataInit) {
+  //     setPage(0);
+  //     getListTransaction();
+  //   }
+  // }, [q, queryMerchant, queryStatus, pg]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
@@ -641,7 +641,7 @@ export default function (props: WithAdminPageProps) {
       }
 
       setPage(0);
-      getListTransaction();
+      // getListTransaction();
     }
   }, [range_date]);
 
