@@ -546,9 +546,20 @@ export default function (props: WithAdminPageProps) {
                     key: 'type',
                     renderValue(trx: WithdrawHistoryInternal) {
                       const type = trx.channel.group;
+                      const channel_code = trx.channel.channel_code;
+                      const channels = [
+                          'OVO',
+                          'GOPAY',
+                          'GOPAYDRIVER',
+                          'SHOPEEPAY',
+                          'LINKAJA',
+                          'DANA',
+                          'KASPRO',
+                      ];
+                      
                       if (type === GroupChannel.TRANSFER_VA) {
                         return 'TRANSFER VA';
-                      } else if (type === GroupChannel.EWALLET) {
+                      } else if ((type === GroupChannel.EWALLET || type === GroupChannel.WITHDRAW) && channels.includes(channel_code)) {
                         return 'TRANSFER EWALLET';
                       } else {
                         return 'TRANSFER BANK';
