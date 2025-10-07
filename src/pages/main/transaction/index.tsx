@@ -1206,6 +1206,18 @@ export default function (props: WithAdminPageProps) {
                 tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
                 fullWidth={true}
               />
+              {tempRangeDate && tempRangeDate.length === 2 && tempRangeDate[0] && tempRangeDate[1] &&
+                moment(tempRangeDate[1]).diff(tempRangeDate[0], 'days') >= 90 && (
+                <Text
+                  fontSize="xs"
+                  color="red.500"
+                  mt={1}
+                  borderColor="blue.300"
+                  pb={1}
+                >
+                  Maximum period range is 90 days
+                </Text>
+              )}
               <Text fontSize="sm" marginTop={'10px'}>Merchant</Text>
               <TableSearchFilter
                 query={tempQueryMerchant}
