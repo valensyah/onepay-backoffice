@@ -174,7 +174,8 @@ export default function (props: WithAdminPageProps) {
     DOWN: 75,
   };
 
-  const [isAdvanceFilter, setAdvance] = useState<boolean>(false)
+  const [isAdvanceFilter, setAdvance] = useState<boolean>(false);
+  const [validRange, setValidRange] = useState<boolean>(true);
 
   async function getListTransaction() {
     setLoading(true);
@@ -477,15 +478,42 @@ export default function (props: WithAdminPageProps) {
     setPg(prev => prev.filter(item => item !== pg));
   }
 
-  const resetFilter = () => {
-    setRangeDate([
-      moment().startOf('month').toDate(),
-      moment().endOf('month').toDate(),
-    ]);
-    setQueryBank('');
-    setQueryStatus('');
-    setQueryMerchantName('');
-    setPg([]);
+  const resetFilter = async () => {
+    const params = {
+      limit,
+      offset: 0,
+      start_date: moment().startOf('month').toDate(),
+      end_date: moment().endOf('month').toDate(),
+    };
+
+    try {
+      const response = await axios.get('/send-money', { params });
+      setListTransaction(response.data);
+      setSummary(response.data.summary);
+      if (response.data.data.length === 0) {
+        toast({
+          description: 'Data tidak ditemukan atau tidak ada transaksi',
+          ...defaultErrorToastProps,
+        });
+      }
+    } catch (err: any) {
+      toast({
+        description: err.response.data.toString(),
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setLoading(false);
+      setIsLoadedDataInit(true);
+      setAdvance(false);
+      setRangeDate([
+        moment().startOf('month').toDate(),
+        moment().endOf('month').toDate(),
+      ]);
+      setQueryBank('');
+      setQueryStatus('');
+      setQueryMerchantName('');
+      setPg([]);
+    }
   }
 
   useEffect(() => {
@@ -508,34 +536,26 @@ export default function (props: WithAdminPageProps) {
   }, [q]);
 
   useEffect(() => {
-    if (isLoadedDataInit) {
-      if (range_date.length < 2) {
-        return;
-      }
+    if (range_date.length < 2) {
+      return;
+    }
 
-      const start_date = range_date[0];
-      const end_date = moment(range_date[1]);
-      end_date.set({ h: 23, m: 59, s: 59 });
+    const start_date = range_date[0];
+    const end_date = moment(range_date[1]);
+    end_date.set({ h: 23, m: 59, s: 59 });
 
-      const diff_day = end_date.diff(start_date, 'days');
-
-      if (diff_day >= 90) {
-        toast({
-          description: 'Date cannot over than 3 month',
-          ...defaultErrorToastProps,
-        });
-        setRangeDate([
-          moment().startOf('month').toDate(),
-          moment().endOf('month').toDate(),
-        ]);
-        setPage(0);
-        setListTransaction({
-          total: 0,
-          data: [],
-        });
-        setSummary(DEFAULT_SUMMARY_TRANSACTION);
-        return;
-      }
+    const diff_day = end_date.diff(start_date, 'days');
+    if (diff_day < 90) {
+      setValidRange(true);
+      return;
+    }
+    if (diff_day >= 90) {
+      setValidRange(false);
+      toast({
+        description: 'Date cannot over than 3 month',
+        ...defaultErrorToastProps,
+      });
+      return;
     }
   }, [range_date]);
 
@@ -1565,30 +1585,34 @@ export default function (props: WithAdminPageProps) {
                     paddingRight: '36px',
                     width: '100%',
                     background: 'white',
-                    borderColor: '#D9DBE9'
+                    borderColor: !validRange ? '#E70000' : '#D9DBE9'
                   }}
                 />
+                {
+                  !validRange && (
+                    <Text fontSize={'12px'} fontWeight={'semibold'} color={'#E70000'}>Date cannot over than 3 month</Text>
+                  )
+                }
               </Flex>
               <Flex direction={'column'} gap={'4px'}>
                 <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Merchant</Text>
-                <XInputSelect key={''} type={'dropdown'} options={optionsMerchant} onChange={(e) => setQueryMerchantName(e)}/>
+                <XInputSelect key={''} type={'dropdown'} value={querymerchantName} options={optionsMerchant} onChange={(e) => setQueryMerchantName(e)}/>
               </Flex>
               <Flex direction={'column'} gap={'4px'}>
                 <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Channel</Text>
-                <XInputSelect key={''} type={'dropdown'} options={optionsBank} onChange={(e) => setQueryBank(e)}/>
+                <XInputSelect key={''} type={'dropdown'} value={queryBank} options={optionsBank} onChange={(e) => setQueryBank(e)}/>
               </Flex>
               <Flex direction={'column'} gap={'4px'}>
                 <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Status</Text>
-                <XInputSelect key={''} type={'dropdown'} options={optionsStatus} onChange={(e) => setQueryStatus(e)}/>
+                <XInputSelect key={''} type={'dropdown'} value={queryStatus} options={optionsStatus} onChange={(e) => setQueryStatus(e)}/>
               </Flex>
               <Flex direction={'column'} gap={'4px'}>
                 <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Multi Select PG</Text>
                 <XInputSelect key={''} type={'dropdown'} value={''} options={pgList} onChange={(e) => {
-                  if (!e) {
+                  if (pg.includes(e)) {
                     return;
                   }
                   setPg(prev => [...prev, e]);
-                  setPGList((prev: { label: string; value: string }[]) => prev.filter((item: { label: string; value: string }) => item.value !== e));
                 }}/>
               </Flex>
               <Flex flexWrap={'wrap'} gap={'10px'}>
@@ -1641,8 +1665,10 @@ export default function (props: WithAdminPageProps) {
                 onClick={() => {
                   setPage(0);
                   getListTransaction();
+                  setAdvance(false);
                 }}
-              >Filter</AButton>
+                isDisabled={range_date.length < 2 || !validRange}
+              >Apply Filter</AButton>
             </Flex>
           </ModalFooter>
         </ModalContent>
