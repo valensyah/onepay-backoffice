@@ -208,11 +208,12 @@ export default function (props: WithAdminPageProps) {
       const response = await axios.get('/send-money', { params });
       setListTransaction(response.data);
       setSummary(response.data.summary);
-      if (response.data.data.length === 0) {
+      if (response.data.total === 0) {
         toast({
           description: 'Data tidak ditemukan atau tidak ada transaksi',
           ...defaultErrorToastProps,
         });
+        return;
       }
     } catch (err: any) {
       toast({
@@ -242,6 +243,7 @@ export default function (props: WithAdminPageProps) {
           description: 'Data tidak ditemukan atau tidak ada transaksi',
           ...defaultErrorToastProps,
         });
+        return;
       }
       setTransaction(transaction);
       modalLog.onOpen();
@@ -493,11 +495,12 @@ export default function (props: WithAdminPageProps) {
       const response = await axios.get('/send-money', { params });
       setListTransaction(response.data);
       setSummary(response.data.summary);
-      if (response.data.data.length === 0) {
+      if (response.data.total === 0) {
         toast({
           description: 'Data tidak ditemukan atau tidak ada transaksi',
           ...defaultErrorToastProps,
         });
+        return;
       }
     } catch (err: any) {
       toast({
@@ -529,7 +532,14 @@ export default function (props: WithAdminPageProps) {
     if (isLoadedDataInit) {
       getListTransaction();
     }
-  }, [page, limit]);
+  }, [page]);
+
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      setPage(0);
+      getListTransaction();
+    }
+  }, [limit]);
 
   useEffect(() => {
     if (isLoadedDataInit) {

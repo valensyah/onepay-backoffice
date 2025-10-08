@@ -211,22 +211,8 @@ export default function (props: WithAdminPageProps) {
     setQ(newQuery.trim());
   };
 
-  async function getSummaryTransaction(customParams?: {
-    customQ?: string;
-    customQueryMerchant?: string;
-    customQueryStatus?: string;
-    customPg?: string[];
-    customRangeDate?: Date[];
-    customPage?: number;
-    customLimit?: number;
-  }) {
-    const effectiveRangeDate = customParams?.customRangeDate || range_date;
-    const effectiveQ = customParams?.customQ !== undefined ? customParams.customQ : q;
-    const effectiveQueryMerchant = customParams?.customQueryMerchant !== undefined ? customParams.customQueryMerchant : queryMerchant;
-    const effectiveQueryStatus = customParams?.customQueryStatus !== undefined ? customParams.customQueryStatus : queryStatus;
-    const effectivePg = customParams?.customPg !== undefined ? customParams.customPg : pg;
-
-    if (!effectiveRangeDate[0] || !effectiveRangeDate[1]) {
+  async function getSummaryTransaction() {
+    if (!range_date[0] || !range_date[1]) {
       return;
     }
 
@@ -234,12 +220,12 @@ export default function (props: WithAdminPageProps) {
       const response = await axios.get('/summary/transaction', {
         params: {
           type,
-          start_date: moment(effectiveRangeDate[0]).format('YYYY-MM-DD'),
-          end_date: moment(effectiveRangeDate[1]).format('YYYY-MM-DD'),
-          id: effectiveQ,
-          merchant_name: effectiveQueryMerchant,
-          pg_name: effectivePg.length > 0 ? effectivePg : undefined,
-          status: effectiveQueryStatus,
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+          id: q,
+          merchant_name: queryMerchant,
+          pg_name: pg.length > 0 ? pg : undefined,
+          status: queryStatus,
         },
       });
 
@@ -250,30 +236,14 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
-  async function getListTransaction(customParams?: {
-    customQ?: string;
-    customQueryMerchant?: string;
-    customQueryStatus?: string;
-    customPg?: string[];
-    customRangeDate?: Date[];
-    customPage?: number;
-    customLimit?: number;
-  }) {
+  async function getListTransaction() {
     setLoading(true);
 
-    const effectiveRangeDate = customParams?.customRangeDate || range_date;
-    const effectiveQ = customParams?.customQ !== undefined ? customParams.customQ : q;
-    const effectiveQueryMerchant = customParams?.customQueryMerchant !== undefined ? customParams.customQueryMerchant : queryMerchant;
-    const effectiveQueryStatus = customParams?.customQueryStatus !== undefined ? customParams.customQueryStatus : queryStatus;
-    const effectivePg = customParams?.customPg !== undefined ? customParams.customPg : pg;
-    const effectivePage = customParams?.customPage !== undefined ? customParams.customPage : page;
-    const effectiveLimit = customParams?.customLimit !== undefined ? customParams.customLimit : limit;
-
-    if (!effectiveRangeDate[0] || !effectiveRangeDate[1]) {
+    if (!range_date[0] || !range_date[1]) {
       return;
     }
 
-    if (moment(effectiveRangeDate[1]).diff(effectiveRangeDate[0], 'days') >= 90) {
+    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
       toast({
         description: 'Date cannot be over than 3 months',
         ...defaultErrorToastProps,
@@ -283,30 +253,28 @@ export default function (props: WithAdminPageProps) {
 
     try {
       // Get both list and summary in parallel
-      const [listResponse] = await Promise.all([
-        axios.get('/transaction', {
+      const listResponse = await axios.get('/transaction', {
           params: {
-            limit: effectiveLimit,
-            offset: effectivePage * effectiveLimit,
+            limit: limit,
+            offset: page * limit,
             type,
-            start_date: moment(effectiveRangeDate[0]).format('YYYY-MM-DD'),
-            end_date: moment(effectiveRangeDate[1]).format('YYYY-MM-DD'),
-            id: effectiveQ,
-            merchant_name: effectiveQueryMerchant,
-            status: effectiveQueryStatus,
-            pg_name: effectivePg.length > 0 ? effectivePg : undefined,
+            start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+            end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            id: q,
+            merchant_name: queryMerchant,
+            status: queryStatus,
+            pg_name: pg.length > 0 ? pg : undefined,
           },
-        }),
-        getSummaryTransaction(customParams),
-      ]);
-
+      })
+      
       setListTransaction(listResponse.data);
 
-      if (listResponse.data.data.length === 0) {
+      if (listResponse.data.total === 0) {
         toast({
           description: 'Data tidak ditemukan atau tidak ada transaksi',
           ...defaultErrorToastProps,
         });
+        return;
       }
     } catch (err: any) {
       toast({
@@ -590,33 +558,42 @@ export default function (props: WithAdminPageProps) {
     getListPG();
     getListMerchant();
     getListTransaction();
+    getSummaryTransaction();
   }, []);
 
   // Initialize temporary values when modal is opened
   useEffect(() => {
     if (isAdvancedFilterOpen) {
       // Always sync temporary values with actual filter values when modal opens
-      setTempQuery(q);
       setTempQueryMerchant(queryMerchant);
       setTempQueryStatus(queryStatus);
       setTempPg(pg);
       setTempSelectedPgList(selectedPgList);
       setTempRangeDate(range_date);
     }
-  }, [isAdvancedFilterOpen, q, queryMerchant, queryStatus, pg, selectedPgList, range_date]);
+  }, [isAdvancedFilterOpen, queryMerchant, queryStatus, pg, selectedPgList, range_date]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
       getListTransaction();
     }
-  }, [page, limit]);
+  }, [page]);
 
-  // useEffect(() => {
-  //   if (isLoadedDataInit) {
-  //     setPage(0);
-  //     getListTransaction();
-  //   }
-  // }, [q, queryMerchant, queryStatus, pg]);
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      setPage(0);
+      getListTransaction();
+    }
+  }, [limit]);
+
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      setPage(0);
+      setTempQuery(q);
+      getListTransaction();
+      getSummaryTransaction()
+    }
+  }, [q]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
@@ -1312,15 +1289,9 @@ export default function (props: WithAdminPageProps) {
                   setPage(0);
 
                   // Use immediate reset values in API call to avoid race condition
-                  getListTransaction({
-                    customQ: '',
-                    customQueryMerchant: '',
-                    customQueryStatus: '',
-                    customPg: [],
-                    customRangeDate: resetRangeDate,
-                    customPage: 0, // Reset to first page when resetting filter
-                    customLimit: limit,
-                  });
+                  getListTransaction();
+
+                  getSummaryTransaction();
 
                   setIsAdvancedFilterOpen(false);
                 }}>
@@ -1347,15 +1318,9 @@ export default function (props: WithAdminPageProps) {
                   setPage(0);
 
                   // Use immediate values in API call to avoid race condition
-                  getListTransaction({
-                    customQ: tempQuery,
-                    customQueryMerchant: tempQueryMerchant,
-                    customQueryStatus: tempQueryStatus,
-                    customPg: tempPg,
-                    customRangeDate: tempRangeDate,
-                    customPage: 0, // Reset to first page when applying filter
-                    customLimit: limit,
-                  });
+                  getListTransaction();
+
+                  getSummaryTransaction();
 
                   setIsAdvancedFilterOpen(false);
                 }}
