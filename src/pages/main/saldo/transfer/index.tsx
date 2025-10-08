@@ -276,7 +276,9 @@ export default function (props: WithAdminPageProps) {
           description: 'No transactions found for export.',
           ...defaultErrorToastProps,
         });
+        return;
       }
+
       modalExport?.open();
       const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 1000;
       const totalFile = Math.ceil(list_transaction.total / limitData);
@@ -293,6 +295,7 @@ export default function (props: WithAdminPageProps) {
             limit: take,
             start_date: moment(range_date[0]).format('YYYY-MM-DD'),
             end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            account_name: q,
             merchant_name: querymerchantName,
             status: queryStatus,
             bank_name: queryBank,
