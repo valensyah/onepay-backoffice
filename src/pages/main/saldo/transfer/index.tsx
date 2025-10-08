@@ -487,8 +487,8 @@ export default function (props: WithAdminPageProps) {
     const params = {
       limit,
       offset: 0,
-      start_date: moment().startOf('month').toDate(),
-      end_date: moment().endOf('month').toDate(),
+      start_date: moment(moment().startOf('month').toDate()).format('YYYY-MM-DD'),
+      end_date: moment(moment().endOf('month').toDate()).format('YYYY-MM-DD'),
     };
 
     try {

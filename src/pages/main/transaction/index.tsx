@@ -224,7 +224,7 @@ export default function (props: WithAdminPageProps) {
           end_date: moment(range_date[1]).format('YYYY-MM-DD'),
           id: q,
           merchant_name: queryMerchant,
-          pg_name: pg.length > 0 ? pg : undefined,
+          pg_name: tempPg.length > 0 ? tempPg : undefined,
           status: queryStatus,
         },
       });
@@ -254,19 +254,19 @@ export default function (props: WithAdminPageProps) {
     try {
       // Get both list and summary in parallel
       const listResponse = await axios.get('/transaction', {
-          params: {
-            limit: limit,
-            offset: page * limit,
-            type,
-            start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-            end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-            id: q,
-            merchant_name: queryMerchant,
-            status: queryStatus,
-            pg_name: pg.length > 0 ? pg : undefined,
-          },
+        params: {
+          limit: limit,
+          offset: page * limit,
+          type,
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+          id: q,
+          merchant_name: queryMerchant,
+          status: queryStatus,
+          pg_name: tempPg.length > 0 ? tempPg : undefined,
+        },
       })
-      
+
       setListTransaction(listResponse.data);
 
       if (listResponse.data.total === 0) {
@@ -334,7 +334,7 @@ export default function (props: WithAdminPageProps) {
             id: q,
             merchant_name: queryMerchant,
             status: queryStatus,
-            pg_name: pg.length > 0 ? pg : undefined,
+            pg_name: tempPg.length > 0 ? tempPg : undefined,
           },
         });
 
@@ -554,24 +554,68 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+  async function resetFilter() {
+    setLoading(true);
+
+    try {
+      const listResponse = await axios.get('/transaction', {
+        params: {
+          limit: limit,
+          offset: 0,
+          type,
+          start_date: moment(moment().startOf('month').toDate()).format('YYYY-MM-DD'),
+          end_date: moment(moment().endOf('month').toDate()).format('YYYY-MM-DD'),
+        },
+      })
+
+      setListTransaction(listResponse.data);
+
+      const response = await axios.get('/summary/transaction', {
+        params: {
+          type,
+          start_date: moment(moment().startOf('month').toDate()).format('YYYY-MM-DD'),
+          end_date: moment(moment().endOf('month').toDate()).format('YYYY-MM-DD'),
+        },
+      });
+
+      setSummary(response.data);
+
+      if (listResponse.data.total === 0) {
+        toast({
+          description: 'Data tidak ditemukan atau tidak ada transaksi',
+          ...defaultErrorToastProps,
+        });
+        return;
+      }
+
+
+    } catch (err: any) {
+      toast({
+        description: err.response.data.toString(),
+        ...defaultErrorToastProps,
+      });
+      setSummary(DEFAULT_SUMMARY_TRANSACTION);
+    } finally {
+      setQ('');
+      setQueryMerchant('');
+      setQueryStatus('');
+      setTempPg([]);
+      setTempSelectedPgList([]);
+      setRangeDate([moment().startOf('month').toDate(), moment().endOf('month').toDate()]);
+      setPage(0);
+      setIsAdvancedFilterOpen(false);
+
+      setLoading(false);
+      setIsLoadedDataInit(true);
+    }
+  }
+
   useEffect(() => {
     getListPG();
     getListMerchant();
     getListTransaction();
     getSummaryTransaction();
   }, []);
-
-  // Initialize temporary values when modal is opened
-  useEffect(() => {
-    if (isAdvancedFilterOpen) {
-      // Always sync temporary values with actual filter values when modal opens
-      setTempQueryMerchant(queryMerchant);
-      setTempQueryStatus(queryStatus);
-      setTempPg(pg);
-      setTempSelectedPgList(selectedPgList);
-      setTempRangeDate(range_date);
-    }
-  }, [isAdvancedFilterOpen, queryMerchant, queryStatus, pg, selectedPgList, range_date]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
@@ -648,7 +692,6 @@ export default function (props: WithAdminPageProps) {
       }
 
       setPage(0);
-      // getListTransaction();
     }
   }, [range_date]);
 
@@ -1168,58 +1211,57 @@ export default function (props: WithAdminPageProps) {
         <ModalOverlay />
         <ModalContent>
           <ModalHeader>Advanced Filter</ModalHeader>
-          <ModalCloseButton />
           <ModalBody width="100%" p={6}>
             <Flex direction="column" gap="5px" width="100%">
               <Text fontSize="sm">Range Date</Text>
               <DateRangeFilter
-                query={tempQuery}
-                onQueryChange={setTempQuery}
-                onDatesChange={setTempRangeDate}
+                query={q}
+                onQueryChange={setQ}
+                onDatesChange={setRangeDate}
                 placeholder="Search "
-                dates={tempRangeDate}
+                dates={range_date}
                 enabledDropdownFilter={false}
                 enableTooltip={true}
                 tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
                 fullWidth={true}
               />
-              {tempRangeDate && tempRangeDate.length === 2 && tempRangeDate[0] && tempRangeDate[1] &&
-                moment(tempRangeDate[1]).diff(tempRangeDate[0], 'days') >= 90 && (
-                <Text
-                  fontSize="xs"
-                  color="red.500"
-                  mt={1}
-                  borderColor="blue.300"
-                  pb={1}
-                >
-                  Maximum period range is 90 days
-                </Text>
-              )}
+              {range_date && range_date.length === 2 && range_date[0] && range_date[1] &&
+                moment(range_date[1]).diff(range_date[0], 'days') >= 90 && (
+                  <Text
+                    fontSize="xs"
+                    color="red.500"
+                    mt={1}
+                    borderColor="blue.300"
+                    pb={1}
+                  >
+                    Maximum period range is 90 days
+                  </Text>
+                )}
               <Text fontSize="sm" marginTop={'10px'}>Merchant</Text>
               <TableSearchFilter
-                query={tempQueryMerchant}
-                onQueryChange={setTempQueryMerchant}
-                onDatesChange={setTempRangeDate}
-                dates={tempRangeDate}
+                query={queryMerchant}
+                onQueryChange={setQueryMerchant}
+                onDatesChange={setRangeDate}
+                dates={range_date}
                 enabledDropdownFilter={true}
                 placeholder={'Merchant'}
                 options={optionsMerchant}
                 disabledDateFilter={true}
-                value={tempQueryMerchant}
-                clearValue={tempQueryMerchant === ''}
+                value={queryMerchant}
+                clearValue={queryMerchant === ''}
                 fullWidth={true}
               />
               <Text fontSize="sm" marginTop={'10px'}>Status</Text>
               <TableSearchFilter
-                query={tempQueryStatus}
-                onQueryChange={setTempQueryStatus}
-                onDatesChange={setTempRangeDate}
-                dates={tempRangeDate}
+                query={queryStatus}
+                onQueryChange={setQueryStatus}
+                onDatesChange={setRangeDate}
+                dates={range_date}
                 enabledDropdownFilter={true}
                 placeholder={'Status'}
                 options={optionsStatus}
-                value={tempQueryStatus}
-                clearValue={tempQueryStatus === ''}
+                value={queryStatus}
+                clearValue={queryStatus === ''}
                 disabledDateFilter={true}
                 fullWidth={true}
               />
@@ -1237,6 +1279,7 @@ export default function (props: WithAdminPageProps) {
                   }}
                   placeholder={"Search PG..."}
                   style={{ width: "100%" }}
+                  // options={pgList.filter(pgLoop => !tempSelectedPgList.some(item => item.value === pgLoop.value))}
                   options={pgList.filter(pg => !tempSelectedPgList.some(item => item.value === pg.value))}
 
                 />
@@ -1270,30 +1313,7 @@ export default function (props: WithAdminPageProps) {
             <Flex gap="12px" justify="flex-end" w="100%">
               <Button rounded={20} borderWidth={'1px'} background={'white'} color={'#000'}
                 borderColor={'#cccccc'} onClick={() => {
-                  // Reset temp values
-                  setTempQuery('');
-                  setTempQueryMerchant('');
-                  setTempQueryStatus('');
-                  setTempPg([]);
-                  setTempSelectedPgList([]);
-                  setTempRangeDate([moment().startOf('month').toDate(), moment().endOf('month').toDate()]);
-
-                  // Apply reset values
-                  const resetRangeDate = [moment().startOf('month').toDate(), moment().endOf('month').toDate()];
-                  setQ('');
-                  setQueryMerchant('');
-                  setQueryStatus('');
-                  setPg([]);
-                  setSelectedPgList([]);
-                  setRangeDate(resetRangeDate);
-                  setPage(0);
-
-                  // Use immediate reset values in API call to avoid race condition
-                  getListTransaction();
-
-                  getSummaryTransaction();
-
-                  setIsAdvancedFilterOpen(false);
+                  resetFilter()
                 }}>
                 Reset
               </Button>
@@ -1301,20 +1321,15 @@ export default function (props: WithAdminPageProps) {
                 rounded={20}
                 colorScheme="blue"
                 isDisabled={
-                  !tempRangeDate ||
-                  tempRangeDate.length < 2 ||
-                  !tempRangeDate[0] ||
-                  !tempRangeDate[1] ||
-                  moment(tempRangeDate[1]).diff(tempRangeDate[0], 'days') >= 90
+                  !range_date ||
+                  range_date.length < 2 ||
+                  !range_date[0] ||
+                  !range_date[1] ||
+                  moment(range_date[1]).diff(range_date[0], 'days') >= 90
                 }
                 onClick={() => {
-                  // Apply filter with immediate values to avoid race condition
-                  setQ(tempQuery);
-                  setQueryMerchant(tempQueryMerchant);
-                  setQueryStatus(tempQueryStatus);
-                  setPg(tempPg);
                   setSelectedPgList(tempSelectedPgList);
-                  setRangeDate(tempRangeDate);
+
                   setPage(0);
 
                   // Use immediate values in API call to avoid race condition
