@@ -602,7 +602,7 @@ export default function (props: WithAdminPageProps) {
         <Flex justify={'space-between'}>
           <Flex w={'100%'} direction={'column'} gap={'24px'}>
             <Text fontSize={'1.9em'} fontWeight={900}>
-              Histori Transfer Merchant
+              History Transfer Merchant
             </Text>
             <Card w={'100%'} h={'154px'} bg={'white'} borderRadius={'8px'}>
               <Flex w={'100%'} h={'100%'} direction={'column'} justifyContent={'space-between'}>
