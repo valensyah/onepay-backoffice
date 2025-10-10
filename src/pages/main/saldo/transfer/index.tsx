@@ -594,15 +594,7 @@ export default function (props: WithAdminPageProps) {
   }, [range_date]);
 
   useEffect(() => {
-    setOptionsBank(
-      Array.from(
-        new Set(
-          list_transaction.data.map(
-            (trx: SendMoneyTransaction) => trx.pra_disburse?.assign_payment_method.channel.name
-          )
-        )
-      ).map((bank_name) => ({ label: bank_name, value: bank_name }))
-    );
+    getChannelOptions();
   }, [list_transaction]);
 
   return (
