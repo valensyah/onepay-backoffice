@@ -82,7 +82,7 @@ export namespace TransactionData {
   }
 }
 
-interface SendMoneyTransaction extends Trx {}
+interface SendMoneyTransaction extends Trx { }
 
 export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
@@ -124,6 +124,26 @@ export default function (props: WithAdminPageProps) {
   const [queryStatus, setQueryStatus] = useState<string>('');
   const [querymerchantName, setQueryMerchantName] = useState<string>('');
   const [optionsBank, setOptionsBank] = useState<{ label: string; value: string }[]>([]);
+
+  const getChannelOptions = async () => {
+    try {
+      const response = await axios.get('/multi-biller/channel/filter', {
+        params: {
+          limit: 9999,
+          offset: 0,
+          group: 'TRANSFER'
+        }
+      });
+      if (response.data.data) {
+        setOptionsBank(response.data.data.map((channel: any) => ({
+          label: channel.name,
+          value: channel.channel_code
+        })));
+      }
+    } catch (error) {
+      console.error('Failed to fetch channel options:', error);
+    }
+  };
   const [pg, setPg] = useState<string[]>([]);
   const [pgList, setPGList] = useState<any>([]);
   const handleQueryChange = (newQuery: string) => {
@@ -200,7 +220,7 @@ export default function (props: WithAdminPageProps) {
       account_name: q,
       merchant_name: querymerchantName,
       status: queryStatus,
-      bank_name: queryBank,
+      bank_code: queryBank,
       pg_name: pg,
     };
 
@@ -300,7 +320,7 @@ export default function (props: WithAdminPageProps) {
             account_name: q,
             merchant_name: querymerchantName,
             status: queryStatus,
-            bank_name: queryBank,
+            bank_code: queryBank,
             pg_name: pg,
           },
         });
@@ -526,6 +546,7 @@ export default function (props: WithAdminPageProps) {
     getListMerchant();
     getListTransaction();
     getListPG();
+    getChannelOptions();
   }, []);
 
   useEffect(() => {
@@ -583,7 +604,7 @@ export default function (props: WithAdminPageProps) {
       ).map((bank_name) => ({ label: bank_name, value: bank_name }))
     );
   }, [list_transaction]);
-  
+
   return (
     <TemplateAuth admin={props.admin}>
       <Flex direction={'column'} gap={'20px'}>
@@ -602,7 +623,7 @@ export default function (props: WithAdminPageProps) {
         <Flex justify={'space-between'}>
           <Flex w={'100%'} direction={'column'} gap={'24px'}>
             <Text fontSize={'1.9em'} fontWeight={900}>
-              Histori Transfer Merchant
+              History Transfer Merchant
             </Text>
             <Card w={'100%'} h={'154px'} bg={'white'} borderRadius={'8px'}>
               <Flex w={'100%'} h={'100%'} direction={'column'} justifyContent={'space-between'}>
@@ -1609,15 +1630,15 @@ export default function (props: WithAdminPageProps) {
               </Flex>
               <Flex direction={'column'} gap={'4px'}>
                 <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Merchant</Text>
-                <XInputSelect key={''} type={'dropdown'} value={querymerchantName} options={optionsMerchant} onChange={(e) => setQueryMerchantName(e)}/>
+                <XInputSelect key={''} type={'dropdown'} value={querymerchantName} options={optionsMerchant} onChange={(e) => setQueryMerchantName(e)} />
               </Flex>
               <Flex direction={'column'} gap={'4px'}>
                 <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Channel</Text>
-                <XInputSelect key={''} type={'dropdown'} value={queryBank} options={optionsBank} onChange={(e) => setQueryBank(e)}/>
+                <XInputSelect key={''} type={'dropdown'} value={queryBank} options={optionsBank} onChange={(e) => setQueryBank(e)} />
               </Flex>
               <Flex direction={'column'} gap={'4px'}>
                 <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Status</Text>
-                <XInputSelect key={''} type={'dropdown'} value={queryStatus} options={optionsStatus} onChange={(e) => setQueryStatus(e)}/>
+                <XInputSelect key={''} type={'dropdown'} value={queryStatus} options={optionsStatus} onChange={(e) => setQueryStatus(e)} />
               </Flex>
               <Flex direction={'column'} gap={'4px'}>
                 <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Multi Select PG</Text>
@@ -1626,7 +1647,7 @@ export default function (props: WithAdminPageProps) {
                     return;
                   }
                   setPg(prev => [...prev, e]);
-                }}/>
+                }} />
               </Flex>
               <Flex flexWrap={'wrap'} gap={'10px'}>
                 {pg.map((item, index) => (
