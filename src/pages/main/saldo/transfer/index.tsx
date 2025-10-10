@@ -220,7 +220,7 @@ export default function (props: WithAdminPageProps) {
       account_name: q,
       merchant_name: querymerchantName,
       status: queryStatus,
-      bank_name: queryBank,
+      bank_code: queryBank,
       pg_name: pg,
     };
 
