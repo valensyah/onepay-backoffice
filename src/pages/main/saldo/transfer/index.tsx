@@ -593,9 +593,6 @@ export default function (props: WithAdminPageProps) {
     }
   }, [range_date]);
 
-  useEffect(() => {
-    getChannelOptions();
-  }, [list_transaction]);
 
   return (
     <TemplateAuth admin={props.admin}>
