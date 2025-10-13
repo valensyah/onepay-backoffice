@@ -33,6 +33,9 @@ import {
   PopoverContent,
   Link,
   Card,
+  ModalHeader,
+  TagCloseButton,
+  TagLabel,
 } from '@chakra-ui/react';
 import axios from 'axios';
 import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
@@ -52,6 +55,9 @@ import { OnModalReady } from '@/components/modal/ModalInfo';
 import { ChakraJsonDisplay } from '@/components/json/json-formatter';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
+import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
+import { XInputSelect } from '@/components/form/input/XInputSelect';
+import { channel } from 'diagnostics_channel';
 
 export const getServerSideProps = generateGetServerSideProps('transfer');
 
@@ -76,7 +82,7 @@ export namespace TransactionData {
   }
 }
 
-interface SendMoneyTransaction extends Trx {}
+interface SendMoneyTransaction extends Trx { }
 
 export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
@@ -118,7 +124,27 @@ export default function (props: WithAdminPageProps) {
   const [queryStatus, setQueryStatus] = useState<string>('');
   const [querymerchantName, setQueryMerchantName] = useState<string>('');
   const [optionsBank, setOptionsBank] = useState<{ label: string; value: string }[]>([]);
-  const [pg, setPg] = useState<string>('');
+
+  const getChannelOptions = async () => {
+    try {
+      const response = await axios.get('/multi-biller/channel/filter', {
+        params: {
+          limit: 9999,
+          offset: 0,
+          group: 'TRANSFER'
+        }
+      });
+      if (response.data.data) {
+        setOptionsBank(response.data.data.map((channel: any) => ({
+          label: channel.name,
+          value: channel.channel_code
+        })));
+      }
+    } catch (error) {
+      console.error('Failed to fetch channel options:', error);
+    }
+  };
+  const [pg, setPg] = useState<string[]>([]);
   const [pgList, setPGList] = useState<any>([]);
   const handleQueryChange = (newQuery: string) => {
     setQ(newQuery.trim());
@@ -168,6 +194,9 @@ export default function (props: WithAdminPageProps) {
     DOWN: 75,
   };
 
+  const [isAdvanceFilter, setAdvance] = useState<boolean>(false);
+  const [validRange, setValidRange] = useState<boolean>(true);
+
   async function getListTransaction() {
     setLoading(true);
 
@@ -191,7 +220,7 @@ export default function (props: WithAdminPageProps) {
       account_name: q,
       merchant_name: querymerchantName,
       status: queryStatus,
-      bank_name: queryBank,
+      bank_code: queryBank,
       pg_name: pg,
     };
 
@@ -199,11 +228,12 @@ export default function (props: WithAdminPageProps) {
       const response = await axios.get('/send-money', { params });
       setListTransaction(response.data);
       setSummary(response.data.summary);
-      if (response.data.data.length === 0) {
+      if (response.data.total === 0) {
         toast({
           description: 'Data tidak ditemukan atau tidak ada transaksi',
           ...defaultErrorToastProps,
         });
+        return;
       }
     } catch (err: any) {
       toast({
@@ -233,6 +263,7 @@ export default function (props: WithAdminPageProps) {
           description: 'Data tidak ditemukan atau tidak ada transaksi',
           ...defaultErrorToastProps,
         });
+        return;
       }
       setTransaction(transaction);
       modalLog.onOpen();
@@ -267,7 +298,9 @@ export default function (props: WithAdminPageProps) {
           description: 'No transactions found for export.',
           ...defaultErrorToastProps,
         });
+        return;
       }
+
       modalExport?.open();
       const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 1000;
       const totalFile = Math.ceil(list_transaction.total / limitData);
@@ -284,9 +317,10 @@ export default function (props: WithAdminPageProps) {
             limit: take,
             start_date: moment(range_date[0]).format('YYYY-MM-DD'),
             end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            account_name: q,
             merchant_name: querymerchantName,
             status: queryStatus,
-            bank_name: queryBank,
+            bank_code: queryBank,
             pg_name: pg,
           },
         });
@@ -465,68 +499,104 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+  const handleRemovePg = (pg: string) => {
+    setPg(prev => prev.filter(item => item !== pg));
+  }
+
+  const resetFilter = async () => {
+    const params = {
+      limit,
+      offset: 0,
+      start_date: moment(moment().startOf('month').toDate()).format('YYYY-MM-DD'),
+      end_date: moment(moment().endOf('month').toDate()).format('YYYY-MM-DD'),
+    };
+
+    try {
+      const response = await axios.get('/send-money', { params });
+      setListTransaction(response.data);
+      setSummary(response.data.summary);
+      if (response.data.total === 0) {
+        toast({
+          description: 'Data tidak ditemukan atau tidak ada transaksi',
+          ...defaultErrorToastProps,
+        });
+        return;
+      }
+    } catch (err: any) {
+      toast({
+        description: err.response.data.toString(),
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setLoading(false);
+      setIsLoadedDataInit(true);
+      setAdvance(false);
+      setRangeDate([
+        moment().startOf('month').toDate(),
+        moment().endOf('month').toDate(),
+      ]);
+      setQueryBank('');
+      setQueryStatus('');
+      setQueryMerchantName('');
+      setPg([]);
+    }
+  }
+
   useEffect(() => {
     getListMerchant();
     getListTransaction();
     getListPG();
+    getChannelOptions();
   }, []);
 
   useEffect(() => {
     if (isLoadedDataInit) {
       getListTransaction();
     }
-  }, [page, limit]);
+  }, [page]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
       setPage(0);
       getListTransaction();
     }
-  }, [q, queryBank, queryStatus, querymerchantName, pg]);
+  }, [limit]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
-      if (range_date.length < 2) {
-        return;
-      }
-
-      const start_date = range_date[0];
-      const end_date = moment(range_date[1]);
-      end_date.set({ h: 23, m: 59, s: 59 });
-
-      const diff_day = end_date.diff(start_date, 'days');
-
-      if (diff_day >= 90) {
-        toast({
-          description: 'Date cannot over than 3 month',
-          ...defaultErrorToastProps,
-        });
-        setPage(0);
-        setListTransaction({
-          total: 0,
-          data: [],
-        });
-        setSummary(DEFAULT_SUMMARY_TRANSACTION);
-        return;
-      }
-
       setPage(0);
       getListTransaction();
+    }
+  }, [q]);
+
+  useEffect(() => {
+    if (range_date.length < 2) {
+      return;
+    }
+
+    const start_date = range_date[0];
+    const end_date = moment(range_date[1]);
+    end_date.set({ h: 23, m: 59, s: 59 });
+
+    const diff_day = end_date.diff(start_date, 'days');
+    if (diff_day < 90) {
+      setValidRange(true);
+      return;
+    }
+    if (diff_day >= 90) {
+      setValidRange(false);
+      toast({
+        description: 'Date cannot over than 3 month',
+        ...defaultErrorToastProps,
+      });
+      return;
     }
   }, [range_date]);
 
   useEffect(() => {
-    setOptionsBank(
-      Array.from(
-        new Set(
-          list_transaction.data.map(
-            (trx: SendMoneyTransaction) => trx.pra_disburse?.assign_payment_method.channel.name
-          )
-        )
-      ).map((bank_name) => ({ label: bank_name, value: bank_name }))
-    );
+    getChannelOptions();
   }, [list_transaction]);
-  console.log(summary);
+
   return (
     <TemplateAuth admin={props.admin}>
       <Flex direction={'column'} gap={'20px'}>
@@ -545,7 +615,7 @@ export default function (props: WithAdminPageProps) {
         <Flex justify={'space-between'}>
           <Flex w={'100%'} direction={'column'} gap={'24px'}>
             <Text fontSize={'1.9em'} fontWeight={900}>
-              Histori Transfer Merchant
+              History Transfer Merchant
             </Text>
             <Card w={'100%'} h={'154px'} bg={'white'} borderRadius={'8px'}>
               <Flex w={'100%'} h={'100%'} direction={'column'} justifyContent={'space-between'}>
@@ -655,6 +725,7 @@ export default function (props: WithAdminPageProps) {
             {modalUpdateStatus(transaction)}
             {modalUpdateFraud(transaction)}
             {modalLogStatus(transaction)}
+            {modalAdvanceFilter()}
           </Portal>
         </Flex>
         <ShadowContainer p={0}>
@@ -671,78 +742,20 @@ export default function (props: WithAdminPageProps) {
                     disabledDateFilter={true}
                     clearValue={q === ''}
                   />
-                  <TableSearchFilter
-                    query={querymerchantName}
-                    onQueryChange={setQueryMerchantName}
-                    onDatesChange={setRangeDate}
-                    dates={range_date}
-                    enabledDropdownFilter={true}
-                    placeholder={'All Merchant'}
-                    options={optionsMerchant}
-                    disabledDateFilter={true}
-                    clearValue={querymerchantName === ''}
-                  />
-                  <TableSearchFilter
-                    query={queryStatus}
-                    onQueryChange={setQueryStatus}
-                    onDatesChange={setRangeDate}
-                    dates={range_date}
-                    enabledDropdownFilter={true}
-                    placeholder={'All Status'}
-                    options={optionsStatus}
-                    disabledDateFilter={true}
-                    clearValue={queryStatus === ''}
-                  />
-                  <AButton
-                    isLoading={loading}
-                    bgColor={'white'}
-                    leftIcon={<img src="/icons/filter-group-data.svg" alt="Clear Icon" />}
-                    onClick={() => setShowFilters(!showFilters)}
-                  />
                 </Flex>
-                {showFilters && (
-                  <Flex direction={'revert'} gap={'12px'}>
-                    <TableSearchFilter
-                      query={pg}
-                      onQueryChange={setPg}
-                      onDatesChange={setRangeDate}
-                      dates={range_date}
-                      enabledDropdownFilter={true}
-                      placeholder={'Search by PG'}
-                      options={pgList}
-                      disabledDateFilter={true}
-                      clearValue={pg === ''}
-                    />
-                    <TableSearchFilter
-                      query={queryBank}
-                      onQueryChange={setQueryBank}
-                      onDatesChange={setRangeDate}
-                      dates={range_date}
-                      enabledDropdownFilter={true}
-                      placeholder={'Payment Channel'}
-                      options={optionsBank}
-                      clearValue={queryBank === ''}
-                    />
-                  </Flex>
-                )}
               </Flex>
               <Flex gap={'12px'}>
-                {queryBank && queryStatus && q && querymerchantName && (
-                  <AButton
-                    onClick={() => {
-                      setQ('');
-                      setQueryStatus(''); // replace with the initial value of range_date
-                      setQueryBank('');
-                      setQueryMerchantName(''); // replace with the initial value of queryBank
-                    }}
-                    bgColor={'white'}
-                    color={'#2394E5'}
-                    borderWidth={'1px'}
-                    borderColor={'#2394E5'}
-                  >
-                    Clear All Query
-                  </AButton>
-                )}
+                <AButton
+                  onClick={() => setAdvance(true)}
+                  bgColor={'white'}
+                  color={'#2394E5'}
+                  borderWidth={'1px'}
+                  borderColor={'#2394E5'}
+                  gap={'10px'}
+                >
+                  <Image src='/icons/icon-advance-filter.svg' width={18} height={18} alt='advance-filter' />
+                  Advance filter
+                </AButton>
                 <AButton
                   isLoading={loading}
                   onClick={exportList}
@@ -750,7 +763,9 @@ export default function (props: WithAdminPageProps) {
                   color={'#2394E5'}
                   borderWidth={'1px'}
                   borderColor={'#2394E5'}
+                  gap={'10px'}
                 >
+                  <Image src={'/icons/icon-export-new.svg'} width={17} height={17} alt={'export'} />
                   Export
                 </AButton>
               </Flex>
@@ -1565,5 +1580,125 @@ export default function (props: WithAdminPageProps) {
         />
       </svg>
     );
+  }
+
+  function modalAdvanceFilter() {
+    return (
+      <Modal isOpen={isAdvanceFilter} onClose={() => setAdvance(false)}>
+        <ModalOverlay></ModalOverlay>
+        <ModalContent>
+          <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'} fontSize={'16px'} fontWeight={700} color={'#6E7191'}>Advance Filter</ModalHeader>
+          <ModalBody py={'20px'} px={'24px'}>
+            <Flex direction={'column'} gap={'8px'}>
+              <Flex direction={'column'} gap={'4px'}>
+                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Range Date</Text>
+                <XInputRangeDate
+                  rightItem={
+                    <Image
+                      mr={'12px'}
+                      w={'20px'}
+                      h={'20px'}
+                      objectFit={'contain'}
+                      src={'/icons/icon-calendar.svg'}
+                    />
+                  }
+                  minDate={new Date('2024-04-07')}
+                  type={'range-date'}
+                  dates={range_date}
+                  onDateChange={setRangeDate}
+                  key={''}
+                  style={{
+                    paddingRight: '36px',
+                    width: '100%',
+                    background: 'white',
+                    borderColor: !validRange ? '#E70000' : '#D9DBE9'
+                  }}
+                />
+                {
+                  !validRange && (
+                    <Text fontSize={'12px'} fontWeight={'semibold'} color={'#E70000'}>Date cannot over than 3 month</Text>
+                  )
+                }
+              </Flex>
+              <Flex direction={'column'} gap={'4px'}>
+                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Merchant</Text>
+                <XInputSelect key={''} type={'dropdown'} value={querymerchantName} options={optionsMerchant} onChange={(e) => setQueryMerchantName(e)} />
+              </Flex>
+              <Flex direction={'column'} gap={'4px'}>
+                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Channel</Text>
+                <XInputSelect key={''} type={'dropdown'} value={queryBank} options={optionsBank} onChange={(e) => setQueryBank(e)} />
+              </Flex>
+              <Flex direction={'column'} gap={'4px'}>
+                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Status</Text>
+                <XInputSelect key={''} type={'dropdown'} value={queryStatus} options={optionsStatus} onChange={(e) => setQueryStatus(e)} />
+              </Flex>
+              <Flex direction={'column'} gap={'4px'}>
+                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Multi Select PG</Text>
+                <XInputSelect key={''} type={'dropdown'} value={''} options={pgList} onChange={(e) => {
+                  if (pg.includes(e)) {
+                    return;
+                  }
+                  setPg(prev => [...prev, e]);
+                }} />
+              </Flex>
+              <Flex flexWrap={'wrap'} gap={'10px'}>
+                {pg.map((item, index) => (
+                  <Tag
+                    key={index}
+                    size="md"
+                    outlineColor={"#2394E5"}
+                    borderRadius={"2.5px"}
+                    background={"transparent"}
+                    m={1}
+                    px={3}
+                  >
+                    <TagLabel color={"#2394E5"}>{item}</TagLabel>
+                    <TagCloseButton
+                      color={"#2394E5"}
+                      onClick={() => handleRemovePg(item)}
+                    />
+                  </Tag>
+                ))}
+              </Flex>
+            </Flex>
+          </ModalBody>
+          <ModalFooter>
+            <Flex gap={'10px'}>
+              <AButton
+                bg={'transparent'}
+                color={'#7E8587'}
+                border={'1px'}
+                borderColor={'#7E8587'}
+                _hover={{
+                  color: '#FFFF',
+                  bg: '#555770'
+                }}
+                onClick={() => {
+                  resetFilter();
+                }}
+              >Reset</AButton>
+              <AButton
+                bg={'#0085E4'}
+                color={'#FFFF'}
+                border={'1px'}
+                borderColor={'transparent'}
+                _hover={{
+                  color: '#0085E4',
+                  bg: '#FFFF',
+                  border: '1px',
+                  borderColor: '#0085E4'
+                }}
+                onClick={() => {
+                  setPage(0);
+                  getListTransaction();
+                  setAdvance(false);
+                }}
+                isDisabled={range_date.length < 2 || !validRange}
+              >Apply Filter</AButton>
+            </Flex>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+    )
   }
 }
