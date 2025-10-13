@@ -82,7 +82,7 @@ export namespace TransactionData {
   }
 }
 
-interface SendMoneyTransaction extends Trx { }
+interface SendMoneyTransaction extends Trx {}
 
 export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
@@ -131,14 +131,16 @@ export default function (props: WithAdminPageProps) {
         params: {
           limit: 9999,
           offset: 0,
-          group: 'TRANSFER'
-        }
+          group: 'TRANSFER',
+        },
       });
       if (response.data.data) {
-        setOptionsBank(response.data.data.map((channel: any) => ({
-          label: channel.name,
-          value: channel.channel_code
-        })));
+        setOptionsBank(
+          response.data.data.map((channel: any) => ({
+            label: channel.name,
+            value: channel.channel_code,
+          }))
+        );
       }
     } catch (error) {
       console.error('Failed to fetch channel options:', error);
@@ -500,8 +502,8 @@ export default function (props: WithAdminPageProps) {
   }
 
   const handleRemovePg = (pg: string) => {
-    setPg(prev => prev.filter(item => item !== pg));
-  }
+    setPg((prev) => prev.filter((item) => item !== pg));
+  };
 
   const resetFilter = async () => {
     const params = {
@@ -531,16 +533,13 @@ export default function (props: WithAdminPageProps) {
       setLoading(false);
       setIsLoadedDataInit(true);
       setAdvance(false);
-      setRangeDate([
-        moment().startOf('month').toDate(),
-        moment().endOf('month').toDate(),
-      ]);
+      setRangeDate([moment().startOf('month').toDate(), moment().endOf('month').toDate()]);
       setQueryBank('');
       setQueryStatus('');
       setQueryMerchantName('');
       setPg([]);
     }
-  }
+  };
 
   useEffect(() => {
     getListMerchant();
@@ -753,7 +752,12 @@ export default function (props: WithAdminPageProps) {
                   borderColor={'#2394E5'}
                   gap={'10px'}
                 >
-                  <Image src='/icons/icon-advance-filter.svg' width={18} height={18} alt='advance-filter' />
+                  <Image
+                    src="/icons/icon-advance-filter.svg"
+                    width={18}
+                    height={18}
+                    alt="advance-filter"
+                  />
                   Advance filter
                 </AButton>
                 <AButton
@@ -768,6 +772,107 @@ export default function (props: WithAdminPageProps) {
                   <Image src={'/icons/icon-export-new.svg'} width={17} height={17} alt={'export'} />
                   Export
                 </AButton>
+              </Flex>
+            </Flex>
+            <Flex direction={'row'} borderRadius={'4px'} gap={3} my={'auto'}>
+              <Text
+                color={'#0085E4'}
+                fontWeight="bold"
+                paddingLeft={'12px'}
+                my={'auto'}
+                minWidth={'85px'}
+              >
+                Filter by:{' '}
+              </Text>
+              <Flex wrap={'wrap'} borderRadius={'4px'} gap={2} my={'auto'}>
+                {range_date[0] && range_date[1] && (
+                  <Badge
+                    fontSize="sm"
+                    px={3}
+                    py={1}
+                    borderRadius="10px"
+                    bg="#EDF6FF"
+                    color="#0085E4"
+                    fontWeight="600"
+                  >
+                    {moment(range_date[0]).format('DD MMM YYYY')} -{' '}
+                    {moment(range_date[1]).format('DD MMM YYYY')}
+                  </Badge>
+                )}
+                {q && (
+                  <Badge
+                    fontSize="sm"
+                    px={3}
+                    py={1}
+                    borderRadius="10px"
+                    bg="#EDF6FF"
+                    color="#0085E4"
+                    fontWeight="600"
+                  >
+                    Search: {q}
+                  </Badge>
+                )}
+                {querymerchantName && (
+                  <Badge
+                    fontSize="sm"
+                    px={3}
+                    py={1}
+                    borderRadius="10px"
+                    bg="#EDF6FF"
+                    color="#0085E4"
+                    fontWeight="600"
+                  >
+                    {' '}
+                    {optionsMerchant.find((m) => m.value === querymerchantName)?.label ||
+                      querymerchantName}
+                  </Badge>
+                )}
+                {queryStatus && (
+                  <Badge
+                    fontSize="sm"
+                    px={3}
+                    py={1}
+                    borderRadius="10px"
+                    bg="#EDF6FF"
+                    color="#0085E4"
+                    fontWeight="600"
+                  >
+                    {' '}
+                    {optionsStatus.find((s) => s.value === queryStatus)?.label || queryStatus}
+                  </Badge>
+                )}
+                {queryBank && (
+                  <Badge
+                    fontSize="sm"
+                    px={3}
+                    py={1}
+                    borderRadius="10px"
+                    bg="#EDF6FF"
+                    color="#0085E4"
+                    fontWeight="600"
+                  >
+                    {' '}
+                    {optionsBank.find((b) => b.value === queryBank)?.label || queryBank}
+                  </Badge>
+                )}
+                {pg.length > 0 && (
+                  <>
+                    {pg.map((pg: string) => (
+                      <Badge
+                        key={pg}
+                        fontSize="sm"
+                        px={3}
+                        py={1}
+                        borderRadius="10px"
+                        bg="#EDF6FF"
+                        color="#0085E4"
+                        fontWeight="600"
+                      >
+                        {pg}
+                      </Badge>
+                    ))}
+                  </>
+                )}
               </Flex>
             </Flex>
             <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
@@ -1587,11 +1692,21 @@ export default function (props: WithAdminPageProps) {
       <Modal isOpen={isAdvanceFilter} onClose={() => setAdvance(false)}>
         <ModalOverlay></ModalOverlay>
         <ModalContent>
-          <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'} fontSize={'16px'} fontWeight={700} color={'#6E7191'}>Advance Filter</ModalHeader>
+          <ModalHeader
+            borderBottom={'1px'}
+            borderColor={'#D9DBE9'}
+            fontSize={'16px'}
+            fontWeight={700}
+            color={'#6E7191'}
+          >
+            Advance Filter
+          </ModalHeader>
           <ModalBody py={'20px'} px={'24px'}>
             <Flex direction={'column'} gap={'8px'}>
               <Flex direction={'column'} gap={'4px'}>
-                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Range Date</Text>
+                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>
+                  Range Date
+                </Text>
                 <XInputRangeDate
                   rightItem={
                     <Image
@@ -1611,52 +1726,81 @@ export default function (props: WithAdminPageProps) {
                     paddingRight: '36px',
                     width: '100%',
                     background: 'white',
-                    borderColor: !validRange ? '#E70000' : '#D9DBE9'
+                    borderColor: !validRange ? '#E70000' : '#D9DBE9',
                   }}
                 />
-                {
-                  !validRange && (
-                    <Text fontSize={'12px'} fontWeight={'semibold'} color={'#E70000'}>Date cannot over than 3 month</Text>
-                  )
-                }
+                {!validRange && (
+                  <Text fontSize={'12px'} fontWeight={'semibold'} color={'#E70000'}>
+                    Date cannot over than 3 month
+                  </Text>
+                )}
               </Flex>
               <Flex direction={'column'} gap={'4px'}>
-                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Merchant</Text>
-                <XInputSelect key={''} type={'dropdown'} value={querymerchantName} options={optionsMerchant} onChange={(e) => setQueryMerchantName(e)} />
+                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>
+                  Merchant
+                </Text>
+                <XInputSelect
+                  key={''}
+                  type={'dropdown'}
+                  value={querymerchantName}
+                  options={optionsMerchant}
+                  onChange={(e) => setQueryMerchantName(e)}
+                />
               </Flex>
               <Flex direction={'column'} gap={'4px'}>
-                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Channel</Text>
-                <XInputSelect key={''} type={'dropdown'} value={queryBank} options={optionsBank} onChange={(e) => setQueryBank(e)} />
+                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>
+                  Channel
+                </Text>
+                <XInputSelect
+                  key={''}
+                  type={'dropdown'}
+                  value={queryBank}
+                  options={optionsBank}
+                  onChange={(e) => setQueryBank(e)}
+                />
               </Flex>
               <Flex direction={'column'} gap={'4px'}>
-                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Status</Text>
-                <XInputSelect key={''} type={'dropdown'} value={queryStatus} options={optionsStatus} onChange={(e) => setQueryStatus(e)} />
+                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>
+                  Status
+                </Text>
+                <XInputSelect
+                  key={''}
+                  type={'dropdown'}
+                  value={queryStatus}
+                  options={optionsStatus}
+                  onChange={(e) => setQueryStatus(e)}
+                />
               </Flex>
               <Flex direction={'column'} gap={'4px'}>
-                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Multi Select PG</Text>
-                <XInputSelect key={''} type={'dropdown'} value={''} options={pgList} onChange={(e) => {
-                  if (pg.includes(e)) {
-                    return;
-                  }
-                  setPg(prev => [...prev, e]);
-                }} />
+                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>
+                  Multi Select PG
+                </Text>
+                <XInputSelect
+                  key={''}
+                  type={'dropdown'}
+                  value={''}
+                  options={pgList}
+                  onChange={(e) => {
+                    if (pg.includes(e)) {
+                      return;
+                    }
+                    setPg((prev) => [...prev, e]);
+                  }}
+                />
               </Flex>
               <Flex flexWrap={'wrap'} gap={'10px'}>
                 {pg.map((item, index) => (
                   <Tag
                     key={index}
                     size="md"
-                    outlineColor={"#2394E5"}
-                    borderRadius={"2.5px"}
-                    background={"transparent"}
+                    outlineColor={'#2394E5'}
+                    borderRadius={'2.5px'}
+                    background={'transparent'}
                     m={1}
                     px={3}
                   >
-                    <TagLabel color={"#2394E5"}>{item}</TagLabel>
-                    <TagCloseButton
-                      color={"#2394E5"}
-                      onClick={() => handleRemovePg(item)}
-                    />
+                    <TagLabel color={'#2394E5'}>{item}</TagLabel>
+                    <TagCloseButton color={'#2394E5'} onClick={() => handleRemovePg(item)} />
                   </Tag>
                 ))}
               </Flex>
@@ -1671,12 +1815,14 @@ export default function (props: WithAdminPageProps) {
                 borderColor={'#7E8587'}
                 _hover={{
                   color: '#FFFF',
-                  bg: '#555770'
+                  bg: '#555770',
                 }}
                 onClick={() => {
                   resetFilter();
                 }}
-              >Reset</AButton>
+              >
+                Reset
+              </AButton>
               <AButton
                 bg={'#0085E4'}
                 color={'#FFFF'}
@@ -1686,7 +1832,7 @@ export default function (props: WithAdminPageProps) {
                   color: '#0085E4',
                   bg: '#FFFF',
                   border: '1px',
-                  borderColor: '#0085E4'
+                  borderColor: '#0085E4',
                 }}
                 onClick={() => {
                   setPage(0);
@@ -1694,11 +1840,13 @@ export default function (props: WithAdminPageProps) {
                   setAdvance(false);
                 }}
                 isDisabled={range_date.length < 2 || !validRange}
-              >Apply Filter</AButton>
+              >
+                Apply Filter
+              </AButton>
             </Flex>
           </ModalFooter>
         </ModalContent>
       </Modal>
-    )
+    );
   }
 }
