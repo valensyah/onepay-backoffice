@@ -164,7 +164,7 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
       {
         label: "Setup Fee",
         href: "/main/withdrawal/setup-fee",
-        code: ["setup-fee"],
+        code: ["set-up-fee-withdrawal"],
       },
       {
         label: 'History Withdrawal',
