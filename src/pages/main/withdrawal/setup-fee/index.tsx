@@ -143,7 +143,7 @@ export default function SetupFee(props: WithAdminPageProps) {
             const response = (await axios.get('/withdrawal-fee-internal', {
                 params: {
                     limit: limit,
-                    offset: 0,
+                    offset: limit * page,
                     pg_code: queryBiller,
                 }
             })).data;
@@ -187,7 +187,13 @@ export default function SetupFee(props: WithAdminPageProps) {
         if (isLoadedDataInit) {
             getListFee();
         }
-    }, [debounceQueryBiller, limit, page])
+    }, [debounceQueryBiller, limit])
+    
+    useEffect(() => {
+        if (isLoadedDataInit) {
+            getListFee();
+        }
+    }, [page])
 
   return (
     <TemplateAuth admin={props.admin}>
