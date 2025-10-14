@@ -187,6 +187,7 @@ export default function SetupFee(props: WithAdminPageProps) {
         if (isLoadedDataInit) {
             getListFee();
         }
+        setPage(0);
     }, [debounceQueryBiller, limit])
     
     useEffect(() => {
