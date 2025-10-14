@@ -890,11 +890,11 @@ export default function (props: WithAdminPageProps) {
                     {optionsStatus.find((s) => s.value === queryStatus)?.label || queryStatus}
                   </Badge>
                 )}
-                {selectedPgList.length > 0 && (
+                {tempPg.length > 0 && (
                   <>
-                    {selectedPgList.map((pg) => (
+                    {tempPg.map((pg: string, index: number) => (
                       <Badge
-                        key={pg.value}
+                        key={index}
                         fontSize="sm"
                         px={3}
                         py={1}
@@ -903,7 +903,7 @@ export default function (props: WithAdminPageProps) {
                         color="#0085E4"
                         fontWeight="600"
                       >
-                        {pg.label}
+                        {pg}
                       </Badge>
                     ))}
                   </>
