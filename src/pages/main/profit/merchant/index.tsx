@@ -384,6 +384,13 @@ export default function (props: WithAdminPageProps) {
                   Filter by :
                 </Text>
 
+                {/* Search */}
+                {q && (
+                  <Text fontSize={'sm'} color={'#2394E5'} background={'#edf6ff'} padding={'4px'} borderRadius={'5px'} fontWeight={'600'}>
+                    Search: {q}
+                  </Text>
+                )}
+
                 {/* Date Range */}
                 <Text fontSize={'sm'} color={'#2394E5'} background={'#edf6ff'} padding={'4px'} borderRadius={'5px'} fontWeight={'600'}>
                   {moment(range_date[0]).format('DD-MM-YYYY')} - {moment(range_date[1]).format('DD-MM-YYYY')}
