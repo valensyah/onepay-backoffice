@@ -293,13 +293,13 @@ export default function (props: WithAdminPageProps) {
 
       let i = 1;
       bufferList.forEach((file: any) => {
-        zip.file(`Transaction List Part ${i}.xlsx`, file.data);
+        zip.file(`Profit List Part ${i}.xlsx`, file.data);
         i = i + 1;
       });
 
       const content = await zip.generateAsync({ type: 'blob' });
       setTimeout(() => {
-        saveAs(content, `Transaction List ${moment().format('DD-MM-YYYY HH-mm-ss')}.zip`);
+        saveAs(content, `Profit List ${moment().format('DD-MM-YYYY HH-mm-ss')}.zip`);
       }, 1000);
     } catch (err: any) {
       let errorDescription = '';
