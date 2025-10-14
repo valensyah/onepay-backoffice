@@ -25,7 +25,7 @@ import {
   Button,
   Tag,
   TagLabel,
-  TagCloseButton
+  TagCloseButton,
 } from '@chakra-ui/react';
 import axios from 'axios';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
@@ -34,6 +34,9 @@ import { PartnerManagement } from 'data-design/src/entity/PartnerManagement.enti
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../../cookies.util';
+import JSZip from 'jszip';
+import { saveAs } from 'file-saver';
+import { OnModalReady } from '@/components/modal/ModalInfo';
 
 export const getServerSideProps = generateGetServerSideProps('profit');
 
@@ -67,6 +70,8 @@ export default function (props: WithAdminPageProps) {
   });
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
+  const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
+  const [progressExport, setProgressExport] = useState<number>(0);
   const total_page = Math.ceil(list_profit_merchant.total / limit);
 
   const [q, setQ] = useState<string>('');
@@ -122,7 +127,9 @@ export default function (props: WithAdminPageProps) {
   const [tempQuerySelectPartner, setTempQuerySelectPartner] = useState<string>('');
   const [tempRangeDate, setTempRangeDate] = useState<Date[]>([]);
   const [tempPg, setTempPg] = useState<number[]>([]);
-  const [tempSelectedPgList, setTempSelectedPgList] = useState<{ label: string; value: string }[]>([]);
+  const [tempSelectedPgList, setTempSelectedPgList] = useState<{ label: string; value: string }[]>(
+    []
+  );
   const [pgList, setPGList] = useState<{ label: string; value: string }[]>([]);
 
   async function getListProfitMerchant() {
@@ -183,13 +190,12 @@ export default function (props: WithAdminPageProps) {
   async function getPG() {
     setLoading(true);
     try {
-      const response = await axios.get('/master-pg/filter',
-        {
-          params: {
-            limit: 9999,
-            offset: 0,
-          }
-        });
+      const response = await axios.get('/master-pg/filter', {
+        params: {
+          limit: 9999,
+          offset: 0,
+        },
+      });
       setPG(response.data.data);
     } catch (err: any) {
       alert(err.response.data.toString());
@@ -208,7 +214,10 @@ export default function (props: WithAdminPageProps) {
       setTempQuerySelectPartner('');
       setTempPg([]);
       setTempSelectedPgList([]);
-      const defaultRangeDate = [moment().startOf('month').toDate(), moment().endOf('month').toDate()];
+      const defaultRangeDate = [
+        moment().startOf('month').toDate(),
+        moment().endOf('month').toDate(),
+      ];
       setRangeDate(defaultRangeDate);
       setTempRangeDate(defaultRangeDate);
       setPage(0);
@@ -221,6 +230,95 @@ export default function (props: WithAdminPageProps) {
     } finally {
       setLoading(false);
       setIsLoadedDataInit(true);
+    }
+  }
+
+  async function exportList() {
+    setLoading(true);
+
+    if (!range_date[0] || !range_date[1]) {
+      return;
+    }
+
+    if (moment(range_date[1]).diff(range_date[0], 'days') > 90) {
+      toast({
+        description: 'Date cannot over than 3 month',
+        ...defaultErrorToastProps,
+      });
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const totalData = list_profit_merchant.total ?? 0;
+      const partner_id = querySelectPartner ? Number(querySelectPartner) : null;
+
+      if (totalData === 0) {
+        console.log(process.env.LIMIT_EXPORT_DATA ?? 25000);
+        toast({
+          description: 'No profit found for export.',
+          ...defaultErrorToastProps,
+        });
+        return;
+      }
+
+      modalExport?.open();
+      const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 25000;
+      const totalFile = Math.ceil(totalData / limitData);
+
+      const take = parseInt(limitData);
+      let skip = 0;
+
+      const bufferList = [];
+
+      for (let i = 1; i <= totalFile; i++) {
+        const data = await axios.get('/profit-export-merchant', {
+          params: {
+            limit: take,
+            offset: skip,
+            start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+            end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            q: q,
+            partner_id: partner_id,
+            pg_id: tempPg,
+          },
+        });
+
+        bufferList.push(data.data.buffer);
+        skip = skip + take;
+        setProgressExport((i / totalFile) * 100);
+      }
+
+      const zip = new JSZip();
+
+      let i = 1;
+      bufferList.forEach((file: any) => {
+        zip.file(`Profit List Part ${i}.xlsx`, file.data);
+        i = i + 1;
+      });
+
+      const content = await zip.generateAsync({ type: 'blob' });
+      setTimeout(() => {
+        saveAs(content, `Profit List ${moment().format('DD-MM-YYYY HH-mm-ss')}.zip`);
+      }, 1000);
+    } catch (err: any) {
+      let errorDescription = '';
+      if (err.response.data instanceof ArrayBuffer) {
+        const decodedString = new TextDecoder().decode(new Uint8Array(err.response.data));
+        errorDescription = decodedString;
+      } else {
+        errorDescription = err.response.data.toString();
+      }
+      toast({
+        description: errorDescription,
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setTimeout(() => {
+        setLoading(false);
+        setProgressExport(0);
+        modalExport?.close();
+      }, 1000);
     }
   }
 
@@ -365,7 +463,9 @@ export default function (props: WithAdminPageProps) {
                       setTempRangeDate([...range_date]);
                     }
                     if (tempPg.length === 0 && tempSelectedPgList.length === 0) {
-                      const currentSelectedPgList = optionsPG.filter(pg => tempPg.includes(Number(pg.value)));
+                      const currentSelectedPgList = optionsPG.filter((pg) =>
+                        tempPg.includes(Number(pg.value))
+                      );
                       setTempSelectedPgList(currentSelectedPgList);
                     }
                     setIsAdvancedFilterOpen(true);
@@ -373,6 +473,17 @@ export default function (props: WithAdminPageProps) {
                 >
                   <Image src="/icon-filter.png" alt="Filter" width="16px" height="16px" mr={2} />
                   Advanced Filter
+                </AButton>
+                <AButton
+                  isLoading={loading}
+                  onClick={exportList}
+                  bgColor={'white'}
+                  color={'#2394E5'}
+                  borderWidth={'1px'}
+                  borderColor={'#2394E5'}
+                >
+                  <Image src="/icon-export.png" alt="Filter" width="16px" height="16px" mr={2} />
+                  Export
                 </AButton>
               </Flex>
             </Flex>
@@ -392,20 +503,44 @@ export default function (props: WithAdminPageProps) {
                 )}
 
                 {/* Date Range */}
-                <Text fontSize={'sm'} color={'#2394E5'} background={'#edf6ff'} padding={'4px'} borderRadius={'5px'} fontWeight={'600'}>
-                  {moment(range_date[0]).format('DD-MM-YYYY')} - {moment(range_date[1]).format('DD-MM-YYYY')}
+                <Text
+                  fontSize={'sm'}
+                  color={'#2394E5'}
+                  background={'#edf6ff'}
+                  padding={'4px'}
+                  borderRadius={'5px'}
+                  fontWeight={'600'}
+                >
+                  {moment(range_date[0]).format('DD-MM-YYYY')} -{' '}
+                  {moment(range_date[1]).format('DD-MM-YYYY')}
                 </Text>
 
                 {/* Partner */}
                 {querySelectPartner && (
-                  <Text fontSize={'sm'} color={'#2394E5'} background={'#edf6ff'} padding={'4px'} borderRadius={'5px'} fontWeight={'600'}>
-                    {optionsPartner.find(p => p.value === querySelectPartner)?.label || querySelectPartner}
+                  <Text
+                    fontSize={'sm'}
+                    color={'#2394E5'}
+                    background={'#edf6ff'}
+                    padding={'4px'}
+                    borderRadius={'5px'}
+                    fontWeight={'600'}
+                  >
+                    {optionsPartner.find((p) => p.value === querySelectPartner)?.label ||
+                      querySelectPartner}
                   </Text>
                 )}
 
                 {/* PG Names */}
                 {tempSelectedPgList.map((pg, index) => (
-                  <Text key={pg.value} fontSize={'sm'} color={'#2394E5'} background={'#edf6ff'} padding={'4px'} borderRadius={'5px'} fontWeight={'600'}>
+                  <Text
+                    key={pg.value}
+                    fontSize={'sm'}
+                    color={'#2394E5'}
+                    background={'#edf6ff'}
+                    padding={'4px'}
+                    borderRadius={'5px'}
+                    fontWeight={'600'}
+                  >
                     {pg.label}
                   </Text>
                 ))}
@@ -416,7 +551,9 @@ export default function (props: WithAdminPageProps) {
               loading={loading}
               data={{
                 onRowClick(row: any) {
-                  window.location.href = `/main/profit/merchant/${row.merchant_id}/?range_date=${range_date}&pg=${tempPg.join(',')}`;
+                  window.location.href = `/main/profit/merchant/${
+                    row.merchant_id
+                  }/?range_date=${range_date}&pg=${tempPg.join(',')}`;
                 },
                 header: [
                   {
@@ -544,20 +681,19 @@ export default function (props: WithAdminPageProps) {
                 tooltipText="Search Merchant Name"
                 fullWidth={true}
               />
-              {tempRangeDate.length > 0 && tempRangeDate.length === 2 && tempRangeDate[0] && tempRangeDate[1] &&
+              {tempRangeDate.length > 0 &&
+                tempRangeDate.length === 2 &&
+                tempRangeDate[0] &&
+                tempRangeDate[1] &&
                 moment(tempRangeDate[1]).diff(tempRangeDate[0], 'days') >= 90 && (
-                  <Text
-                    fontSize="xs"
-                    color="red.500"
-                    mt={1}
-                    borderColor="blue.300"
-                    pb={1}
-                  >
+                  <Text fontSize="xs" color="red.500" mt={1} borderColor="blue.300" pb={1}>
                     Maximum period range is 90 days
                   </Text>
                 )}
 
-              <Text fontSize="sm" marginTop={'10px'}>Partner</Text>
+              <Text fontSize="sm" marginTop={'10px'}>
+                Partner
+              </Text>
               <TableSearchFilter
                 query={tempQuerySelectPartner}
                 value={tempQuerySelectPartner}
@@ -578,18 +714,20 @@ export default function (props: WithAdminPageProps) {
 
               <Flex direction="column" gap="5px" width="100%">
                 <XInputSelect
-                  type={"dropdown"}
-                  key={"pg-select"}
+                  type={'dropdown'}
+                  key={'pg-select'}
                   onChange={(value) => {
-                    const selectedPg = pgList.find(pg => pg.value === value);
-                    if (selectedPg && !tempSelectedPgList.some(item => item.value === value)) {
+                    const selectedPg = pgList.find((pg) => pg.value === value);
+                    if (selectedPg && !tempSelectedPgList.some((item) => item.value === value)) {
                       setTempSelectedPgList([...tempSelectedPgList, selectedPg]);
                       setTempPg([...tempPg, Number(selectedPg.value)]);
                     }
                   }}
-                  placeholder={"Search PG..."}
-                  style={{ width: "100%" }}
-                  options={pgList.filter(pg => !tempSelectedPgList.some(item => item.value === pg.value))}
+                  placeholder={'Search PG...'}
+                  style={{ width: '100%' }}
+                  options={pgList.filter(
+                    (pg) => !tempSelectedPgList.some((item) => item.value === pg.value)
+                  )}
                 />
 
                 <Flex flexWrap="wrap" gap={2} mt={2}>
@@ -607,10 +745,12 @@ export default function (props: WithAdminPageProps) {
                     >
                       <TagLabel color={"#2394E5"}>{pg.label}</TagLabel>
                       <TagCloseButton
-                        color={"#2394E5"}
+                        color={'#2394E5'}
                         onClick={() => {
-                          setTempSelectedPgList(tempSelectedPgList.filter(item => item.value !== pg.value));
-                          setTempPg(tempPg.filter(item => item !== Number(pg.value)));
+                          setTempSelectedPgList(
+                            tempSelectedPgList.filter((item) => item.value !== pg.value)
+                          );
+                          setTempPg(tempPg.filter((item) => item !== Number(pg.value)));
                         }}
                       />
                     </Tag>
@@ -630,10 +770,16 @@ export default function (props: WithAdminPageProps) {
           </ModalBody>
           <ModalFooter>
             <Flex gap="12px" justify="flex-end" w="100%">
-              <Button rounded={20} borderWidth={'1px'} background={'white'} color={'#000'}
-                borderColor={'#cccccc'} onClick={() => {
-                  resetFilter()
-                }}>
+              <Button
+                rounded={20}
+                borderWidth={'1px'}
+                background={'white'}
+                color={'#000'}
+                borderColor={'#cccccc'}
+                onClick={() => {
+                  resetFilter();
+                }}
+              >
                 Reset
               </Button>
               <Button
@@ -641,12 +787,11 @@ export default function (props: WithAdminPageProps) {
                 colorScheme="blue"
                 isDisabled={
                   tempSelectedPgList.length === 0 ||
-                  (tempRangeDate.length > 0 && (
-                    tempRangeDate.length < 2 ||
-                    !tempRangeDate[0] ||
-                    !tempRangeDate[1] ||
-                    moment(tempRangeDate[1]).diff(tempRangeDate[0], 'days') >= 90
-                  ))
+                  (tempRangeDate.length > 0 &&
+                    (tempRangeDate.length < 2 ||
+                      !tempRangeDate[0] ||
+                      !tempRangeDate[1] ||
+                      moment(tempRangeDate[1]).diff(tempRangeDate[0], 'days') >= 90))
                 }
                 onClick={() => {
                   // Apply all temporary filters to actual states
