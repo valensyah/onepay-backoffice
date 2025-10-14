@@ -708,7 +708,7 @@ export default function (props: WithAdminPageProps) {
               />
 
               <Text fontSize="sm" marginTop="10px">
-                Multi Select PG <Text as="span" color="red.500" fontSize={"sm"}>(*)</Text>
+                Multi Select PG <Text as="span" color="red.500" fontSize={"sm"}>*</Text>
               </Text>
 
               <Flex direction="column" gap="5px" width="100%">
