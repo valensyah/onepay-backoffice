@@ -14,8 +14,6 @@ import {
 import Image from 'next/image';
 import { generateGetServerSideProps, WithAdminPageProps } from 'cookies.util';
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import { formatRupiah } from '@/components/input-number';
 import { useToast } from '@chakra-ui/react';
@@ -34,8 +32,7 @@ import { XInputText } from '@/components/form/input/XInputText';
 export const getServerSideProps = generateGetServerSideProps('set-up-fee-withdrawal');
 
 export default function SetupFee(props: WithAdminPageProps) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const toast = useToast();
   const [biller_code, setBillerCode] = useState<string | undefined>('');
   const [loading, setLoading] = useState<boolean>(false);
@@ -56,7 +53,7 @@ export default function SetupFee(props: WithAdminPageProps) {
 
   async function getListPG() {
     try {
-        const response = await axios.get('/master-pg/filter', {
+        const response = await axios.get('/master-pg/code', {
             params: {
             limit: 9999,
             offset: 0,
@@ -69,12 +66,13 @@ export default function SetupFee(props: WithAdminPageProps) {
             Array.from(
             new Set(
                 options.data.map((masterpg: MasterPG) => ({
-                label: masterpg.pg_code,
-                value: masterpg.pg_code,
+                    label: masterpg.pg_code,
+                    value: masterpg.pg_code,
                 }))
             )
             )
         );
+
         if (response.data.length === 0) {
             toast({
             description: 'Data list PG tidak ditemukan atau tidak ada transaksi',
@@ -153,6 +151,14 @@ export default function SetupFee(props: WithAdminPageProps) {
                 data: response.data,
                 total: response.total,
             })
+            
+            if (response.total === 0) {
+                toast({
+                    description: 'Data tidak ditemukan',
+                    ...defaultErrorToastProps,
+                });
+                return;
+            }
         } catch (err: any) {
             toast({
                 description: err.response.data.toString(),
@@ -160,6 +166,7 @@ export default function SetupFee(props: WithAdminPageProps) {
             });
         } finally {
             setLoading(false)
+            setIsLoadedDataInit(true);
         }
     }
 
@@ -177,7 +184,9 @@ export default function SetupFee(props: WithAdminPageProps) {
     }, [])
 
     useEffect(() => {
-        getListFee();
+        if (isLoadedDataInit) {
+            getListFee();
+        }
     }, [debounceQueryBiller, limit, page])
 
   return (
