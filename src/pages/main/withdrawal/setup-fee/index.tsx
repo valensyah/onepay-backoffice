@@ -2,7 +2,6 @@ import { AButton } from '@/components/button/AButton';
 import { PageStep } from '@/components/page-step/PageStep';
 import { TemplateAuth } from '@/template-auth';
 import {
-  Divider,
   Flex,
   Text,
   Modal,
@@ -11,31 +10,20 @@ import {
   ModalHeader,
   ModalBody,
   ModalFooter,
-  Spinner,
-  Tag,
-  TagCloseButton,
-  TagLabel,
 } from '@chakra-ui/react';
 import Image from 'next/image';
 import { generateGetServerSideProps, WithAdminPageProps } from 'cookies.util';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import SelectPg from '@/components/withdrawal/select-pg';
-import AmountAndDestination from '@/components/withdrawal/amount-and-destination';
-import Summary from '@/components/withdrawal/summary';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import { formatRupiah } from '@/components/input-number';
 import { useToast } from '@chakra-ui/react';
 import { defaultErrorToastProps, defaultSuccessToastProps } from '@/util';
-import { set } from 'lodash';
 import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { XTable } from '@/components/table/XTable';
 import { Pagination } from '@/components/pagination/Pagination';
-import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
 import { XInputSelect } from '@/components/form/input/XInputSelect';
-import pg from '../../balance/pg';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { XInputNumber } from '@/components/form/input/XInputNumber';
 import { WithdrawFeeInternal } from 'data-design/src/entity/WithdrawFeeInternal.entity';
@@ -43,7 +31,7 @@ import moment from 'moment';
 import { useDebounce } from 'use-debounce';
 import { XInputText } from '@/components/form/input/XInputText';
 
-export const getServerSideProps = generateGetServerSideProps('withdrawal');
+export const getServerSideProps = generateGetServerSideProps('set-up-fee-withdrawal');
 
 export default function SetupFee(props: WithAdminPageProps) {
   const router = useRouter();
@@ -154,7 +142,7 @@ export default function SetupFee(props: WithAdminPageProps) {
     const getListFee = async () => {
         try {
             setLoading(true);
-            const response = (await axios.get('/withdrawal-fee-intenal', {
+            const response = (await axios.get('/withdrawal-fee-internal', {
                 params: {
                     limit: limit,
                     offset: 0,
