@@ -1384,11 +1384,11 @@ export default function (props: WithAdminPageProps) {
                       size="md"
                       outlineColor={'#2394E5'}
                       borderRadius={'2.5px'}
-                      background={'transparent'}
+                      background={'#EDF6FF'}
                       m={1}
                       px={3}
                     >
-                      <TagLabel color={'#000'}>{pg.label}</TagLabel>
+                      <TagLabel color={'#2394E5'}>{pg.label}</TagLabel>
                       <TagCloseButton
                         color={'#2394E5'}
                         onClick={() => {
