@@ -491,29 +491,30 @@ export default function (props: WithAdminPageProps) {
             {/* Filter Summary */}
             <Flex px={'12px'} pb={'8px'}>
               <Flex align={'center'} gap={'8px'} flexWrap={'wrap'}>
-                <Text fontSize={'sm'} color={'#2394E5'} fontWeight={'bold'}>
+                <Text fontSize={'sm'} color={'#2394E5'} fontWeight={'900'}>
                   Filter by :
                 </Text>
-
-                {/* Search */}
-                {q && (
-                  <Text fontSize={'sm'} color={'#2394E5'} background={'#edf6ff'} padding={'4px'} borderRadius={'5px'} fontWeight={'600'}>
-                    Search: {q}
-                  </Text>
-                )}
 
                 {/* Date Range */}
                 <Text
                   fontSize={'sm'}
                   color={'#2394E5'}
                   background={'#edf6ff'}
-                  padding={'4px'}
-                  borderRadius={'5px'}
-                  fontWeight={'600'}
+                  px={3}
+                  py={1}
+                  borderRadius={'10px'}
+                  fontWeight={'700'}
                 >
-                  {moment(range_date[0]).format('DD-MM-YYYY')} -{' '}
-                  {moment(range_date[1]).format('DD-MM-YYYY')}
+                  {moment(range_date[0]).format('DD MMM YYYY').toUpperCase()} -{' '}
+                  {moment(range_date[1]).format('DD MMM YYYY').toUpperCase()}
                 </Text>
+
+                {/* Search */}
+                {q && (
+                  <Text fontSize={'sm'} color={'#2394E5'} background={'#edf6ff'} padding={'4px'} borderRadius={'5px'} fontWeight={'700'}>
+                    Search: {q}
+                  </Text>
+                )}
 
                 {/* Partner */}
                 {querySelectPartner && (
@@ -523,7 +524,7 @@ export default function (props: WithAdminPageProps) {
                     background={'#edf6ff'}
                     padding={'4px'}
                     borderRadius={'5px'}
-                    fontWeight={'600'}
+                    fontWeight={'700'}
                   >
                     {optionsPartner.find((p) => p.value === querySelectPartner)?.label ||
                       querySelectPartner}
@@ -539,7 +540,7 @@ export default function (props: WithAdminPageProps) {
                     background={'#edf6ff'}
                     padding={'4px'}
                     borderRadius={'5px'}
-                    fontWeight={'600'}
+                    fontWeight={'700'}
                   >
                     {pg.label}
                   </Text>
@@ -551,9 +552,8 @@ export default function (props: WithAdminPageProps) {
               loading={loading}
               data={{
                 onRowClick(row: any) {
-                  window.location.href = `/main/profit/merchant/${
-                    row.merchant_id
-                  }/?range_date=${range_date}&pg=${tempPg.join(',')}`;
+                  window.location.href = `/main/profit/merchant/${row.merchant_id
+                    }/?range_date=${range_date}&pg=${tempPg.join(',')}`;
                 },
                 header: [
                   {
@@ -709,7 +709,7 @@ export default function (props: WithAdminPageProps) {
               />
 
               <Text fontSize="sm" marginTop="10px">
-                Multi Select PG <Text as="span" color="red.500" fontSize={"xs"}>(Required)</Text>
+                Multi Select PG <Text as="span" color="red.500" fontSize={"sm"}>*</Text>
               </Text>
 
               <Flex direction="column" gap="5px" width="100%">
