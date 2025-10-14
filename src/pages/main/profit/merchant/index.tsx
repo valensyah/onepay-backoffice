@@ -514,7 +514,15 @@ export default function (props: WithAdminPageProps) {
       >
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>Advanced Filter</ModalHeader>
+          <ModalHeader
+            borderBottom={'1px'}
+            borderColor={'#D9DBE9'}
+            fontSize={'16px'}
+            fontWeight={700}
+            color={'#6E7191'}
+          >
+            Advance Filter
+          </ModalHeader>
           <ModalBody width="100%" p={6}>
             <Flex direction="column" gap="5px" width="100%">
               <Text fontSize="sm">Range Date</Text>
@@ -557,7 +565,10 @@ export default function (props: WithAdminPageProps) {
                 fullWidth={true}
               />
 
-              <Text fontSize="sm" marginTop={'10px'}>Multi Select PG (Required)</Text>
+              <Text fontSize="sm" marginTop="10px">
+                Multi Select PG <Text as="span" color="red.500" fontSize={"xs"}>(Required)</Text>
+              </Text>
+
               <Flex direction="column" gap="5px" width="100%">
                 <XInputSelect
                   type={"dropdown"}
@@ -579,15 +590,15 @@ export default function (props: WithAdminPageProps) {
                     <Tag
                       key={pg.value}
                       size="md"
-                      outlineColor={"#2394E5"}
-                      borderRadius={"2.5px"}
+                      // outlineColor={"#2394E5"}
+                      borderRadius={"5px"}
                       background={"transparent"}
                       m={1}
                       px={3}
-                      borderWidth={'1px'}
+                      borderWidth={'2px'}
                       borderColor={'#2394E5'}
                     >
-                      <TagLabel color={"#000"}>{pg.label}</TagLabel>
+                      <TagLabel color={"#2394E5"}>{pg.label}</TagLabel>
                       <TagCloseButton
                         color={"#2394E5"}
                         onClick={() => {
@@ -597,17 +608,17 @@ export default function (props: WithAdminPageProps) {
                       />
                     </Tag>
                   ))}
+                  {tempSelectedPgList.length === 0 && (
+                    <Text
+                      fontSize="xs"
+                      color="red.500"
+                    >
+                      Payment Gateway selection is required
+                    </Text>
+                  )}
                 </Flex>
               </Flex>
-              {tempSelectedPgList.length === 0 && (
-                <Text
-                  fontSize="xs"
-                  color="red.500"
-                  mt={1}
-                >
-                  Payment Gateway selection is required
-                </Text>
-              )}
+
             </Flex>
           </ModalBody>
           <ModalFooter>
