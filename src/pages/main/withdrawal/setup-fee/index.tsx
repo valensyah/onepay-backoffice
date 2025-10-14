@@ -27,6 +27,7 @@ import { XInputNumber } from '@/components/form/input/XInputNumber';
 import { WithdrawFeeInternal } from 'data-design/src/entity/WithdrawFeeInternal.entity';
 import moment from 'moment';
 import { useDebounce } from 'use-debounce';
+import { XInputText } from '@/components/form/input/XInputText';
 
 export const getServerSideProps = generateGetServerSideProps('set-up-fee-withdrawal');
 
@@ -46,6 +47,9 @@ export default function SetupFee(props: WithAdminPageProps) {
   const [id, setId] = useState<number>(0);
   const [queryBiller, setQueryBiller] = useState<string>('');
   const [debounceQueryBiller] = useDebounce(queryBiller, 500);
+  const [limit, setLimit] = useState<number>(10);
+  const [page, setPage] = useState<number>(0);
+  const total_page = Math.ceil(list_fee.total / limit);
 
   async function getListPG() {
     try {
@@ -124,9 +128,12 @@ export default function SetupFee(props: WithAdminPageProps) {
                 ...defaultErrorToastProps,
             });
         } finally {
-            setLoading(false)
-            setId(0)
-            setIsOpen(false)
+            setLoading(false);
+            setId(0);
+            setIsOpen(false);
+            setAdditional('');
+            setFee(0);
+            setBillerCode('');
         }
     }
 
@@ -135,8 +142,8 @@ export default function SetupFee(props: WithAdminPageProps) {
             setLoading(true);
             const response = (await axios.get('/withdrawal-fee-internal', {
                 params: {
-                    limit: 10,
-                    offset: 0,
+                    limit: limit,
+                    offset: limit * page,
                     pg_code: queryBiller,
                 }
             })).data;
@@ -175,13 +182,19 @@ export default function SetupFee(props: WithAdminPageProps) {
         getListPG();
         getListFee();
     }, [])
-    console.log(list_fee)
 
+    useEffect(() => {
+        if (isLoadedDataInit) {
+            setPage(0);
+            getListFee();
+        }
+    }, [debounceQueryBiller, limit])
+    
     useEffect(() => {
         if (isLoadedDataInit) {
             getListFee();
         }
-    }, [debounceQueryBiller])
+    }, [page])
 
   return (
     <TemplateAuth admin={props.admin}>
@@ -193,13 +206,13 @@ export default function SetupFee(props: WithAdminPageProps) {
                     href: '/main/withdrawal'
                 },
                 {
-                    label: 'Setup Fee',
+                    label: 'Set Up Fee',
                 },
                 ]}
             />
             <Flex justify={'space-between'}>
                 <Text fontSize={'1.9em'} fontWeight={900}>
-                Withdrawal
+                Set Up Fee
                 </Text>
                 <AButton
                 bg={'#0085E4'}
@@ -259,17 +272,17 @@ export default function SetupFee(props: WithAdminPageProps) {
                                 }
                             },
                             {
-                                label: 'Fee (Rp)',
+                                label: 'Fee',
                                 key: 'pg_fee',
                                 renderValue: (value: WithdrawFeeInternal) => {
                                     return <Flex w={'full'} h={'full'} align={'center'} py={'11px'}>{formatRupiah(value.pg_fee)}</Flex>
                                 }
                             },
                             {
-                                label: 'Additional fee (%)',
+                                label: 'Additional fee',
                                 key: 'additional_fee',
                                 renderValue: (value: WithdrawFeeInternal) => {
-                                    return <Flex w={'full'} h={'full'} align={'center'} py={'11px'}>{(Number(value.pg_additional_fee).toLocaleString('en-US'))}</Flex>
+                                    return <Flex w={'full'} h={'full'} align={'center'} py={'11px'} gap={'1px'}>{(Number(value.pg_additional_fee).toLocaleString('en-US'))}%</Flex>
                                 }
                             },
                             {
@@ -299,11 +312,11 @@ export default function SetupFee(props: WithAdminPageProps) {
                 />
                 <Flex p={'12px 18px'}>
                     <Pagination
-                        page={1}
-                        numberOfPages={1}
-                        limit={10}
-                        onLimitChange={() => 10}
-                        onPageChange={() => 1}
+                        page={page}
+                        numberOfPages={total_page}
+                        limit={limit}
+                        onLimitChange={setLimit}
+                        onPageChange={setPage}
                     />
                 </Flex>
             </Flex>
@@ -319,7 +332,8 @@ export default function SetupFee(props: WithAdminPageProps) {
             fee,
             setFee,
             setupFee,
-            setId
+            setId,
+            id
         })}
     </TemplateAuth>
   )
@@ -337,7 +351,18 @@ function modalAdvanceFilter(props: {
     setFee(e: any): void,
     setupFee(): void;
     setId(id: number): void;
+    id: number;
 }) {
+    const fee = props.fee.toLocaleString("id-ID");
+    const additional_fee = props.additional_fee;
+    const handleFeeChange = (e: string) => {
+        const rawValue = e.replace(/[^\d]/g, "");
+        const numericValue = Number(rawValue || 0);
+        props.setFee(numericValue);
+    };
+    const handleAdditionalFeeChange = (e: number) => {
+        props.setAdditional(e);
+    }
     return (
       <Modal isOpen={props.isOpen} onClose={() => {
         props.setIsOpen(false);
@@ -348,23 +373,33 @@ function modalAdvanceFilter(props: {
       }}>
         <ModalOverlay></ModalOverlay>
         <ModalContent>
-          <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'} fontSize={'16px'} fontWeight={700} color={'#6E7191'}>Advance Filter</ModalHeader>
+          <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'} fontSize={'16px'} fontWeight={700} color={'#6E7191'}>{ props.id ? 'Edit Fee' : 'Set Up Fee' } Withdraw</ModalHeader>
           <ModalBody py={'20px'} px={'24px'}>
             <Flex direction={'column'} gap={'8px'}>
               <Flex direction={'column'} gap={'4px'}>
-                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Select PG</Text>
+                <Flex gap={'4px'}>
+                    <Text fontSize={'14px'} fontWeight={'bold'} color={'#7A7575'}>PG Code</Text>
+                    <Text fontSize={'14px'} fontWeight={'bold'} color={'#E70000'}>*</Text>
+                </Flex>
                 <XInputSelect key={''} type={'dropdown'} value={props.pgCode} options={props.optionsPg} onChange={(e) => {
                   props.setPgCode(e);
                 }}/>
                 { !props.pgCode && <Text color={'#E70000'} fontSize={'14px'} fontWeight={'light'}>Biller code harus diisi!</Text> }
               </Flex>
               <Flex direction={'column'} gap={'4px'}>
-                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Fee (Rp)</Text>
-                <XInputNumber key={''} type={'number'} value={props.fee} onChange={(e) => props.setFee(e)}/>
+                <Flex gap={'4px'} align={'center'}>
+                    <Text fontSize={'14px'} fontWeight={'bold'} color={'#7A7575'}>Fee</Text>
+                    <Text fontSize={'12px'} fontWeight={'normal'}>(Rp)</Text>
+                </Flex>
+                <XInputText key={''} type={'text'} value={fee} onChange={handleFeeChange}/>
               </Flex>
               <Flex direction={'column'} gap={'4px'}>
-                <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>Additional (%)</Text>
-                <XInputNumber key={''} type={'number'} value={props.additional_fee} onChange={(e) => props.setAdditional(e)}/>
+                <Flex gap={'4px'} align={'center'}>
+                    <Text fontSize={'14px'} fontWeight={'bold'} color={'#7A7575'}>Additional Fee</Text>
+                    <Text fontSize={'12px'} fontWeight={'normal'}>(%)</Text>
+                </Flex>
+                <XInputNumber key={''} type={'number'} value={additional_fee} onChange={handleAdditionalFeeChange}/>
+                { (additional_fee < 0 || additional_fee > 100) && <Text color={'#E70000'} fontSize={'14px'} fontWeight={'light'}>Additional fee harus diantara 0-100%</Text> }
               </Flex>
             </Flex>
           </ModalBody>
@@ -403,6 +438,9 @@ function modalAdvanceFilter(props: {
                   borderColor: '#0085E4'
                 }}
                 onClick={() => props.setupFee()}
+                isDisabled={
+                    (additional_fee < 0 || additional_fee > 100) || !props.pgCode
+                }
               >Set up</AButton>
             </Flex>
           </ModalFooter>
