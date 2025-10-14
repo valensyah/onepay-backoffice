@@ -491,7 +491,7 @@ export default function (props: WithAdminPageProps) {
             {/* Filter Summary */}
             <Flex px={'12px'} pb={'8px'}>
               <Flex align={'center'} gap={'8px'} flexWrap={'wrap'}>
-                <Text fontSize={'sm'} color={'#2394E5'} fontWeight={'bold'}>
+                <Text fontSize={'sm'} color={'#2394E5'} fontWeight={'900'}>
                   Filter by :
                 </Text>
 
@@ -500,17 +500,18 @@ export default function (props: WithAdminPageProps) {
                   fontSize={'sm'}
                   color={'#2394E5'}
                   background={'#edf6ff'}
-                  padding={'4px'}
-                  borderRadius={'5px'}
-                  fontWeight={'600'}
+                  px={3}
+                  py={1}
+                  borderRadius={'10px'}
+                  fontWeight={'700'}
                 >
-                  {moment(range_date[0]).format('DD-MM-YYYY')} -{' '}
-                  {moment(range_date[1]).format('DD-MM-YYYY')}
+                  {moment(range_date[0]).format('DD MMM YYYY').toUpperCase()} -{' '}
+                  {moment(range_date[1]).format('DD MMM YYYY').toUpperCase()}
                 </Text>
 
                 {/* Search */}
                 {q && (
-                  <Text fontSize={'sm'} color={'#2394E5'} background={'#edf6ff'} padding={'4px'} borderRadius={'5px'} fontWeight={'600'}>
+                  <Text fontSize={'sm'} color={'#2394E5'} background={'#edf6ff'} padding={'4px'} borderRadius={'5px'} fontWeight={'700'}>
                     Search: {q}
                   </Text>
                 )}
@@ -523,7 +524,7 @@ export default function (props: WithAdminPageProps) {
                     background={'#edf6ff'}
                     padding={'4px'}
                     borderRadius={'5px'}
-                    fontWeight={'600'}
+                    fontWeight={'700'}
                   >
                     {optionsPartner.find((p) => p.value === querySelectPartner)?.label ||
                       querySelectPartner}
@@ -539,7 +540,7 @@ export default function (props: WithAdminPageProps) {
                     background={'#edf6ff'}
                     padding={'4px'}
                     borderRadius={'5px'}
-                    fontWeight={'600'}
+                    fontWeight={'700'}
                   >
                     {pg.label}
                   </Text>
