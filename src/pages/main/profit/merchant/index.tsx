@@ -256,7 +256,7 @@ export default function (props: WithAdminPageProps) {
       if (totalData === 0) {
         console.log(process.env.LIMIT_EXPORT_DATA ?? 25000);
         toast({
-          description: 'No transactions found for export.',
+          description: 'No profit found for export.',
           ...defaultErrorToastProps,
         });
         return;
