@@ -152,21 +152,26 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
   //   code: 'fee-management',
   // },
   {
-    label: 'Withdrawal',
-    logo: '/icons/withdrawal.svg',
-    logoActive: '/icons/withdrawal-blue.svg',
+    label: "Withdrawal",
+    logo: "/icons/withdrawal.svg",
+    logoActive: "/icons/withdrawal-blue.svg",
     children: [
       {
-        label: 'New Withdrawal',
-        href: '/main/withdrawal',
-        code: ['withdrawal'],
+        label: "New Withdrawal",
+        href: "/main/withdrawal",
+        code: ["withdrawal"],
       },
       {
         label: 'History Withdrawal',
         href: '/main/withdrawal/history',
         code: ['withdrawal'],
       },
-    ],
+      {
+        label: "Setup Fee",
+        href: "/main/withdrawal/setup-fee",
+        code: ["set-up-fee-withdrawal"],
+      },
+    ]
   },
   {
     label: 'Multi Biller',
