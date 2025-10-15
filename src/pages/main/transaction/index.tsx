@@ -36,7 +36,9 @@ import {
   PopoverTrigger,
   Code,
   IconButton,
-  Tag, TagLabel, TagCloseButton,
+  Tag,
+  TagLabel,
+  TagCloseButton,
 } from '@chakra-ui/react';
 import { CopyIcon } from '@chakra-ui/icons';
 import axios from 'axios';
@@ -57,7 +59,7 @@ import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
 import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
 import { DateRangeFilter } from '@/components/table-search-filter/DateRangeFilter';
-import { XInputSelect } from "@/components/form/input/XInputSelect";
+import { XInputSelect } from '@/components/form/input/XInputSelect';
 
 // TransactionGridItem component
 interface TransactionGridItemProps {
@@ -199,7 +201,9 @@ export default function (props: WithAdminPageProps) {
   const [tempQueryMerchant, setTempQueryMerchant] = useState<string>('');
   const [tempQueryStatus, setTempQueryStatus] = useState<string>('');
   const [tempPg, setTempPg] = useState<string[]>([]);
-  const [tempSelectedPgList, setTempSelectedPgList] = useState<{ label: string; value: string }[]>([]);
+  const [tempSelectedPgList, setTempSelectedPgList] = useState<{ label: string; value: string }[]>(
+    []
+  );
   const [tempRangeDate, setTempRangeDate] = useState<Date[]>([]);
 
   const FRAUD_VARIABLE = {
@@ -265,7 +269,7 @@ export default function (props: WithAdminPageProps) {
           status: queryStatus,
           pg_name: tempPg.length > 0 ? tempPg : undefined,
         },
-      })
+      });
 
       setListTransaction(listResponse.data);
 
@@ -566,7 +570,7 @@ export default function (props: WithAdminPageProps) {
           start_date: moment(moment().startOf('month').toDate()).format('YYYY-MM-DD'),
           end_date: moment(moment().endOf('month').toDate()).format('YYYY-MM-DD'),
         },
-      })
+      });
 
       setListTransaction(listResponse.data);
 
@@ -587,8 +591,6 @@ export default function (props: WithAdminPageProps) {
         });
         return;
       }
-
-
     } catch (err: any) {
       toast({
         description: err.response.data.toString(),
@@ -635,7 +637,7 @@ export default function (props: WithAdminPageProps) {
       setPage(0);
       setTempQuery(q);
       getListTransaction();
-      getSummaryTransaction()
+      getSummaryTransaction();
     }
   }, [q]);
 
@@ -820,6 +822,92 @@ export default function (props: WithAdminPageProps) {
                   <Image src="/icon-export.png" alt="Filter" width="16px" height="16px" mr={2} />
                   Export
                 </AButton>
+              </Flex>
+            </Flex>
+            <Flex direction={'row'} borderRadius={'4px'} gap={3} my={'auto'}>
+              <Text
+                color={'#0085E4'}
+                fontWeight="bold"
+                paddingLeft={'12px'}
+                my={'auto'}
+                minWidth={'85px'}
+              >
+                Filter by:{' '}
+              </Text>
+              <Flex wrap={'wrap'} borderRadius={'4px'} gap={2} my={'auto'}>
+                {range_date[0] && range_date[1] && (
+                  <Badge
+                    fontSize="sm"
+                    px={3}
+                    py={1}
+                    borderRadius="10px"
+                    bg="#EDF6FF"
+                    color="#0085E4"
+                    fontWeight="600"
+                  >
+                    {moment(range_date[0]).format('DD MMM YYYY')} -{' '}
+                    {moment(range_date[1]).format('DD MMM YYYY')}
+                  </Badge>
+                )}
+                {q && (
+                  <Badge
+                    fontSize="sm"
+                    px={3}
+                    py={1}
+                    borderRadius="10px"
+                    bg="#EDF6FF"
+                    color="#0085E4"
+                    fontWeight="600"
+                  >
+                    Search: {q}
+                  </Badge>
+                )}
+                {queryMerchant && (
+                  <Badge
+                    fontSize="sm"
+                    px={3}
+                    py={1}
+                    borderRadius="10px"
+                    bg="#EDF6FF"
+                    color="#0085E4"
+                    fontWeight="600"
+                  >
+                    {' '}
+                    {optionsMerchant.find((m) => m.value === queryMerchant)?.label || queryMerchant}
+                  </Badge>
+                )}
+                {queryStatus && (
+                  <Badge
+                    fontSize="sm"
+                    px={3}
+                    py={1}
+                    borderRadius="10px"
+                    bg="#EDF6FF"
+                    color="#0085E4"
+                    fontWeight="600"
+                  >
+                    {' '}
+                    {optionsStatus.find((s) => s.value === queryStatus)?.label || queryStatus}
+                  </Badge>
+                )}
+                {tempPg.length > 0 && (
+                  <>
+                    {tempPg.map((pg: string, index: number) => (
+                      <Badge
+                        key={index}
+                        fontSize="sm"
+                        px={3}
+                        py={1}
+                        borderRadius="10px"
+                        bg="#EDF6FF"
+                        color="#0085E4"
+                        fontWeight="600"
+                      >
+                        {pg}
+                      </Badge>
+                    ))}
+                  </>
+                )}
               </Flex>
             </Flex>
             <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
@@ -1015,8 +1103,9 @@ export default function (props: WithAdminPageProps) {
                         } else if (trx.data_ovo.length > 0) {
                           return 'OVO';
                         } else if (trx.data_virtual_account.length > 0) {
-                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${trx.data_virtual_account[0].virtual_account_number
-                            }`;
+                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
+                            trx.data_virtual_account[0].virtual_account_number
+                          }`;
                         } else {
                           // Handle the case where the properties are undefined
                           return 'Data not available';
@@ -1225,19 +1314,18 @@ export default function (props: WithAdminPageProps) {
                 tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
                 fullWidth={true}
               />
-              {range_date && range_date.length === 2 && range_date[0] && range_date[1] &&
+              {range_date &&
+                range_date.length === 2 &&
+                range_date[0] &&
+                range_date[1] &&
                 moment(range_date[1]).diff(range_date[0], 'days') >= 90 && (
-                  <Text
-                    fontSize="xs"
-                    color="red.500"
-                    mt={1}
-                    borderColor="blue.300"
-                    pb={1}
-                  >
+                  <Text fontSize="xs" color="red.500" mt={1} borderColor="blue.300" pb={1}>
                     Maximum period range is 90 days
                   </Text>
                 )}
-              <Text fontSize="sm" marginTop={'10px'}>Merchant</Text>
+              <Text fontSize="sm" marginTop={'10px'}>
+                Merchant
+              </Text>
               <TableSearchFilter
                 query={queryMerchant}
                 onQueryChange={setQueryMerchant}
@@ -1251,7 +1339,9 @@ export default function (props: WithAdminPageProps) {
                 clearValue={queryMerchant === ''}
                 fullWidth={true}
               />
-              <Text fontSize="sm" marginTop={'10px'}>Status</Text>
+              <Text fontSize="sm" marginTop={'10px'}>
+                Status
+              </Text>
               <TableSearchFilter
                 query={queryStatus}
                 onQueryChange={setQueryStatus}
@@ -1265,23 +1355,26 @@ export default function (props: WithAdminPageProps) {
                 disabledDateFilter={true}
                 fullWidth={true}
               />
-              <Text fontSize="sm" marginTop={'10px'}>Multi Select PG</Text>
+              <Text fontSize="sm" marginTop={'10px'}>
+                Multi Select PG
+              </Text>
               <Flex direction="column" gap="5px" width="100%">
                 <XInputSelect
-                  type={"dropdown"}
-                  key={""}
+                  type={'dropdown'}
+                  key={''}
                   onChange={(value) => {
-                    const selectedPg = pgList.find(pg => pg.value === value);
-                    if (selectedPg && !tempSelectedPgList.some(item => item.value === value)) {
+                    const selectedPg = pgList.find((pg) => pg.value === value);
+                    if (selectedPg && !tempSelectedPgList.some((item) => item.value === value)) {
                       setTempSelectedPgList([...tempSelectedPgList, selectedPg]);
                       setTempPg([...tempPg, selectedPg.label]);
                     }
                   }}
-                  placeholder={"Search PG..."}
-                  style={{ width: "100%" }}
+                  placeholder={'Search PG...'}
+                  style={{ width: '100%' }}
                   // options={pgList.filter(pgLoop => !tempSelectedPgList.some(item => item.value === pgLoop.value))}
-                  options={pgList.filter(pg => !tempSelectedPgList.some(item => item.value === pg.value))}
-
+                  options={pgList.filter(
+                    (pg) => !tempSelectedPgList.some((item) => item.value === pg.value)
+                  )}
                 />
 
                 <Flex flexWrap="wrap" gap={2} mt={2}>
@@ -1289,18 +1382,20 @@ export default function (props: WithAdminPageProps) {
                     <Tag
                       key={pg.value}
                       size="md"
-                      outlineColor={"#2394E5"}
-                      borderRadius={"2.5px"}
-                      background={"transparent"}
+                      outlineColor={'#2394E5'}
+                      borderRadius={'2.5px'}
+                      background={'#EDF6FF'}
                       m={1}
                       px={3}
                     >
-                      <TagLabel color={"#000"}>{pg.label}</TagLabel>
+                      <TagLabel color={'#2394E5'}>{pg.label}</TagLabel>
                       <TagCloseButton
-                        color={"#2394E5"}
+                        color={'#2394E5'}
                         onClick={() => {
-                          setTempSelectedPgList(tempSelectedPgList.filter(item => item.value !== pg.value));
-                          setTempPg(tempPg.filter(item => item !== pg.label));
+                          setTempSelectedPgList(
+                            tempSelectedPgList.filter((item) => item.value !== pg.value)
+                          );
+                          setTempPg(tempPg.filter((item) => item !== pg.label));
                         }}
                       />
                     </Tag>
@@ -1311,10 +1406,16 @@ export default function (props: WithAdminPageProps) {
           </ModalBody>
           <ModalFooter>
             <Flex gap="12px" justify="flex-end" w="100%">
-              <Button rounded={20} borderWidth={'1px'} background={'white'} color={'#000'}
-                borderColor={'#cccccc'} onClick={() => {
-                  resetFilter()
-                }}>
+              <Button
+                rounded={20}
+                borderWidth={'1px'}
+                background={'white'}
+                color={'#000'}
+                borderColor={'#cccccc'}
+                onClick={() => {
+                  resetFilter();
+                }}
+              >
                 Reset
               </Button>
               <Button
@@ -1390,31 +1491,31 @@ export default function (props: WithAdminPageProps) {
                 {props.admin.role.list_role_permission
                   .map((rp: RolePermission) => rp.permission?.label.toLowerCase())
                   .includes('core-log') && (
-                    <Flex
-                      align={'center'}
-                      position={'relative'}
-                      cursor={'pointer'}
-                      onClick={() => {
-                        showLogStatus(trx);
-                        setCallbackUrl('');
-                      }}
-                    >
-                      {/* <Link
+                  <Flex
+                    align={'center'}
+                    position={'relative'}
+                    cursor={'pointer'}
+                    onClick={() => {
+                      showLogStatus(trx);
+                      setCallbackUrl('');
+                    }}
+                  >
+                    {/* <Link
                       href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}
                     > */}
-                      <Box position={'absolute'} zIndex={99}>
-                        <Image
-                          ml={1}
-                          w={'20px'}
-                          h={'20px'}
-                          objectFit={'contain'}
-                          src={'/icons/icon-log-status.svg'}
-                        />
-                      </Box>
-                      <Text ml={8}>Log Status</Text>
-                      {/* </Link> */}
-                    </Flex>
-                  )}
+                    <Box position={'absolute'} zIndex={99}>
+                      <Image
+                        ml={1}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/icon-log-status.svg'}
+                      />
+                    </Box>
+                    <Text ml={8}>Log Status</Text>
+                    {/* </Link> */}
+                  </Flex>
+                )}
                 <Flex
                   align={'center'}
                   position={'relative'}
