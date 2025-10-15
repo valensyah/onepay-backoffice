@@ -38,7 +38,7 @@ export default function SetupFee(props: WithAdminPageProps) {
   const [loading, setLoading] = useState<boolean>(false);
   const [pgList, setPGList] = useState<{ label: string; value: string }[]>([]);
   const [fee, setFee] = useState<number>(0);
-  const [additional_fee, setAdditional] = useState<string>();
+  const [additional_fee, setAdditional] = useState<string>('0');
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [list_fee, setListFee] = useState({
     data: [] as WithdrawFeeInternal[],
@@ -82,7 +82,7 @@ export default function SetupFee(props: WithAdminPageProps) {
         } catch (err: any) {
         console.log(err);
         toast({
-            description: err.response.data.toString(),
+            description: err.response.data.message.toString(),
             ...defaultErrorToastProps,
         });
         }
@@ -93,7 +93,7 @@ export default function SetupFee(props: WithAdminPageProps) {
             setLoading(true);
             if (!biller_code) {
                 toast({
-                    description: 'Biller code harus diisi!',
+                    description: 'Biller code should not be empty',
                     ...defaultErrorToastProps,
                 });
                 return;
@@ -124,7 +124,7 @@ export default function SetupFee(props: WithAdminPageProps) {
             await getListFee();
         } catch (err: any) {
             toast({
-                description: err.response.data.toString(),
+                description: err.response.data.message.toString(),
                 ...defaultErrorToastProps,
             });
         } finally {
@@ -161,7 +161,7 @@ export default function SetupFee(props: WithAdminPageProps) {
             }
         } catch (err: any) {
             toast({
-                description: err.response.data.toString(),
+                description: err.response.data.message.toString(),
                 ...defaultErrorToastProps,
             });
         } finally {
@@ -361,6 +361,8 @@ function modalAdvanceFilter(props: {
         props.setFee(numericValue);
     };
     const handleAdditionalFeeChange = (e: number) => {
+        if (isNaN(e)) return;
+        if (e < 0 || e > 100) return;
         props.setAdditional(e);
     }
     return (
@@ -392,6 +394,7 @@ function modalAdvanceFilter(props: {
                     <Text fontSize={'12px'} fontWeight={'normal'}>(Rp)</Text>
                 </Flex>
                 <XInputText key={''} type={'text'} value={fee} onChange={handleFeeChange}/>
+                { !fee && <Text color={'#E70000'} fontSize={'14px'} fontWeight={'light'}>Fee should not be empty</Text> }
               </Flex>
               <Flex direction={'column'} gap={'4px'}>
                 <Flex gap={'4px'} align={'center'}>
@@ -399,7 +402,7 @@ function modalAdvanceFilter(props: {
                     <Text fontSize={'12px'} fontWeight={'normal'}>(%)</Text>
                 </Flex>
                 <XInputNumber key={''} type={'number'} value={additional_fee} onChange={handleAdditionalFeeChange}/>
-                { (additional_fee < 0 || additional_fee > 100) && <Text color={'#E70000'} fontSize={'14px'} fontWeight={'light'}>Additional fee harus diantara 0-100%</Text> }
+                { additional_fee === '' && <Text color={'#E70000'} fontSize={'14px'} fontWeight={'light'}>Additional fee should not be empty</Text> }
               </Flex>
             </Flex>
           </ModalBody>
@@ -438,9 +441,6 @@ function modalAdvanceFilter(props: {
                   borderColor: '#0085E4'
                 }}
                 onClick={() => props.setupFee()}
-                isDisabled={
-                    (additional_fee < 0 || additional_fee > 100) || !props.pgCode
-                }
               >Set up</AButton>
             </Flex>
           </ModalFooter>
