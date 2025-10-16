@@ -71,12 +71,14 @@ export default function (props: WithAdminPageProps) {
   const total_page = Math.ceil(available_balance.total / limit);
   const toast = useToast();
 
-  const getMerchantAvailableBalance = useCallback(async () => {
+  const getMerchantAvailableBalance = useCallback(async (resetPage = false) => {
     setLoading(true);
 
+    const currentPage = resetPage ? 0 : page;
+    
     const params = {
       limit,
-      offset: page * limit,
+      offset: currentPage * limit,
       name: queryName,
       group: queryStatus,
     };
@@ -84,11 +86,15 @@ export default function (props: WithAdminPageProps) {
     try {
       const response = await axios.get('/multi-biller/channel', { params });
       setAvailableBalance(response.data);
-      if (response.data.data.length === 0) {
+      if (response.data.data.length === 0 && !queryName && !queryStatus) {
         toast({
           description: 'Data tidak ditemukan atau tidak ada transaksi',
           ...defaultErrorToastProps,
         });
+      }
+      
+      if (resetPage && page !== 0) {
+        setPage(0);
       }
     } catch (err: any) {
       alert(err.response.data.toString());
@@ -98,8 +104,12 @@ export default function (props: WithAdminPageProps) {
   }, [limit, page, queryName, queryStatus, toast]);
 
   useEffect(() => {
-    getMerchantAvailableBalance();
-  }, [getMerchantAvailableBalance, queryName, queryStatus]);
+    getMerchantAvailableBalance(true);
+  }, [queryName, queryStatus]);
+
+  useEffect(() => {
+    getMerchantAvailableBalance(false);
+  }, [page, limit]);
 
   return (
     <TemplateAuth admin={props.admin}>
