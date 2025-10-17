@@ -1,8 +1,7 @@
-import { AvailablePaymentMethod } from "data-design/src/entity/AvailablePaymentMethod.entity";
-import { Merchant } from "data-design/src/entity/Merchant.entity";
+import { AvailablePaymentMethod } from 'data-design/src/entity/AvailablePaymentMethod.entity';
+import { Merchant } from 'data-design/src/entity/Merchant.entity';
 
 export namespace DashboardData {
-
   export interface TotalTransfer {
     sum: number | null;
   }
@@ -29,19 +28,19 @@ export namespace DashboardData {
   }
 
   export interface DailyTrx {
-    date: Date;
+    date: string;
     value_cash_in: number;
     value_cash_out: number;
   }
 
   export interface VolumeTrxByGroup {
-    type_id: number
-    total: number
+    type_id: number;
+    total: number;
   }
 
   export interface VolumeTrxWithPM {
-    payment_method?: AvailablePaymentMethod
-    total: number
+    payment_method?: AvailablePaymentMethod;
+    total: number;
   }
 
   export interface CountTransfer {
@@ -53,8 +52,6 @@ export namespace DashboardData {
   export interface SummaryDashboard {
     total_merchant_balance: number;
     transaction_by_payment_type: VolumeTrxWithPM[];
-    daily_transaction: DailyTrx[];
-    dailyTrxResults: DailyTrx[];
     latest_verified_merchant: Merchant[];
     count_verified_merchant: number;
     total_transfer: TotalTransfer;

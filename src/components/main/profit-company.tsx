@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChakraProvider, Box, Flex, Text, Badge, Divider, Grid } from '@chakra-ui/react';
+import { ChakraProvider, Box, Flex, Text, Badge, Divider, Grid, Skeleton } from '@chakra-ui/react';
 
 const formatIDR = (amount: number) => `Rp. ${amount.toLocaleString('id-ID')}`;
 
@@ -8,10 +8,11 @@ type Month = {
   amount: number;
   isNow?: boolean;
   role?: string;
-  data?: any; // Assuming data is passed but not used in this component
+  data?: any;
+  loading?: boolean;
 };
 
-const MonthCard = ({ label, amount, isNow, role, data }: Month) => {
+const MonthCard = ({ label, amount, isNow, role, data, loading }: Month) => {
   return (
     <Box
       flex="1"
@@ -24,29 +25,49 @@ const MonthCard = ({ label, amount, isNow, role, data }: Month) => {
     >
       {/* Header: bulan + badge di kanan */}
       <Flex align="center" justify="space-between" mb={3}>
-        <Text fontSize="xl" fontWeight={500}>
-          {label}
-        </Text>
+        <Skeleton
+          isLoaded={!loading}
+          height={loading ? '28px' : 'auto'}
+          width={loading ? '80px' : 'auto'}
+        >
+          <Text fontSize="xl" fontWeight={500}>
+            {label}
+          </Text>
+        </Skeleton>
         {isNow && (
-          <Badge bg="#2394E5" color="white" fontSize="xs" px={2} py={1} borderRadius="md">
-            NOW
-          </Badge>
+          <Skeleton isLoaded={!loading} borderRadius="md">
+            <Badge bg="#2394E5" color="white" fontSize="xs" px={2} py={1} borderRadius="md">
+              NOW
+            </Badge>
+          </Skeleton>
         )}
       </Flex>
 
       {/* Ringkasan atas */}
       <Flex align="center" justify="space-between">
-        <Text fontSize="md" color="gray.700">
-          Onepay
-        </Text>
-        <Text
-          fontSize="lg"
-          fontWeight={700}
-          color="#2394E5"
-          sx={{ fontVariantNumeric: 'tabular-nums' }}
+        <Skeleton
+          isLoaded={!loading}
+          height={loading ? '20px' : 'auto'}
+          width={loading ? '60px' : 'auto'}
         >
-          {formatIDR(amount)}
-        </Text>
+          <Text fontSize="md" color="gray.700">
+            Onepay
+          </Text>
+        </Skeleton>
+        <Skeleton
+          isLoaded={!loading}
+          height={loading ? '24px' : 'auto'}
+          width={loading ? '120px' : 'auto'}
+        >
+          <Text
+            fontSize="lg"
+            fontWeight={700}
+            color="#2394E5"
+            sx={{ fontVariantNumeric: 'tabular-nums' }}
+          >
+            {formatIDR(amount)}
+          </Text>
+        </Skeleton>
       </Flex>
 
       {/* Breakdown hanya tampil untuk admin */}
@@ -60,17 +81,65 @@ const MonthCard = ({ label, amount, isNow, role, data }: Month) => {
               '& > *:nth-of-type(2n)': { textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
             }}
           >
-            <Text color="gray.600">Aggregator</Text>
-            <Text fontWeight={400}>{formatIDR(data?.profit_aggregator || 0)}</Text>
+            <Skeleton
+              isLoaded={!loading}
+              height={loading ? '18px' : 'auto'}
+              width={loading ? '80px' : 'auto'}
+            >
+              <Text color="gray.600">Aggregator</Text>
+            </Skeleton>
+            <Skeleton
+              isLoaded={!loading}
+              height={loading ? '18px' : 'auto'}
+              width={loading ? '100px' : 'auto'}
+            >
+              <Text fontWeight={400}>{formatIDR(data?.profit_aggregator || 0)}</Text>
+            </Skeleton>
 
-            <Text color="gray.600">Third Party</Text>
-            <Text fontWeight={400}>{formatIDR(data?.profit_third_party || 0)}</Text>
+            <Skeleton
+              isLoaded={!loading}
+              height={loading ? '18px' : 'auto'}
+              width={loading ? '80px' : 'auto'}
+            >
+              <Text color="gray.600">Third Party</Text>
+            </Skeleton>
+            <Skeleton
+              isLoaded={!loading}
+              height={loading ? '18px' : 'auto'}
+              width={loading ? '100px' : 'auto'}
+            >
+              <Text fontWeight={400}>{formatIDR(data?.profit_third_party || 0)}</Text>
+            </Skeleton>
 
-            <Text color="gray.600">Team</Text>
-            <Text fontWeight={400}>{formatIDR(data?.profit_team || 0)}</Text>
+            <Skeleton
+              isLoaded={!loading}
+              height={loading ? '18px' : 'auto'}
+              width={loading ? '80px' : 'auto'}
+            >
+              <Text color="gray.600">Team</Text>
+            </Skeleton>
+            <Skeleton
+              isLoaded={!loading}
+              height={loading ? '18px' : 'auto'}
+              width={loading ? '100px' : 'auto'}
+            >
+              <Text fontWeight={400}>{formatIDR(data?.profit_team || 0)}</Text>
+            </Skeleton>
 
-            <Text color="gray.600">Partner</Text>
-            <Text fontWeight={400}>{formatIDR(data?.profit_partner || 0)}</Text>
+            <Skeleton
+              isLoaded={!loading}
+              height={loading ? '18px' : 'auto'}
+              width={loading ? '80px' : 'auto'}
+            >
+              <Text color="gray.600">Partner</Text>
+            </Skeleton>
+            <Skeleton
+              isLoaded={!loading}
+              height={loading ? '18px' : 'auto'}
+              width={loading ? '100px' : 'auto'}
+            >
+              <Text fontWeight={400}>{formatIDR(data?.profit_partner || 0)}</Text>
+            </Skeleton>
           </Grid>
         </>
       )}
@@ -78,7 +147,15 @@ const MonthCard = ({ label, amount, isNow, role, data }: Month) => {
   );
 };
 
-export default function ProfitOnepayMonthlyCard({ data, role }: { data?: any; role?: string }) {
+export default function ProfitOnepayMonthlyCard({
+  data,
+  role,
+  loading,
+}: {
+  data?: any;
+  role?: string;
+  loading?: boolean;
+}) {
   console.log('ProfitOnepayMonthlyCard data : ', data);
   const months: Month[] = data
     ? data.map((monthData: any, index: number) => ({
@@ -87,32 +164,58 @@ export default function ProfitOnepayMonthlyCard({ data, role }: { data?: any; ro
         isNow: index === data.length - 1, // Last month is current
         role,
         data: monthData, // Pass full data for breakdown
+        loading,
       }))
     : [
-        { label: 'August', amount: 120_000_000, isNow: true, role },
-        { label: 'July', amount: 120_000_000, role },
-        { label: 'June', amount: 120_000_000, role },
-        { label: 'May', amount: 95_000_000, role },
+        { label: 'August', amount: 120_000_000, isNow: true, role, loading },
+        { label: 'July', amount: 120_000_000, role, loading },
+        { label: 'June', amount: 120_000_000, role, loading },
+        { label: 'May', amount: 95_000_000, role, loading },
       ];
 
   return (
     <ChakraProvider>
       <Box bg="white" p={6} borderRadius="xl" boxShadow="lg">
-        <Text fontSize="xl" fontWeight={600} color="gray.700" mb={1}>
-          Profit Onepay
-        </Text>
-        <Text fontSize="sm" color="gray.500" mb={6}>
-          Sharing Profit is the remaining income after margin calculation and deduction of all
-          expenses.
-        </Text>
+        <Skeleton
+          isLoaded={!loading}
+          height={loading ? '28px' : 'auto'}
+          width={loading ? '150px' : 'auto'}
+          mb={1}
+        >
+          <Text fontSize="xl" fontWeight={600} color="gray.700" mb={1}>
+            Profit Onepay
+          </Text>
+        </Skeleton>
+        <Skeleton
+          isLoaded={!loading}
+          height={loading ? '20px' : 'auto'}
+          width={loading ? '80%' : 'auto'}
+          mb={6}
+        >
+          <Text fontSize="sm" color="gray.500" mb={6}>
+            Sharing Profit is the remaining income after margin calculation and deduction of all
+            expenses.
+          </Text>
+        </Skeleton>
 
         <Flex gap={3} wrap="wrap">
-          {months
-            .slice()
-            .reverse()
-            .map((m, index) => (
-              <MonthCard key={`${m.label}-${index}`} {...m} role={role} data={m.data} />
-            ))}
+          {loading
+            ? // Show 4 skeleton cards when loading
+              [1, 2, 3, 4].map((index) => (
+                <Skeleton key={index} flex="1" height="200px" borderRadius="xl" minWidth="200px" />
+              ))
+            : months
+                .slice()
+                .reverse()
+                .map((m, index) => (
+                  <MonthCard
+                    key={`${m.label}-${index}`}
+                    {...m}
+                    role={role}
+                    data={m.data}
+                    loading={loading}
+                  />
+                ))}
         </Flex>
       </Box>
     </ChakraProvider>

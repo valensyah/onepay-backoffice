@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  Box,
-  Grid,
-  Text,
-  VStack,
-  Flex,
-} from '@chakra-ui/react';
+import { Box, Grid, Text, VStack, Flex, Skeleton } from '@chakra-ui/react';
 import { DashboardData } from './interface';
 import moment from 'moment';
 
@@ -15,13 +9,14 @@ interface Props {
     startDate: string;
     endDate: string;
   };
+  loading?: boolean;
 }
 
 const StatItem = ({
   label,
   value,
   percentage,
-  color
+  color,
 }: {
   label: string;
   value: string;
@@ -38,13 +33,8 @@ const StatItem = ({
       </Text>
       {percentage && (
         <VStack spacing={1} align="flex-start">
-          <Box
-            height="2px"
-            width="20px"
-            bg={color || "gray.300"}
-            borderRadius="1px"
-          />
-          <Text fontSize="2xs" color={color || "gray.500"} fontWeight="600">
+          <Box height="2px" width="20px" bg={color || 'gray.300'} borderRadius="1px" />
+          <Text fontSize="2xs" color={color || 'gray.500'} fontWeight="600">
             {percentage}
           </Text>
         </VStack>
@@ -56,7 +46,7 @@ const StatItem = ({
 const StatSection = ({
   title,
   date,
-  children
+  children,
 }: {
   title: string;
   date: string;
@@ -91,7 +81,8 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         </Text>
         {payload.map((pld: any, index: number) => (
           <Text key={index} color={pld.stroke}>
-            {pld.name}: {pld.value.toLocaleString('id-ID', {
+            {pld.name}:{' '}
+            {pld.value.toLocaleString('id-ID', {
               style: 'currency',
               currency: 'IDR',
             })}
@@ -103,15 +94,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return null;
 };
 
-const TransactionCard = ({ data, filterDate }: Props) => {
-  const chartData = data.dailyTrxResults
-    .sort((a, b) => moment(a.date).valueOf() - moment(b.date).valueOf())
-    .map(item => ({
-      date: moment(item.date).valueOf(),
-      value_cash_in: Number(item.value_cash_in) || 0,
-      value_cash_out: Number(item.value_cash_out) || 0,
-    }));
-
+const TransactionCard = ({ data, filterDate, loading }: Props) => {
   // Calculate totals and percentages for transactions
   const totalTransactions =
     Number(data.count_transaction.count_settled_transaction) +
@@ -119,18 +102,33 @@ const TransactionCard = ({ data, filterDate }: Props) => {
     Number(data.count_transaction.count_unpaid_transaction) +
     Number(data.count_transaction.count_failed_transaction);
 
-  const settledPercentage = totalTransactions > 0
-    ? ((Number(data.count_transaction.count_settled_transaction) / totalTransactions) * 100).toFixed(0) + '%'
-    : '0%';
-  const paidPercentage = totalTransactions > 0
-    ? ((Number(data.count_transaction.count_paid_transaction) / totalTransactions) * 100).toFixed(0) + '%'
-    : '0%';
-  const unpaidPercentage = totalTransactions > 0
-    ? ((Number(data.count_transaction.count_unpaid_transaction) / totalTransactions) * 100).toFixed(1) + '%'
-    : '0%';
-  const failedPercentage = totalTransactions > 0
-    ? ((Number(data.count_transaction.count_failed_transaction) / totalTransactions) * 100).toFixed(2) + '%'
-    : '0%';
+  const settledPercentage =
+    totalTransactions > 0
+      ? (
+          (Number(data.count_transaction.count_settled_transaction) / totalTransactions) *
+          100
+        ).toFixed(0) + '%'
+      : '0%';
+  const paidPercentage =
+    totalTransactions > 0
+      ? ((Number(data.count_transaction.count_paid_transaction) / totalTransactions) * 100).toFixed(
+          0
+        ) + '%'
+      : '0%';
+  const unpaidPercentage =
+    totalTransactions > 0
+      ? (
+          (Number(data.count_transaction.count_unpaid_transaction) / totalTransactions) *
+          100
+        ).toFixed(1) + '%'
+      : '0%';
+  const failedPercentage =
+    totalTransactions > 0
+      ? (
+          (Number(data.count_transaction.count_failed_transaction) / totalTransactions) *
+          100
+        ).toFixed(2) + '%'
+      : '0%';
 
   // Calculate totals and percentages for transfers
   const totalTransfers =
@@ -138,130 +136,180 @@ const TransactionCard = ({ data, filterDate }: Props) => {
     Number(data.count_transfer.count_send_money_on_process) +
     Number(data.count_transfer.count_send_money_failed);
 
-  const successPercentage = totalTransfers > 0
-    ? ((Number(data.count_transfer.count_send_money_success) / totalTransfers) * 100).toFixed(0) + '%'
-    : '0%';
-  const processPercentage = totalTransfers > 0
-    ? ((Number(data.count_transfer.count_send_money_on_process) / totalTransfers) * 100).toFixed(0) + '%'
-    : '0%';
-  const transferFailedPercentage = totalTransfers > 0
-    ? ((Number(data.count_transfer.count_send_money_failed) / totalTransfers) * 100).toFixed(0) + '%'
-    : '0%';
+  const successPercentage =
+    totalTransfers > 0
+      ? ((Number(data.count_transfer.count_send_money_success) / totalTransfers) * 100).toFixed(0) +
+        '%'
+      : '0%';
+  const processPercentage =
+    totalTransfers > 0
+      ? ((Number(data.count_transfer.count_send_money_on_process) / totalTransfers) * 100).toFixed(
+          0
+        ) + '%'
+      : '0%';
+  const transferFailedPercentage =
+    totalTransfers > 0
+      ? ((Number(data.count_transfer.count_send_money_failed) / totalTransfers) * 100).toFixed(0) +
+        '%'
+      : '0%';
 
   return (
     <>
       {/* Total Cashflow Card */}
       <Box bg="white" p={6} borderRadius="xl" shadow="lg" boxShadow="lg">
         <Flex align="center" mb={1}>
-          <Text fontSize="xl" fontWeight="500" color="gray.700" mr={4}>
-            Total Cashflow
-          </Text>
-          <Text fontSize="sm" color="gray.500">
-            {filterDate.startDate} - {filterDate.endDate}
-          </Text>
+          <Skeleton
+            isLoaded={!loading}
+            height={loading ? '28px' : 'auto'}
+            width={loading ? '150px' : 'auto'}
+            mr={4}
+          >
+            <Text fontSize="xl" fontWeight="500" color="gray.700" mr={4}>
+              Total Cashflow
+            </Text>
+          </Skeleton>
+          <Skeleton
+            isLoaded={!loading}
+            height={loading ? '20px' : 'auto'}
+            width={loading ? '200px' : 'auto'}
+          >
+            <Text fontSize="sm" color="gray.500">
+              {filterDate.startDate} - {filterDate.endDate}
+            </Text>
+          </Skeleton>
         </Flex>
 
         <Grid templateColumns="1fr auto 1fr" gap={12}>
           {/* Total Transaction Section */}
           <Box>
             <Flex justify="space-between" align="baseline" mb={6}>
-              <Text fontSize="lg" fontWeight="500" color="gray.600">
-                Total Transaction
-              </Text>
-              <Box
-                bg="#E6F0FA"
-                px={4}
-                py={0}
-                borderRadius="md"
-                display="flex"
-                alignItems="center"
-              >
-                <Text fontSize="3xl" fontWeight="700" color="#0066CC">
-                  {totalTransactions.toLocaleString("en-US")}
+              <Skeleton isLoaded={!loading} height={loading ? '24px' : 'auto'}>
+                <Text fontSize="lg" fontWeight="500" color="gray.600">
+                  Total Transaction
                 </Text>
-              </Box>
+              </Skeleton>
+              <Skeleton isLoaded={!loading} borderRadius="md">
+                <Box
+                  bg="#E6F0FA"
+                  px={4}
+                  py={0}
+                  borderRadius="md"
+                  display="flex"
+                  alignItems="center"
+                >
+                  <Text fontSize="3xl" fontWeight="700" color="#0066CC">
+                    {totalTransactions.toLocaleString('en-US')}
+                  </Text>
+                </Box>
+              </Skeleton>
             </Flex>
 
             <Grid templateColumns="repeat(4, 1fr)" gap={4}>
-              <StatItem
-                label="Settled"
-                value={Number(data.count_transaction.count_settled_transaction).toLocaleString("en-US")}
-                percentage={settledPercentage}
-                color="#10B981"
-              />
-              <StatItem
-                label="Paid"
-                value={Number(data.count_transaction.count_paid_transaction).toLocaleString("en-US")}
-                percentage={paidPercentage}
-                color="#3B82F6"
-              />
-              <StatItem
-                label="Unpaid"
-                value={Number(data.count_transaction.count_unpaid_transaction).toLocaleString("en-US")}
-                percentage={unpaidPercentage}
-                color="#F59E0B"
-              />
-              <StatItem
-                label="Failed"
-                value={Number(data.count_transaction.count_failed_transaction).toLocaleString("en-US")}
-                percentage={failedPercentage}
-                color="#EF4444"
-              />
+              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+                <StatItem
+                  label="Settled"
+                  value={Number(data.count_transaction.count_settled_transaction).toLocaleString(
+                    'en-US'
+                  )}
+                  percentage={settledPercentage}
+                  color="#10B981"
+                />
+              </Skeleton>
+              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+                <StatItem
+                  label="Paid"
+                  value={Number(data.count_transaction.count_paid_transaction).toLocaleString(
+                    'en-US'
+                  )}
+                  percentage={paidPercentage}
+                  color="#3B82F6"
+                />
+              </Skeleton>
+              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+                <StatItem
+                  label="Unpaid"
+                  value={Number(data.count_transaction.count_unpaid_transaction).toLocaleString(
+                    'en-US'
+                  )}
+                  percentage={unpaidPercentage}
+                  color="#F59E0B"
+                />
+              </Skeleton>
+              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+                <StatItem
+                  label="Failed"
+                  value={Number(data.count_transaction.count_failed_transaction).toLocaleString(
+                    'en-US'
+                  )}
+                  percentage={failedPercentage}
+                  color="#EF4444"
+                />
+              </Skeleton>
             </Grid>
           </Box>
 
           {/* Vertical Divider */}
-          <Box
-            width="1px"
-            bg="gray.300"
-            alignSelf="stretch"
-            mx={2}
-          />
+          <Box width="1px" bg="gray.300" alignSelf="stretch" mx={2} />
 
           {/* Total Transfer Section */}
           <Box>
             <Flex justify="space-between" align="baseline" mb={6}>
-              <Text fontSize="lg" fontWeight="500" color="gray.600">
-                Total Transfer
-              </Text>
-              <Box
-                bg="#FDE8EA"
-                px={4}
-                py={0}
-                borderRadius="md"
-                display="flex"
-                alignItems="center"
-              >
-                <Text fontSize="3xl" fontWeight="700" color="#DC3545">
-                  {totalTransfers.toLocaleString("en-US")}
+              <Skeleton isLoaded={!loading} height={loading ? '24px' : 'auto'}>
+                <Text fontSize="lg" fontWeight="500" color="gray.600">
+                  Total Transfer
                 </Text>
-              </Box>
+              </Skeleton>
+              <Skeleton isLoaded={!loading} borderRadius="md">
+                <Box
+                  bg="#FDE8EA"
+                  px={4}
+                  py={0}
+                  borderRadius="md"
+                  display="flex"
+                  alignItems="center"
+                >
+                  <Text fontSize="3xl" fontWeight="700" color="#DC3545">
+                    {totalTransfers.toLocaleString('en-US')}
+                  </Text>
+                </Box>
+              </Skeleton>
             </Flex>
 
             <Grid templateColumns="repeat(3, 1fr)" gap={4}>
-              <StatItem
-                label="Success"
-                value={Number(data.count_transfer.count_send_money_success).toLocaleString("en-US")}
-                percentage={successPercentage}
-                color="#10B981"
-              />
-              <StatItem
-                label="Process"
-                value={Number(data.count_transfer.count_send_money_on_process).toLocaleString("en-US")}
-                percentage={processPercentage}
-                color="#F59E0B"
-              />
-              <StatItem
-                label="Failed"
-                value={Number(data.count_transfer.count_send_money_failed).toLocaleString("en-US")}
-                percentage={transferFailedPercentage}
-                color="#EF4444"
-              />
+              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+                <StatItem
+                  label="Success"
+                  value={Number(data.count_transfer.count_send_money_success).toLocaleString(
+                    'en-US'
+                  )}
+                  percentage={successPercentage}
+                  color="#10B981"
+                />
+              </Skeleton>
+              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+                <StatItem
+                  label="Process"
+                  value={Number(data.count_transfer.count_send_money_on_process).toLocaleString(
+                    'en-US'
+                  )}
+                  percentage={processPercentage}
+                  color="#F59E0B"
+                />
+              </Skeleton>
+              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+                <StatItem
+                  label="Failed"
+                  value={Number(data.count_transfer.count_send_money_failed).toLocaleString(
+                    'en-US'
+                  )}
+                  percentage={transferFailedPercentage}
+                  color="#EF4444"
+                />
+              </Skeleton>
             </Grid>
           </Box>
         </Grid>
       </Box>
-
     </>
   );
 };
