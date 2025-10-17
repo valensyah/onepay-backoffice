@@ -243,7 +243,16 @@ export default function SelectChannel({ data, selectedPg, merchantId, type, load
         <ModalInfo
           mdWidth={"650"}
           headerBorder={true}
-          trigger={<AButton width="100%" isDisabled={selectedPg && selectedPg.label === ""}>Confirm</AButton>}
+          trigger={
+            <AButton
+              width="100%"
+              isDisabled={selectedPg && selectedPg.label === "" || loadingSubmit}
+              isLoading={loadingSubmit}
+              loadingText="Processing..."
+            >
+              {loadingSubmit ? "Processing..." : "Confirm"}
+            </AButton>
+          }
           title="Add Cashback"
           titleColor={"#6E7191"}
           setOnModalReady={setModal}
