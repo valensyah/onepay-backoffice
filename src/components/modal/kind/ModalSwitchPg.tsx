@@ -19,6 +19,7 @@ import {
   Input,
   InputGroup,
   InputLeftElement,
+  Spinner,
 } from '@chakra-ui/react';
 import axios from 'axios';
 import { AButton } from '@/components/button/AButton';
@@ -318,12 +319,10 @@ export default function ModalSwitchPg({
         '/payment-resources-access/switch-pg',
         request
       );
-
       // Dynamic success/error handling based on operation type and response
       handleResponse(response, type);
-
+      if (onRefresh) onRefresh(); // ⬅️ Panggil refresh dulu
       onClose();
-      onRefresh && onRefresh();
     } catch (error: any) {
       setLoading(false);
       // Dynamic error handling for both bulk and single operations
@@ -471,7 +470,34 @@ export default function ModalSwitchPg({
         </ModalHeader>
         <Divider></Divider>
         <ModalBody>
-          {step === SwitchStep.SELECT_PG ? (
+          {loading ? (
+            <Flex
+              direction="column"
+              align="center"
+              justify="center"
+              py="80px"
+              gap="24px"
+            >
+              <Spinner
+                thickness="4px"
+                speed="0.65s"
+                emptyColor="gray.200"
+                color="#2394E5"
+                size="xl"
+              />
+              <Flex direction="column" align="center" gap="8px">
+                <Text fontWeight="semibold" fontSize="18px" color="#555770">
+                  {type === 'bulk' ? 'Processing Bulk Switch...' : 'Switching Payment Gateway...'}
+                </Text>
+                <Text fontWeight="light" fontSize="14px" color="#7E8587" textAlign="center">
+                  {type === 'bulk' 
+                    ? `Switching ${bulkData?.length || 0} payment resources to ${selectedPg?.name}. Please wait...`
+                    : `Updating payment gateway to ${selectedPg?.name}. This may take a moment...`
+                  }
+                </Text>
+              </Flex>
+            </Flex>
+          ) : step === SwitchStep.SELECT_PG ? (
             <>
               <Flex
                 direction="column"
@@ -519,20 +545,22 @@ export default function ModalSwitchPg({
         </ModalBody>
         <ModalFooter w={'full'} py={'40px'}>
           <Flex gap={'16px'} w={'full'}>
-            <AButton
+            {!loading && <AButton
               color={'#7E8587'}
               bg={'white'}
               border={'1px'}
               borderColor={'#7E8587'}
               fontWeight={'bold'}
               width={'full'}
+              disabled={loading}
+              isDisabled={loading}
               onClick={() => {
                 onClose();
                 resetState();
               }}
             >
               Cancel
-            </AButton>
+            </AButton>}
             <AButton
               width={'full'}
               border={'1px'}
