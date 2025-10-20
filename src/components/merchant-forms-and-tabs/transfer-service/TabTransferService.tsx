@@ -3,7 +3,7 @@ import { XForm } from '@/components/form/XForm';
 import { ModalInfo, OnModalReady } from '@/components/modal/ModalInfo';
 import { FeeSuccessModal } from '@/components/modal/kind/FeeSuccessModal';
 import { FeeYesNoModal } from '@/components/modal/kind/FeeYesNoModal';
-import { Accordion, Flex, Image, Spinner, Text } from '@chakra-ui/react';
+import { Accordion, Flex, Image, Spinner, Text, useToast } from '@chakra-ui/react';
 import axios from 'axios';
 import { Merchant } from 'data-design/src/entity/Merchant.entity';
 import { PaymentResourceDisbursement } from 'data-design/src/entity/PaymentResourceDisbursement.entity';
@@ -78,10 +78,12 @@ export function TabTransferService(props: TabTransferServiceProps) {
     list_pra_disburs ?? [],
     (x) => x.assign_payment_method.channel.group
   );
-  const [bulkData, setBulkData] = useState<{
-    assign_payment_method: AssignPaymentMethod;
-    payment_resource_access_id: number;
-  }[]>(
+  const [bulkData, setBulkData] = useState<
+    {
+      assign_payment_method: AssignPaymentMethod;
+      payment_resource_access_id: number;
+    }[]
+  >(
     Object.values(group_payment_resources_disbursement).map((x: PaymentResourceDisbursement[]) => ({
       assign_payment_method: x[0].assign_payment_method,
       payment_resource_access_id: x[0].id, // This is the PaymentResourceAccess ID
@@ -93,24 +95,18 @@ export function TabTransferService(props: TabTransferServiceProps) {
     limit: 20,
     offset: 0,
     hasMore: true,
-    total: 0
+    total: 0,
   });
 
   const [trxPagination, setTrxPagination] = useState({
     limit: 10,
     offset: 0,
     hasMore: false,
-    total: 0
+    total: 0,
   });
   const [list_available_pr, setListAvailablePR] = useState<AssignPaymentMethod[]>([]);
-  const [list_available_pr_init, setListAvailablePRInit] = useState<AssignPaymentMethod[]>([]);
-  const [sortedDataAvailablePR, setSortedDataAvailablePR] = useState<AssignPaymentMethod[]>(sortDataGroup(list_available_pr));
-
-  function sortDataGroup(list: AssignPaymentMethod[]): AssignPaymentMethod[] {
-    return list.slice().sort((a, b) => {
-      return a.channel.name.localeCompare(b.channel.name);
-    });
-  }
+  const [refreshKey, setRefreshKey] = useState(0);
+  const toast = useToast();
 
   const fetchMoreData = () => {
     if (hasMore) {
@@ -125,12 +121,12 @@ export function TabTransferService(props: TabTransferServiceProps) {
         params: {
           limit: 10,
           offset: 0,
-          channel: value.toLowerCase()
-        }
+          channel: value.toLowerCase(),
+        },
       });
-      const sortedData = sortData(response.data)
+      const sortedData = sortData(response.data);
       setItems(sortedData.slice(0, 10));
-      setTrxPagination(prev => ({
+      setTrxPagination((prev) => ({
         ...prev,
         offset: 0,
         hasMore: response.data.length >= 10,
@@ -144,9 +140,72 @@ export function TabTransferService(props: TabTransferServiceProps) {
     }
   };
 
-  function handleBulkSwitch() {
-    setType('bulk');
-    setOpenModalSwitchPg(true);
+  async function handleBulkSwitch() {
+    try {
+      setLoading(true); // Show loading indicator
+
+      // ✅ Fetch ALL data untuk bulk operation
+      const response = await axios.get(`/get-pra-disburs-merchant/${id}`, {
+        params: {
+          offset: 0,
+          limit: 9999, // Fetch all data
+          channel: search ? search.toLowerCase() : undefined,
+          _t: Date.now(), // Cache buster
+        },
+      });
+
+      const allData = response.data || [];
+
+      if (allData.length === 0) {
+        toast({
+          title: 'No Data',
+          description: 'No payment resources available for bulk switch',
+          status: 'warning',
+          duration: 6000,
+          isClosable: true,
+          position: 'top',
+        });
+        return;
+      }
+
+      const sortedData = sortData(allData);
+
+      // ✅ Update bulkData with complete data
+      setBulkData(
+        sortedData.map((item: PaymentResourceDisbursement) => ({
+          assign_payment_method: item.assign_payment_method,
+          payment_resource_access_id: item.id,
+        }))
+      );
+
+      // ✅ Update list_pra_disburs untuk grouping
+      setListPRADisburs(sortedData);
+
+      // ✅ Update items untuk display
+      setItems(sortedData);
+
+      // ✅ Update pagination to reflect all data loaded
+      setTrxPagination((prev) => ({
+        ...prev,
+        offset: 0,
+        total: allData.length,
+        hasMore: false,
+      }));
+
+      setHasMore(false);
+
+      // ✅ Show success message
+      console.log(`✅ Loaded ${allData.length} payment resources for bulk switch`);
+
+      // ✅ Open modal setelah data lengkap
+      setType('bulk');
+      setOpenModalSwitchPg(true);
+    } catch (err: any) {
+      console.error('Error loading data for bulk switch:', err);
+      alert(err.response?.data?.toString() || 'Failed to load payment resources for bulk switch');
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function submit(transferItem: TransferServiceItemRequest) {
@@ -189,7 +248,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
       const total = responseData.length;
       const sortedData = sortData(responseData);
       setItems(sortedData.slice(0, 10)); // safe append
-      setTrxPagination(prev => ({
+      setTrxPagination((prev) => ({
         ...prev,
         offset: 0,
         total: total,
@@ -208,28 +267,32 @@ export function TabTransferService(props: TabTransferServiceProps) {
       if (!hasMore) return;
       const newOffset = loadMore ? trxPagination.offset + trxPagination.limit : 0;
       const resp = await axios.get(`/get-pra-disburs-merchant/${id}`, {
-        params: { limit: trxPagination.limit, offset: newOffset, channel: search ? search.toLowerCase() : '' },
+        params: {
+          limit: trxPagination.limit,
+          offset: newOffset,
+          channel: search ? search.toLowerCase() : '',
+        },
       });
 
       const responseData = resp.data;
       const total = trxPagination.total + responseData.length;
       if (responseData.length === 0) {
         setHasMore(false);
-        return
+        return;
       }
 
       const sortedData = sortData(responseData);
-      setItems(prev => [...prev, ...sortedData]); // safe append
+      setItems((prev) => [...prev, ...sortedData]); // safe append
 
-      setTrxPagination(prev => ({
+      setTrxPagination((prev) => ({
         ...prev,
         offset: newOffset,
         total: prev.total + total,
-        hasMore: responseData.length >= 10
+        hasMore: responseData.length >= 10,
       }));
 
       setHasMore(responseData.length >= 10);
-      return
+      return;
     } catch (err) {
       console.error('getListTrx err', err);
     }
@@ -237,27 +300,14 @@ export function TabTransferService(props: TabTransferServiceProps) {
 
   useEffect(() => {
     setLoading(true);
-    init() // initial load
+    init(); // initial load
   }, []);
 
   useEffect(() => {
-    handleSearchChange(search)
-  }, [debouncedSearch]);
+    handleSearchChange(search);
+  }, [debouncedSearch, refreshKey]);
 
-  useEffect(() => {
-    const group_payment_resources_disbursement = _.groupBy(
-      list_pra_disburs ?? [],
-      (x) => x.assign_payment_method.channel.group
-    );
-    setBulkData(
-      Object.values(group_payment_resources_disbursement).map((x: PaymentResourceDisbursement[]) => ({
-        assign_payment_method: x[0].assign_payment_method,
-        payment_resource_access_id: x[0].id, // This is the PaymentResourceAccess ID
-      }))
-    );
-  }, [list_pra_disburs]);
-
-  console.log(hasMore, items)
+  console.log(hasMore, items);
 
   return (
     <Flex direction={'column'} p={'24px 24px'} gap={'16px'}>
@@ -279,6 +329,8 @@ export function TabTransferService(props: TabTransferServiceProps) {
         <Flex gap={'15px'}>
           <AButton
             isDisabled={items.length == 0}
+            isLoading={loading}
+            loadingText="Loading all data..."
             onClick={() => {
               handleBulkSwitch();
             }}
@@ -301,10 +353,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
           <Spinner />
         </Flex>
       ) : (
-        <Flex
-          direction={'column'}
-          gap={'16px'}
-        >
+        <Flex direction={'column'} gap={'16px'}>
           {items.length == 0 ? (
             <Flex
               direction={'column'}
@@ -413,7 +462,7 @@ export function TabTransferService(props: TabTransferServiceProps) {
         currentPraId={selectedToSwitchPg?.id} // Pass the Payment
         type={type}
         onRefresh={() => {
-          props.onRefresh && props.onRefresh();
+          setRefreshKey(prev => prev + 1);
         }}
         bulkData={bulkData}
         typeTransaction={'TRANSFER'} // Specify the type of transaction

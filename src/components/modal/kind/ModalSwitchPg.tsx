@@ -525,6 +525,7 @@ export default function ModalSwitchPg({
                 fetchMore={fetchMorePG}
                 loading={loadingPg}
                 currentPg={currentPg}
+                selectedPg={selectedPg}
                 bulkData={bulkData}
                 type={type}
                 searchQuery={searchQuery}
@@ -593,6 +594,7 @@ function SwitchPgSelectPg({
   hasMore,
   fetchMore,
   loading,
+  selectedPg,
 }: {
   pgOptions: MasterPG[];
   onSelect: (pg: MasterPG) => void;
@@ -606,8 +608,8 @@ function SwitchPgSelectPg({
   hasMore: boolean;
   fetchMore: () => void;
   loading: boolean;
+  selectedPg?: MasterPG | null;
 }) {
-  const [selectedPg, setSelectedPg] = useState<MasterPG | null>(null);
 
   const isCurrentPg = (pg: MasterPG) => {
     if (type === 'bulk' && bulkData && bulkData.length > 0) {
@@ -676,7 +678,6 @@ function SwitchPgSelectPg({
                   position="relative"
                   onClick={() => {
                     if (!disabled) {
-                      setSelectedPg(pg);
                       onSelect(pg);
                     }
                   }}
