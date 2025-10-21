@@ -441,6 +441,24 @@ export default function ActivityUser() {
                 renderValue: (user: AdminLog) => user.browser,
               },
               {
+                label: 'Page Name',
+                key: 'page_name',
+                renderValue: (user: AdminLog) => {
+                  return user.page_name && user.page_name !== '-' ? <AButton
+                    bgColor={'#EDF6FF'}
+                    border={'1px'}
+                    borderColor={'#2394E5'}
+                    color={'#2394E5'}
+                    borderRadius={'4px'}
+                    fontSize={'14px'}
+                    fontWeight={'semibold'}
+                    py={0}
+                    px={'12px'}
+                    letterSpacing={'0.4px'}
+                  >{user.page_name}</AButton> : '-'
+                },
+              },
+              {
                 label: 'Request Method',
                 key: 'method',
                 renderValue: (user: AdminLog) => user.request_method,
