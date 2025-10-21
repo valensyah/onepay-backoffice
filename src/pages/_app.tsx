@@ -31,6 +31,13 @@ axios.defaults.headers.put['Content-Type'] = 'application/json';
 axios.defaults.withCredentials = true;
 axios.defaults.headers.common['Access-Control-Allow-Origin'] = '*';
 
+axios.interceptors.request.use((config) => {
+  if (typeof window !== "undefined") {
+    config.headers["x-page-url"] = window.location.pathname;
+  }
+  return config;
+});
+
 // 3. Pass the `theme` prop to the `ChakraProvider`
 function MyApp({ Component, pageProps }: any) {
   return (
