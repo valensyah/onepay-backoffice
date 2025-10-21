@@ -28,7 +28,7 @@ export namespace SendMoneyTransactionData {
   }
 }
 
-interface SendMoneyTransaction extends Trx {}
+interface SendMoneyTransaction extends Trx { }
 
 export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
@@ -52,6 +52,12 @@ export default function (props: WithAdminPageProps) {
 
   const total_page = Math.ceil(available_balance.total / limit);
   const toast = useToast();
+
+  // reset to first page when limit changes
+  function handleLimitChange(newLimit: number) {
+    setLimit(newLimit);
+    setPage(0);
+  }
 
   async function getPartner() {
     setLoading(true);
@@ -202,7 +208,7 @@ export default function (props: WithAdminPageProps) {
                   page={page}
                   numberOfPages={total_page}
                   limit={limit}
-                  onLimitChange={setLimit}
+                  onLimitChange={handleLimitChange}
                   onPageChange={setPage}
                 />
               </Flex>

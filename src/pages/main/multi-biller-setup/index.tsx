@@ -85,19 +85,26 @@ export default function (props: WithAdminPageProps) {
     }
   ]);
 
-  async function getListBiller() {
+  async function getListBiller(resetPage = false) {
     setLoading(true);
+    
+    const currentPage = resetPage ? 0 : page;
+    
     try {
       setBiller((await axios.get('/assign-payment-method', {
         params: {
           limit,
-          offset: page * limit,
+          offset: currentPage * limit,
           q: searchQuery,
           pg_id: dataPaymentGateway && Number(dataPaymentGateway),
           status: dataStatus,
           type: dataType
         }
       })).data);
+      
+      if (resetPage && page !== 0) {
+        setPage(0);
+      }
     } catch (err: any) {
       alert(err.response.data.toString());
     } finally {
@@ -139,12 +146,11 @@ export default function (props: WithAdminPageProps) {
   }, []);
 
   useEffect(() => {
-    getListBiller();
+    getListBiller(false);
   }, [page, limit]);
 
   useEffect(() => {
-    setPage(0);
-    getListBiller();
+    getListBiller(true);
   }, [searchQuery, dataPaymentGateway, dataStatus, dataType]);
 
   return (

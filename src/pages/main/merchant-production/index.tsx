@@ -99,7 +99,7 @@ export default function (props: WithAdminPageProps) {
             <IconComponent onClick={(event) => {
               event.stopPropagation();
               initInactive(row.email, row.blocked)
-            }} w={6} h={6} color={row.blocked ? "green.500": "red.500"} />
+            }} w={6} h={6} color={row.blocked ? "green.500" : "red.500"} />
           </Tooltip>
         )
       },
@@ -250,8 +250,10 @@ export default function (props: WithAdminPageProps) {
                 onDatesChange={() => {
                 }}
                 query={searchQuery}
+                // when user changes query, reset to first page so search scans from start
                 onQueryChange={(searchQuery) => {
-                  setSearchQuery(searchQuery)
+                  setSearchQuery(searchQuery);
+                  setPage(0);
                 }}
                 disabledDateFilter={true}
               />
