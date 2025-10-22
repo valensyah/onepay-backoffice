@@ -30,6 +30,7 @@ export namespace MerchantData {
 }
 
 export default function (props: WithAdminPageProps) {
+  const [isLoadedDataInit, setIsLoadedDataInit] = useState(false)
   const [loading_download, setLoadingDownload] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [list_merchant, setListMerchant] = useState<IPagination<Merchant>>({
@@ -151,6 +152,7 @@ export default function (props: WithAdminPageProps) {
       alert(err.response.data.toString());
     } finally {
       setLoading(false);
+      setIsLoadedDataInit(true)
     }
   }
   function initInactive(email: string, status: boolean) {
@@ -177,11 +179,29 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     getListMerchant();
-  }, [page, limit, searchQuery]);
-
-  useEffect(() => {
     init();
   }, []);
+
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      getListMerchant();
+    }
+  }, [page]);
+  
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      setPage(0);
+      getListMerchant();
+    }
+  }, [limit]);
+  
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      setPage(0);
+      getListMerchant();
+      init();
+    }
+  }, [searchQuery]);
 
   return (
     <TemplateAuth
@@ -253,7 +273,6 @@ export default function (props: WithAdminPageProps) {
                 // when user changes query, reset to first page so search scans from start
                 onQueryChange={(searchQuery) => {
                   setSearchQuery(searchQuery);
-                  setPage(0);
                 }}
                 disabledDateFilter={true}
               />
@@ -276,7 +295,6 @@ export default function (props: WithAdminPageProps) {
                 limit={limit}
                 onLimitChange={(newLimit) => {
                   setLimit(newLimit);
-                  setPage(0);
                 }}
                 onPageChange={(newPage) => {
                   setPage(newPage);

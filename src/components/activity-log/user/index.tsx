@@ -139,7 +139,7 @@ export default function ActivityUser() {
     }
   };
 
-  const getRoleList = useCallback(async () => {
+  const getRoleList = async () => {
     try {
       const response = await axios.get('/role/filter');
       const data = response.data.data;
@@ -157,9 +157,9 @@ export default function ActivityUser() {
         ...defaultErrorToastProps,
       });
     }
-  }, [toast]);
+  }
 
-  const getListUserActivity = useCallback(async () => {
+  const getListUserActivity = async () => {
     setLoading(true);
     const params: any = {
       limit,
@@ -218,8 +218,9 @@ export default function ActivityUser() {
       });
     } finally {
       setLoading(false);
+      setIsLoadedDataInit(true);
     }
-  }, [limit, page, q, range_date, queryRole, queryMethod, timeRange, timeFilterEnabled, toast]);
+  }
 
   async function exportList() {
     setLoading(true);
@@ -344,13 +345,16 @@ export default function ActivityUser() {
   };
 
   useEffect(() => {
-    if (!isLoadedDataInit) {
-      setIsLoadedDataInit(true);
-    } else {
+    getRoleList();
+    getListUserActivity();    
+  }, []);
+
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      setPage(0);
       getListUserActivity();
-      getRoleList();
     }
-  }, [getRoleList, isLoadedDataInit, getListUserActivity]);
+  },  [limit, q, range_date, queryRole, queryMethod, timeRange, timeFilterEnabled, toast])
 
   return (
     <>
@@ -626,12 +630,9 @@ export default function ActivityUser() {
             limit={limit}
             onLimitChange={(newLimit) => {
               setLimit(newLimit);
-              setPage(0);
-              getListUserActivity();
             }}
             onPageChange={(newPage) => {
               setPage(newPage);
-              getListUserActivity();
             }}
           />
         </Flex>

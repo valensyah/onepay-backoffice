@@ -126,7 +126,7 @@ export default function ActivityCore() {
     }
   };
 
-  const getListActivityLog = useCallback(async () => {
+  const getListActivityLog =async () => {
     setLoading(true);
 
     const params = {
@@ -161,20 +161,9 @@ export default function ActivityCore() {
       setLoading(false);
       setIsLoadedDataInit(true);
     }
-  }, [
-    q,
-    queryStatusCode,
-    queryStats,
-    method,
-    querymerchantId,
-    range_date,
-    page,
-    limit,
-    maskSensitive,
-    toast,
-  ]);
+  }
 
-  const getListMerchant = useCallback(async () => {
+  const getListMerchant = async () => {
     // ... a new useCallback wrapper for getListMerchant
     try {
       const response = await axios.get('/merchant/filter', {
@@ -204,7 +193,7 @@ export default function ActivityCore() {
         ...defaultErrorToastProps,
       });
     }
-  }, [toast]);
+  }
 
   async function exportList() {
     setLoading(true);
@@ -292,15 +281,24 @@ export default function ActivityCore() {
   }
 
   useEffect(() => {
-    // On the very first run, just load auxiliary data and flip the flag.
-    if (!isLoadedDataInit) {
-      setIsLoadedDataInit(true);
-    } else {
-      // On the second run (and all subsequent updates), fetch the main data.
+    getListMerchant();
+    getListActivityLog();
+  }, []);
+
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      setPage(0);
       getListActivityLog();
-      getListMerchant();
     }
-  }, [isLoadedDataInit, getListActivityLog, getListMerchant]);
+  },  [  q,
+    queryStatusCode,
+    queryStats,
+    method,
+    querymerchantId,
+    range_date,
+    limit,
+    maskSensitive,
+    toast])
 
   return (
     <Flex direction="column" gap="20px">

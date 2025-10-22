@@ -84,12 +84,10 @@ export default function (props: WithAdminPageProps) {
           })
         ).data,
       );
-      setSummary((await axios.get('/summary/kyc')).data);
     } catch (err: any) {
       alert(err.response.data.toString());
     } finally {
       setLoading(false);
-      setIsLoadedDataInit(true)
     }
   }
 
@@ -116,6 +114,7 @@ export default function (props: WithAdminPageProps) {
       alert(err.response.data.toString());
     } finally {
       setLoading(false);
+      setIsLoadedDataInit(true)
     }
   }
 
@@ -195,19 +194,22 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
-  async function init() {
-    getListMerchant();
-  }
-
   useEffect(() => {
-    init();
+    search();
   }, []);
 
   useEffect(() => {
     if (isLoadedDataInit) {
-      init();
+      getListMerchant();
     }
-  }, [page, limit]);
+  }, [page]);
+  
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      setPage(0);
+      getListMerchant();
+    }
+  }, [limit]);
 
   return (
     <TemplateAuth admin={props.admin}>
@@ -257,7 +259,6 @@ export default function (props: WithAdminPageProps) {
                 onQueryChange={(q) => {
                   // reset to first page so search starts from page 0
                   setQ(q);
-                  setPage(0);
                 }}
                 // onQueryChange={setQ}
                 selectedRangeDate={range_date}
