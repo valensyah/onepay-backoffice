@@ -12,7 +12,7 @@ import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cook
 
 export const getServerSideProps = generateGetServerSideProps('role');
 
-export default function(props: WithAdminPageProps) {
+export default function (props: WithAdminPageProps) {
   const [loading_download, setLoadingDownload] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [list_role, setListRole] = useState<IPagination<Role>>({
@@ -22,6 +22,11 @@ export default function(props: WithAdminPageProps) {
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
   const total_page = Math.ceil(list_role.total / limit);
+  // reset to first page when limit changes
+  function handleLimitChange(newLimit: number) {
+    setLimit(newLimit);
+    setPage(0);
+  }
 
   async function getListRole() {
     setLoading(true);
@@ -46,21 +51,21 @@ export default function(props: WithAdminPageProps) {
   return (
     <TemplateAuth
       admin={props.admin}>
-      <Flex 
+      <Flex
         direction={'column'}
         gap={'20px'}>
-        <PageStep 
+        <PageStep
           items={[{
             label: 'Role Management'
           }]} />
         <Flex
           justify={'space-between'}>
-          <Text 
+          <Text
             fontSize={'1.9em'}
             fontWeight={900}>
             Role Management
           </Text>
-          <AButton 
+          <AButton
             borderRadius={10}
             onClick={() => window.location.href = '/main/role/add'}
             isLoading={loading_download}
@@ -68,7 +73,7 @@ export default function(props: WithAdminPageProps) {
             Add
           </AButton>
         </Flex>
-        <Flex 
+        <Flex
           borderRadius={'12px'}
           bg={'#FFF'}
           p={'18px'}
@@ -96,11 +101,11 @@ export default function(props: WithAdminPageProps) {
             }],
             data: list_role.data
           }} />
-          <Pagination 
-            page={page} 
-            numberOfPages={total_page} 
+          <Pagination
+            page={page}
+            numberOfPages={total_page}
             limit={limit}
-            onLimitChange={setLimit}
+            onLimitChange={handleLimitChange}
             onPageChange={setPage} />
         </Flex>
       </Flex>

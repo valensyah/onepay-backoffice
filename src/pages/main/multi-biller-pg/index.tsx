@@ -32,6 +32,7 @@ interface SendMoneyTransaction extends Trx {}
 
 export default function (props: WithAdminPageProps) {
   const router = useRouter();
+  const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const { type } = router.query;
   const [loading_download, setLoadingDownload] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
@@ -52,7 +53,7 @@ export default function (props: WithAdminPageProps) {
   const total_page = Math.ceil(multibill.total / limit);
   const toast = useToast();
 
-  const getMultiBiller = useCallback(async () => {
+  const getMultiBiller = async () => {
     setLoading(true);
 
     const params = {
@@ -76,12 +77,26 @@ export default function (props: WithAdminPageProps) {
       alert(err.response.data.toString());
     } finally {
       setLoading(false);
+      setIsLoadedDataInit(true);
     }
-  }, [limit, page, queryMerchant, toast, defaultErrorToastProps]);
-
+  }
+  
   useEffect(() => {
     getMultiBiller();
-  }, [getMultiBiller, limit, page, queryMerchant]);
+  }, []);
+  
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      getMultiBiller();
+    }
+  }, [page]);
+
+   useEffect(() => {
+    if (isLoadedDataInit) {
+      setPage(0);
+      getMultiBiller();
+    }
+  }, [limit, queryMerchant]);
 
   return (
     <TemplateAuth admin={props.admin}>

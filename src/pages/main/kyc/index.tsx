@@ -60,6 +60,12 @@ export default function (props: WithAdminPageProps) {
   const [q, setQ] = useState<string>('');
   const [loading_submit, setLoadingSubmit] = useState<boolean>(false);
 
+  // when limit changes, reset to first page
+  function handleLimitChange(newLimit: number) {
+    setLimit(newLimit);
+    setPage(0);
+  }
+
   async function getListMerchant() {
     setLoading(true);
     try {
@@ -78,12 +84,10 @@ export default function (props: WithAdminPageProps) {
           })
         ).data,
       );
-      setSummary((await axios.get('/summary/kyc')).data);
     } catch (err: any) {
       alert(err.response.data.toString());
     } finally {
       setLoading(false);
-      setIsLoadedDataInit(true)
     }
   }
 
@@ -110,6 +114,7 @@ export default function (props: WithAdminPageProps) {
       alert(err.response.data.toString());
     } finally {
       setLoading(false);
+      setIsLoadedDataInit(true)
     }
   }
 
@@ -189,19 +194,22 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
-  async function init() {
-    getListMerchant();
-  }
-
   useEffect(() => {
-    init();
+    search();
   }, []);
 
   useEffect(() => {
     if (isLoadedDataInit) {
-      init();
+      getListMerchant();
     }
-  }, [page, limit]);
+  }, [page]);
+  
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      setPage(0);
+      getListMerchant();
+    }
+  }, [limit]);
 
   return (
     <TemplateAuth admin={props.admin}>
@@ -249,13 +257,18 @@ export default function (props: WithAdminPageProps) {
                 placeholder="Search business name"
                 query={q}
                 onQueryChange={(q) => {
+                  // reset to first page so search starts from page 0
                   setQ(q);
                 }}
                 // onQueryChange={setQ}
                 selectedRangeDate={range_date}
                 onSelectedRangeDate={setRangeDate}
                 loading={loading_submit}
-                onSubmit={search}
+                onSubmit={() => {
+                  // ensure search performed from first page
+                  setPage(0);
+                  search();
+                }}
               />
               <AButton
                 isLoading={loading}
@@ -338,7 +351,7 @@ export default function (props: WithAdminPageProps) {
                   page={page}
                   numberOfPages={total_page}
                   limit={limit}
-                  onLimitChange={setLimit}
+                  onLimitChange={handleLimitChange}
                   onPageChange={setPage}
                 />
               </Flex>

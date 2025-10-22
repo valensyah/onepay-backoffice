@@ -139,7 +139,7 @@ export default function ActivityUser() {
     }
   };
 
-  const getRoleList = useCallback(async () => {
+  const getRoleList = async () => {
     try {
       const response = await axios.get('/role/filter');
       const data = response.data.data;
@@ -157,9 +157,9 @@ export default function ActivityUser() {
         ...defaultErrorToastProps,
       });
     }
-  }, [toast]);
+  }
 
-  const getListUserActivity = useCallback(async () => {
+  const getListUserActivity = async () => {
     setLoading(true);
     const params: any = {
       limit,
@@ -218,8 +218,9 @@ export default function ActivityUser() {
       });
     } finally {
       setLoading(false);
+      setIsLoadedDataInit(true);
     }
-  }, [limit, page, q, range_date, queryRole, queryMethod, timeRange, timeFilterEnabled, toast]);
+  }
 
   async function exportList() {
     setLoading(true);
@@ -344,13 +345,22 @@ export default function ActivityUser() {
   };
 
   useEffect(() => {
-    if (!isLoadedDataInit) {
-      setIsLoadedDataInit(true);
-    } else {
+    getRoleList();
+    getListUserActivity();    
+  }, []);
+
+  useEffect(() => {
+    if (isLoadedDataInit) {
       getListUserActivity();
-      getRoleList();
     }
-  }, [getRoleList, isLoadedDataInit, getListUserActivity]);
+  }, [page]);
+
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      setPage(0);
+      getListUserActivity();
+    }
+  },  [limit, q, range_date, queryRole, queryMethod, timeRange, timeFilterEnabled, toast])
 
   return (
     <>
@@ -439,6 +449,24 @@ export default function ActivityUser() {
                 label: 'Browser',
                 key: 'browser',
                 renderValue: (user: AdminLog) => user.browser,
+              },
+              {
+                label: 'Page Name',
+                key: 'page_name',
+                renderValue: (user: AdminLog) => {
+                  return user.page_name && user.page_name !== '-' ? <AButton
+                    bgColor={'#EDF6FF'}
+                    border={'1px'}
+                    borderColor={'#2394E5'}
+                    color={'#2394E5'}
+                    borderRadius={'4px'}
+                    fontSize={'14px'}
+                    fontWeight={'semibold'}
+                    py={0}
+                    px={'12px'}
+                    letterSpacing={'0.4px'}
+                  >{user.page_name}</AButton> : '-'
+                },
               },
               {
                 label: 'Request Method',
@@ -608,12 +636,9 @@ export default function ActivityUser() {
             limit={limit}
             onLimitChange={(newLimit) => {
               setLimit(newLimit);
-              setPage(0);
-              getListUserActivity();
             }}
             onPageChange={(newPage) => {
               setPage(newPage);
-              getListUserActivity();
             }}
           />
         </Flex>

@@ -9,7 +9,6 @@ import TotalRecordCard from '@/components/main/total-report-card';
 import TransactionCard from '@/components/main/total-transaction-card';
 import TotalVolumeTransactionChart from '@/components/main/total-volume-transaction-chart';
 import PaymentStatCard from '@/components/main/payment-stat-card';
-import SharingProfitCard from '@/components/main/sharing-profit-card';
 import WarningAccordion from '@/components/main/warning-accordion';
 export const getServerSideProps = generateGetServerSideProps('dashboard');
 import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
@@ -21,11 +20,9 @@ export default function (props: WithAdminPageProps) {
   const [data, setData] = useState<DashboardData.SummaryDashboard>({
     total_merchant_balance: 0,
     transaction_by_payment_type: [],
-    daily_transaction: [],
     latest_verified_merchant: [],
     count_verified_merchant: 0,
     total_transfer: { sum: null },
-    dailyTrxResults: [],
     report_volume: { total_paid_amount: 0, total_settled_amount: 0, send_money_success_amount: 0 },
     count_transaction: {
       count_failed_transaction: 0,
@@ -42,6 +39,8 @@ export default function (props: WithAdminPageProps) {
     max_daily_amount: 0,
     pg_daily_limit_stats: [],
   });
+  const [dailyTrxResults, setDailyTrxResults] = useState<DashboardData.DailyTrx[]>([]);
+  const [pg_daily_limit_stats, setPgDailyLimitStats] = useState<DashboardData.PgDailyLimit[]>([]);
   const [range_date, setRangeDate] = useState<Date[]>([
     moment().startOf('month').toDate(),
     moment().endOf('month').toDate(),
@@ -49,45 +48,19 @@ export default function (props: WithAdminPageProps) {
   const toast = useToast();
 
   // State untuk profit data dan loading
-  const [profitData, setProfitData] = useState(null);
   const [profitCompanyData, setProfitCompanyData] = useState(null);
-  const [profitLoading, setProfitLoading] = useState(false);
-
-  // // Fetch profit data saat filterDate berubah
-  // useEffect(() => {
-  //   if (range_date[0] && range_date[1]) {
-  //     const startDate = moment(range_date[0]).format('YYYY-MM-DD');
-  //     const endDate = moment(range_date[1]).format('YYYY-MM-DD');
-  //     setProfitLoading(true);
-  //     if (!startDate || !endDate) {
-  //       setProfitLoading(false);
-  //       return;
-  //     }
-  //     axios
-  //       .get('/profit-total', {
-  //         params: { start_date: startDate, end_date: endDate },
-  //       })
-  //       .then((res) => setProfitData(res.data))
-  //       .catch((err) => {
-  //         toast({
-  //           ...defaultErrorToastProps,
-  //           description: err.response?.data?.toString() || 'Failed to fetch profit data',
-  //         });
-  //       })
-  //       .finally(() => setProfitLoading(false));
-  //   }
-  // }, [range_date, toast]);
-
+  const [dailyTrxLoading, setDailyTrxLoading] = useState<boolean>(false);
+  const [pgLimitLoading, setPgLimitLoading] = useState<boolean>(false);
+  const [thresholdLoading, setThresholdLoading] = useState<boolean>(false);
+  const [profitLoading, setProfitLoading] = useState<boolean>(false);
   // need to pass the other attribute to component
   // the only attribute use for this component was pg_daily_limit_stats_
   const [pgThreshold, setPgThreshold] = useState<DashboardData.SummaryDashboard>({
     total_merchant_balance: 0,
     transaction_by_payment_type: [],
-    daily_transaction: [],
     latest_verified_merchant: [],
     count_verified_merchant: 0,
     total_transfer: { sum: null },
-    dailyTrxResults: [],
     report_volume: { total_paid_amount: 0, total_settled_amount: 0, send_money_success_amount: 0 },
     count_transaction: {
       count_failed_transaction: 0,
@@ -110,22 +83,101 @@ export default function (props: WithAdminPageProps) {
   async function init() {
     setLoading(true);
     try {
-      const response = await axios.get('/summary/dashboard', {
-        params: {
-          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-          pg_daily_limit_date: moment(selectedPgTresholdDate).format('YYYY-MM-DD'),
-        },
+      // Fetch all dashboard data in parallel for better performance
+      const [dashboardRes, reportVolumeRes, countTrxRes, countTrfRes, paymentTypeRes] =
+        await Promise.all([
+          axios.get('/summary/dashboard', {
+            params: {
+              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            },
+          }),
+          axios.get('/summary/report-volume', {
+            params: {
+              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            },
+          }),
+          axios.get('/summary/daily-count-trx', {
+            params: {
+              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            },
+          }),
+          axios.get('/summary/daily-count-trf', {
+            params: {
+              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            },
+          }),
+          axios.get('/summary/top-payment-type', {
+            params: {
+              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+            },
+          }),
+        ]);
+
+      // Merge all responses into one data object
+      setData({
+        ...dashboardRes.data,
+        ...reportVolumeRes.data,
+        ...countTrxRes.data,
+        ...countTrfRes.data,
+        ...paymentTypeRes.data,
+        pg_daily_limit_stats: [], // Will be set by pg_daily_limit function
       });
-      setData(response.data);
     } catch (err: any) {
-      alert(err.response.data.toString());
+      toast({
+        ...defaultErrorToastProps,
+        description: err.response?.data?.toString() || 'Failed to fetch dashboard data',
+      });
     } finally {
       setLoading(false);
     }
   }
 
+  async function dailyTrxHandler() {
+    setDailyTrxLoading(true);
+    try {
+      const response = await axios.get('/summary/daily-trx', {
+        params: {
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+        },
+      });
+      setDailyTrxResults(response.data.dailyTrxResults);
+    } catch (err: any) {
+      toast({
+        ...defaultErrorToastProps,
+        description: err.response?.data?.toString() || 'Failed to fetch daily transaction data',
+      });
+    } finally {
+      setDailyTrxLoading(false);
+    }
+  }
+
+  async function pg_daily_limit() {
+    setPgLimitLoading(true);
+    try {
+      const response = await axios.get('/summary/pg-daily-limit', {
+        params: {
+          pg_daily_limit_date: moment(selectedPgTresholdDate).format('YYYY-MM-DD'),
+        },
+      });
+      setPgDailyLimitStats(response.data.pg_daily_limit_stats);
+    } catch (err: any) {
+      toast({
+        ...defaultErrorToastProps,
+        description: err.response?.data?.toString() || 'Failed to fetch PG daily limit data',
+      });
+    } finally {
+      setPgLimitLoading(false);
+    }
+  }
+
   const thresholdHandler = async () => {
+    setThresholdLoading(true);
     try {
       const response = await axios.get('/summary/threshold', {
         params: {
@@ -146,24 +198,30 @@ export default function (props: WithAdminPageProps) {
     } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
-        description: err.response.data.toString(),
+        description: err.response?.data?.toString() || 'Failed to fetch threshold data',
       });
+    } finally {
+      setThresholdLoading(false);
     }
   };
 
   const profitCompanyHandler = async () => {
+    setProfitLoading(true);
     try {
       const response = await axios.get('/profit-total-company', {
         params: {
           role: props.admin.role.name.toLowerCase(),
         },
       });
+
       setProfitCompanyData(response.data);
     } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
-        description: err.response.data.toString(),
+        description: err.response?.data?.toString() || 'Failed to fetch profit company data',
       });
+    } finally {
+      setProfitLoading(false);
     }
   };
 
@@ -179,6 +237,8 @@ export default function (props: WithAdminPageProps) {
   useEffect(() => {
     if (range_date[0] && range_date[1]) {
       init();
+      dailyTrxHandler();
+      pg_daily_limit();
     }
   }, [range_date]);
 
@@ -216,71 +276,65 @@ export default function (props: WithAdminPageProps) {
           />
         </Flex>
 
-        {!loading && (
-          <>
-            {pgThreshold.pg_daily_limit_stats.map(
-              (pg_daily, index) =>
-                pg_daily?.is_limit && (
-                  <WarningAccordion
-                    key={index}
-                    title={`Transaction Volume Reached for ${pg_daily?.pg_name}`}
-                  >
-                    <Text color={'#EB3454'} fontSize={'16px'} fontWeight={'400'}>
-                      The transaction limit for today has been reached for Payment Gateway{' '}
-                      {pg_daily?.pg_name}. No further transactions can be processed or created on
-                      the Payment Gateway until the limit is reset at the end of tomorrow. Please
-                      check back tomorrow.
-                    </Text>
-                  </WarningAccordion>
-                )
-            )}
-            <TotalRecordCard summaryData={data} filterDate={range_date} />
-            {/* <TotalCashflowCard data={data} filterDate={{ startDate: moment(range_date[0]).format('DD MMM YYYY'), endDate: moment(range_date[1]).format('DD MMM YYYY') }} /> */}
-            <TransactionCard
-              data={data}
-              filterDate={{
-                startDate: moment(range_date[0]).format('DD MMM YYYY'),
-                endDate: moment(range_date[1]).format('DD MMM YYYY'),
-              }}
-            />
+        {/* Remove the !loading check to always render components with loading state */}
+        <>
+          {pgThreshold.pg_daily_limit_stats.map(
+            (pg_daily, index) =>
+              pg_daily?.is_limit && (
+                <WarningAccordion
+                  key={index}
+                  title={`Transaction Volume Reached for ${pg_daily?.pg_name}`}
+                >
+                  <Text color={'#EB3454'} fontSize={'16px'} fontWeight={'400'}>
+                    The transaction limit for today has been reached for Payment Gateway{' '}
+                    {pg_daily?.pg_name}. No further transactions can be processed or created on the
+                    Payment Gateway until the limit is reset at the end of tomorrow. Please check
+                    back tomorrow.
+                  </Text>
+                </WarningAccordion>
+              )
+          )}
+          <TotalRecordCard summaryData={data} filterDate={range_date} loading={loading} />
+          <TransactionCard
+            data={data}
+            filterDate={{
+              startDate: moment(range_date[0]).format('DD MMM YYYY'),
+              endDate: moment(range_date[1]).format('DD MMM YYYY'),
+            }}
+            loading={loading}
+          />
 
-            {(props.admin.role.name.toLowerCase() === 'investor' ||
-              props.admin.role.name.toLowerCase() === 'management' ||
-              props.admin.role.name.toLowerCase() === 'super admin') && (
-              <>
-                {/* <SharingProfitCard
-                  filterDate={{
-                    startDate: moment(range_date[0]).format('YYYY-MM-DD'),
-                    endDate: moment(range_date[1]).format('YYYY-MM-DD'),
-                  }}
-                  profitData={profitData}
-                  loading={profitLoading}
-                /> */}
-                <ProfitCompanyCard
-                  data={profitCompanyData}
-                  role={props.admin.role.name.toLowerCase()}
-                />
-              </>
-            )}
+          {(props.admin.role.name.toLowerCase() === 'investor' ||
+            props.admin.role.name.toLowerCase() === 'management' ||
+            props.admin.role.name.toLowerCase() === 'super admin') && (
+            <>
+              <ProfitCompanyCard
+                data={profitCompanyData}
+                role={props.admin.role.name.toLowerCase()}
+                loading={profitLoading}
+              />
+            </>
+          )}
 
-            <TotalVolumeTransactionChart
-              data={data}
-              filterDate={{
-                startDate: moment(range_date[0]).format('DD MMM YYYY'),
-                endDate: moment(range_date[1]).format('DD MMM YYYY'),
-              }}
-            />
+          <TotalVolumeTransactionChart
+            data={dailyTrxResults}
+            filterDate={{
+              startDate: moment(range_date[0]).format('DD MMM YYYY'),
+              endDate: moment(range_date[1]).format('DD MMM YYYY'),
+            }}
+            loading={dailyTrxLoading}
+          />
 
-            {/* Monitoring Payment Thresholds and Top Payment Type */}
-            <PaymentStatCard
-              data={{ ...pgThreshold, ...data }}
-              selectedPgTresholdDate={selectedPgTresholdDate}
-              selectedPgTreshold={initialPgTreshold}
-              onSelectedPgTresholdChange={(value) => setSelectedPgTreshold(value)}
-              onSelectedPgTresholdDateChange={(value) => setSelectedPgTresholdDate(value)}
-            />
-          </>
-        )}
+          {/* Monitoring Payment Thresholds and Top Payment Type */}
+          <PaymentStatCard
+            data={{ ...pgThreshold, pg_daily_limit_stats }}
+            selectedPgTresholdDate={selectedPgTresholdDate}
+            selectedPgTreshold={initialPgTreshold}
+            onSelectedPgTresholdChange={(value) => setSelectedPgTreshold(value)}
+            onSelectedPgTresholdDateChange={(value) => setSelectedPgTresholdDate(value)}
+            loading={thresholdLoading || pgLimitLoading}
+          />
+        </>
       </Flex>
     </TemplateAuth>
   );
