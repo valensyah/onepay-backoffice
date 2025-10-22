@@ -284,6 +284,12 @@ export default function ActivityCore() {
     getListMerchant();
     getListActivityLog();
   }, []);
+  
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      getListActivityLog();
+    }
+  }, [page]);
 
   useEffect(() => {
     if (isLoadedDataInit) {

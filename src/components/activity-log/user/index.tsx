@@ -351,6 +351,12 @@ export default function ActivityUser() {
 
   useEffect(() => {
     if (isLoadedDataInit) {
+      getListUserActivity();
+    }
+  }, [page]);
+
+  useEffect(() => {
+    if (isLoadedDataInit) {
       setPage(0);
       getListUserActivity();
     }
