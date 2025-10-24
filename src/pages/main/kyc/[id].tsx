@@ -25,6 +25,7 @@ import {
 } from '../../../../cookies.util';
 import { TabHistoryApproval } from '@/components/upgrade-account-forms-and-tabs/history/historyApproval';
 import { ApprovalLevel } from 'data-design/src/entity/approval.enum';
+import { TabMidBiller } from '@/components/upgrade-account-forms-and-tabs/mid-biller/TabMidBiller';
 import moment from 'moment';
 
 export const getServerSideProps = generateGetServerSideProps('kyc');
@@ -37,6 +38,7 @@ enum KYCTabType {
   BANK_ACCOUNT = 'BANK_ACCOUNT',
   HISTORY = 'HISTORY',
   PIC_DETAIL = 'PIC_DETAIL',
+  MID_BILLER = 'MID_BILLER'
 }
 
 export default function (props: WithAdminPageProps) {
@@ -330,6 +332,10 @@ export default function (props: WithAdminPageProps) {
                         label: 'Bank Account',
                         key: KYCTabType.BANK_ACCOUNT,
                       },
+                      {
+                        label: 'Mid Biller',
+                        key: KYCTabType.MID_BILLER,
+                      },
                       ...(merchant?.status === MerchantStatus.VERIFIED
                         ? [
                             {
@@ -351,6 +357,10 @@ export default function (props: WithAdminPageProps) {
                       {
                         label: 'Bank Account',
                         key: KYCTabType.BANK_ACCOUNT,
+                      },
+                      {
+                        label: 'Mid Biller',
+                        key: KYCTabType.MID_BILLER,
                       },
                       ...(merchant?.status === MerchantStatus.VERIFIED
                         ? [
@@ -377,6 +387,9 @@ export default function (props: WithAdminPageProps) {
             )}
             {active_tab === KYCTabType.HISTORY && (
               <TabHistoryApproval merchant={merchant} />
+            )}
+            {active_tab === KYCTabType.MID_BILLER && (
+              <TabMidBiller />
             )}
             <br />
           </Flex>
