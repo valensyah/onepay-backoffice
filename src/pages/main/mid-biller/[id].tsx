@@ -1,0 +1,224 @@
+import { AButton } from '@/components/button/AButton';
+import { PageStep } from '@/components/page-step/PageStep';
+import { Pagination } from '@/components/pagination/Pagination';
+import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
+import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
+import { XTable } from '@/components/table/XTable';
+import { TemplateAuth } from '@/template-auth';
+import { defaultErrorToastProps, IPagination } from '@/util';
+import axios from 'axios';
+import { Badge, Flex, Link, Text, useToast } from '@chakra-ui/react';
+import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
+import moment from 'moment';
+import { useRouter } from 'next/router';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  generateGetServerSideProps,
+  WithAdminPageProps,
+} from '../../../../cookies.util';
+import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
+
+export const getServerSideProps =
+  generateGetServerSideProps('master-pg');
+
+export namespace SendMoneyTransactionData {
+  export interface SummaryTransfer {
+    total: number;
+    volume: number;
+  }
+}
+
+interface SendMoneyTransaction extends Trx { }
+
+export default function (props: WithAdminPageProps) {
+  const router = useRouter();
+  const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
+  const { type } = router.query;
+  const [loading_download, setLoadingDownload] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [multibill, setMultibill] = useState<IPagination<MasterPG>>({
+    total: 0,
+    data: [],
+  });
+
+  const [page, setPage] = useState<number>(0);
+  const [limit, setLimit] = useState<number>(10);
+  const [queryMerchant, setQueryMerchant] = useState<string>('');
+
+  const [range_date, setRangeDate] = useState<Date[]>([
+    moment().startOf('month').toDate(),
+    moment().endOf('month').toDate(),
+  ]);
+
+  const total_page = Math.ceil(multibill.total / limit);
+  const toast = useToast();
+
+  const getMultiBiller = async () => {
+    setLoading(true);
+
+    const params = {
+      limit,
+      offset: page * limit,
+      name: queryMerchant,
+    };
+
+    try {
+      const response = await axios.get('/multi-biller/pg', {
+        params,
+      });
+      setMultibill(response.data);
+      if (response.data.data.length === 0) {
+        toast({
+          description: 'Data tidak ditemukan atau tidak ada transaksi',
+          ...defaultErrorToastProps,
+        });
+      }
+    } catch (err: any) {
+      alert(err.response.data.toString());
+    } finally {
+      setLoading(false);
+      setIsLoadedDataInit(true);
+    }
+  }
+
+  useEffect(() => {
+    getMultiBiller();
+  }, []);
+
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      getMultiBiller();
+    }
+  }, [page]);
+
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      setPage(0);
+      getMultiBiller();
+    }
+  }, [limit, queryMerchant]);
+
+  return (
+    <TemplateAuth admin={props.admin}>
+      <Flex direction={'column'} gap={'20px'}>
+        <PageStep
+          items={[
+            {
+              label: 'Multi Biller',
+              href: '/main',
+            },
+            {
+              label: 'MID Biller',
+              href: '/main/mid-biller',
+            },
+          ]}
+        />
+        <Flex justify={'space-between'}>
+          <Text fontSize={'1.9em'} fontWeight={900}>
+            MID Biller
+          </Text>
+          <AButton borderWidth={'1px'}>
+            <Link href={`/main/multi-biller-pg/add`}>Add MID Biller</Link>
+          </AButton>
+        </Flex>
+        <ShadowContainer p={0}>
+          <Flex direction={'column'} w={'100%'} gap={'12px'}>
+            <Flex p={'12px'} justify={'space-between'} align={'center'}>
+              <Flex direction={'column'} gap={'16px'}>
+                <Flex direction={'row'} gap={'12px'}>
+                  <TableSearchFilter
+                    query={queryMerchant}
+                    onQueryChange={setQueryMerchant}
+                    onDatesChange={setRangeDate}
+                    dates={range_date}
+                    placeholder={'Search name, MID'}
+                    disabledDateFilter={true}
+                    clearValue={queryMerchant === ''}
+                  />
+                </Flex>
+              </Flex>
+            </Flex>
+            <Flex
+              borderRadius={'12px'}
+              bg={'#FFF'}
+              direction={'column'}
+              gap={'12px'}
+            >
+              <XTable
+                loading={loading}
+                data={{
+                  header: [
+                    {
+                      label: 'No',
+                      key: 'id',
+                      renderValue(mpg: MasterPG) {
+                        return mpg?.id;
+                      },
+                    },
+                    {
+                      label: 'Date Created',
+                      key: 'pg_name',
+                      renderValue(mpg: MasterPG) {
+                        return '21 Oct 2022, 11:01:21';
+                      },
+                    },
+                    {
+                      label: 'Name',
+                      key: 'pg_name',
+                      renderValue(mpg: MasterPG) {
+                        return mpg?.name.toUpperCase();
+                      },
+                    },
+                    {
+                      label: 'MID',
+                      key: 'pg_name',
+                      renderValue(mpg: MasterPG) {
+                        return '011053S00025';
+                      },
+                    },
+                    {
+                      label: 'PG Status',
+                      key: 'pg_status',
+                      renderValue(mpg: MasterPG) {
+                        if (mpg?.status === 'ACTIVE') {
+                          return <Badge colorScheme="green">Active</Badge>;
+                        } else {
+                          return <Badge colorScheme="red">Blocked</Badge>;
+                        }
+                      },
+                    },
+                    {
+                      label: 'Action',
+                      key: 'action',
+                      renderValue(mpg: MasterPG) {
+                        return (
+                          <Link
+                            href={`/main/multi-biller-pg/${mpg.id}`}
+                            color={'#2394E5'}
+                            fontWeight={'bold'}
+                          >
+                            Edit
+                          </Link>
+                        );
+                      },
+                    },
+                  ],
+                  data: multibill.data,
+                }}
+              />
+              <Flex p={'12px 18px'}>
+                <Pagination
+                  page={page}
+                  numberOfPages={total_page}
+                  limit={limit}
+                  onLimitChange={setLimit}
+                  onPageChange={setPage}
+                />
+              </Flex>
+            </Flex>
+          </Flex>
+        </ShadowContainer>
+      </Flex>
+    </TemplateAuth>
+  );
+}
