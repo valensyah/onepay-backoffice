@@ -84,7 +84,7 @@ export default function (props: WithAdminPageProps) {
 
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
-  const [queryMerchant, setQueryMerchant] = useState<string>('');
+  const [queryMID, setQueryMID] = useState<string>('');
 
   const [range_date, setRangeDate] = useState<Date[]>([
     moment().startOf('month').toDate(),
@@ -100,7 +100,7 @@ export default function (props: WithAdminPageProps) {
     const params = {
       limit,
       offset: page * limit,
-      search: queryMerchant,
+      search: queryMID,
     };
 
     try {
@@ -137,7 +137,7 @@ export default function (props: WithAdminPageProps) {
       setPage(0);
       getMultiBiller();
     }
-  }, [limit, queryMerchant]);
+  }, [limit, queryMID]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -479,13 +479,13 @@ export default function (props: WithAdminPageProps) {
               <Flex direction={'column'} gap={'16px'}>
                 <Flex direction={'row'} gap={'12px'}>
                   <TableSearchFilter
-                    query={queryMerchant}
-                    onQueryChange={setQueryMerchant}
+                    query={queryMID}
+                    onQueryChange={setQueryMID}
                     onDatesChange={setRangeDate}
                     dates={range_date}
                     placeholder={'Search name, MID'}
                     disabledDateFilter={true}
-                    clearValue={queryMerchant === ''}
+                    clearValue={queryMID === ''}
                   />
                 </Flex>
               </Flex>
