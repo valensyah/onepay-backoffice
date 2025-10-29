@@ -194,6 +194,11 @@ export const NEW_SIDEBAR_DATA: SidebarData[] = [
         href: '/main/multi-biller-setup',
         code: ['setup-biller'],
       },
+      {
+        label: 'MID Biller',
+        href: '/main/mid-biller',
+        code: ['mid-biller'],
+      },
     ],
   },
   {
