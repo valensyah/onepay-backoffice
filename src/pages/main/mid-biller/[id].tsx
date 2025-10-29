@@ -76,6 +76,9 @@ export default function (props: WithAdminPageProps) {
   });
 
   const { isOpen: isAddModalOpen, onOpen: onAddModalOpen, onClose: onAddModalClose } = useDisclosure();
+  const { isOpen: isEditModalOpen, onOpen: onEditModalOpen, onClose: onEditModalClose } = useDisclosure();
+  const { isOpen: isConfirmDialogOpen, onOpen: onConfirmDialogOpen, onClose: onConfirmDialogClose } = useDisclosure();
+  const [selectedMid, setSelectedMid] = useState<any>(null);
 
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
@@ -199,8 +202,148 @@ export default function (props: WithAdminPageProps) {
     onAddModalClose();
   };
 
+  const handleEditClick = (mid: any) => {
+    setSelectedMid(mid);
+    setFormData({
+      name: mid.name,
+      mid: mid.mid
+    });
+    onEditModalOpen();
+  };
+
+  const handleEditSubmit = async () => {
+    onConfirmDialogOpen();
+  };
+
+  const handleEditConfirm = async () => {
+    let hasErrors = false;
+    const errors = {
+      name: '',
+      mid: ''
+    };
+
+    if (!formData.name.trim()) {
+      errors.name = 'Name is required';
+      hasErrors = true;
+    }
+    if (!formData.mid.trim()) {
+      errors.mid = 'MID is required';
+      hasErrors = true;
+    }
+
+    if (hasErrors) {
+      setFormErrors(errors);
+      return;
+    }
+
+    setLoadingSubmit(true);
+    try {
+      const response = await axios.put(`/mid/${id}/${selectedMid.id}`, formData);
+
+      if (response.data) {
+        toast({
+          description: 'MID updated successfully',
+          ...defaultSuccessToastProps,
+        });
+        onEditModalClose();
+        onConfirmDialogClose();
+        getMultiBiller();
+      }
+    } catch (err: any) {
+      toast({
+        render: () => (
+          <Box color="white" p={3} bg="red.500" borderRadius="md">
+            {err.response?.data?.message || 'Failed to update MID'}
+          </Box>
+        ),
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setLoadingSubmit(false);
+    }
+  };
+
+  const handleEditClose = () => {
+    setFormData({ name: '', mid: '' });
+    setFormErrors({ name: '', mid: '' });
+    onEditModalClose();
+  };
+
   return (
     <TemplateAuth admin={props.admin}>
+      <Modal isOpen={isConfirmDialogOpen} onClose={onConfirmDialogClose} isCentered>
+        <ModalOverlay />
+        <ModalContent>
+          <ModalHeader>You Want to Edited MID?</ModalHeader>
+          <ModalCloseButton />
+          <ModalBody>
+            You have Edited the MID to {formData.mid}. Are you sure you want to proceed with this change?
+          </ModalBody>
+          <ModalFooter gap={2}>
+            <AButton
+              onClick={onConfirmDialogClose}
+              borderWidth="1px"
+              variant="outline"
+            >
+              Cancel
+            </AButton>
+            <AButton
+              onClick={handleEditConfirm}
+              colorScheme="blue"
+              isLoading={loadingSubmit}
+            >
+              Yes, Continue
+            </AButton>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+
+      <Modal isOpen={isEditModalOpen} onClose={handleEditClose}>
+        <ModalOverlay />
+        <ModalContent>
+          <ModalHeader>Edit MID</ModalHeader>
+          <ModalCloseButton />
+          <ModalBody>
+            <FormControl isInvalid={!!formErrors.name} mb={4}>
+              <FormLabel>Name</FormLabel>
+              <Input
+                name="name"
+                value={formData.name}
+                onChange={handleInputChange}
+                placeholder="Enter name"
+              />
+              <FormErrorMessage>{formErrors.name}</FormErrorMessage>
+            </FormControl>
+            <FormControl isInvalid={!!formErrors.mid} mb={4}>
+              <FormLabel>MID</FormLabel>
+              <Input
+                name="mid"
+                value={formData.mid}
+                onChange={handleInputChange}
+                placeholder="Enter MID"
+              />
+              <FormErrorMessage>{formErrors.mid}</FormErrorMessage>
+            </FormControl>
+          </ModalBody>
+          <ModalFooter gap={2}>
+            <AButton
+              onClick={handleEditClose}
+              borderWidth="1px"
+              variant="outline"
+            >
+              Cancel
+            </AButton>
+            <AButton
+              onClick={handleEditSubmit}
+              isLoading={loadingSubmit}
+              colorScheme="blue"
+            >
+              Save
+            </AButton>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+
       <Modal isOpen={isAddModalOpen} onClose={handleClose}>
         <ModalOverlay />
         <ModalContent>
@@ -338,7 +481,7 @@ export default function (props: WithAdminPageProps) {
                       label: 'Action',
                       key: 'action',
                       renderValue(mid) {
-                        return action();
+                        return action(mid);
                       },
                     },
                   ],
@@ -361,7 +504,7 @@ export default function (props: WithAdminPageProps) {
     </TemplateAuth>
   );
 
-  function action() {
+  function action(mid: any) {
     return (
       <Popover variant={'responsive'}>
         <PopoverTrigger>
@@ -374,7 +517,7 @@ export default function (props: WithAdminPageProps) {
             <PopoverBody>
               <Flex direction={'column'} gap={3} mr={2}>
                 <Flex align={'center'} position={'relative'} cursor={'pointer'}>
-                  <Link href={`/main/transaction`}>
+                  <Box onClick={() => handleEditClick(mid)} cursor="pointer">
                     <Box position={'absolute'} zIndex={99}>
                       <Image
                         ml={1}
@@ -385,7 +528,7 @@ export default function (props: WithAdminPageProps) {
                       />
                     </Box>
                     <Text ml={8}>Edit MID</Text>
-                  </Link>
+                  </Box>
                 </Flex>
                 <Flex align={'center'} position={'relative'} cursor={'pointer'}>
                   <Link href={`/main/transaction`}>
