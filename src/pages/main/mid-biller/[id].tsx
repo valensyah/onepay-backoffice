@@ -280,7 +280,7 @@ export default function (props: WithAdminPageProps) {
     setLoadingStatus(true);
     try {
       const type = selectedMid.status === 'ACTIVE' ? 'BLOCK' : 'ACTIVATE';
-      const response = await axios.put(`/mid/${id}/${selectedMid.id}`, { type });
+      const response = await axios.put(`/mid-action/${id}/${selectedMid.id}`, { type });
 
       if (response.data) {
         toast({

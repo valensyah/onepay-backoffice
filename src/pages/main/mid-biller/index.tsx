@@ -53,7 +53,7 @@ export default function (props: WithAdminPageProps) {
   const total_page = Math.ceil(multibill.total / limit);
   const toast = useToast();
 
-  const getMultiBiller = async () => {
+  const getMasterPGMid = async () => {
     setLoading(true);
 
     const params = {
@@ -82,19 +82,19 @@ export default function (props: WithAdminPageProps) {
   }
 
   useEffect(() => {
-    getMultiBiller();
+    getMasterPGMid();
   }, []);
 
   useEffect(() => {
     if (isLoadedDataInit) {
-      getMultiBiller();
+      getMasterPGMid();
     }
   }, [page]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
       setPage(0);
-      getMultiBiller();
+      getMasterPGMid();
     }
   }, [limit, queryMerchant]);
 
