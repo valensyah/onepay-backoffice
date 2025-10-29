@@ -583,10 +583,10 @@ export default function (props: WithAdminPageProps) {
                     <Box position={'absolute'} zIndex={99}>
                       <Image
                         ml={1}
-                        w={'20px'}
-                        h={'20px'}
+                        w={'15px'}
+                        h={'15px'}
                         objectFit={'contain'}
-                        src={'/icons/eye.svg'}
+                        src={'/icons/mid-biller-edit.svg'}
                       />
                     </Box>
                     <Text ml={8}>Edit MID</Text>
@@ -597,10 +597,10 @@ export default function (props: WithAdminPageProps) {
                     <Box position={'absolute'} zIndex={99}>
                       <Image
                         ml={1}
-                        w={'20px'}
-                        h={'20px'}
+                        w={'15px'}
+                        h={'15px'}
                         objectFit={'contain'}
-                        src={'/icons/eye.svg'}
+                        src={mid.status === 'ACTIVE' ? '/icons/mid-biller-block.svg' : '/icons/mid-biller-activate.svg'}
                       />
                     </Box>
                     <Text ml={8}>{mid.status === 'ACTIVE' ? 'Block MID' : 'Activate MID'}</Text>
