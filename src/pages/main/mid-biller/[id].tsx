@@ -7,7 +7,16 @@ import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
 import { defaultErrorToastProps, IPagination } from '@/util';
 import axios from 'axios';
-import { Badge, Flex, Link, Text, useToast } from '@chakra-ui/react';
+import {
+  Badge, Flex, Link, Text, useToast,
+  Portal,
+  Popover,
+  PopoverBody,
+  PopoverContent,
+  Box,
+  PopoverTrigger,
+  Image,
+} from '@chakra-ui/react';
 import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
 import moment from 'moment';
 import { useRouter } from 'next/router';
@@ -191,15 +200,7 @@ export default function (props: WithAdminPageProps) {
                       label: 'Action',
                       key: 'action',
                       renderValue(mpg: MasterPG) {
-                        return (
-                          <Link
-                            href={`/main/multi-biller-pg/${mpg.id}`}
-                            color={'#2394E5'}
-                            fontWeight={'bold'}
-                          >
-                            Edit
-                          </Link>
-                        );
+                        return action();
                       },
                     },
                   ],
@@ -221,4 +222,52 @@ export default function (props: WithAdminPageProps) {
       </Flex>
     </TemplateAuth>
   );
+
+  function action() {
+    return (
+      <Popover variant={'responsive'}>
+        <PopoverTrigger>
+          <Text ml={1} cursor={'pointer'} onClick={(e) => e.stopPropagation()}>
+            ...
+          </Text>
+        </PopoverTrigger>
+        <Portal>
+          <PopoverContent maxWidth="200px" maxHeight="300px">
+            <PopoverBody>
+              <Flex direction={'column'} gap={3} mr={2}>
+                <Flex align={'center'} position={'relative'} cursor={'pointer'}>
+                  <Link href={`/main/transaction`}>
+                    <Box position={'absolute'} zIndex={99}>
+                      <Image
+                        ml={1}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/eye.svg'}
+                      />
+                    </Box>
+                    <Text ml={8}>Edit MID</Text>
+                  </Link>
+                </Flex>
+                <Flex align={'center'} position={'relative'} cursor={'pointer'}>
+                  <Link href={`/main/transaction`}>
+                    <Box position={'absolute'} zIndex={99}>
+                      <Image
+                        ml={1}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/eye.svg'}
+                      />
+                    </Box>
+                    <Text ml={8}>Activate MID</Text>
+                  </Link>
+                </Flex>
+              </Flex>
+            </PopoverBody>
+          </PopoverContent>
+        </Portal>
+      </Popover>
+    );
+  }
 }
