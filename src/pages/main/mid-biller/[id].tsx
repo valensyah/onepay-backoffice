@@ -41,6 +41,8 @@ interface SendMoneyTransaction extends Trx { }
 
 export default function (props: WithAdminPageProps) {
   const router = useRouter();
+  const { id } = router.query;
+
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const { type } = router.query;
   const [loading_download, setLoadingDownload] = useState<boolean>(false);
@@ -72,7 +74,7 @@ export default function (props: WithAdminPageProps) {
     };
 
     try {
-      const response = await axios.get('/multi-biller/pg', {
+      const response = await axios.get(`/mid/${id}`, {
         params,
       });
       setMultibill(response.data);
@@ -160,36 +162,36 @@ export default function (props: WithAdminPageProps) {
                     {
                       label: 'No',
                       key: 'id',
-                      renderValue(mpg: MasterPG) {
-                        return mpg?.id;
+                      renderValue(mid) {
+                        return mid?.id;
                       },
                     },
                     {
                       label: 'Date Created',
-                      key: 'pg_name',
-                      renderValue(mpg: MasterPG) {
-                        return '21 Oct 2022, 11:01:21';
+                      key: 'created_at',
+                      renderValue(mid) {
+                        return mid?.created_at ? moment(mid.created_at).format('DD MMM YYYY, HH:mm:ss') : '';
                       },
                     },
                     {
                       label: 'Name',
-                      key: 'pg_name',
-                      renderValue(mpg: MasterPG) {
-                        return mpg?.name.toUpperCase();
+                      key: 'name',
+                      renderValue(mid) {
+                        return mid?.name.toUpperCase();
                       },
                     },
                     {
                       label: 'MID',
-                      key: 'pg_name',
-                      renderValue(mpg: MasterPG) {
-                        return '011053S00025';
+                      key: 'mid',
+                      renderValue(mid) {
+                        return mid?.mid;
                       },
                     },
                     {
                       label: 'PG Status',
                       key: 'pg_status',
-                      renderValue(mpg: MasterPG) {
-                        if (mpg?.status === 'ACTIVE') {
+                      renderValue(mid) {
+                        if (mid?.status === 'ACTIVE') {
                           return <Badge colorScheme="green">Active</Badge>;
                         } else {
                           return <Badge colorScheme="red">Blocked</Badge>;
@@ -199,7 +201,7 @@ export default function (props: WithAdminPageProps) {
                     {
                       label: 'Action',
                       key: 'action',
-                      renderValue(mpg: MasterPG) {
+                      renderValue(mid) {
                         return action();
                       },
                     },
