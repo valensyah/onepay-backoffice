@@ -1,4 +1,3 @@
-import { AButton } from '@/components/button/AButton';
 import { PageStep } from '@/components/page-step/PageStep';
 import { Pagination } from '@/components/pagination/Pagination';
 import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
@@ -6,11 +5,10 @@ import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
 import { defaultErrorToastProps, IPagination } from '@/util';
 import axios from 'axios';
-import { Badge, Flex, Link, Text, useToast } from '@chakra-ui/react';
-import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
+import { Flex, Link, Text, useToast } from '@chakra-ui/react';
 import moment from 'moment';
 import { useRouter } from 'next/router';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   generateGetServerSideProps,
   WithAdminPageProps,
@@ -19,7 +17,7 @@ import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { XInputSelect } from '@/components/form/input/XInputSelect';
 
 export const getServerSideProps =
-  generateGetServerSideProps('master-pg');
+  generateGetServerSideProps('mid-biller');
 
 export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {
@@ -27,8 +25,6 @@ export namespace SendMoneyTransactionData {
     volume: number;
   }
 }
-
-interface SendMoneyTransaction extends Trx { }
 
 export default function (props: WithAdminPageProps) {
   const router = useRouter();

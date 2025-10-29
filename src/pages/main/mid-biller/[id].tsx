@@ -8,7 +8,7 @@ import { TemplateAuth } from '@/template-auth';
 import { defaultErrorToastProps, defaultSuccessToastProps, IPagination } from '@/util';
 import axios from 'axios';
 import {
-  Badge, Flex, Link, Text, useToast,
+  Badge, Flex, Text, useToast,
   Portal,
   Popover,
   PopoverBody,
@@ -32,7 +32,7 @@ import {
 import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
 import moment from 'moment';
 import { useRouter } from 'next/router';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   generateGetServerSideProps,
   WithAdminPageProps,
@@ -40,7 +40,7 @@ import {
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 
 export const getServerSideProps =
-  generateGetServerSideProps('master-pg');
+  generateGetServerSideProps('mid-biller');
 
 export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {
@@ -48,8 +48,6 @@ export namespace SendMoneyTransactionData {
     volume: number;
   }
 }
-
-interface SendMoneyTransaction extends Trx { }
 
 export default function (props: WithAdminPageProps) {
   const router = useRouter();
@@ -94,7 +92,7 @@ export default function (props: WithAdminPageProps) {
   const total_page = Math.ceil(multibill.total / limit);
   const toast = useToast();
 
-  const getMultiBiller = async () => {
+  const getMidList = async () => {
     setLoading(true);
 
     const params = {
@@ -123,19 +121,19 @@ export default function (props: WithAdminPageProps) {
   }
 
   useEffect(() => {
-    getMultiBiller();
+    getMidList();
   }, []);
 
   useEffect(() => {
     if (isLoadedDataInit) {
-      getMultiBiller();
+      getMidList();
     }
   }, [page]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
       setPage(0);
-      getMultiBiller();
+      getMidList();
     }
   }, [limit, queryMID]);
 
@@ -182,7 +180,7 @@ export default function (props: WithAdminPageProps) {
           ...defaultSuccessToastProps,
         });
         onAddModalClose();
-        getMultiBiller();
+        getMidList();
       }
     } catch (err: any) {
       toast({
@@ -249,7 +247,7 @@ export default function (props: WithAdminPageProps) {
         });
         onEditModalClose();
         onConfirmDialogClose();
-        getMultiBiller();
+        getMidList();
       }
     } catch (err: any) {
       toast({
@@ -288,7 +286,7 @@ export default function (props: WithAdminPageProps) {
           ...defaultSuccessToastProps,
         });
         onStatusDialogClose();
-        getMultiBiller();
+        getMidList();
       }
     } catch (err: any) {
       toast({
