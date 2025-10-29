@@ -16,6 +16,18 @@ import {
   Box,
   PopoverTrigger,
   Image,
+  Modal,
+  ModalOverlay,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  ModalCloseButton,
+  useDisclosure,
+  Input,
+  FormControl,
+  FormLabel,
+  FormErrorMessage,
 } from '@chakra-ui/react';
 import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
 import moment from 'moment';
@@ -47,10 +59,23 @@ export default function (props: WithAdminPageProps) {
   const { type } = router.query;
   const [loading_download, setLoadingDownload] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const [loadingSubmit, setLoadingSubmit] = useState<boolean>(false);
   const [multibill, setMultibill] = useState<IPagination<MasterPG>>({
     total: 0,
     data: [],
   });
+
+  const [formData, setFormData] = useState({
+    name: '',
+    mid: ''
+  });
+
+  const [formErrors, setFormErrors] = useState({
+    name: '',
+    mid: ''
+  });
+
+  const { isOpen: isAddModalOpen, onOpen: onAddModalOpen, onClose: onAddModalClose } = useDisclosure();
 
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
@@ -109,8 +134,121 @@ export default function (props: WithAdminPageProps) {
     }
   }, [limit, queryMerchant]);
 
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+    setFormErrors(prev => ({
+      ...prev,
+      [name]: ''
+    }));
+  };
+
+  const handleSubmit = async () => {
+    let hasErrors = false;
+    const errors = {
+      name: '',
+      mid: ''
+    };
+
+    if (!formData.name.trim()) {
+      errors.name = 'Name is required';
+      hasErrors = true;
+    }
+    if (!formData.mid.trim()) {
+      errors.mid = 'MID is required';
+      hasErrors = true;
+    }
+
+    if (hasErrors) {
+      setFormErrors(errors);
+      return;
+    }
+
+    setLoadingSubmit(true);
+    try {
+      const response = await axios.post(`/mid/${id}`, formData);
+
+      if (response.data) {
+        toast({
+          title: 'Success',
+          description: 'Success added MID',
+          status: 'success',
+          duration: 3000,
+          isClosable: true,
+        });
+        onAddModalClose();
+        getMultiBiller(); // Refresh the list
+      }
+    } catch (err: any) {
+      toast({
+        title: 'Error',
+        description: err.response?.data?.message || 'Failed to create MID',
+        status: 'error',
+        duration: 5000,
+        isClosable: true,
+      });
+    } finally {
+      setLoadingSubmit(false);
+    }
+  };
+
+  const handleClose = () => {
+    setFormData({ name: '', mid: '' });
+    setFormErrors({ name: '', mid: '' });
+    onAddModalClose();
+  };
+
   return (
     <TemplateAuth admin={props.admin}>
+      <Modal isOpen={isAddModalOpen} onClose={handleClose}>
+        <ModalOverlay />
+        <ModalContent>
+          <ModalHeader>Add MID</ModalHeader>
+          <ModalCloseButton />
+          <ModalBody>
+            <FormControl isInvalid={!!formErrors.name} mb={4}>
+              <FormLabel>Name</FormLabel>
+              <Input
+                name="name"
+                value={formData.name}
+                onChange={handleInputChange}
+                placeholder="Enter name"
+              />
+              <FormErrorMessage>{formErrors.name}</FormErrorMessage>
+            </FormControl>
+            <FormControl isInvalid={!!formErrors.mid} mb={4}>
+              <FormLabel>MID</FormLabel>
+              <Input
+                name="mid"
+                value={formData.mid}
+                onChange={handleInputChange}
+                placeholder="Enter MID"
+              />
+              <FormErrorMessage>{formErrors.mid}</FormErrorMessage>
+            </FormControl>
+          </ModalBody>
+          <ModalFooter gap={2}>
+            <AButton
+              onClick={handleClose}
+              borderWidth="1px"
+              variant="outline"
+            >
+              Cancel
+            </AButton>
+            <AButton
+              onClick={handleSubmit}
+              isLoading={loadingSubmit}
+              colorScheme="blue"
+            >
+              Save
+            </AButton>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+
       <Flex direction={'column'} gap={'20px'}>
         <PageStep
           items={[
@@ -128,8 +266,8 @@ export default function (props: WithAdminPageProps) {
           <Text fontSize={'1.9em'} fontWeight={900}>
             MID Biller
           </Text>
-          <AButton borderWidth={'1px'}>
-            <Link href={`/main/multi-biller-pg/add`}>Add MID Biller</Link>
+          <AButton borderWidth={'1px'} onClick={onAddModalOpen}>
+            Add MID Biller
           </AButton>
         </Flex>
         <ShadowContainer p={0}>
@@ -192,9 +330,9 @@ export default function (props: WithAdminPageProps) {
                       key: 'pg_status',
                       renderValue(mid) {
                         // if (mid?.status === 'ACTIVE') {
-                          return <Badge colorScheme="green">Active</Badge>;
+                        return <Badge colorScheme="green">Active</Badge>;
                         // } else {
-                          // return <Badge colorScheme="red">Blocked</Badge>;
+                        // return <Badge colorScheme="red">Blocked</Badge>;
                         // }
                       },
                     },
