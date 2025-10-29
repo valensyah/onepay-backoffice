@@ -532,7 +532,7 @@ export default function (props: WithAdminPageProps) {
                       label: 'PG Status',
                       key: 'pg_status',
                       renderValue(mid) {
-                        if (mid?.status === 'ACTIVE') {
+                        if (mid?.deleted_at === null) {
                           return <Badge colorScheme="green">Active</Badge>;
                         } else {
                           return <Badge colorScheme="red">Blocked</Badge>;
@@ -600,10 +600,10 @@ export default function (props: WithAdminPageProps) {
                         w={'15px'}
                         h={'15px'}
                         objectFit={'contain'}
-                        src={mid.status === 'ACTIVE' ? '/icons/mid-biller-block.svg' : '/icons/mid-biller-activate.svg'}
+                        src={mid.deleted_at === null ? '/icons/mid-biller-block.svg' : '/icons/mid-biller-activate.svg'}
                       />
                     </Box>
-                    <Text ml={8}>{mid.status === 'ACTIVE' ? 'Block MID' : 'Activate MID'}</Text>
+                    <Text ml={8}>{mid.deleted_at === null ? 'Block MID' : 'Activate MID'}</Text>
                   </Box>
                 </Flex>
               </Flex>
