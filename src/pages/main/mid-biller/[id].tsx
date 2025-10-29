@@ -279,7 +279,7 @@ export default function (props: WithAdminPageProps) {
   const handleStatusConfirm = async () => {
     setLoadingStatus(true);
     try {
-      const type = selectedMid.status === 'ACTIVE' ? 'BLOCK' : 'ACTIVATE';
+      const type = selectedMid.deleted_at === null ? 'BLOCK' : 'ACTIVATE';
       const response = await axios.put(`/mid-action/${id}/${selectedMid.id}`, { type });
 
       if (response.data) {
@@ -312,7 +312,7 @@ export default function (props: WithAdminPageProps) {
           <ModalHeader>Confirm MID Status Change</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
-            Are you sure you want to {selectedMid?.status === 'ACTIVE' ? 'block' : 'activate'} this MID?
+            Are you sure you want to {selectedMid?.deleted_at === null ? 'block' : 'activate'} this MID?
           </ModalBody>
           <ModalFooter gap={2}>
             <AButton
