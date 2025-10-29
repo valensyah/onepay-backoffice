@@ -191,11 +191,11 @@ export default function (props: WithAdminPageProps) {
                       label: 'PG Status',
                       key: 'pg_status',
                       renderValue(mid) {
-                        if (mid?.status === 'ACTIVE') {
+                        // if (mid?.status === 'ACTIVE') {
                           return <Badge colorScheme="green">Active</Badge>;
-                        } else {
-                          return <Badge colorScheme="red">Blocked</Badge>;
-                        }
+                        // } else {
+                          // return <Badge colorScheme="red">Blocked</Badge>;
+                        // }
                       },
                     },
                     {
