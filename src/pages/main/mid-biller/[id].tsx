@@ -100,7 +100,7 @@ export default function (props: WithAdminPageProps) {
     const params = {
       limit,
       offset: page * limit,
-      name: queryMerchant,
+      search: queryMerchant,
     };
 
     try {
