@@ -116,6 +116,7 @@ const page_permission = [
   { page: 'watchlist-fraud', perm: 'watchlist-fraud' },
   { page: 'whitelist-ip', perm: 'whitelist-ip' },
   { page: 'set-up-fee-withdrawal', perm: 'set-up-fee-withdrawal' },
+  { page: 'mid-biller', perm: 'mid-biller' },
 ];
 
 function check_perm(page_name: string, admin: Admin) {
