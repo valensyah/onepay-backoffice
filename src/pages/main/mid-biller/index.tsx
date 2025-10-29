@@ -63,7 +63,7 @@ export default function (props: WithAdminPageProps) {
     };
 
     try {
-      const response = await axios.get('/multi-biller/pg', {
+      const response = await axios.get('/master-pg/mid', {
         params,
       });
       setMultibill(response.data);
@@ -148,31 +148,31 @@ export default function (props: WithAdminPageProps) {
                     {
                       label: 'No',
                       key: 'id',
-                      renderValue(mpg: MasterPG) {
-                        return mpg?.id;
+                      renderValue(mid) {
+                        return mid?.id;
                       },
                     },
                     {
                       label: 'Biller Name',
                       key: 'pg_name',
-                      renderValue(mpg: MasterPG) {
-                        return mpg?.name.toUpperCase();
+                      renderValue(mid) {
+                        return mid?.name.toUpperCase();
                       },
                     },
                     {
                       label: 'Total MID',
                       key: 'pg_name',
-                      renderValue(mpg: MasterPG) {
-                        return '0';
+                      renderValue(mid) {
+                        return mid?.midsCount;
                       },
                     },
                     {
                       label: 'Action',
                       key: 'action',
-                      renderValue(mpg: MasterPG) {
+                      renderValue(mid) {
                         return (
                           <Link
-                            href={`/main/mid-biller/${mpg.id}`}
+                            href={`/main/mid-biller/${mid.id}`}
                             color={'#2394E5'}
                             fontWeight={'bold'}
                           >
