@@ -2,7 +2,6 @@ import { AButton } from '@/components/button/AButton';
 import { PageStep } from '@/components/page-step/PageStep';
 import { Pagination } from '@/components/pagination/Pagination';
 import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
-import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
 import { defaultErrorToastProps, IPagination } from '@/util';
@@ -17,6 +16,7 @@ import {
   WithAdminPageProps,
 } from '../../../../cookies.util';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
+import { XInputSelect } from '@/components/form/input/XInputSelect';
 
 export const getServerSideProps =
   generateGetServerSideProps('master-pg');
@@ -43,7 +43,8 @@ export default function (props: WithAdminPageProps) {
 
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
-  const [queryMerchant, setQueryMerchant] = useState<string>('');
+  const [pgId, setPgId] = useState<number | null>(null);
+  const [pgList, setPGList] = useState<{ label: string; value: string }[]>([]);
 
   const [range_date, setRangeDate] = useState<Date[]>([
     moment().startOf('month').toDate(),
@@ -53,14 +54,53 @@ export default function (props: WithAdminPageProps) {
   const total_page = Math.ceil(multibill.total / limit);
   const toast = useToast();
 
+  const getListPG = async () => {
+    try {
+      const response = await axios.get('/master-pg/filter', {
+        params: {
+          limit: 9999,
+          offset: 0,
+        },
+      });
+
+      const options = response?.data;
+
+      setPGList(
+        Array.from(
+          new Set(
+            options.data.map((masterpg: MasterPG) => ({
+              label: masterpg.name,
+              value: masterpg.id.toString(),
+            }))
+          )
+        )
+      );
+      if (response.data.length === 0) {
+        toast({
+          description: 'Data list PG tidak ditemukan atau tidak ada transaksi',
+          ...defaultErrorToastProps,
+        });
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast({
+        description: err.response.data.toString(),
+        ...defaultErrorToastProps,
+      });
+    }
+  };
+
   const getMasterPGMid = async () => {
     setLoading(true);
 
-    const params = {
+    const params: any = {
       limit,
       offset: page * limit,
-      name: queryMerchant,
     };
+
+    if (pgId) {
+      params.pgId = pgId;
+    }
 
     try {
       const response = await axios.get('/master-pg/mid', {
@@ -82,6 +122,7 @@ export default function (props: WithAdminPageProps) {
   }
 
   useEffect(() => {
+    getListPG();
     getMasterPGMid();
   }, []);
 
@@ -96,7 +137,7 @@ export default function (props: WithAdminPageProps) {
       setPage(0);
       getMasterPGMid();
     }
-  }, [limit, queryMerchant]);
+  }, [limit, pgId]);
 
   return (
     <TemplateAuth admin={props.admin}>
@@ -123,14 +164,13 @@ export default function (props: WithAdminPageProps) {
             <Flex p={'12px'} justify={'space-between'} align={'center'}>
               <Flex direction={'column'} gap={'16px'}>
                 <Flex direction={'row'} gap={'12px'}>
-                  <TableSearchFilter
-                    query={queryMerchant}
-                    onQueryChange={setQueryMerchant}
-                    onDatesChange={setRangeDate}
-                    dates={range_date}
-                    placeholder={'Search Biller Name'}
-                    disabledDateFilter={true}
-                    clearValue={queryMerchant === ''}
+                  <XInputSelect
+                    key={''}
+                    type={'dropdown'}
+                    value={pgId?.toString() || ''}
+                    options={pgList}
+                    onChange={(e) => setPgId(e ? parseInt(e) : null)}
+                    placeholder={'Search biller'}
                   />
                 </Flex>
               </Flex>
