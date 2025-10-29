@@ -78,7 +78,9 @@ export default function (props: WithAdminPageProps) {
   const { isOpen: isAddModalOpen, onOpen: onAddModalOpen, onClose: onAddModalClose } = useDisclosure();
   const { isOpen: isEditModalOpen, onOpen: onEditModalOpen, onClose: onEditModalClose } = useDisclosure();
   const { isOpen: isConfirmDialogOpen, onOpen: onConfirmDialogOpen, onClose: onConfirmDialogClose } = useDisclosure();
+  const { isOpen: isStatusDialogOpen, onOpen: onStatusDialogOpen, onClose: onStatusDialogClose } = useDisclosure();
   const [selectedMid, setSelectedMid] = useState<any>(null);
+  const [loadingStatus, setLoadingStatus] = useState<boolean>(false);
 
   const [page, setPage] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
@@ -269,8 +271,68 @@ export default function (props: WithAdminPageProps) {
     onEditModalClose();
   };
 
+  const handleStatusClick = (mid: any) => {
+    setSelectedMid(mid);
+    onStatusDialogOpen();
+  };
+
+  const handleStatusConfirm = async () => {
+    setLoadingStatus(true);
+    try {
+      const type = selectedMid.status === 'ACTIVE' ? 'BLOCK' : 'ACTIVATE';
+      const response = await axios.put(`/mid/${id}/${selectedMid.id}`, { type });
+
+      if (response.data) {
+        toast({
+          description: response.data.message || 'Operation Successfully Executed',
+          ...defaultSuccessToastProps,
+        });
+        onStatusDialogClose();
+        getMultiBiller();
+      }
+    } catch (err: any) {
+      toast({
+        render: () => (
+          <Box color="white" p={3} bg="red.500" borderRadius="md">
+            {err.response?.data?.message || 'Failed to change MID status'}
+          </Box>
+        ),
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setLoadingStatus(false);
+    }
+  };
+
   return (
     <TemplateAuth admin={props.admin}>
+      <Modal isOpen={isStatusDialogOpen} onClose={onStatusDialogClose} isCentered>
+        <ModalOverlay />
+        <ModalContent>
+          <ModalHeader>Confirm MID Status Change</ModalHeader>
+          <ModalCloseButton />
+          <ModalBody>
+            Are you sure you want to {selectedMid?.status === 'ACTIVE' ? 'block' : 'activate'} this MID?
+          </ModalBody>
+          <ModalFooter gap={2}>
+            <AButton
+              onClick={onStatusDialogClose}
+              borderWidth="1px"
+              variant="outline"
+            >
+              Cancel
+            </AButton>
+            <AButton
+              onClick={handleStatusConfirm}
+              colorScheme="blue"
+              isLoading={loadingStatus}
+            >
+              Yes, Continue
+            </AButton>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+
       <Modal isOpen={isConfirmDialogOpen} onClose={onConfirmDialogClose} isCentered>
         <ModalOverlay />
         <ModalContent>
@@ -470,11 +532,11 @@ export default function (props: WithAdminPageProps) {
                       label: 'PG Status',
                       key: 'pg_status',
                       renderValue(mid) {
-                        // if (mid?.status === 'ACTIVE') {
-                        return <Badge colorScheme="green">Active</Badge>;
-                        // } else {
-                        // return <Badge colorScheme="red">Blocked</Badge>;
-                        // }
+                        if (mid?.status === 'ACTIVE') {
+                          return <Badge colorScheme="green">Active</Badge>;
+                        } else {
+                          return <Badge colorScheme="red">Blocked</Badge>;
+                        }
                       },
                     },
                     {
@@ -531,7 +593,7 @@ export default function (props: WithAdminPageProps) {
                   </Box>
                 </Flex>
                 <Flex align={'center'} position={'relative'} cursor={'pointer'}>
-                  <Link href={`/main/transaction`}>
+                  <Box onClick={() => handleStatusClick(mid)} cursor="pointer">
                     <Box position={'absolute'} zIndex={99}>
                       <Image
                         ml={1}
@@ -541,8 +603,8 @@ export default function (props: WithAdminPageProps) {
                         src={'/icons/eye.svg'}
                       />
                     </Box>
-                    <Text ml={8}>Activate MID</Text>
-                  </Link>
+                    <Text ml={8}>{mid.status === 'ACTIVE' ? 'Block MID' : 'Activate MID'}</Text>
+                  </Box>
                 </Flex>
               </Flex>
             </PopoverBody>
