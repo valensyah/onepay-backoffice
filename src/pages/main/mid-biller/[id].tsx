@@ -336,10 +336,10 @@ export default function (props: WithAdminPageProps) {
       <Modal isOpen={isConfirmDialogOpen} onClose={onConfirmDialogClose} isCentered>
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>You Want to Edited MID?</ModalHeader>
+          <ModalHeader>Do you want to edit the MID?</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
-            You have Edited the MID to {formData.mid}. Are you sure you want to proceed with this change?
+            You have edited the MID to {formData.mid}. Are you sure you want to proceed with this change?
           </ModalBody>
           <ModalFooter gap={2}>
             <AButton
