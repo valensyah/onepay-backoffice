@@ -5,7 +5,7 @@ import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
 import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
-import { defaultErrorToastProps, IPagination } from '@/util';
+import { defaultErrorToastProps, defaultSuccessToastProps, IPagination } from '@/util';
 import axios from 'axios';
 import {
   Badge, Flex, Link, Text, useToast,
@@ -173,22 +173,20 @@ export default function (props: WithAdminPageProps) {
 
       if (response.data) {
         toast({
-          title: 'Success',
-          description: 'Success added MID',
-          status: 'success',
-          duration: 3000,
-          isClosable: true,
+          description: 'MID created successfully',
+          ...defaultSuccessToastProps,
         });
         onAddModalClose();
-        getMultiBiller(); // Refresh the list
+        getMultiBiller();
       }
     } catch (err: any) {
       toast({
-        title: 'Error',
-        description: err.response?.data?.message || 'Failed to create MID',
-        status: 'error',
-        duration: 5000,
-        isClosable: true,
+        render: () => (
+          <Box color="white" p={3} bg="red.500" borderRadius="md">
+            {err.response?.data?.message || 'MID already exists Please use a different to set up'}
+          </Box>
+        ),
+        ...defaultErrorToastProps,
       });
     } finally {
       setLoadingSubmit(false);
