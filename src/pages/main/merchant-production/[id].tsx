@@ -27,6 +27,7 @@ import { TabTopupService } from '@/components/merchant-forms-and-tabs/topup-serv
 import { TabTransactionService } from '@/components/merchant-forms-and-tabs/transaction-service/TabTransactionService';
 import { TabTransferVaService } from '@/components/merchant-forms-and-tabs/transfer-va-service/TabTransferVaService';
 import { TabWithdrawService } from '@/components/merchant-forms-and-tabs/withdraw-service/TabWithdrawService';
+import { TabMidBiller } from '@/components/upgrade-account-forms-and-tabs/mid-biller/TabMidBiller';
 
 export const getServerSideProps = generateGetServerSideProps(
   'merchant-verified',
@@ -44,6 +45,7 @@ enum MerchantTabType {
   TRANSFER_VA_SERVICE = 'TRANSFER_VA_SERVICE',
   TOPUP_SERVICE = 'TOPUP_SERVICE',
   WITHDRAW_SERVICE = 'WITHDRAW_SERVICE',
+  MID_BILLER = 'MID_BILLER'
 }
 
 const BASIC_TABS = [
@@ -225,6 +227,10 @@ export default function (props: WithAdminPageProps) {
                         label: 'Approval History',
                         key: MerchantTabType.HISTORY,
                       },
+                      {
+                        label: 'Mid Biller',
+                        key: MerchantTabType.MID_BILLER,
+                      },
                     ]
                   : [
                       {
@@ -269,6 +275,10 @@ export default function (props: WithAdminPageProps) {
                       {
                         label: 'Approval History',
                         key: MerchantTabType.HISTORY,
+                      },
+                      {
+                        label: 'Mid Biller',
+                        key: MerchantTabType.MID_BILLER,
                       },
                     ]
               }
@@ -344,6 +354,9 @@ export default function (props: WithAdminPageProps) {
             )}
             {active_tab === MerchantTabType.HISTORY && (
               <TabHistoryApproval merchant={merchant} />
+            )}
+            {active_tab === MerchantTabType.MID_BILLER && (
+              <TabMidBiller />
             )}
             <br />
           </Flex>
