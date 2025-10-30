@@ -462,15 +462,23 @@ export default function (props: WithAdminPageProps) {
               href: '/main/mid-biller',
             },
             {
-              label: 'Xendit',
+              label: multibill.data.length > 0 ? multibill.data[0].pg.name : '...',
               href: '#',
             },
           ]}
         />
         <Flex justify={'space-between'}>
-          <Text fontSize={'1.9em'} fontWeight={900}>
-            MID Biller
-          </Text>
+          <Flex direction={'row'} gap={3} alignItems={'center'}>
+            <Text fontSize={'1.9em'} fontWeight={900}>
+              MID Biller
+            </Text>
+            {multibill.data.length > 0 && (
+              <Text fontSize={'0.7em'} fontWeight={600} mt={-1}>
+                {multibill.data[0].pg.name}
+              </Text>
+            )}
+          </Flex>
+
           <AButton borderWidth={'1px'} onClick={onAddModalOpen}>
             Add MID Biller
           </AButton>
@@ -531,7 +539,7 @@ export default function (props: WithAdminPageProps) {
                       },
                     },
                     {
-                      label: 'PG Status',
+                      label: 'Status',
                       key: 'pg_status',
                       renderValue(mid) {
                         if (mid?.deleted_at === null) {
