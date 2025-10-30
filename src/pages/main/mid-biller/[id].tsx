@@ -389,6 +389,7 @@ export default function (props: WithAdminPageProps) {
               onClick={handleEditClose}
               borderWidth="1px"
               variant="outline"
+              flex={1}
             >
               Cancel
             </AButton>
@@ -396,6 +397,7 @@ export default function (props: WithAdminPageProps) {
               onClick={handleEditSubmit}
               isLoading={loadingSubmit}
               colorScheme="blue"
+              flex={1}
             >
               Save
             </AButton>
@@ -435,6 +437,7 @@ export default function (props: WithAdminPageProps) {
               onClick={handleClose}
               borderWidth="1px"
               variant="outline"
+              flex={1}
             >
               Cancel
             </AButton>
@@ -442,6 +445,7 @@ export default function (props: WithAdminPageProps) {
               onClick={handleSubmit}
               isLoading={loadingSubmit}
               colorScheme="blue"
+              flex={1}
             >
               Save
             </AButton>
