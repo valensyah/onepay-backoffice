@@ -361,8 +361,7 @@ export default function (props: WithAdminPageProps) {
       <Modal isOpen={isEditModalOpen} onClose={handleEditClose}>
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>Edit MID</ModalHeader>
-          <ModalCloseButton />
+          <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'}>Edit MID</ModalHeader>
           <ModalBody>
             <FormControl isInvalid={!!formErrors.name} mb={4}>
               <FormLabel>Name</FormLabel>
