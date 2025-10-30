@@ -36,7 +36,7 @@ enum KYCTabType {
   DOCUMENTS = 'DOCUMENTS',
   BANK_ACCOUNT = 'BANK_ACCOUNT',
   HISTORY = 'HISTORY',
-  PIC_DETAIL = 'PIC_DETAIL',
+  PIC_DETAIL = 'PIC_DETAIL'
 }
 
 export default function (props: WithAdminPageProps) {
