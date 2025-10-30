@@ -39,6 +39,13 @@ import {
 } from '../../../../cookies.util';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 
+// Extend MasterPG type to include pg property
+interface ExtendedMasterPG extends MasterPG {
+  pg?: {
+    name: string;
+  };
+}
+
 export const getServerSideProps =
   generateGetServerSideProps('master-pg');
 
@@ -58,7 +65,7 @@ export default function (props: WithAdminPageProps) {
   const [loading_download, setLoadingDownload] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [loadingSubmit, setLoadingSubmit] = useState<boolean>(false);
-  const [multibill, setMultibill] = useState<IPagination<MasterPG>>({
+  const [multibill, setMultibill] = useState<IPagination<ExtendedMasterPG>>({
     total: 0,
     data: [],
   });
@@ -308,15 +315,15 @@ export default function (props: WithAdminPageProps) {
         <ModalOverlay />
         <ModalContent>
           <ModalHeader>Confirm MID Status Change</ModalHeader>
-          <ModalCloseButton />
           <ModalBody>
             Are you sure you want to {selectedMid?.deleted_at === null ? 'block' : 'activate'} this MID?
           </ModalBody>
-          <ModalFooter gap={2}>
+          <ModalFooter gap={2} paddingTop={10}>
             <AButton
               onClick={onStatusDialogClose}
               borderWidth="1px"
               variant="outline"
+              flex={1}
             >
               Cancel
             </AButton>
@@ -324,6 +331,7 @@ export default function (props: WithAdminPageProps) {
               onClick={handleStatusConfirm}
               colorScheme="blue"
               isLoading={loadingStatus}
+              flex={1}
             >
               Yes, Continue
             </AButton>
@@ -334,16 +342,17 @@ export default function (props: WithAdminPageProps) {
       <Modal isOpen={isConfirmDialogOpen} onClose={onConfirmDialogClose} isCentered>
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>Do you want to edit the MID?</ModalHeader>
+          <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'}>Do you want to edit the MID?</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
             You have edited the MID to {formData.mid}. Are you sure you want to proceed with this change?
           </ModalBody>
-          <ModalFooter gap={2}>
+          <ModalFooter paddingTop={10} gap={2}>
             <AButton
               onClick={onConfirmDialogClose}
               borderWidth="1px"
               variant="outline"
+              flex={1}
             >
               Cancel
             </AButton>
@@ -351,6 +360,7 @@ export default function (props: WithAdminPageProps) {
               onClick={handleEditConfirm}
               colorScheme="blue"
               isLoading={loadingSubmit}
+              flex={1}
             >
               Yes, Continue
             </AButton>
@@ -409,7 +419,6 @@ export default function (props: WithAdminPageProps) {
         <ModalOverlay />
         <ModalContent>
           <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'}>Add MID</ModalHeader>
-          <ModalCloseButton />
           <ModalBody>
             <FormControl isInvalid={!!formErrors.name} mb={4}>
               <FormLabel>Name</FormLabel>
@@ -465,7 +474,7 @@ export default function (props: WithAdminPageProps) {
               href: '/main/mid-biller',
             },
             {
-              label: multibill.data.length > 0 ? multibill.data[0].pg.name : '...',
+              label: multibill.data.length > 0 && multibill.data[0]?.pg?.name ? multibill.data[0].pg.name : '...',
               href: '#',
             },
           ]}
@@ -475,7 +484,7 @@ export default function (props: WithAdminPageProps) {
             <Text fontSize={'1.9em'} fontWeight={900}>
               MID Biller
             </Text>
-            {multibill.data.length > 0 && (
+            {multibill.data.length > 0 && multibill.data[0]?.pg?.name && (
               <Text fontSize={'0.7em'} fontWeight={600} mt={-1}>
                 {multibill.data[0].pg.name}
               </Text>
