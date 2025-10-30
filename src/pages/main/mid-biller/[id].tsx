@@ -40,7 +40,7 @@ import {
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 
 export const getServerSideProps =
-  generateGetServerSideProps('mid-biller');
+  generateGetServerSideProps('master-pg');
 
 export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {
@@ -461,6 +461,10 @@ export default function (props: WithAdminPageProps) {
               label: 'MID Biller',
               href: '/main/mid-biller',
             },
+            {
+              label: 'Xendit',
+              href: '#',
+            },
           ]}
         />
         <Flex justify={'space-between'}>
@@ -576,33 +580,23 @@ export default function (props: WithAdminPageProps) {
           <PopoverContent maxWidth="200px" maxHeight="300px">
             <PopoverBody>
               <Flex direction={'column'} gap={3} mr={2}>
-                <Flex align={'center'} position={'relative'} cursor={'pointer'}>
-                  <Box onClick={() => handleEditClick(mid)} cursor="pointer">
-                    <Box position={'absolute'} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={'15px'}
-                        h={'15px'}
-                        objectFit={'contain'}
-                        src={'/icons/mid-biller-edit.svg'}
-                      />
-                    </Box>
-                    <Text ml={8}>Edit MID</Text>
-                  </Box>
+                <Flex align={'center'} cursor={'pointer'} onClick={() => handleEditClick(mid)} gap={2}>
+                  <Image
+                    w={'13px'}
+                    h={'13px'}
+                    objectFit={'contain'}
+                    src={'/icons/mid-biller-edit.svg'}
+                  />
+                  <Text>Edit MID</Text>
                 </Flex>
-                <Flex align={'center'} position={'relative'} cursor={'pointer'}>
-                  <Box onClick={() => handleStatusClick(mid)} cursor="pointer">
-                    <Box position={'absolute'} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={'15px'}
-                        h={'15px'}
-                        objectFit={'contain'}
-                        src={mid.deleted_at === null ? '/icons/mid-biller-block.svg' : '/icons/mid-biller-activate.svg'}
-                      />
-                    </Box>
-                    <Text ml={8}>{mid.deleted_at === null ? 'Block MID' : 'Activate MID'}</Text>
-                  </Box>
+                <Flex align={'center'} cursor={'pointer'} onClick={() => handleStatusClick(mid)} gap={2}>
+                  <Image
+                    w={'13px'}
+                    h={'13px'}
+                    objectFit={'contain'}
+                    src={mid.deleted_at === null ? '/icons/mid-biller-block.svg' : '/icons/mid-biller-activate.svg'}
+                  />
+                  <Text>{mid.deleted_at === null ? 'Block MID' : 'Activate MID'}</Text>
                 </Flex>
               </Flex>
             </PopoverBody>
