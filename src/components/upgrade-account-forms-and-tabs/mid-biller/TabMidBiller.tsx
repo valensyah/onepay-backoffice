@@ -86,7 +86,7 @@ export function TabMidBiller() {
                 return;
             }
         
-            setBiller([...biller, ...response]);
+            setBiller([...biller, ...response.data]);
             setHasMore(response.length === pagination.limit);
             setPagination(
                 {
