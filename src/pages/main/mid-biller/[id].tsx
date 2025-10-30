@@ -186,6 +186,8 @@ export default function (props: WithAdminPageProps) {
           description: 'MID created successfully',
           ...defaultSuccessToastProps,
         });
+        setFormData({ name: '', mid: '' });
+        setFormErrors({ name: '', mid: '' });
         onAddModalClose();
         getMidList();
       }
