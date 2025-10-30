@@ -406,7 +406,7 @@ export default function (props: WithAdminPageProps) {
       <Modal isOpen={isAddModalOpen} onClose={handleClose}>
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>Add MID</ModalHeader>
+          <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'}>Add MID</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
             <FormControl isInvalid={!!formErrors.name} mb={4}>
