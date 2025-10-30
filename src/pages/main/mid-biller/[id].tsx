@@ -368,7 +368,7 @@ export default function (props: WithAdminPageProps) {
         </ModalContent>
       </Modal>
 
-      <Modal isOpen={isEditModalOpen} onClose={handleEditClose}>
+      <Modal isOpen={isEditModalOpen} onClose={handleEditClose} isCentered>
         <ModalOverlay />
         <ModalContent>
           <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'}>Edit MID</ModalHeader>
@@ -415,7 +415,7 @@ export default function (props: WithAdminPageProps) {
         </ModalContent>
       </Modal>
 
-      <Modal isOpen={isAddModalOpen} onClose={handleClose}>
+      <Modal isOpen={isAddModalOpen} onClose={handleClose} isCentered>
         <ModalOverlay />
         <ModalContent>
           <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'}>Add MID</ModalHeader>
