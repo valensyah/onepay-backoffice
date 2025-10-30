@@ -314,7 +314,7 @@ export default function (props: WithAdminPageProps) {
       <Modal isOpen={isStatusDialogOpen} onClose={onStatusDialogClose} isCentered>
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>Confirm MID Status Change</ModalHeader>
+          <ModalHeader>Do you want to {selectedMid?.deleted_at === null ? 'block' : 'activate'} MID?</ModalHeader>
           <ModalBody>
             Are you sure you want to {selectedMid?.deleted_at === null ? 'block' : 'activate'} this MID?
           </ModalBody>
