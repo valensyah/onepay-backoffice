@@ -316,7 +316,7 @@ export default function (props: WithAdminPageProps) {
       <Modal isOpen={isStatusDialogOpen} onClose={onStatusDialogClose} isCentered>
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>Do you want to {selectedMid?.deleted_at === null ? 'block' : 'activate'} MID?</ModalHeader>
+          <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'}>Do you want to {selectedMid?.deleted_at === null ? 'block' : 'activate'} MID?</ModalHeader>
           <ModalBody>
             Are you sure you want to {selectedMid?.deleted_at === null ? 'block' : 'activate'} this MID?
           </ModalBody>
@@ -345,9 +345,8 @@ export default function (props: WithAdminPageProps) {
         <ModalOverlay />
         <ModalContent>
           <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'}>Do you want to edit the MID?</ModalHeader>
-          <ModalCloseButton />
           <ModalBody>
-            You have edited the MID to {formData.mid}. Are you sure you want to proceed with this change?
+            You have edited the MID {selectedMid?.name}. Are you sure you want to proceed with this change?
           </ModalBody>
           <ModalFooter paddingTop={10} gap={2}>
             <AButton
