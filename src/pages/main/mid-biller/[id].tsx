@@ -346,7 +346,7 @@ export default function (props: WithAdminPageProps) {
         <ModalContent>
           <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'}>Do you want to edit the MID?</ModalHeader>
           <ModalBody>
-            You have edited the MID {multibill.data.length > 0 && multibill.data[0]?.pg?.name ? multibill.data[0].pg.name : '...'}. Are you sure you want to proceed with this change?
+            You have edited the MID {selectedMid?.name}. Are you sure you want to proceed with this change?
           </ModalBody>
           <ModalFooter paddingTop={10} gap={2}>
             <AButton
