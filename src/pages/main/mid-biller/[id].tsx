@@ -39,6 +39,13 @@ import {
 } from '../../../../cookies.util';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 
+// Extend MasterPG type to include pg property
+interface ExtendedMasterPG extends MasterPG {
+  pg?: {
+    name: string;
+  };
+}
+
 export const getServerSideProps =
   generateGetServerSideProps('mid-biller');
 
@@ -58,7 +65,7 @@ export default function (props: WithAdminPageProps) {
   const [loading_download, setLoadingDownload] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [loadingSubmit, setLoadingSubmit] = useState<boolean>(false);
-  const [multibill, setMultibill] = useState<IPagination<MasterPG>>({
+  const [multibill, setMultibill] = useState<IPagination<ExtendedMasterPG>>({
     total: 0,
     data: [],
   });
@@ -179,6 +186,8 @@ export default function (props: WithAdminPageProps) {
           description: 'MID created successfully',
           ...defaultSuccessToastProps,
         });
+        setFormData({ name: '', mid: '' });
+        setFormErrors({ name: '', mid: '' });
         onAddModalClose();
         getMidList();
       }
@@ -307,16 +316,16 @@ export default function (props: WithAdminPageProps) {
       <Modal isOpen={isStatusDialogOpen} onClose={onStatusDialogClose} isCentered>
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>Confirm MID Status Change</ModalHeader>
-          <ModalCloseButton />
+          <ModalHeader>Do you want to {selectedMid?.deleted_at === null ? 'block' : 'activate'} MID?</ModalHeader>
           <ModalBody>
             Are you sure you want to {selectedMid?.deleted_at === null ? 'block' : 'activate'} this MID?
           </ModalBody>
-          <ModalFooter gap={2}>
+          <ModalFooter gap={2} paddingTop={10}>
             <AButton
               onClick={onStatusDialogClose}
               borderWidth="1px"
               variant="outline"
+              flex={1}
             >
               Cancel
             </AButton>
@@ -324,6 +333,7 @@ export default function (props: WithAdminPageProps) {
               onClick={handleStatusConfirm}
               colorScheme="blue"
               isLoading={loadingStatus}
+              flex={1}
             >
               Yes, Continue
             </AButton>
@@ -334,16 +344,17 @@ export default function (props: WithAdminPageProps) {
       <Modal isOpen={isConfirmDialogOpen} onClose={onConfirmDialogClose} isCentered>
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>Do you want to edit the MID?</ModalHeader>
+          <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'}>Do you want to edit the MID?</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
             You have edited the MID to {formData.mid}. Are you sure you want to proceed with this change?
           </ModalBody>
-          <ModalFooter gap={2}>
+          <ModalFooter paddingTop={10} gap={2}>
             <AButton
               onClick={onConfirmDialogClose}
               borderWidth="1px"
               variant="outline"
+              flex={1}
             >
               Cancel
             </AButton>
@@ -351,6 +362,7 @@ export default function (props: WithAdminPageProps) {
               onClick={handleEditConfirm}
               colorScheme="blue"
               isLoading={loadingSubmit}
+              flex={1}
             >
               Yes, Continue
             </AButton>
@@ -358,11 +370,10 @@ export default function (props: WithAdminPageProps) {
         </ModalContent>
       </Modal>
 
-      <Modal isOpen={isEditModalOpen} onClose={handleEditClose}>
+      <Modal isOpen={isEditModalOpen} onClose={handleEditClose} isCentered>
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>Edit MID</ModalHeader>
-          <ModalCloseButton />
+          <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'}>Edit MID</ModalHeader>
           <ModalBody>
             <FormControl isInvalid={!!formErrors.name} mb={4}>
               <FormLabel>Name</FormLabel>
@@ -390,6 +401,7 @@ export default function (props: WithAdminPageProps) {
               onClick={handleEditClose}
               borderWidth="1px"
               variant="outline"
+              flex={1}
             >
               Cancel
             </AButton>
@@ -397,6 +409,7 @@ export default function (props: WithAdminPageProps) {
               onClick={handleEditSubmit}
               isLoading={loadingSubmit}
               colorScheme="blue"
+              flex={1}
             >
               Save
             </AButton>
@@ -404,11 +417,10 @@ export default function (props: WithAdminPageProps) {
         </ModalContent>
       </Modal>
 
-      <Modal isOpen={isAddModalOpen} onClose={handleClose}>
+      <Modal isOpen={isAddModalOpen} onClose={handleClose} isCentered>
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>Add MID</ModalHeader>
-          <ModalCloseButton />
+          <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'}>Add MID</ModalHeader>
           <ModalBody>
             <FormControl isInvalid={!!formErrors.name} mb={4}>
               <FormLabel>Name</FormLabel>
@@ -436,6 +448,7 @@ export default function (props: WithAdminPageProps) {
               onClick={handleClose}
               borderWidth="1px"
               variant="outline"
+              flex={1}
             >
               Cancel
             </AButton>
@@ -443,6 +456,7 @@ export default function (props: WithAdminPageProps) {
               onClick={handleSubmit}
               isLoading={loadingSubmit}
               colorScheme="blue"
+              flex={1}
             >
               Save
             </AButton>
@@ -461,12 +475,24 @@ export default function (props: WithAdminPageProps) {
               label: 'MID Biller',
               href: '/main/mid-biller',
             },
+            {
+              label: multibill.data.length > 0 && multibill.data[0]?.pg?.name ? multibill.data[0].pg.name : '...',
+              href: '#',
+            },
           ]}
         />
         <Flex justify={'space-between'}>
-          <Text fontSize={'1.9em'} fontWeight={900}>
-            MID Biller
-          </Text>
+          <Flex direction={'row'} gap={3} alignItems={'center'}>
+            <Text fontSize={'1.9em'} fontWeight={900}>
+              MID Biller
+            </Text>
+            {multibill.data.length > 0 && multibill.data[0]?.pg?.name && (
+              <Text fontSize={'0.7em'} fontWeight={600} mt={-1}>
+                {multibill.data[0].pg.name}
+              </Text>
+            )}
+          </Flex>
+
           <AButton borderWidth={'1px'} onClick={onAddModalOpen}>
             Add MID Biller
           </AButton>
@@ -527,7 +553,7 @@ export default function (props: WithAdminPageProps) {
                       },
                     },
                     {
-                      label: 'PG Status',
+                      label: 'Status',
                       key: 'pg_status',
                       renderValue(mid) {
                         if (mid?.deleted_at === null) {
@@ -576,33 +602,23 @@ export default function (props: WithAdminPageProps) {
           <PopoverContent maxWidth="200px" maxHeight="300px">
             <PopoverBody>
               <Flex direction={'column'} gap={3} mr={2}>
-                <Flex align={'center'} position={'relative'} cursor={'pointer'}>
-                  <Box onClick={() => handleEditClick(mid)} cursor="pointer">
-                    <Box position={'absolute'} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={'15px'}
-                        h={'15px'}
-                        objectFit={'contain'}
-                        src={'/icons/mid-biller-edit.svg'}
-                      />
-                    </Box>
-                    <Text ml={8}>Edit MID</Text>
-                  </Box>
+                <Flex align={'center'} cursor={'pointer'} onClick={() => handleEditClick(mid)} gap={2}>
+                  <Image
+                    w={'13px'}
+                    h={'13px'}
+                    objectFit={'contain'}
+                    src={'/icons/mid-biller-edit.svg'}
+                  />
+                  <Text>Edit MID</Text>
                 </Flex>
-                <Flex align={'center'} position={'relative'} cursor={'pointer'}>
-                  <Box onClick={() => handleStatusClick(mid)} cursor="pointer">
-                    <Box position={'absolute'} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={'15px'}
-                        h={'15px'}
-                        objectFit={'contain'}
-                        src={mid.deleted_at === null ? '/icons/mid-biller-block.svg' : '/icons/mid-biller-activate.svg'}
-                      />
-                    </Box>
-                    <Text ml={8}>{mid.deleted_at === null ? 'Block MID' : 'Activate MID'}</Text>
-                  </Box>
+                <Flex align={'center'} cursor={'pointer'} onClick={() => handleStatusClick(mid)} gap={2}>
+                  <Image
+                    w={'13px'}
+                    h={'13px'}
+                    objectFit={'contain'}
+                    src={mid.deleted_at === null ? '/icons/mid-biller-block.svg' : '/icons/mid-biller-activate.svg'}
+                  />
+                  <Text>{mid.deleted_at === null ? 'Block MID' : 'Activate MID'}</Text>
                 </Flex>
               </Flex>
             </PopoverBody>
