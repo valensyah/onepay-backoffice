@@ -140,7 +140,6 @@ export function TabMidBiller() {
   const confirmAssign = (data: { pgId: number; merchantId: number; midIds: number[] }) => {
     setIsConfirm(true);
     setConfirmData(data);
-    setSelectedBiller(null);
   };
 
   const proceedAssign = async () => {
@@ -156,6 +155,8 @@ export function TabMidBiller() {
         merchantId: 0,
         midIds: [],
       });
+      // Refresh data after successful assign
+      await getAllMIDAssign();
     } catch (error: any) {
       toast({
         description: error.response?.message || error.response.data.message.toString(),
@@ -343,25 +344,6 @@ export function TabMidBiller() {
                           </AButton>
                         </AccordionPanel>
                       </AccordionItem>
-                      {selectedBiller && (
-                        <ModalAssignMID
-                          isOpen={isAssignModal}
-                          setIsOpen={setAssignModal}
-                          setConfirm={confirmAssign}
-                          pgId={selectedBiller.pgId}
-                          pgName={selectedBiller.pgName}
-                          merchantId={Number(id)}
-                          setMidList={setListMid}
-                        />
-                      )}
-                      {modalConfirm({
-                        isOpen: isConfirm,
-                        setIsOpen: setIsConfirm,
-                        proceedAssign,
-                        listMid,
-                        setListMid,
-                        setSelectedBiller,
-                      })}
                     </React.Fragment>
                     // HAPUS </Accordion> di sini
                   );
@@ -372,6 +354,28 @@ export function TabMidBiller() {
           </Flex>
         )}
       </Flex>
+      {selectedBiller && (
+        <ModalAssignMID
+          isOpen={isAssignModal}
+          setIsOpen={setAssignModal}
+          setConfirm={confirmAssign}
+          pgId={selectedBiller.pgId}
+          pgName={selectedBiller.pgName}
+          merchantId={Number(id)}
+          setMidList={setListMid}
+          assignedMids={
+            (biller.find((b: any) => b.id === selectedBiller.pgId) as any)?.mids || []
+          }
+        />
+      )}
+      {modalConfirm({
+        isOpen: isConfirm,
+        setIsOpen: setIsConfirm,
+        proceedAssign,
+        listMid,
+        setListMid,
+        setSelectedBiller,
+      })}
     </Flex>
   );
 }
