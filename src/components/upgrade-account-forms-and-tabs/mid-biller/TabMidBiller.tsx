@@ -40,6 +40,9 @@ export function TabMidBiller() {
   });
   const [hasMore, setHasMore] = useState(biller.length === pagination.limit);
   const [isAssignModal, setAssignModal] = useState(false);
+  const [selectedBiller, setSelectedBiller] = useState<{ pgId: number; pgName: string } | null>(
+    null
+  );
   const [isConfirm, setIsConfirm] = useState(false);
   const [confirmData, setConfirmData] = useState<{
     pgId: number;
@@ -137,6 +140,7 @@ export function TabMidBiller() {
   const confirmAssign = (data: { pgId: number; merchantId: number; midIds: number[] }) => {
     setIsConfirm(true);
     setConfirmData(data);
+    setSelectedBiller(null);
   };
 
   const proceedAssign = async () => {
@@ -161,6 +165,8 @@ export function TabMidBiller() {
       setOpenedIndex(null);
       setLoading(false);
       setIsConfirm(false);
+      setSelectedBiller(null);
+      setListMid([]);
     }
   };
 
@@ -193,7 +199,6 @@ export function TabMidBiller() {
               loader={<h4>Loading ....</h4>}
               scrollableTarget="scrollableDiv"
             >
-              {/* PINDAHKAN ACCORDION KE SINI - WRAP SEMUA ITEM */}
               <Accordion
                 allowToggle
                 onChange={(expandedIndex) => {
@@ -321,7 +326,13 @@ export function TabMidBiller() {
                             p={'8px 16px'}
                             rounded={'lg'}
                             bg={'white'}
-                            onClick={() => setAssignModal(true)}
+                            onClick={() => {
+                              setSelectedBiller({
+                                pgId: Number(biller_item.id),
+                                pgName: biller_item.name,
+                              });
+                              setAssignModal(true);
+                            }}
                           >
                             <Flex gap={'8px'} align={'center'}>
                               <img src="/icons/icon-gray-add.svg" alt="Add Biller" />
@@ -332,21 +343,24 @@ export function TabMidBiller() {
                           </AButton>
                         </AccordionPanel>
                       </AccordionItem>
-                      <ModalAssignMID
-                        isOpen={isAssignModal}
-                        setIsOpen={setAssignModal}
-                        setConfirm={confirmAssign}
-                        pgId={Number(biller_item.id)}
-                        pgName={biller_item.name}
-                        merchantId={Number(id)}
-                        setMidList={setListMid}
-                      />
+                      {selectedBiller && (
+                        <ModalAssignMID
+                          isOpen={isAssignModal}
+                          setIsOpen={setAssignModal}
+                          setConfirm={confirmAssign}
+                          pgId={selectedBiller.pgId}
+                          pgName={selectedBiller.pgName}
+                          merchantId={Number(id)}
+                          setMidList={setListMid}
+                        />
+                      )}
                       {modalConfirm({
                         isOpen: isConfirm,
                         setIsOpen: setIsConfirm,
                         proceedAssign,
                         listMid,
                         setListMid,
+                        setSelectedBiller,
                       })}
                     </React.Fragment>
                     // HAPUS </Accordion> di sini
@@ -368,21 +382,23 @@ function modalConfirm({
   proceedAssign,
   listMid,
   setListMid,
+  setSelectedBiller,
 }: {
   isOpen: boolean;
   setIsOpen: (val: boolean) => void;
   proceedAssign: () => void;
   listMid: string[];
   setListMid: (val: any) => void;
+  setSelectedBiller: (val: any) => void;
 }) {
+  const handleClose = () => {
+    setIsOpen(false);
+    setListMid([]);
+    setSelectedBiller(null);
+  };
+
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={() => {
-        setIsOpen(false);
-        setListMid([]);
-      }}
-    >
+    <Modal isOpen={isOpen} onClose={handleClose}>
       <ModalOverlay></ModalOverlay>
       <ModalContent>
         <ModalBody p={'40px'}>
@@ -410,14 +426,7 @@ function modalConfirm({
         </ModalBody>
         <ModalFooter>
           <Flex w={'100%'} justify={'start'} gap={'30px'} flexWrap={'nowrap'}>
-            <AButton
-              bg={'#FF3355'}
-              color={'white'}
-              onClick={() => {
-                setIsOpen(false);
-              }}
-              w={'50%'}
-            >
+            <AButton bg={'#FF3355'} color={'white'} onClick={handleClose} w={'50%'}>
               Cancel
             </AButton>
             <AButton
