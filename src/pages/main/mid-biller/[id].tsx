@@ -38,6 +38,7 @@ import {
   WithAdminPageProps,
 } from '../../../../cookies.util';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
+import { FaDailymotion } from 'react-icons/fa';
 
 // Extend MasterPG type to include pg property
 interface ExtendedMasterPG extends MasterPG {
@@ -47,7 +48,7 @@ interface ExtendedMasterPG extends MasterPG {
 }
 
 export const getServerSideProps =
-  generateGetServerSideProps('mid-biller');
+  generateGetServerSideProps('master-pg');
 
 export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {
@@ -72,12 +73,14 @@ export default function (props: WithAdminPageProps) {
 
   const [formData, setFormData] = useState({
     name: '',
-    mid: ''
+    mid: '',
+    daily_limit: '',
   });
 
   const [formErrors, setFormErrors] = useState({
     name: '',
-    mid: ''
+    mid: '',
+    daily_limit: '',
   });
 
   const { isOpen: isAddModalOpen, onOpen: onAddModalOpen, onClose: onAddModalClose } = useDisclosure();
@@ -160,7 +163,8 @@ export default function (props: WithAdminPageProps) {
     let hasErrors = false;
     const errors = {
       name: '',
-      mid: ''
+      mid: '',
+      daily_limit: ''
     };
 
     if (!formData.name.trim()) {
@@ -186,8 +190,8 @@ export default function (props: WithAdminPageProps) {
           description: 'MID created successfully',
           ...defaultSuccessToastProps,
         });
-        setFormData({ name: '', mid: '' });
-        setFormErrors({ name: '', mid: '' });
+        setFormData({ name: '', mid: '', daily_limit: '' });
+        setFormErrors({ name: '', mid: '', daily_limit: '' });
         onAddModalClose();
         getMidList();
       }
@@ -206,8 +210,8 @@ export default function (props: WithAdminPageProps) {
   };
 
   const handleClose = () => {
-    setFormData({ name: '', mid: '' });
-    setFormErrors({ name: '', mid: '' });
+    setFormData({ name: '', mid: '', daily_limit: '' });
+    setFormErrors({ name: '', mid: '', daily_limit: '' });
     onAddModalClose();
   };
 
@@ -215,7 +219,8 @@ export default function (props: WithAdminPageProps) {
     setSelectedMid(mid);
     setFormData({
       name: mid.name,
-      mid: mid.mid
+      mid: mid.mid,
+      daily_limit: mid.daily_limit
     });
     onEditModalOpen();
   };
@@ -228,7 +233,8 @@ export default function (props: WithAdminPageProps) {
     let hasErrors = false;
     const errors = {
       name: '',
-      mid: ''
+      mid: '',
+      daily_limit: ''
     };
 
     if (!formData.name.trim()) {
@@ -273,8 +279,8 @@ export default function (props: WithAdminPageProps) {
   };
 
   const handleEditClose = () => {
-    setFormData({ name: '', mid: '' });
-    setFormErrors({ name: '', mid: '' });
+    setFormData({ name: '', mid: '', daily_limit: '' });
+    setFormErrors({ name: '', mid: '', daily_limit: '' });
     onEditModalClose();
   };
 
@@ -393,6 +399,16 @@ export default function (props: WithAdminPageProps) {
                 placeholder="Enter MID"
               />
               <FormErrorMessage>{formErrors.mid}</FormErrorMessage>
+            </FormControl>
+            <FormControl isInvalid={!!formErrors.daily_limit} mb={4}>
+              <FormLabel>Daily Volume Limit</FormLabel>
+              <Input
+                name="daily_limit"
+                value={formData.daily_limit}
+                onChange={handleInputChange}
+                placeholder="Enter Daily Volume Limit"
+              />
+              <FormErrorMessage>{formErrors.daily_limit}</FormErrorMessage>
             </FormControl>
           </ModalBody>
           <ModalFooter gap={2}>
@@ -549,6 +565,14 @@ export default function (props: WithAdminPageProps) {
                       key: 'mid',
                       renderValue(mid) {
                         return mid?.mid;
+                      },
+                    },
+                    {
+                      label: 'Daily Limit',
+                      key: 'daily_limit',
+                      renderValue(mid) {
+                        if (!mid?.daily_limit) return '-';
+                        return `IDR ${Number(mid.daily_limit).toLocaleString('id-ID')}`;
                       },
                     },
                     {
