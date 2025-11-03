@@ -71,10 +71,18 @@ export default function (props: WithAdminPageProps) {
     data: [],
   });
 
-  const [formData, setFormData] = useState({
+  interface FormDataType {
+    name: string;
+    mid: string;
+    daily_limit: string;
+    daily_limit_raw?: string;
+  }
+
+  const [formData, setFormData] = useState<FormDataType>({
     name: '',
     mid: '',
     daily_limit: '',
+    daily_limit_raw: '',
   });
 
   const [formErrors, setFormErrors] = useState({
@@ -147,12 +155,35 @@ export default function (props: WithAdminPageProps) {
     }
   }, [limit, queryMID]);
 
+  const formatNumber = (value: string | number) => {
+    if (typeof value === 'number') value = value.toString();
+    const numericValue = value.replace(/\D/g, '');
+    return numericValue ? Number(numericValue).toLocaleString('id-ID') : '';
+  };
+
+  const unformatNumber = (value: string) => {
+    return value.replace(/\D/g, '');
+  };
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+
+    if (name === 'daily_limit') {
+      const formattedValue = formatNumber(value);
+      const numericValue = unformatNumber(value);
+
+      setFormData(prev => ({
+        ...prev,
+        [name]: formattedValue,
+        daily_limit_raw: numericValue
+      }));
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        [name]: value
+      }));
+    }
+
     setFormErrors(prev => ({
       ...prev,
       [name]: ''
@@ -181,9 +212,14 @@ export default function (props: WithAdminPageProps) {
       return;
     }
 
+    const submitData = {
+      ...formData,
+      daily_limit: formData.daily_limit_raw || unformatNumber(formData.daily_limit)
+    };
+
     setLoadingSubmit(true);
     try {
-      const response = await axios.post(`/mid/${id}`, formData);
+      const response = await axios.post(`/mid/${id}`, submitData);
 
       if (response.data) {
         toast({
@@ -220,7 +256,8 @@ export default function (props: WithAdminPageProps) {
     setFormData({
       name: mid.name,
       mid: mid.mid,
-      daily_limit: mid.daily_limit
+      daily_limit: formatNumber(mid.daily_limit || ''),
+      daily_limit_raw: mid.daily_limit?.toString() || ''
     });
     onEditModalOpen();
   };
@@ -253,7 +290,11 @@ export default function (props: WithAdminPageProps) {
 
     setLoadingSubmit(true);
     try {
-      const response = await axios.put(`/mid/${id}/${selectedMid.id}`, formData);
+      const submitData = {
+        ...formData,
+        daily_limit: formData.daily_limit_raw || unformatNumber(formData.daily_limit)
+      };
+      const response = await axios.put(`/mid/${id}/${selectedMid.id}`, submitData);
 
       if (response.data) {
         toast({
@@ -407,6 +448,8 @@ export default function (props: WithAdminPageProps) {
                 value={formData.daily_limit}
                 onChange={handleInputChange}
                 placeholder="Enter Daily Volume Limit"
+                type="text"
+                inputMode="numeric"
               />
               <FormErrorMessage>{formErrors.daily_limit}</FormErrorMessage>
             </FormControl>
