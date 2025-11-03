@@ -91,7 +91,12 @@ export default function (props: WithAdminPageProps) {
     daily_limit: '',
   });
 
-  const { isOpen: isAddModalOpen, onOpen: onAddModalOpen, onClose: onAddModalClose } = useDisclosure();
+  const { isOpen: isAddModalOpen, onOpen: onOpenAddModal, onClose: onAddModalClose } = useDisclosure();
+
+  const onAddModalOpen = () => {
+    clearForm();
+    onOpenAddModal();
+  };
   const { isOpen: isEditModalOpen, onOpen: onEditModalOpen, onClose: onEditModalClose } = useDisclosure();
   const { isOpen: isConfirmDialogOpen, onOpen: onConfirmDialogOpen, onClose: onConfirmDialogClose } = useDisclosure();
   const { isOpen: isStatusDialogOpen, onOpen: onStatusDialogOpen, onClose: onStatusDialogClose } = useDisclosure();
@@ -245,9 +250,22 @@ export default function (props: WithAdminPageProps) {
     }
   };
 
+  const clearForm = () => {
+    setFormData({
+      name: '',
+      mid: '',
+      daily_limit: '',
+      daily_limit_raw: ''
+    });
+    setFormErrors({
+      name: '',
+      mid: '',
+      daily_limit: ''
+    });
+  };
+
   const handleClose = () => {
-    setFormData({ name: '', mid: '', daily_limit: '' });
-    setFormErrors({ name: '', mid: '', daily_limit: '' });
+    clearForm();
     onAddModalClose();
   };
 
@@ -499,6 +517,18 @@ export default function (props: WithAdminPageProps) {
                 placeholder="Enter MID"
               />
               <FormErrorMessage>{formErrors.mid}</FormErrorMessage>
+            </FormControl>
+            <FormControl isInvalid={!!formErrors.daily_limit} mb={4}>
+              <FormLabel>Daily Volume Limit</FormLabel>
+              <Input
+                name="daily_limit"
+                value={formData.daily_limit}
+                onChange={handleInputChange}
+                placeholder="Enter Daily Volume Limit"
+                type="text"
+                inputMode="numeric"
+              />
+              <FormErrorMessage>{formErrors.daily_limit}</FormErrorMessage>
             </FormControl>
           </ModalBody>
           <ModalFooter gap={2}>
