@@ -5,7 +5,6 @@ import { GetServerSidePropsResult } from 'next';
 import { useCookies } from 'react-cookie';
 import dotenv from 'dotenv';
 import { parse } from 'cookie';
-import { jwtDecode } from 'jwt-decode';
 
 // Add this at the top of your file
 if (!process.env.COOKIES_NAME) {
@@ -355,16 +354,6 @@ export const generateGetServerSideProps = (page_name: string) => {
 
 export async function initAuthorizationToken(token: string) {
   axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-}
-
-function extractAdminId(token: string): number | undefined {
-  try {
-    const decoded = jwtDecode<{ data: { admin_id: number } }>(token);
-    return decoded.data.admin_id;
-  } catch (error) {
-    console.error('Error decoding token:', error);
-    return undefined;
-  }
 }
 
 export const NEXT_ERROR_RETURN = {
