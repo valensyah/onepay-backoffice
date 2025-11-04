@@ -48,7 +48,7 @@ interface ExtendedMasterPG extends MasterPG {
 }
 
 export const getServerSideProps =
-  generateGetServerSideProps('master-pg');
+  generateGetServerSideProps('mid-biller');
 
 export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {
