@@ -17,7 +17,7 @@ import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
 import { XInputSelect } from '@/components/form/input/XInputSelect';
 
 export const getServerSideProps =
-  generateGetServerSideProps('master-pg');
+  generateGetServerSideProps('mid-biller');
 
 export namespace SendMoneyTransactionData {
   export interface SummaryTransfer {
