@@ -1,6 +1,7 @@
 import { AButton } from '@/components/button/AButton';
 import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
 import { XInputSelect } from '@/components/form/input/XInputSelect';
+import { XInputText } from '@/components/form/input/XInputText';
 import { OptionData } from '@/components/form/interface';
 import { formatRupiah } from '@/components/input-number';
 import { PageStep } from '@/components/page-step/PageStep';
@@ -131,6 +132,8 @@ export default function (props: WithAdminPageProps) {
     []
   );
   const [pgList, setPGList] = useState<{ label: string; value: string }[]>([]);
+  const [midName, setMidName] = useState<string>('');
+  const [tempMidName, setTempMidName] = useState<string>('');
 
   async function getListProfitMerchant() {
     setLoading(true);
@@ -155,6 +158,7 @@ export default function (props: WithAdminPageProps) {
           q: q,
           partner_id: partner_id,
           pg_id: tempPg,
+          mid_name: midName,
         },
       });
 
@@ -214,6 +218,8 @@ export default function (props: WithAdminPageProps) {
       setTempQuerySelectPartner('');
       setTempPg([]);
       setTempSelectedPgList([]);
+      setMidName('');
+      setTempMidName('');
       const defaultRangeDate = [
         moment().startOf('month').toDate(),
         moment().endOf('month').toDate(),
@@ -566,7 +572,7 @@ export default function (props: WithAdminPageProps) {
                   },
                   {
                     label: 'Profit Onepay',
-                    key: 'profit_onepay',
+                    key: 'profit_company',
                     renderValue(trx: ProfitMerchant) {
                       return formatRupiah(trx.profit_company);
                     },
@@ -766,6 +772,16 @@ export default function (props: WithAdminPageProps) {
                 </Flex>
               </Flex>
 
+              <Text fontSize="sm" marginTop="10px">
+                MID Name
+              </Text>
+              <XInputText
+                key='mid_name'
+                value={tempMidName}
+                onChange={setTempMidName}
+                placeholder="Type MID Biller Name ..."
+                style={{ width: '100%' }}
+              />
             </Flex>
           </ModalBody>
           <ModalFooter>
@@ -799,6 +815,7 @@ export default function (props: WithAdminPageProps) {
                     setRangeDate(tempRangeDate);
                   }
                   setQuerySelectPartner(tempQuerySelectPartner);
+                  setMidName(tempMidName);
                   setPage(0);
                   getListProfitMerchant();
                   setIsAdvancedFilterOpen(false);
