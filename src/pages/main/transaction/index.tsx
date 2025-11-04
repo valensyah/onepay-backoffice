@@ -1009,6 +1009,31 @@ export default function (props: WithAdminPageProps) {
                       },
                     },
                     {
+                      label: 'MID',
+                      key: 'mid',
+                      renderValue(trx: Transaction) {
+                        return (
+                          <Flex align="center" gap={2}>
+                            <Text>{trx?.mid || '-'}</Text>
+                            {trx.mid && (
+                              <Tooltip label="Copy MID">
+                                <IconButton
+                                  aria-label="Copy MID"
+                                  icon={<CopyIcon />}
+                                  size="xs"
+                                  variant="ghost"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    copyToClipboard(trx.mid as string, 'MID');
+                                  }}
+                                />
+                              </Tooltip>
+                            )}
+                          </Flex>
+                        );
+                      },
+                    },
+                    {
                       label: 'Partner Reff',
                       key: 'partner_reff',
                       renderValue(trx: Transaction) {
