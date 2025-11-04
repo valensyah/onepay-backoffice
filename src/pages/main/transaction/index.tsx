@@ -126,6 +126,7 @@ export default function (props: WithAdminPageProps) {
     total: 0,
     data: [],
   });
+  const [queryMid, setQueryMid] = useState<string>('');
 
   const modalResend = useDisclosure();
   const modalUpdate = useDisclosure();
@@ -230,6 +231,7 @@ export default function (props: WithAdminPageProps) {
           merchant_name: queryMerchant,
           pg_name: tempPg.length > 0 ? tempPg : undefined,
           status: queryStatus,
+          mid: queryMid
         },
       });
 
@@ -268,6 +270,7 @@ export default function (props: WithAdminPageProps) {
           merchant_name: queryMerchant,
           status: queryStatus,
           pg_name: tempPg.length > 0 ? tempPg : undefined,
+          mid: queryMid
         },
       });
 
@@ -339,6 +342,7 @@ export default function (props: WithAdminPageProps) {
             merchant_name: queryMerchant,
             status: queryStatus,
             pg_name: tempPg.length > 0 ? tempPg : undefined,
+            mid: queryMid
           },
         });
 
@@ -606,7 +610,8 @@ export default function (props: WithAdminPageProps) {
       setRangeDate([moment().startOf('month').toDate(), moment().endOf('month').toDate()]);
       setPage(0);
       setIsAdvancedFilterOpen(false);
-
+      setQueryMid('');
+      
       setLoading(false);
       setIsLoadedDataInit(true);
     }
@@ -1375,6 +1380,17 @@ export default function (props: WithAdminPageProps) {
                   options={pgList.filter(
                     (pg) => !tempSelectedPgList.some((item) => item.value === pg.value)
                   )}
+                />
+                <Text fontSize="sm" marginTop={'10px'}>
+                  MID
+                </Text>
+                <TableSearchFilter
+                  query={queryMid}
+                  onQueryChange={setQueryMid}
+                  dates={range_date}
+                  placeholder={'Type mid biller ...'}
+                  disabledDateFilter={true}
+                  fullWidth={true}
                 />
 
                 <Flex flexWrap="wrap" gap={2} mt={2}>
