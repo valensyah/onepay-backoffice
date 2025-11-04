@@ -287,6 +287,7 @@ export default function (props: WithAdminPageProps) {
             q: q,
             partner_id: partner_id,
             pg_id: tempPg,
+            mid_name: midName,
           },
         });
 
