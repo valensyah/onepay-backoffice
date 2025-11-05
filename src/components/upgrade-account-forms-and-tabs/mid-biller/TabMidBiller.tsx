@@ -69,20 +69,6 @@ export function TabMidBiller() {
           },
         })
       ).data;
-      response.data[1].mids.push({
-                    "id": 36,
-                    "mid": "uaOtWVHZpfdTyFEXGLREIX06v",
-                    "name": "Fujiwara Aoi",
-                    "daily_limit": 30000,
-                    "daily_limit_used": 20000,
-                    "limit_status": "WARNING",
-                    "merchant_mid": [
-                        {
-                            "id": 21,
-                            "is_active": true
-                        }
-                    ]
-                })
       setBiller(response.data);
     } catch (error: any) {
       toast({
@@ -241,7 +227,7 @@ export function TabMidBiller() {
                                   <Text textAlign={'start'} fontSize={'17px'} fontWeight={600}>
                                     {biller_item.name}
                                   </Text>
-                                  {!isCurrentOpen && <Flex gap={'8px'} align={'center'}>
+                                  {!isCurrentOpen && biller_item.mids.length > 0 && biller_item.mids.some((mid_item: any) => mid_item.merchant_mid[0].is_active) && <Flex gap={'8px'} align={'center'}>
                                     <Text fontWeight={300} fontSize={'xs'}>
                                       Active :
                                     </Text>
