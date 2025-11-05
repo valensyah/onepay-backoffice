@@ -69,6 +69,20 @@ export function TabMidBiller() {
           },
         })
       ).data;
+      response.data[1].mids.push({
+                    "id": 36,
+                    "mid": "uaOtWVHZpfdTyFEXGLREIX06v",
+                    "name": "Fujiwara Aoi",
+                    "daily_limit": 30000,
+                    "daily_limit_used": 20000,
+                    "limit_status": "WARNING",
+                    "merchant_mid": [
+                        {
+                            "id": 21,
+                            "is_active": true
+                        }
+                    ]
+                })
       setBiller(response.data);
     } catch (error: any) {
       toast({

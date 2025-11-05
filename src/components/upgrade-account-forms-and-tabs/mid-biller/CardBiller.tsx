@@ -15,22 +15,81 @@ export function CardBiller(props: MIDList & CardBillerProps) {
           <Text fontSize={'sm'} fontWeight={600}>{ props.name ?? '-' }</Text>
           <Text fontSize={'xs'} color={'#0085E4'} fontWeight={'medium'}>{ props.mid ?? '-' }</Text>
         </Flex>
-        <Text 
-          rounded={'md'}
-          p={'4px 12px'}
-          fontWeight={props.merchant_mid[0].is_active ? 600 : 300}
-          border={props.merchant_mid[0].is_active || props.limit_status.toLowerCase() === 'warning' ? '' : '1px solid #2394E5'}
-          bg={props.merchant_mid[0].is_active ? props.limit_status.toLowerCase() === 'warning' ? '#FE6A321A' : '#EDF6FF' : '#0085E4'}
-          color={props.merchant_mid[0].is_active ? props.limit_status.toLowerCase() === 'warning' ? '#FE6A32' : '#0085E4' : '#FFFFFF'}
-          fontSize={props.merchant_mid[0].is_active ? 'xs' : '10px'}
-          onClick={() => props.applyMID({
-              midId: props.id,
-              pgId: props.pgId,
-          })}
-          h={'fit-content'}
-        >
-          { props.merchant_mid[0].is_active ? props.limit_status.toLowerCase() === 'warning' ? 'Limit Warning' : 'Active' : 'Apply this MID' }
-        </Text>
+        
+          {props.merchant_mid[0].is_active && props.limit_status.toLowerCase() === 'warning' && (
+            <Flex gap={'8px'}>
+              <Text
+                rounded={'md'}
+                p={'4px 12px'}
+                fontWeight={600}
+                border={''}
+                bg={'#FE6A321A'}
+                color={'#FE6A32'}
+                fontSize={'xs'}
+                onClick={() => props.applyMID({
+                  midId: props.id,
+                  pgId: props.pgId,
+                })}
+                h={'fit-content'}
+              >
+                Limit Warning
+              </Text>
+              <Text
+                rounded={'md'}
+                p={'4px 12px'}
+                fontWeight={600}
+                border={''}
+                bg={'#EDF6FF'}
+                color={'#0085E4'}
+                fontSize={'xs'}
+                onClick={() => props.applyMID({
+                  midId: props.id,
+                  pgId: props.pgId,
+                })}
+                h={'fit-content'}
+              >
+                Active
+              </Text>
+            </Flex>
+          )}
+          
+          {props.merchant_mid[0].is_active && props.limit_status.toLowerCase() !== 'warning' && (
+            <Text
+              rounded={'md'}
+              p={'4px 12px'}
+              fontWeight={600}
+              border={''}
+              bg={'#EDF6FF'}
+              color={'#0085E4'}
+              fontSize={'xs'}
+              onClick={() => props.applyMID({
+                midId: props.id,
+                pgId: props.pgId,
+              })}
+              h={'fit-content'}
+            >
+              Active
+            </Text>
+          )}
+          
+          {!props.merchant_mid[0].is_active && (
+            <Text
+              rounded={'md'}
+              p={'4px 12px'}
+              fontWeight={300}
+              border={'1px solid #2394E5'}
+              bg={'#0085E4'}
+              color={'#FFFFFF'}
+              fontSize={'10px'}
+              onClick={() => props.applyMID({
+                midId: props.id,
+                pgId: props.pgId,
+              })}
+              h={'fit-content'}
+            >
+              Apply this MID
+            </Text>
+          )}
       </Flex>
       <Text fontSize={'xs'} fontWeight={'medium'}>
         <span style={{ 
