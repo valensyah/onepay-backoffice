@@ -69,6 +69,20 @@ export function TabMidBiller() {
           },
         })
       ).data;
+      response.data[1].mids.push({
+                    "id": 36,
+                    "mid": "uaOtWVHZpfdTyFEXGLREIX06v",
+                    "name": "Fujiwara Aoi",
+                    "daily_limit": 30000,
+                    "daily_limit_used": 20000,
+                    "limit_status": "WARNING",
+                    "merchant_mid": [
+                        {
+                            "id": 21,
+                            "is_active": true
+                        }
+                    ]
+                })
       setBiller(response.data);
     } catch (error: any) {
       toast({
@@ -227,45 +241,39 @@ export function TabMidBiller() {
                                   <Text textAlign={'start'} fontSize={'17px'} fontWeight={600}>
                                     {biller_item.name}
                                   </Text>
-                                  {!isCurrentOpen &&
-                                    biller_item.mids.length > 0 &&
-                                    biller_item.mids.map((mid_item: any, midIndex: number) => {
-                                      if (mid_item.merchant_mid[0].is_active) {
-                                        return (
-                                          <Flex
-                                            key={midIndex}
-                                            w={'fit-content'}
-                                            justify={'space-between'}
-                                            align={'center'}
-                                            rounded={'sm'}
-                                            bg={'#FE6A321A'}
-                                            p={'4px 8px'}
-                                            gap={'16px'}
-                                          >
-                                            <Text fontWeight={300} fontSize={'xs'}>
-                                              Default
-                                            </Text>
-                                            <Flex direction={'column'} justify={'start'}>
-                                              <Text
-                                                textAlign={'start'}
+                                  {!isCurrentOpen && <Flex gap={'8px'} align={'center'}>
+                                    <Text fontWeight={300} fontSize={'xs'}>
+                                      Active :
+                                    </Text>
+                                    {
+                                      biller_item.mids.length > 0 &&
+                                      biller_item.mids.map((mid_item: any, midIndex: number) => {
+                                        if (mid_item.merchant_mid[0].is_active) {
+                                          return (
+                                            <Flex
+                                              key={midIndex}
+                                              w={'fit-content'}
+                                              align={'center'}
+                                              gap={'12px'}
+                                            >
+                                              <Text 
+                                                rounded={'md'}
+                                                p={'4px 8px'}
                                                 fontWeight={600}
-                                                color={'#7E8587'}
+                                                bg={'#EDF6FF'}
+                                                color={'#0085E4'}
                                                 fontSize={'xs'}
+                                                h={'fit-content'}
                                               >
-                                                {mid_item.name}
-                                              </Text>
-                                              <Text
-                                                fontWeight={500}
-                                                color={'#FE6A32'}
-                                                fontSize={'10px'}
-                                              >
-                                                {mid_item.mid}
+                                                { mid_item.name }
                                               </Text>
                                             </Flex>
-                                          </Flex>
-                                        );
-                                      }
-                                    })}
+                                          );
+                                        }
+                                      })
+                                    }
+                                  </Flex>
+                                    }
                                   {!isCurrentOpen && biller_item.mids.length === 0 && (
                                     <Text
                                       rounded={'sm'}
@@ -284,7 +292,7 @@ export function TabMidBiller() {
                                 {!isCurrentOpen && biller_item.mids.length > 0 && (
                                   <Flex gap={'8px'} align={'center'}>
                                     <Text fontWeight={300} color={'#7E8587'} fontSize={'12px'}>
-                                      MID :
+                                      MID(s) :
                                     </Text>
                                     {biller_item.mids.map((item: MIDList, midIndex: number) => {
                                       return (
