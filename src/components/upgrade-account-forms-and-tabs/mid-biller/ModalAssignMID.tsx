@@ -38,6 +38,8 @@ export function ModalAssignMID(props: {
   });
   const [hasMore, setHasMore] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const [disabled, setDisabled] = useState(true);
+  const initialMidState = props.assignedMids.map((mid: any) => mid.id);
 
   const getMIDs = async () => {
     if (isLoading) return; // Prevent double call
@@ -134,13 +136,22 @@ export function ModalAssignMID(props: {
     setIsLoading(false);
   };
 
+  useEffect(() => {
+    console.log(selectedMids)
+    if (selectedMids.some((mid: number) => initialMidState.includes(mid)) && selectedMids.length === initialMidState.length) {
+      setDisabled(true);
+      return;
+    }
+    setDisabled(false);
+  }, [selectedMids])
+
   return (
     <Modal isOpen={props.isOpen} onClose={handleClose}>
       <ModalOverlay></ModalOverlay>
       <ModalContent>
         <ModalHeader borderBottom={'1px'} borderColor={'#D9DBE9'}>
-          <Flex direction={'column'} gap={'4px'}>
-            <Text fontSize={'20px'} fontWeight={800} color={'#555770'}>
+          <Flex direction={'column'}>
+            <Text fontSize={'20px'} lineHeight={'1'} fontWeight={800} color={'#555770'}>
               {props.pgName}
             </Text>
             <Text fontSize={'16px'} fontWeight={300} color={'#7E8587'}>
@@ -148,7 +159,7 @@ export function ModalAssignMID(props: {
             </Text>
           </Flex>
         </ModalHeader>
-        <ModalBody px={'40px'} py={'10px'}>
+        <ModalBody px={'24px'} py={'10px'}>
           <InfiniteScroll
             dataLength={mids.length}
             next={fetchMoreData}
@@ -173,30 +184,37 @@ export function ModalAssignMID(props: {
             <Flex direction={'column'} gap={'16px'}>
               {mids.map((item: MIDList) => {
                 return (
-                  <Flex key={item.id} align={'center'} gap={'12px'}>
-                    <Checkbox
-                      isChecked={selectedMids.includes(item.id)}
-                      onChange={() => {
-                        setSelectedMids((prev) =>
-                          prev.includes(item.id)
-                            ? prev.filter((id) => id !== item.id)
-                            : [...prev, item.id]
-                        );
-                        props.setMidList((prev: any) =>
-                          prev.includes(item.mid)
-                            ? prev.filter((mid: any) => mid !== item.mid)
-                            : [...prev, item.mid]
-                        );
-                      }}
-                    />
-                    <Flex direction={'column'} gap={'2px'}>
-                      <Text fontWeight={600} color={'#7E8587'}>
-                        {item.name}
-                      </Text>
-                      <Text fontWeight={600} color={'#0085E4'} fontSize={'xs'}>
-                        {item.mid}
-                      </Text>
+                  <Flex key={item.id} align={'center'} justify={'space-between'}>
+                    <Flex align={'center'} gap={'12px'}>
+                      <Checkbox
+                        isDisabled={!!item.deleted_at}
+                        isChecked={selectedMids.includes(item.id)}
+                        onChange={(e) => {
+                          console.log(e.target.checked);
+                          setSelectedMids((prev) =>
+                            prev.includes(item.id)
+                              ? prev.filter((id) => id !== item.id)
+                              : [...prev, item.id]
+                          );
+                          props.setMidList((prev: any) =>
+                            prev.includes(item.mid)
+                              ? prev.filter((mid: any) => mid !== item.mid)
+                              : [...prev, item.mid]
+                          );
+                        }}
+                      />
+                      <Flex direction={'column'} gap={'2px'}>
+                        <Text fontWeight={600} lineHeight={'1'} color={'#7E8587'}>
+                          {item.name}
+                        </Text>
+                        <Text fontWeight={600} color={'#0085E4'} fontSize={'xs'}>
+                          {item.mid}
+                        </Text>
+                      </Flex>
                     </Flex>
+                    <Text fontWeight={600} lineHeight={'18px'} p={'4px 8px'} rounded={'lg'} bg={item.deleted_at ? '#E700001A' : '#15C5931A'} color={item.deleted_at ? '#E70000' : '#15C593'}>
+                      {item.deleted_at ? 'Blocked' : 'Active'}
+                    </Text>
                   </Flex>
                 );
               })}
@@ -238,6 +256,7 @@ export function ModalAssignMID(props: {
                 });
                 handleClose();
               }}
+              isDisabled={disabled}
               w={'50%'}
             >
               Submit

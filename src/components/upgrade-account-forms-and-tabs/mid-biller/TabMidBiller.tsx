@@ -227,7 +227,7 @@ export function TabMidBiller() {
                                   <Text textAlign={'start'} fontSize={'17px'} fontWeight={600}>
                                     {biller_item.name}
                                   </Text>
-                                  {!isCurrentOpen && <Flex gap={'8px'} align={'center'}>
+                                  {!isCurrentOpen && biller_item.mids.length > 0 && biller_item.mids.some((mid_item: any) => mid_item.merchant_mid[0].is_active) && <Flex gap={'8px'} align={'center'}>
                                     <Text fontWeight={300} fontSize={'xs'}>
                                       Active :
                                     </Text>

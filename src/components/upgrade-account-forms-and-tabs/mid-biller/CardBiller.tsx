@@ -9,11 +9,11 @@ interface CardBillerProps {
 }
 export function CardBiller(props: MIDList & CardBillerProps) {
   return (
-    <Flex direction={'column'} gap={'8px'} p={'16px'} rounded={'sm'} bg={'#FFF'} border={'1px solid #7676801F'}>
+    <Flex direction={'column'} gap={'8px'} p={'16px'} rounded={'sm'} bg={'#FFF'} border={props.limit_status.toLowerCase() === 'warning' ? '1px solid #FE6A32' : props.merchant_mid[0].is_active ? '1px solid #0085E4' : '1px solid #7676801F'}>
       <Flex direction={'row'} gap={'8px'} justify={'space-between'} align={'center'} pb={'8px'} borderBottom={'1px solid #C4C4C4'}>
         <Flex direction={'column'} justify={'start'}>
           <Text fontSize={'sm'} fontWeight={600}>{ props.name ?? '-' }</Text>
-          <Text fontSize={'xs'} color={'#0085E4'} fontWeight={'medium'}>{ props.mid ?? '-' }</Text>
+          <Text fontSize={'xs'} color={props.merchant_mid[0].is_active && props.limit_status.toLowerCase() === 'warning' ? '#7E8587' : '#0085E4'} fontWeight={'medium'}>{ props.mid ?? '-' }</Text>
         </Flex>
         
           {props.merchant_mid[0].is_active && props.limit_status.toLowerCase() === 'warning' && (
