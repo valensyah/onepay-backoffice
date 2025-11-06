@@ -1447,7 +1447,7 @@ export default function (props: WithAdminPageProps) {
                   ))}
                 </Flex>
                 <Text fontSize="sm" marginTop={'10px'}>
-                  MID
+                  MID Name
                 </Text>
                 <XInputText
                   key='queryMid'
