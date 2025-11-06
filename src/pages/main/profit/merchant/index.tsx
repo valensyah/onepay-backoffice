@@ -552,6 +552,14 @@ export default function (props: WithAdminPageProps) {
                     {pg.label}
                   </Text>
                 ))}
+
+                {
+                  tempMidName && (
+                  <Text fontSize={'sm'} color={'#2394E5'} background={'#edf6ff'} padding={'4px'} borderRadius={'5px'} fontWeight={'700'}>
+                    Search: {tempMidName}
+                  </Text>
+                )
+                }
               </Flex>
             </Flex>
 

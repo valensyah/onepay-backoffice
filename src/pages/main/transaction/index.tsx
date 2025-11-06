@@ -913,6 +913,21 @@ export default function (props: WithAdminPageProps) {
                     ))}
                   </>
                 )}
+                {
+                  queryMid && (
+                  <Badge
+                    fontSize="sm"
+                    px={3}
+                    py={1}
+                    borderRadius="10px"
+                    bg="#EDF6FF"
+                    color="#0085E4"
+                    fontWeight="600"
+                  >
+                    MID: {queryMid}
+                  </Badge>
+                )
+                }
               </Flex>
             </Flex>
             <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
@@ -1406,18 +1421,6 @@ export default function (props: WithAdminPageProps) {
                     (pg) => !tempSelectedPgList.some((item) => item.value === pg.value)
                   )}
                 />
-                <Text fontSize="sm" marginTop={'10px'}>
-                  MID
-                </Text>
-                <TableSearchFilter
-                  query={queryMid}
-                  onQueryChange={setQueryMid}
-                  dates={range_date}
-                  placeholder={'Type mid biller ...'}
-                  disabledDateFilter={true}
-                  fullWidth={true}
-                />
-
                 <Flex flexWrap="wrap" gap={2} mt={2}>
                   {tempSelectedPgList.map((pg) => (
                     <Tag
@@ -1442,6 +1445,17 @@ export default function (props: WithAdminPageProps) {
                     </Tag>
                   ))}
                 </Flex>
+                <Text fontSize="sm" marginTop={'10px'}>
+                  MID
+                </Text>
+                <TableSearchFilter
+                  query={queryMid}
+                  onQueryChange={setQueryMid}
+                  dates={range_date}
+                  placeholder={'Type mid biller ...'}
+                  disabledDateFilter={true}
+                  fullWidth={true}
+                />
               </Flex>
             </Flex>
           </ModalBody>
