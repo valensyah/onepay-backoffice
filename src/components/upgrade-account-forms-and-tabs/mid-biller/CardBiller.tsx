@@ -26,10 +26,6 @@ export function CardBiller(props: MIDList & CardBillerProps) {
                 bg={'#FE6A321A'}
                 color={'#FE6A32'}
                 fontSize={'xs'}
-                onClick={() => props.applyMID({
-                  midId: props.id,
-                  pgId: props.pgId,
-                })}
                 h={'fit-content'}
               >
                 Limit Warning
@@ -42,10 +38,6 @@ export function CardBiller(props: MIDList & CardBillerProps) {
                 bg={'#EDF6FF'}
                 color={'#0085E4'}
                 fontSize={'xs'}
-                onClick={() => props.applyMID({
-                  midId: props.id,
-                  pgId: props.pgId,
-                })}
                 h={'fit-content'}
               >
                 Active
@@ -62,10 +54,6 @@ export function CardBiller(props: MIDList & CardBillerProps) {
               bg={'#EDF6FF'}
               color={'#0085E4'}
               fontSize={'xs'}
-              onClick={() => props.applyMID({
-                midId: props.id,
-                pgId: props.pgId,
-              })}
               h={'fit-content'}
             >
               Active
