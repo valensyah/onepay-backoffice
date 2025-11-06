@@ -556,7 +556,7 @@ export default function (props: WithAdminPageProps) {
                 {
                   tempMidName && (
                   <Text fontSize={'sm'} color={'#2394E5'} background={'#edf6ff'} padding={'4px'} borderRadius={'5px'} fontWeight={'700'}>
-                    Search: {tempMidName}
+                    MID: {tempMidName}
                   </Text>
                 )
                 }

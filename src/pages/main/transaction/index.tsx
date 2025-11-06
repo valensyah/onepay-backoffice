@@ -60,6 +60,7 @@ import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
 import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
 import { DateRangeFilter } from '@/components/table-search-filter/DateRangeFilter';
 import { XInputSelect } from '@/components/form/input/XInputSelect';
+import { XInputText } from '@/components/form/input/XInputText';
 
 // TransactionGridItem component
 interface TransactionGridItemProps {
@@ -1448,13 +1449,12 @@ export default function (props: WithAdminPageProps) {
                 <Text fontSize="sm" marginTop={'10px'}>
                   MID
                 </Text>
-                <TableSearchFilter
-                  query={queryMid}
-                  onQueryChange={setQueryMid}
-                  dates={range_date}
-                  placeholder={'Type mid biller ...'}
-                  disabledDateFilter={true}
-                  fullWidth={true}
+                <XInputText
+                  key='queryMid'
+                  value={queryMid}
+                  onChange={setQueryMid}
+                  placeholder={'Type MID Biller Name ...'}
+                  style={{ width: '100%' }}
                 />
               </Flex>
             </Flex>
