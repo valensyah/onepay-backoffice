@@ -214,7 +214,6 @@ export default function (props: WithAdminPageProps) {
       setQ('');
       setQuerySelectPartner('');
       setQuerySelectPG('');
-      setTempQuerySelectPartner('');
       setTempPg([]);
       setTempSelectedPgList([]);
       setMidName('');
@@ -708,16 +707,16 @@ export default function (props: WithAdminPageProps) {
                 Partner
               </Text>
               <TableSearchFilter
-                query={tempQuerySelectPartner}
-                value={tempQuerySelectPartner}
-                onQueryChange={setTempQuerySelectPartner}
+                query={querySelectPartner}
+                value={querySelectPartner}
+                onQueryChange={setQuerySelectPartner}
                 onDatesChange={setTempRangeDate}
                 dates={tempRangeDate.length > 0 ? tempRangeDate : range_date}
                 enabledDropdownFilter={true}
                 placeholder={'Select Partner'}
                 options={optionsPartner}
                 disabledDateFilter={true}
-                clearValue={tempQuerySelectPartner === ''}
+                clearValue={querySelectPartner === ''}
                 fullWidth={true}
               />
 
@@ -821,7 +820,6 @@ export default function (props: WithAdminPageProps) {
                   if (tempRangeDate.length > 0) {
                     setRangeDate(tempRangeDate);
                   }
-                  setQuerySelectPartner(tempQuerySelectPartner);
                   setPage(0);
                   getListProfitMerchant();
                   setIsAdvancedFilterOpen(false);
