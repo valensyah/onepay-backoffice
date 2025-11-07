@@ -1447,13 +1447,13 @@ export default function (props: WithAdminPageProps) {
                   ))}
                 </Flex>
                 <Text fontSize="sm" marginTop={'10px'}>
-                  MID Name
+                  MID
                 </Text>
                 <XInputText
                   key='queryMid'
                   value={queryMid}
                   onChange={setQueryMid}
-                  placeholder={'Type MID Biller Name ...'}
+                  placeholder={'Type MID Biller ...'}
                   style={{ width: '100%' }}
                 />
               </Flex>

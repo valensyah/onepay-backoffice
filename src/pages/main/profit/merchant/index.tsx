@@ -133,7 +133,6 @@ export default function (props: WithAdminPageProps) {
   );
   const [pgList, setPGList] = useState<{ label: string; value: string }[]>([]);
   const [midName, setMidName] = useState<string>('');
-  const [tempMidName, setTempMidName] = useState<string>('');
 
   async function getListProfitMerchant() {
     setLoading(true);
@@ -219,7 +218,6 @@ export default function (props: WithAdminPageProps) {
       setTempPg([]);
       setTempSelectedPgList([]);
       setMidName('');
-      setTempMidName('');
       const defaultRangeDate = [
         moment().startOf('month').toDate(),
         moment().endOf('month').toDate(),
@@ -554,9 +552,9 @@ export default function (props: WithAdminPageProps) {
                 ))}
 
                 {
-                  tempMidName && (
+                  midName && (
                   <Text fontSize={'sm'} color={'#2394E5'} background={'#edf6ff'} padding={'4px'} borderRadius={'5px'} fontWeight={'700'}>
-                    MID: {tempMidName}
+                    MID: {midName}
                   </Text>
                 )
                 }
@@ -782,13 +780,13 @@ export default function (props: WithAdminPageProps) {
               </Flex>
 
               <Text fontSize="sm" marginTop="10px">
-                MID Name
+                MID
               </Text>
               <XInputText
                 key='mid_name'
-                value={tempMidName}
-                onChange={setTempMidName}
-                placeholder="Type MID Biller Name ..."
+                value={midName}
+                onChange={setMidName}
+                placeholder="Type MID Biller ..."
                 style={{ width: '100%' }}
               />
             </Flex>
@@ -824,7 +822,6 @@ export default function (props: WithAdminPageProps) {
                     setRangeDate(tempRangeDate);
                   }
                   setQuerySelectPartner(tempQuerySelectPartner);
-                  setMidName(tempMidName);
                   setPage(0);
                   getListProfitMerchant();
                   setIsAdvancedFilterOpen(false);
