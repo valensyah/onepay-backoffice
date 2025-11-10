@@ -60,6 +60,7 @@ import { DashboardCard } from '@/components/dashboard-card/DashboardCard';
 import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
 import { DateRangeFilter } from '@/components/table-search-filter/DateRangeFilter';
 import { XInputSelect } from '@/components/form/input/XInputSelect';
+import { XInputText } from '@/components/form/input/XInputText';
 
 // TransactionGridItem component
 interface TransactionGridItemProps {
@@ -126,6 +127,7 @@ export default function (props: WithAdminPageProps) {
     total: 0,
     data: [],
   });
+  const [queryMid, setQueryMid] = useState<string>('');
 
   const modalResend = useDisclosure();
   const modalUpdate = useDisclosure();
@@ -230,6 +232,7 @@ export default function (props: WithAdminPageProps) {
           merchant_name: queryMerchant,
           pg_name: tempPg.length > 0 ? tempPg : undefined,
           status: queryStatus,
+          mid: queryMid
         },
       });
 
@@ -268,6 +271,7 @@ export default function (props: WithAdminPageProps) {
           merchant_name: queryMerchant,
           status: queryStatus,
           pg_name: tempPg.length > 0 ? tempPg : undefined,
+          mid: queryMid
         },
       });
 
@@ -339,6 +343,7 @@ export default function (props: WithAdminPageProps) {
             merchant_name: queryMerchant,
             status: queryStatus,
             pg_name: tempPg.length > 0 ? tempPg : undefined,
+            mid: queryMid
           },
         });
 
@@ -606,7 +611,8 @@ export default function (props: WithAdminPageProps) {
       setRangeDate([moment().startOf('month').toDate(), moment().endOf('month').toDate()]);
       setPage(0);
       setIsAdvancedFilterOpen(false);
-
+      setQueryMid('');
+      
       setLoading(false);
       setIsLoadedDataInit(true);
     }
@@ -908,6 +914,21 @@ export default function (props: WithAdminPageProps) {
                     ))}
                   </>
                 )}
+                {
+                  queryMid && (
+                  <Badge
+                    fontSize="sm"
+                    px={3}
+                    py={1}
+                    borderRadius="10px"
+                    bg="#EDF6FF"
+                    color="#0085E4"
+                    fontWeight="600"
+                  >
+                    MID: {queryMid}
+                  </Badge>
+                )
+                }
               </Flex>
             </Flex>
             <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
@@ -995,6 +1016,31 @@ export default function (props: WithAdminPageProps) {
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     copyToClipboard(trx.identifier_id as string, 'Identifier ID');
+                                  }}
+                                />
+                              </Tooltip>
+                            )}
+                          </Flex>
+                        );
+                      },
+                    },
+                    {
+                      label: 'MID',
+                      key: 'mid',
+                      renderValue(trx: Transaction) {
+                        return (
+                          <Flex align="center" gap={2}>
+                            <Text>{trx?.mid || '-'}</Text>
+                            {trx.mid && (
+                              <Tooltip label="Copy MID">
+                                <IconButton
+                                  aria-label="Copy MID"
+                                  icon={<CopyIcon />}
+                                  size="xs"
+                                  variant="ghost"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    copyToClipboard(trx.mid as string, 'MID');
                                   }}
                                 />
                               </Tooltip>
@@ -1376,7 +1422,6 @@ export default function (props: WithAdminPageProps) {
                     (pg) => !tempSelectedPgList.some((item) => item.value === pg.value)
                   )}
                 />
-
                 <Flex flexWrap="wrap" gap={2} mt={2}>
                   {tempSelectedPgList.map((pg) => (
                     <Tag
@@ -1401,6 +1446,16 @@ export default function (props: WithAdminPageProps) {
                     </Tag>
                   ))}
                 </Flex>
+                <Text fontSize="sm" marginTop={'10px'}>
+                  MID
+                </Text>
+                <XInputText
+                  key='queryMid'
+                  value={queryMid}
+                  onChange={setQueryMid}
+                  placeholder={'Type MID Biller ...'}
+                  style={{ width: '100%' }}
+                />
               </Flex>
             </Flex>
           </ModalBody>
