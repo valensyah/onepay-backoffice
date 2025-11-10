@@ -84,10 +84,19 @@ const MIDMonitoringCard = ({
                               : 'gray.700'
                           }
                         >
-                          IDR {item.mid?.daily_limit_used?.toLocaleString('id-ID') || '0'}
+                          {new Intl.NumberFormat('id-ID', {
+                            style: 'currency',
+                            currency: 'IDR',
+                            maximumFractionDigits: 0,
+                          }).format(item.mid?.daily_limit_used ?? 0)}
                         </Text>
                         <Text fontWeight={300} color="gray.600">
-                          of IDR {item.mid?.daily_limit?.toLocaleString('id-ID') || '0'}
+                          of{' '}
+                          {new Intl.NumberFormat('id-ID', {
+                            style: 'currency',
+                            currency: 'IDR',
+                            maximumFractionDigits: 0,
+                          }).format(item.mid?.daily_limit ?? 0)}
                         </Text>
                       </Flex>
 
