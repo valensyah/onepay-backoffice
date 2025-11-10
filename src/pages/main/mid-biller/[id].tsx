@@ -38,6 +38,7 @@ import {
   WithAdminPageProps,
 } from '../../../../cookies.util';
 import { MasterPG } from 'data-design/src/entity/MasterPG.entity';
+import { FaDailymotion } from 'react-icons/fa';
 
 // Extend MasterPG type to include pg property
 interface ExtendedMasterPG extends MasterPG {
@@ -70,17 +71,32 @@ export default function (props: WithAdminPageProps) {
     data: [],
   });
 
-  const [formData, setFormData] = useState({
+  interface FormDataType {
+    name: string;
+    mid: string;
+    daily_limit: string;
+    daily_limit_raw?: string;
+  }
+
+  const [formData, setFormData] = useState<FormDataType>({
     name: '',
-    mid: ''
+    mid: '',
+    daily_limit: '',
+    daily_limit_raw: '',
   });
 
   const [formErrors, setFormErrors] = useState({
     name: '',
-    mid: ''
+    mid: '',
+    daily_limit: '',
   });
 
-  const { isOpen: isAddModalOpen, onOpen: onAddModalOpen, onClose: onAddModalClose } = useDisclosure();
+  const { isOpen: isAddModalOpen, onOpen: onOpenAddModal, onClose: onAddModalClose } = useDisclosure();
+
+  const onAddModalOpen = () => {
+    clearForm();
+    onOpenAddModal();
+  };
   const { isOpen: isEditModalOpen, onOpen: onEditModalOpen, onClose: onEditModalClose } = useDisclosure();
   const { isOpen: isConfirmDialogOpen, onOpen: onConfirmDialogOpen, onClose: onConfirmDialogClose } = useDisclosure();
   const { isOpen: isStatusDialogOpen, onOpen: onStatusDialogOpen, onClose: onStatusDialogClose } = useDisclosure();
@@ -144,12 +160,35 @@ export default function (props: WithAdminPageProps) {
     }
   }, [limit, queryMID]);
 
+  const formatNumber = (value: string | number) => {
+    if (typeof value === 'number') value = value.toString();
+    const numericValue = value.replace(/\D/g, '');
+    return numericValue ? Number(numericValue).toLocaleString('id-ID') : '';
+  };
+
+  const unformatNumber = (value: string) => {
+    return value.replace(/\D/g, '');
+  };
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+
+    if (name === 'daily_limit') {
+      const formattedValue = formatNumber(value);
+      const numericValue = unformatNumber(value);
+
+      setFormData(prev => ({
+        ...prev,
+        [name]: formattedValue,
+        daily_limit_raw: numericValue
+      }));
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        [name]: value
+      }));
+    }
+
     setFormErrors(prev => ({
       ...prev,
       [name]: ''
@@ -160,7 +199,8 @@ export default function (props: WithAdminPageProps) {
     let hasErrors = false;
     const errors = {
       name: '',
-      mid: ''
+      mid: '',
+      daily_limit: ''
     };
 
     if (!formData.name.trim()) {
@@ -177,17 +217,22 @@ export default function (props: WithAdminPageProps) {
       return;
     }
 
+    const submitData = {
+      ...formData,
+      daily_limit: formData.daily_limit_raw || unformatNumber(formData.daily_limit)
+    };
+
     setLoadingSubmit(true);
     try {
-      const response = await axios.post(`/mid/${id}`, formData);
+      const response = await axios.post(`/mid/${id}`, submitData);
 
       if (response.data) {
         toast({
           description: 'MID created successfully',
           ...defaultSuccessToastProps,
         });
-        setFormData({ name: '', mid: '' });
-        setFormErrors({ name: '', mid: '' });
+        setFormData({ name: '', mid: '', daily_limit: '' });
+        setFormErrors({ name: '', mid: '', daily_limit: '' });
         onAddModalClose();
         getMidList();
       }
@@ -205,9 +250,22 @@ export default function (props: WithAdminPageProps) {
     }
   };
 
+  const clearForm = () => {
+    setFormData({
+      name: '',
+      mid: '',
+      daily_limit: '',
+      daily_limit_raw: ''
+    });
+    setFormErrors({
+      name: '',
+      mid: '',
+      daily_limit: ''
+    });
+  };
+
   const handleClose = () => {
-    setFormData({ name: '', mid: '' });
-    setFormErrors({ name: '', mid: '' });
+    clearForm();
     onAddModalClose();
   };
 
@@ -215,7 +273,9 @@ export default function (props: WithAdminPageProps) {
     setSelectedMid(mid);
     setFormData({
       name: mid.name,
-      mid: mid.mid
+      mid: mid.mid,
+      daily_limit: formatNumber(mid.daily_limit || ''),
+      daily_limit_raw: mid.daily_limit?.toString() || ''
     });
     onEditModalOpen();
   };
@@ -228,7 +288,8 @@ export default function (props: WithAdminPageProps) {
     let hasErrors = false;
     const errors = {
       name: '',
-      mid: ''
+      mid: '',
+      daily_limit: ''
     };
 
     if (!formData.name.trim()) {
@@ -247,7 +308,11 @@ export default function (props: WithAdminPageProps) {
 
     setLoadingSubmit(true);
     try {
-      const response = await axios.put(`/mid/${id}/${selectedMid.id}`, formData);
+      const submitData = {
+        ...formData,
+        daily_limit: formData.daily_limit_raw || unformatNumber(formData.daily_limit)
+      };
+      const response = await axios.put(`/mid/${id}/${selectedMid.id}`, submitData);
 
       if (response.data) {
         toast({
@@ -273,8 +338,8 @@ export default function (props: WithAdminPageProps) {
   };
 
   const handleEditClose = () => {
-    setFormData({ name: '', mid: '' });
-    setFormErrors({ name: '', mid: '' });
+    setFormData({ name: '', mid: '', daily_limit: '' });
+    setFormErrors({ name: '', mid: '', daily_limit: '' });
     onEditModalClose();
   };
 
@@ -394,6 +459,18 @@ export default function (props: WithAdminPageProps) {
               />
               <FormErrorMessage>{formErrors.mid}</FormErrorMessage>
             </FormControl>
+            <FormControl isInvalid={!!formErrors.daily_limit} mb={4}>
+              <FormLabel>Daily Volume Limit</FormLabel>
+              <Input
+                name="daily_limit"
+                value={formData.daily_limit}
+                onChange={handleInputChange}
+                placeholder="Enter Daily Volume Limit"
+                type="text"
+                inputMode="numeric"
+              />
+              <FormErrorMessage>{formErrors.daily_limit}</FormErrorMessage>
+            </FormControl>
           </ModalBody>
           <ModalFooter gap={2}>
             <AButton
@@ -440,6 +517,18 @@ export default function (props: WithAdminPageProps) {
                 placeholder="Enter MID"
               />
               <FormErrorMessage>{formErrors.mid}</FormErrorMessage>
+            </FormControl>
+            <FormControl isInvalid={!!formErrors.daily_limit} mb={4}>
+              <FormLabel>Daily Volume Limit</FormLabel>
+              <Input
+                name="daily_limit"
+                value={formData.daily_limit}
+                onChange={handleInputChange}
+                placeholder="Enter Daily Volume Limit"
+                type="text"
+                inputMode="numeric"
+              />
+              <FormErrorMessage>{formErrors.daily_limit}</FormErrorMessage>
             </FormControl>
           </ModalBody>
           <ModalFooter gap={2}>
@@ -549,6 +638,14 @@ export default function (props: WithAdminPageProps) {
                       key: 'mid',
                       renderValue(mid) {
                         return mid?.mid;
+                      },
+                    },
+                    {
+                      label: 'Daily Limit',
+                      key: 'daily_limit',
+                      renderValue(mid) {
+                        if (!mid?.daily_limit) return '-';
+                        return `IDR ${Number(mid.daily_limit).toLocaleString('id-ID')}`;
                       },
                     },
                     {

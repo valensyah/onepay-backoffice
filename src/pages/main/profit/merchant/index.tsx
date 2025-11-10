@@ -1,6 +1,7 @@
 import { AButton } from '@/components/button/AButton';
 import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
 import { XInputSelect } from '@/components/form/input/XInputSelect';
+import { XInputText } from '@/components/form/input/XInputText';
 import { OptionData } from '@/components/form/interface';
 import { formatRupiah } from '@/components/input-number';
 import { PageStep } from '@/components/page-step/PageStep';
@@ -131,6 +132,7 @@ export default function (props: WithAdminPageProps) {
     []
   );
   const [pgList, setPGList] = useState<{ label: string; value: string }[]>([]);
+  const [midName, setMidName] = useState<string>('');
 
   async function getListProfitMerchant() {
     setLoading(true);
@@ -155,6 +157,7 @@ export default function (props: WithAdminPageProps) {
           q: q,
           partner_id: partner_id,
           pg_id: tempPg,
+          mid_name: midName,
         },
       });
 
@@ -211,9 +214,9 @@ export default function (props: WithAdminPageProps) {
       setQ('');
       setQuerySelectPartner('');
       setQuerySelectPG('');
-      setTempQuerySelectPartner('');
       setTempPg([]);
       setTempSelectedPgList([]);
+      setMidName('');
       const defaultRangeDate = [
         moment().startOf('month').toDate(),
         moment().endOf('month').toDate(),
@@ -281,6 +284,7 @@ export default function (props: WithAdminPageProps) {
             q: q,
             partner_id: partner_id,
             pg_id: tempPg,
+            mid_name: midName,
           },
         });
 
@@ -545,6 +549,14 @@ export default function (props: WithAdminPageProps) {
                     {pg.label}
                   </Text>
                 ))}
+
+                {
+                  midName && (
+                  <Text fontSize={'sm'} color={'#2394E5'} background={'#edf6ff'} padding={'4px'} borderRadius={'5px'} fontWeight={'700'}>
+                    MID: {midName}
+                  </Text>
+                )
+                }
               </Flex>
             </Flex>
 
@@ -566,7 +578,7 @@ export default function (props: WithAdminPageProps) {
                   },
                   {
                     label: 'Profit Onepay',
-                    key: 'profit_onepay',
+                    key: 'profit_company',
                     renderValue(trx: ProfitMerchant) {
                       return formatRupiah(trx.profit_company);
                     },
@@ -695,16 +707,16 @@ export default function (props: WithAdminPageProps) {
                 Partner
               </Text>
               <TableSearchFilter
-                query={tempQuerySelectPartner}
-                value={tempQuerySelectPartner}
-                onQueryChange={setTempQuerySelectPartner}
+                query={querySelectPartner}
+                value={querySelectPartner}
+                onQueryChange={setQuerySelectPartner}
                 onDatesChange={setTempRangeDate}
                 dates={tempRangeDate.length > 0 ? tempRangeDate : range_date}
                 enabledDropdownFilter={true}
                 placeholder={'Select Partner'}
                 options={optionsPartner}
                 disabledDateFilter={true}
-                clearValue={tempQuerySelectPartner === ''}
+                clearValue={querySelectPartner === ''}
                 fullWidth={true}
               />
 
@@ -766,6 +778,16 @@ export default function (props: WithAdminPageProps) {
                 </Flex>
               </Flex>
 
+              <Text fontSize="sm" marginTop="10px">
+                MID
+              </Text>
+              <XInputText
+                key='mid_name'
+                value={midName}
+                onChange={setMidName}
+                placeholder="Type MID Biller ..."
+                style={{ width: '100%' }}
+              />
             </Flex>
           </ModalBody>
           <ModalFooter>
@@ -798,7 +820,6 @@ export default function (props: WithAdminPageProps) {
                   if (tempRangeDate.length > 0) {
                     setRangeDate(tempRangeDate);
                   }
-                  setQuerySelectPartner(tempQuerySelectPartner);
                   setPage(0);
                   getListProfitMerchant();
                   setIsAdvancedFilterOpen(false);

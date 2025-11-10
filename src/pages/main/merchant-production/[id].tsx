@@ -211,14 +211,14 @@ export default function (props: WithAdminPageProps) {
                         label: 'Transfer Service',
                         key: MerchantTabType.TRANSFER_SERVICE,
                       },
-                      {
-                        label: 'Transfer VA Service',
-                        key: MerchantTabType.TRANSFER_VA_SERVICE,
-                      },
-                      {
-                        label: 'Topup Service',
-                        key: MerchantTabType.TOPUP_SERVICE,
-                      },
+                      // {
+                      //   label: 'Transfer VA Service',
+                      //   key: MerchantTabType.TRANSFER_VA_SERVICE,
+                      // },
+                      // {
+                      //   label: 'Topup Service',
+                      //   key: MerchantTabType.TOPUP_SERVICE,
+                      // },
                       {
                         label: 'Withdraw Service',
                         key: MerchantTabType.WITHDRAW_SERVICE,
@@ -260,14 +260,14 @@ export default function (props: WithAdminPageProps) {
                         label: 'Transfer Service',
                         key: MerchantTabType.TRANSFER_SERVICE,
                       },
-                      {
-                        label: 'Transfer VA Service',
-                        key: MerchantTabType.TRANSFER_VA_SERVICE,
-                      },
-                      {
-                        label: 'Topup Service',
-                        key: MerchantTabType.TOPUP_SERVICE,
-                      },
+                      // {
+                      //   label: 'Transfer VA Service',
+                      //   key: MerchantTabType.TRANSFER_VA_SERVICE,
+                      // },
+                      // {
+                      //   label: 'Topup Service',
+                      //   key: MerchantTabType.TOPUP_SERVICE,
+                      // },
                       {
                         label: 'Withdraw Service',
                         key: MerchantTabType.WITHDRAW_SERVICE,
@@ -328,7 +328,7 @@ export default function (props: WithAdminPageProps) {
                 merchant_base_url={props.merchant_base_url}
               />
             )}
-            {active_tab === MerchantTabType.TRANSFER_VA_SERVICE && (
+            {/* {active_tab === MerchantTabType.TRANSFER_VA_SERVICE && (
               <TabTransferVaService
                 loading={loading}
                 onRefresh={init}
@@ -343,7 +343,7 @@ export default function (props: WithAdminPageProps) {
                 merchant={merchant}
                 merchant_base_url={props.merchant_base_url}
               />
-            )}
+            )} */}
             {active_tab === MerchantTabType.WITHDRAW_SERVICE && (
               <TabWithdrawService
                 loading={loading}
