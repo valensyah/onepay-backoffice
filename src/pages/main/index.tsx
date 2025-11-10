@@ -282,7 +282,6 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     profitCompanyHandler();
-    getMidMonitoring();
   }, []);
 
   useEffect(() => {
