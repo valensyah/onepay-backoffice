@@ -14,6 +14,7 @@ export const getServerSideProps = generateGetServerSideProps('dashboard');
 import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
 import { defaultErrorToastProps } from '@/util';
 import ProfitCompanyCard from '@/components/main/profit-company';
+import MIDMonitoringCard from '@/components/main/mid-monitoring-card';
 
 export default function (props: WithAdminPageProps) {
   const [loading, setLoading] = useState<boolean>(false);
@@ -53,6 +54,16 @@ export default function (props: WithAdminPageProps) {
   const [pgLimitLoading, setPgLimitLoading] = useState<boolean>(false);
   const [thresholdLoading, setThresholdLoading] = useState<boolean>(false);
   const [profitLoading, setProfitLoading] = useState<boolean>(false);
+  
+  // State untuk MID Monitoring data dan loading
+  const [midMonitoringData, setMidMonitoringData] = useState<any>({ data: [], count: 0 });
+  const [midMonitoringLoading, setMidMonitoringLoading] = useState<boolean>(false);
+
+  // limit and offset for mid monitoring
+  const [midMonitoringLimit, setMidMonitoringLimit] = useState<number>(10);
+  const [midMonitoringOffset, setMidMonitoringOffset] = useState<number>(0);
+  const [midMonitoringPage, setMidMonitoringPage] = useState<number>(0);
+  const total_page = Math.ceil(midMonitoringData.count / midMonitoringLimit);
   // need to pass the other attribute to component
   // the only attribute use for this component was pg_daily_limit_stats_
   const [pgThreshold, setPgThreshold] = useState<DashboardData.SummaryDashboard>({
@@ -225,6 +236,30 @@ export default function (props: WithAdminPageProps) {
     }
   };
 
+  const getMidMonitoring = async (limit = midMonitoringLimit, offset = midMonitoringOffset) => {
+    setMidMonitoringLoading(true);
+    try {
+      const response = await axios.get('/summary/daily-monitoring-mid', {
+        params: {
+          limit,
+          offset,
+        },
+      });
+      setMidMonitoringData({
+        data: response.data.data || [],
+        count: response.data.count || 0,
+      });
+    } catch (err: any) {
+      toast({
+        ...defaultErrorToastProps,
+        description: err.response?.data?.toString() || 'Failed to fetch MID monitoring data',
+      });
+      setMidMonitoringData({ data: [], count: 0 });
+    } finally {
+      setMidMonitoringLoading(false);
+    }
+  };
+
   // Update initialPgTreshold calculation
   const initialPgTreshold = useMemo(() => {
     return (
@@ -244,7 +279,12 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     profitCompanyHandler();
+    getMidMonitoring();
   }, []);
+
+  useEffect(() => {
+    getMidMonitoring(midMonitoringLimit, midMonitoringOffset);
+  }, [midMonitoringLimit, midMonitoringOffset]);
 
   useEffect(() => {
     thresholdHandler();
@@ -333,6 +373,24 @@ export default function (props: WithAdminPageProps) {
             onSelectedPgTresholdChange={(value) => setSelectedPgTreshold(value)}
             onSelectedPgTresholdDateChange={(value) => setSelectedPgTresholdDate(value)}
             loading={thresholdLoading || pgLimitLoading}
+          />
+
+          <MIDMonitoringCard
+            data={midMonitoringData.data}
+            role={props.admin.role.name.toLowerCase()}
+            loading={midMonitoringLoading}
+            page={midMonitoringPage}
+            numberOfPages={total_page}
+            limit={midMonitoringLimit}
+            onPageChange={(newPage) => {
+              setMidMonitoringPage(newPage);
+              setMidMonitoringOffset(newPage * midMonitoringLimit);
+            }}
+            onLimitChange={(newLimit) => {
+              setMidMonitoringLimit(newLimit);
+              setMidMonitoringOffset(0);
+              setMidMonitoringPage(0);
+            }}
           />
         </>
       </Flex>
