@@ -63,7 +63,10 @@ export default function (props: WithAdminPageProps) {
   const [midMonitoringLimit, setMidMonitoringLimit] = useState<number>(10);
   const [midMonitoringOffset, setMidMonitoringOffset] = useState<number>(0);
   const [midMonitoringPage, setMidMonitoringPage] = useState<number>(0);
-  const total_page = Math.ceil(midMonitoringData.count / midMonitoringLimit);
+  const total_page = useMemo(
+    () => (midMonitoringLimit > 0 ? Math.ceil(midMonitoringData.count / midMonitoringLimit) : 0),
+    [midMonitoringData.count, midMonitoringLimit]
+  );
   // need to pass the other attribute to component
   // the only attribute use for this component was pg_daily_limit_stats_
   const [pgThreshold, setPgThreshold] = useState<DashboardData.SummaryDashboard>({
