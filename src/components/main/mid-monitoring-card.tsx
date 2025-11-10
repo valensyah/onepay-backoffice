@@ -87,7 +87,6 @@ const MIDMonitoringCard = ({
                           {new Intl.NumberFormat('id-ID', {
                             style: 'currency',
                             currency: 'IDR',
-                            maximumFractionDigits: 0,
                           }).format(item.mid?.daily_limit_used ?? 0)}
                         </Text>
                         <Text fontWeight={300} color="gray.600">
@@ -95,7 +94,6 @@ const MIDMonitoringCard = ({
                           {new Intl.NumberFormat('id-ID', {
                             style: 'currency',
                             currency: 'IDR',
-                            maximumFractionDigits: 0,
                           }).format(item.mid?.daily_limit ?? 0)}
                         </Text>
                       </Flex>
