@@ -1,9 +1,11 @@
 import { Badge, Box, ChakraProvider, Divider, Flex, Skeleton, Text } from '@chakra-ui/react';
 import { LimitStatus } from '../../../data-design/src/entity/MIDList.entity';
 import { Pagination } from '../pagination/Pagination';
+import { formatRupiah } from '@/components/input-number';
 
 const MIDMonitoringCard = ({
   data,
+  count,
   role,
   loading,
   page,
@@ -13,6 +15,7 @@ const MIDMonitoringCard = ({
   onLimitChange,
 }: {
   data?: any;
+  count?: number;
   role?: string;
   loading?: boolean;
   page?: number;
@@ -26,7 +29,7 @@ const MIDMonitoringCard = ({
       <Box bg="white" p={6} borderRadius="xl" boxShadow="lg">
         <Flex justify="space-between" align="center" mb={4}>
           <Text fontWeight={'400'} fontSize={'xl'}>
-            Daily Monitoring MID ({data?.length || 0})
+            Daily Monitoring MID ({count || 0})
           </Text>
         </Flex>
 
@@ -64,12 +67,12 @@ const MIDMonitoringCard = ({
                     <Flex direction="row" gap={6} py={3} align="center">
                       {/* MID Name */}
                       <Text flex="2" minWidth="150px" fontWeight={300}>
-                        {item.mid?.name || '-'}
+                        {item?.name || '-'}
                       </Text>
 
                       {/* MID Code */}
                       <Text flex="2" minWidth="150px" fontWeight={300}>
-                        {item.mid?.mid || '-'}
+                        {item?.mid || '-'}
                       </Text>
 
                       {/* Volume Record */}
@@ -77,30 +80,23 @@ const MIDMonitoringCard = ({
                         <Text
                           fontWeight={400}
                           color={
-                            item.mid?.limit_status === 'REACHED'
+                            item?.limit_status === 'REACHED'
                               ? 'red.500'
-                              : item.mid?.limit_status === 'WARNING'
+                              : item?.limit_status === 'WARNING'
                               ? 'orange.500'
                               : 'gray.700'
                           }
                         >
-                          {new Intl.NumberFormat('id-ID', {
-                            style: 'currency',
-                            currency: 'IDR',
-                          }).format(item.mid?.daily_limit_used ?? 0)}
+                          {formatRupiah(item?.daily_limit_used ?? 0)}
                         </Text>
                         <Text fontWeight={300} color="gray.600">
-                          of{' '}
-                          {new Intl.NumberFormat('id-ID', {
-                            style: 'currency',
-                            currency: 'IDR',
-                          }).format(item.mid?.daily_limit ?? 0)}
+                          of {formatRupiah(item?.daily_limit ?? 0)}
                         </Text>
                       </Flex>
 
                       {/* Status Badge */}
                       <Box flex="1" minWidth="120px">
-                        <LimitStatusBadge status={item.mid?.limit_status} />
+                        <LimitStatusBadge status={item?.limit_status} />
                       </Box>
                     </Flex>
                     {index < data.length - 1 && <Divider borderColor="gray.200" />}

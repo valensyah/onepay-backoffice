@@ -54,7 +54,7 @@ export default function (props: WithAdminPageProps) {
   const [pgLimitLoading, setPgLimitLoading] = useState<boolean>(false);
   const [thresholdLoading, setThresholdLoading] = useState<boolean>(false);
   const [profitLoading, setProfitLoading] = useState<boolean>(false);
-  
+
   // State untuk MID Monitoring data dan loading
   const [midMonitoringData, setMidMonitoringData] = useState<any>({ data: [], count: 0 });
   const [midMonitoringLoading, setMidMonitoringLoading] = useState<boolean>(false);
@@ -320,22 +320,22 @@ export default function (props: WithAdminPageProps) {
 
         {/* Remove the !loading check to always render components with loading state */}
         <>
-          {pgThreshold.pg_daily_limit_stats.map(
-            (pg_daily, index) =>
-              pg_daily?.is_limit && (
-                <WarningAccordion
-                  key={index}
-                  title={`Transaction Volume Reached for ${pg_daily?.pg_name}`}
-                >
-                  <Text color={'#EB3454'} fontSize={'16px'} fontWeight={'400'}>
-                    The transaction limit for today has been reached for Payment Gateway{' '}
-                    {pg_daily?.pg_name}. No further transactions can be processed or created on the
-                    Payment Gateway until the limit is reset at the end of tomorrow. Please check
-                    back tomorrow.
-                  </Text>
-                </WarningAccordion>
-              )
-          )}
+          {/*{pgThreshold.pg_daily_limit_stats.map(*/}
+          {/*  (pg_daily, index) =>*/}
+          {/*    pg_daily?.is_limit && (*/}
+          {/*      <WarningAccordion*/}
+          {/*        key={index}*/}
+          {/*        title={`Transaction Volume Reached for ${pg_daily?.pg_name}`}*/}
+          {/*      >*/}
+          {/*        <Text color={'#EB3454'} fontSize={'16px'} fontWeight={'400'}>*/}
+          {/*          The transaction limit for today has been reached for Payment Gateway{' '}*/}
+          {/*          {pg_daily?.pg_name}. No further transactions can be processed or created on the*/}
+          {/*          Payment Gateway until the limit is reset at the end of tomorrow. Please check*/}
+          {/*          back tomorrow.*/}
+          {/*        </Text>*/}
+          {/*      </WarningAccordion>*/}
+          {/*    )*/}
+          {/*)}*/}
           <TotalRecordCard summaryData={data} filterDate={range_date} loading={loading} />
           <TransactionCard
             data={data}
@@ -367,18 +367,19 @@ export default function (props: WithAdminPageProps) {
             loading={dailyTrxLoading}
           />
 
-          {/* Monitoring Payment Thresholds and Top Payment Type */}
-          <PaymentStatCard
-            data={{ ...pgThreshold, pg_daily_limit_stats }}
-            selectedPgTresholdDate={selectedPgTresholdDate}
-            selectedPgTreshold={initialPgTreshold}
-            onSelectedPgTresholdChange={(value) => setSelectedPgTreshold(value)}
-            onSelectedPgTresholdDateChange={(value) => setSelectedPgTresholdDate(value)}
-            loading={thresholdLoading || pgLimitLoading}
-          />
+          {/*/!* Monitoring Payment Thresholds and Top Payment Type *!/*/}
+          {/*<PaymentStatCard*/}
+          {/*  data={{ ...pgThreshold, pg_daily_limit_stats }}*/}
+          {/*  selectedPgTresholdDate={selectedPgTresholdDate}*/}
+          {/*  selectedPgTreshold={initialPgTreshold}*/}
+          {/*  onSelectedPgTresholdChange={(value) => setSelectedPgTreshold(value)}*/}
+          {/*  onSelectedPgTresholdDateChange={(value) => setSelectedPgTresholdDate(value)}*/}
+          {/*  loading={thresholdLoading || pgLimitLoading}*/}
+          {/*/>*/}
 
           <MIDMonitoringCard
             data={midMonitoringData.data}
+            count={midMonitoringData.count}
             role={props.admin.role.name.toLowerCase()}
             loading={midMonitoringLoading}
             page={midMonitoringPage}
