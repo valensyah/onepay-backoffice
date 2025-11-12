@@ -38,6 +38,7 @@ import { generateGetServerSideProps, WithAdminPageProps } from '../../../../../c
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { OnModalReady } from '@/components/modal/ModalInfo';
+import { useDebounce } from 'use-debounce';
 
 export const getServerSideProps = generateGetServerSideProps('profit');
 
@@ -137,6 +138,13 @@ export default function (props: WithAdminPageProps) {
   const [optionsMid, setOptionsMid] = useState<{ label: string; value: string }[]>([]);
   const [querySelectMid, setQuerySelectMid] = useState<string>('');
   const [midList, setMidList] = useState<{ label: string; value: string }[]>([]);
+  const [midPagination, setMidPagination] = useState({
+      hasMore: false,
+      limit: 10,
+      offset: 0
+  });
+  const [queryMid, setQueryMid] = useState<string>('');
+  const [debouncedMid] = useDebounce(queryMid, 500);
 
   async function getListProfitMerchant() {
     setLoading(true);
@@ -214,16 +222,53 @@ export default function (props: WithAdminPageProps) {
   async function getMidList() {
     setLoading(true);
     try {
-      const response = await axios.get('/mid-filter', {
+      const response = (await axios.get('/mid-filter', {
         params: {
           limit: 9999,
           offset: 0,
+          search: ""
         },
-      });
-      setMidList(response.data.data.map((item: any) => ({
-        label: item.mid,
-        value: item.mid,
-      })));
+      })).data;
+      if (!response || response.data.length === 0) return;
+      const map_mid_list = response.data.map((item: any) => { return { label: item.mid, value: item.mid } });
+      setMidPagination({
+        hasMore: response.limit === response.data.length,
+        limit: 10,
+        offset: 0
+      })
+      setMidList([...map_mid_list]);
+    } catch (err: any) {
+      alert(err.response.data.toString());
+    } finally {
+      setLoading(false);
+    }
+  }
+  
+  async function getMidListScroll() {
+    setLoading(true);
+    try {
+      if (!midPagination.hasMore) {
+        return;
+      }
+      const newOffset = midPagination.offset + midPagination.limit;
+      const response = (await axios.get('/mid-filter', {
+        params: {
+          limit: midPagination.limit,
+          offset: newOffset,
+          search: debouncedMid
+        }
+      })).data;
+      console.log(response)
+
+      if (!response || response.data.length === 0) return;
+      const map_mid_list = response.data.map((item: any) => { return { label: item.mid, value: item.mid } });
+      
+      setMidPagination(prev => ({
+          ...prev,
+          hasMore: response.limit === response.data.length,
+          offset: newOffset
+        }))
+      setMidList(prev => [...prev, ...map_mid_list]);
     } catch (err: any) {
       alert(err.response.data.toString());
     } finally {
@@ -242,6 +287,7 @@ export default function (props: WithAdminPageProps) {
       setTempSelectedPgList([]);
       setMidName([]);
       setTempSelectedMidList([]);
+      setQueryMid('')
       const defaultRangeDate = [
         moment().startOf('month').toDate(),
         moment().endOf('month').toDate(),
@@ -351,6 +397,12 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+  function loadMoreMid() {
+    if (midPagination.hasMore) {
+      getMidListScroll();
+    }
+  }
+
   useEffect(() => {
     getPartnerList();
   }, []);
@@ -430,7 +482,14 @@ export default function (props: WithAdminPageProps) {
     if (isLoadedDataInit) {
       getListProfitMerchant();
     }
-  }, [page, limit]);
+  }, [page]);
+  
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      setPage(0);
+      getListProfitMerchant();
+    }
+  }, [limit]);
 
   return (
     <TemplateAuth admin={props.admin}>
@@ -843,6 +902,8 @@ export default function (props: WithAdminPageProps) {
                   options={optionsMid.filter(
                     (mid) => !tempSelectedMidList.some((item) => item.value === mid.value)
                   )}
+                  onMenuScrollToBottom={loadMoreMid}
+                  onInputChange={setQueryMid}
                 />
 
                 <Flex flexWrap="wrap" gap={2} mt={2}>
