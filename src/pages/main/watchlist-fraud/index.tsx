@@ -26,12 +26,27 @@ import { OnModalReady } from "@/components/modal/ModalInfo";
 import saveAs from "file-saver";
 import JSZip from "jszip";
 import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
+import ActivityCore from "@/components/activity-log/core";
+import ActivityUser from "@/components/activity-log/user";
+import { TabGeneral } from "@/components/tab-general/TabGeneral";
+import PotentialFraud from "@/components/watchlist/potential-fraud";
+import Fraud from "@/components/watchlist/fraud";
 
 export const getServerSideProps = generateGetServerSideProps(
   "watchlist-fraud",
 );
 
 interface SendMoneyTransaction extends Trx {}
+
+enum ActivitesTabType {
+  POTENTIAL_FRAUD = 'POTENTIAL_FRAUD',
+  FRAUD = 'FRAUD',
+}
+
+class tabs {
+  label!: string;
+  key!: ActivitesTabType;
+}
 
 export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
@@ -74,6 +89,7 @@ export default function (props: WithAdminPageProps) {
 
   const total_page = Math.ceil(fraudlist.total / limit);
   const toast = useToast();
+  const [active_tab, setActiveTab] = useState<ActivitesTabType>();
 
   const getFraudList = useCallback(async () => {
     if (range_date.length < 2) {
@@ -210,6 +226,7 @@ export default function (props: WithAdminPageProps) {
     getlistPaymentChannel();
     getListMerchant();
     getFraudList();
+    setActiveTab(ActivitesTabType.POTENTIAL_FRAUD);
   }, []);
 
   useEffect(() => {
@@ -327,26 +344,49 @@ export default function (props: WithAdminPageProps) {
         </Text>
         <Flex gap="16px" w="100%">
           <FraudCard
-            title="Transaction"
+            title="Potential Fraud"
+            count={fraudlist.counts.topUp}
+            icon="/icons/potential-fraud.svg"
+            color="#E47A00"
+          />
+          <FraudCard
+            title="Transaction Fraud"
             count={fraudlist.counts.transaction}
             icon="/icons/download.svg"
             color="#48BB78"
           />
           <FraudCard
-            title="Transfer"
+            title="Transfer Fraud"
             count={fraudlist.counts.transfer}
             icon="/icons/pesawat.svg"
-            color="#F56565"
-          />
-          <FraudCard
-            title="Top Up"
-            count={fraudlist.counts.topUp}
-            icon="/icons/tambah.svg"
-            color="#4299E1"
+            color="#E70000"
           />
         </Flex>
         <ShadowContainer p={0}>
           <Flex direction={"column"} w={"100%"} gap={"12px"}>
+            <TabGeneral
+              active={active_tab}
+              onChange={setActiveTab}
+              tabs={[
+                {
+                  label: "Potential Fraud",
+                  key: ActivitesTabType.POTENTIAL_FRAUD,
+                },
+                {
+                  label: "Fraud",
+                  key: ActivitesTabType.FRAUD,
+                },
+              ]}
+            />
+            {active_tab === ActivitesTabType.POTENTIAL_FRAUD
+              ? (
+                <PotentialFraud />
+              ) : (
+                <Fraud />
+              )
+            }
+          </Flex>
+          {/* <Flex direction={"column"} w={"100%"} gap={"12px"}>
             <Flex p={"12px"} justify={"space-between"} align={"center"}>
               <Flex direction={"column"} gap={"16px"}>
                 <Flex direction={"row"} gap={"12px"}>
@@ -535,7 +575,7 @@ export default function (props: WithAdminPageProps) {
                 />
               </Flex>
             </Flex>
-          </Flex>
+          </Flex> */}
         </ShadowContainer>
       </Flex>
       <ModalExportLoading
