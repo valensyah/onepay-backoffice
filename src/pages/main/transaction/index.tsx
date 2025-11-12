@@ -207,7 +207,7 @@ export default function (props: WithAdminPageProps) {
   );
 
   const [midList, setMidList] = useState<{ label: string, value: number }[]>([]);
-  const [mid, setMid] = useState<String[]>([]);
+  const [mid, setMid] = useState<string[]>([]);
   const [midPagination, setMidPagination] = useState({
     hasMore: false,
     limit: 10,
@@ -614,6 +614,7 @@ export default function (props: WithAdminPageProps) {
       setPage(0);
       setIsAdvancedFilterOpen(false);
       setQueryMid('');
+      setMid([]);
 
       setLoading(false);
       setIsLoadedDataInit(true);
@@ -995,18 +996,24 @@ export default function (props: WithAdminPageProps) {
                   </>
                 )}
                 {
-                  queryMid && (
-                    <Badge
-                      fontSize="sm"
-                      px={3}
-                      py={1}
-                      borderRadius="10px"
-                      bg="#EDF6FF"
-                      color="#0085E4"
-                      fontWeight="600"
-                    >
-                      MID: {queryMid}
-                    </Badge>
+                  mid.length > 0 && (
+                    <Flex>
+                      {
+                        mid.map((val: string, index: number) => (
+                          <Badge
+                            key={index}
+                            fontSize="sm"
+                            px={3}
+                            py={1}
+                            borderRadius="10px"
+                            bg="#EDF6FF"
+                            color="#0085E4"
+                          >
+                            {val}
+                          </Badge>
+                        ))
+                      }
+                    </Flex>
                   )
                 }
               </Flex>
@@ -1419,6 +1426,7 @@ export default function (props: WithAdminPageProps) {
         isOpen={isAdvancedFilterOpen}
         onClose={() => {
           setIsAdvancedFilterOpen(false);
+          resetFilter()
           // Keep the temporary values when closing modal
         }}
       >
