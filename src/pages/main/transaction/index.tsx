@@ -234,7 +234,7 @@ export default function (props: WithAdminPageProps) {
           merchant_name: queryMerchant,
           pg_name: tempPg.length > 0 ? tempPg : undefined,
           status: queryStatus,
-          mid: queryMid
+          mid: mid
         },
       });
 
@@ -273,7 +273,7 @@ export default function (props: WithAdminPageProps) {
           merchant_name: queryMerchant,
           status: queryStatus,
           pg_name: tempPg.length > 0 ? tempPg : undefined,
-          mid: queryMid
+          mid: mid
         },
       });
 
