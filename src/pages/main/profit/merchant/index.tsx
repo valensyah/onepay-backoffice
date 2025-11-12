@@ -132,7 +132,11 @@ export default function (props: WithAdminPageProps) {
     []
   );
   const [pgList, setPGList] = useState<{ label: string; value: string }[]>([]);
-  const [midName, setMidName] = useState<string>('');
+  const [midName, setMidName] = useState<string[]>([]);
+  const [tempSelectedMidList, setTempSelectedMidList] = useState<{ label: string; value: string }[]>([]);
+  const [optionsMid, setOptionsMid] = useState<{ label: string; value: string }[]>([]);
+  const [querySelectMid, setQuerySelectMid] = useState<string>('');
+  const [midList, setMidList] = useState<{ label: string; value: string }[]>([]);
 
   async function getListProfitMerchant() {
     setLoading(true);
@@ -157,7 +161,7 @@ export default function (props: WithAdminPageProps) {
           q: q,
           partner_id: partner_id,
           pg_id: tempPg,
-          mid_name: midName,
+          mid: midName,
         },
       });
 
@@ -207,6 +211,26 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+  async function getMidList() {
+    setLoading(true);
+    try {
+      const response = await axios.get('/mid-filter', {
+        params: {
+          limit: 9999,
+          offset: 0,
+        },
+      });
+      setMidList(response.data.data.map((item: any) => ({
+        label: item.mid,
+        value: item.mid,
+      })));
+    } catch (err: any) {
+      alert(err.response.data.toString());
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function resetFilter() {
     setLoading(true);
 
@@ -216,7 +240,8 @@ export default function (props: WithAdminPageProps) {
       setQuerySelectPG('');
       setTempPg([]);
       setTempSelectedPgList([]);
-      setMidName('');
+      setMidName([]);
+      setTempSelectedMidList([]);
       const defaultRangeDate = [
         moment().startOf('month').toDate(),
         moment().endOf('month').toDate(),
@@ -284,7 +309,7 @@ export default function (props: WithAdminPageProps) {
             q: q,
             partner_id: partner_id,
             pg_id: tempPg,
-            mid_name: midName,
+            mid: midName,
           },
         });
 
@@ -335,6 +360,10 @@ export default function (props: WithAdminPageProps) {
   }, []);
 
   useEffect(() => {
+    getMidList();
+  }, []);
+
+  useEffect(() => {
     const partnerOption: any = [];
     partner.data.map((data: PartnerManagement) => {
       partnerOption.push({
@@ -357,6 +386,10 @@ export default function (props: WithAdminPageProps) {
     setOptionsPG(PGOption);
     setPGList(PGOption);
   }, [pg]);
+
+  useEffect(() => {
+    setOptionsMid(midList);
+  }, [midList]);
 
   useEffect(() => {
     if (range_date.length < 2) {
@@ -472,6 +505,12 @@ export default function (props: WithAdminPageProps) {
                       );
                       setTempSelectedPgList(currentSelectedPgList);
                     }
+                    if (midName.length === 0 && tempSelectedMidList.length === 0) {
+                      const currentSelectedMIDList = optionsMid.filter((mid) =>
+                        midName.includes(mid.value)
+                      );
+                      setTempSelectedMidList([...currentSelectedMIDList]);
+                    }
                     setIsAdvancedFilterOpen(true);
                   }}
                 >
@@ -550,13 +589,19 @@ export default function (props: WithAdminPageProps) {
                   </Text>
                 ))}
 
-                {
-                  midName && (
-                  <Text fontSize={'sm'} color={'#2394E5'} background={'#edf6ff'} padding={'4px'} borderRadius={'5px'} fontWeight={'700'}>
-                    MID: {midName}
+                {tempSelectedMidList.map((mid, index) => (
+                  <Text
+                    key={mid.value}
+                    fontSize={'sm'}
+                    color={'#2394E5'}
+                    background={'#edf6ff'}
+                    padding={'4px'}
+                    borderRadius={'5px'}
+                    fontWeight={'700'}
+                  >
+                    {mid.label}
                   </Text>
-                )
-                }
+                ))}
               </Flex>
             </Flex>
 
@@ -779,15 +824,53 @@ export default function (props: WithAdminPageProps) {
               </Flex>
 
               <Text fontSize="sm" marginTop="10px">
-                MID
+                Multi Select MID
               </Text>
-              <XInputText
-                key='mid_name'
-                value={midName}
-                onChange={setMidName}
-                placeholder="Type MID Biller ..."
-                style={{ width: '100%' }}
-              />
+
+              <Flex direction="column" gap="5px" width="100%">
+                <XInputSelect
+                  type={'dropdown'}
+                  key={'mid-select'}
+                  onChange={(value) => {
+                    const selectedMid = optionsMid.find((mid) => mid.value === value);
+                    if (selectedMid && !tempSelectedMidList.some((item) => item.value === value)) {
+                      setTempSelectedMidList([...tempSelectedMidList, selectedMid]);
+                      setMidName([...midName, selectedMid.value])
+                    }
+                  }}
+                  placeholder={'Search MID...'}
+                  style={{ width: '100%' }}
+                  options={optionsMid.filter(
+                    (mid) => !tempSelectedMidList.some((item) => item.value === mid.value)
+                  )}
+                />
+
+                <Flex flexWrap="wrap" gap={2} mt={2}>
+                  {tempSelectedMidList.map((mid) => (
+                    <Tag
+                      key={mid.value}
+                      size="md"
+                      borderRadius={"5px"}
+                      background={"#EDF6FF"}
+                      m={1}
+                      px={3}
+                      borderWidth={'2px'}
+                      borderColor={'#2394E5'}
+                    >
+                      <TagLabel color={"#2394E5"}>{mid.label}</TagLabel>
+                      <TagCloseButton
+                        color={'#2394E5'}
+                        onClick={() => {
+                          setTempSelectedMidList(
+                            tempSelectedMidList.filter((item) => item.value !== mid.value)
+                          );
+                          setMidName(midName.filter((item) => item !== (mid.value)));
+                        }}
+                      />
+                    </Tag>
+                  ))}
+                </Flex>
+              </Flex>
             </Flex>
           </ModalBody>
           <ModalFooter>
@@ -809,6 +892,7 @@ export default function (props: WithAdminPageProps) {
                 colorScheme="blue"
                 isDisabled={
                   tempSelectedPgList.length === 0 ||
+                  tempSelectedMidList.length === 0 ||
                   (tempRangeDate.length > 0 &&
                     (tempRangeDate.length < 2 ||
                       !tempRangeDate[0] ||
