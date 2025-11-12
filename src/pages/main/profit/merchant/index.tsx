@@ -132,7 +132,7 @@ export default function (props: WithAdminPageProps) {
     []
   );
   const [pgList, setPGList] = useState<{ label: string; value: string }[]>([]);
-  const [midName, setMidName] = useState<string>('');
+  const [midName, setMidName] = useState<string[]>([]);
   const [tempSelectedMidList, setTempSelectedMidList] = useState<{ label: string; value: string }[]>([]);
   const [optionsMid, setOptionsMid] = useState<{ label: string; value: string }[]>([]);
   const [querySelectMid, setQuerySelectMid] = useState<string>('');
@@ -161,7 +161,7 @@ export default function (props: WithAdminPageProps) {
           q: q,
           partner_id: partner_id,
           pg_id: tempPg,
-          mid_ids: tempSelectedMidList.map(mid => mid.value),
+          mid: midName,
         },
       });
 
@@ -222,7 +222,7 @@ export default function (props: WithAdminPageProps) {
       });
       setMidList(response.data.data.map((item: any) => ({
         label: item.mid,
-        value: item.id.toString(),
+        value: item.mid,
       })));
     } catch (err: any) {
       alert(err.response.data.toString());
@@ -240,7 +240,7 @@ export default function (props: WithAdminPageProps) {
       setQuerySelectPG('');
       setTempPg([]);
       setTempSelectedPgList([]);
-      setMidName('');
+      setMidName([]);
       setTempSelectedMidList([]);
       const defaultRangeDate = [
         moment().startOf('month').toDate(),
@@ -309,7 +309,7 @@ export default function (props: WithAdminPageProps) {
             q: q,
             partner_id: partner_id,
             pg_id: tempPg,
-            mid_ids: tempSelectedMidList.map(mid => mid.value),
+            mid: midName,
           },
         });
 
@@ -505,9 +505,11 @@ export default function (props: WithAdminPageProps) {
                       );
                       setTempSelectedPgList(currentSelectedPgList);
                     }
-                    if (tempSelectedMidList.length === 0) {
-                      // Setup current selected MID list if empty
-                      setTempSelectedMidList([...tempSelectedMidList]);
+                    if (midName.length === 0 && tempSelectedMidList.length === 0) {
+                      const currentSelectedMIDList = optionsMid.filter((mid) =>
+                        midName.includes(mid.value)
+                      );
+                      setTempSelectedMidList([...currentSelectedMIDList]);
                     }
                     setIsAdvancedFilterOpen(true);
                   }}
@@ -597,7 +599,7 @@ export default function (props: WithAdminPageProps) {
                     borderRadius={'5px'}
                     fontWeight={'700'}
                   >
-                    MID: {mid.label}
+                    {mid.label}
                   </Text>
                 ))}
               </Flex>
@@ -833,6 +835,7 @@ export default function (props: WithAdminPageProps) {
                     const selectedMid = optionsMid.find((mid) => mid.value === value);
                     if (selectedMid && !tempSelectedMidList.some((item) => item.value === value)) {
                       setTempSelectedMidList([...tempSelectedMidList, selectedMid]);
+                      setMidName([...midName, selectedMid.value])
                     }
                   }}
                   placeholder={'Search MID...'}
@@ -861,6 +864,7 @@ export default function (props: WithAdminPageProps) {
                           setTempSelectedMidList(
                             tempSelectedMidList.filter((item) => item.value !== mid.value)
                           );
+                          setMidName(midName.filter((item) => item !== (mid.value)));
                         }}
                       />
                     </Tag>
@@ -888,6 +892,7 @@ export default function (props: WithAdminPageProps) {
                 colorScheme="blue"
                 isDisabled={
                   tempSelectedPgList.length === 0 ||
+                  tempSelectedMidList.length === 0 ||
                   (tempRangeDate.length > 0 &&
                     (tempRangeDate.length < 2 ||
                       !tempRangeDate[0] ||
