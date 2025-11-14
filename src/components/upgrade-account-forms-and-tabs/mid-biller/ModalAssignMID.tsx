@@ -160,27 +160,28 @@ export function ModalAssignMID(props: {
           </Flex>
         </ModalHeader>
         <ModalBody px={'24px'} py={'10px'}>
-          <InfiniteScroll
-            dataLength={mids.length}
-            next={fetchMoreData}
-            hasMore={hasMore}
-            loader={
-              <Flex justify={'center'} paddingTop={'10px'}>
-                <Text fontSize={'sm'} color={'gray.500'}>
-                  Loading...
-                </Text>
-              </Flex>
-            }
-            endMessage={
-              <Flex justify={'center'} paddingTop={'10px'}>
-                <Text fontSize={'sm'} color={'gray.500'}>
-                  No more data
-                </Text>
-              </Flex>
-            }
-            scrollableTarget="scrollableDiv"
-            style={{ overflow: 'visible' }}
-          >
+          <Box id="scrollableDiv" maxHeight={'400px'} overflow={'auto'}>
+            <InfiniteScroll
+              dataLength={mids.length}
+              next={fetchMoreData}
+              hasMore={hasMore}
+              loader={
+                <Flex justify={'center'} paddingTop={'10px'}>
+                  <Text fontSize={'sm'} color={'gray.500'}>
+                    Loading...
+                  </Text>
+                </Flex>
+              }
+              endMessage={
+                <Flex justify={'center'} paddingTop={'10px'}>
+                  <Text fontSize={'sm'} color={'gray.500'}>
+                    No more data
+                  </Text>
+                </Flex>
+              }
+              scrollableTarget="scrollableDiv"
+              style={{ overflow: 'visible' }}
+            >
             <Flex direction={'column'} gap={'16px'}>
               {mids.map((item: MIDList) => {
                 return (
@@ -220,6 +221,7 @@ export function ModalAssignMID(props: {
               })}
             </Flex>
           </InfiniteScroll>
+          </Box>
         </ModalBody>
         <ModalFooter>
           <Flex w={'100%'} justify={'start'} gap={'30px'} flexWrap={'nowrap'}>
