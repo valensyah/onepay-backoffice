@@ -57,11 +57,22 @@ export function ModalAssignMID(props: {
           },
         })
       ).data;
+      
       setMids(response.data);
-      setHasMore(response.data.length === 10);
+      
+      // Check if there's more data based on total count
+      const hasMoreData = response.data.length < response.total;
+      setHasMore(hasMoreData);
+      
+      console.log('Initial load:', {
+        dataLength: response.data.length,
+        total: response.total,
+        hasMore: hasMoreData,
+      });
+      
       setPagination({
-        limit: 10,
-        offset: 0,
+        limit: response.limit || 10,
+        offset: response.offset || 0,
       });
 
       // Auto-check MIDs yang sudah di-assign (dari props)
@@ -85,9 +96,16 @@ export function ModalAssignMID(props: {
   const fetchMoreData = async () => {
     if (isLoading) return; // Prevent double call
     
+    console.log('fetchMoreData called, current state:', {
+      currentMidsLength: mids.length,
+      currentOffset: pagination.offset,
+      isLoading,
+    });
+    
     try {
       setIsLoading(true);
       const newOffset = pagination.offset + pagination.limit;
+      
       const response = (
         await axios.get(`/mid/${props.pgId}`, {
           params: {
@@ -98,20 +116,34 @@ export function ModalAssignMID(props: {
         })
       ).data;
 
-      if (response.data.length < pagination.limit) {
-        setHasMore(false);
-      }
+      console.log('Fetch more response:', {
+        newDataLength: response.data.length,
+        newOffset,
+        total: response.total,
+      });
+
+      // Check if there's more data based on total count
+      const currentTotal = mids.length + response.data.length;
+      const hasMoreData = currentTotal < response.total;
+      setHasMore(hasMoreData);
+      
+      console.log('After fetch more:', {
+        currentTotal,
+        hasMoreData,
+      });
 
       setMids((prevMids: any) => [...prevMids, ...response.data]);
-      setPagination((prev) => ({
-        ...prev,
+      setPagination({
+        limit: response.limit || 10,
         offset: newOffset,
-      }));
+      });
     } catch (error: any) {
+      console.error('fetchMoreData error:', error);
       Toast({
         description: error.response?.message || error.response.data.toString(),
         ...defaultErrorToastProps,
       });
+      setHasMore(false); // Stop trying to load more on error
     } finally {
       setIsLoading(false);
     }
@@ -160,32 +192,31 @@ export function ModalAssignMID(props: {
           </Flex>
         </ModalHeader>
         <ModalBody px={'24px'} py={'10px'}>
-          <Box id="scrollableDiv" maxHeight={'400px'} overflow={'auto'}>
-            <InfiniteScroll
-              dataLength={mids.length}
-              next={fetchMoreData}
-              hasMore={hasMore}
-              loader={
-                <Flex justify={'center'} paddingTop={'10px'}>
-                  <Text fontSize={'sm'} color={'gray.500'}>
-                    Loading...
-                  </Text>
-                </Flex>
-              }
-              endMessage={
-                <Flex justify={'center'} paddingTop={'10px'}>
-                  <Text fontSize={'sm'} color={'gray.500'}>
-                    No more data
-                  </Text>
-                </Flex>
-              }
-              scrollableTarget="scrollableDiv"
-              style={{ overflow: 'visible' }}
-            >
-            <Flex direction={'column'} gap={'16px'}>
+          <InfiniteScroll
+            dataLength={mids.length}
+            next={fetchMoreData}
+            hasMore={hasMore}
+            scrollThreshold={0.8}
+            height={300}
+            loader={
+              <Flex justify={'center'} paddingTop={'10px'}>
+                <Text fontSize={'sm'} color={'gray.500'}>
+                  Loading...
+                </Text>
+              </Flex>
+            }
+            endMessage={
+              <Flex justify={'center'} paddingTop={'10px'}>
+                <Text fontSize={'sm'} color={'gray.500'}>
+                  No more data
+                </Text>
+              </Flex>
+            }
+          >
+            <Flex direction={'column'} gap={'16px'} py={'8px'}>
               {mids.map((item: MIDList) => {
                 return (
-                  <Flex key={item.id} align={'center'} justify={'space-between'}>
+                  <Flex key={item.id} align={'center'} justify={'space-between'} py={'8px'}>
                     <Flex align={'center'} gap={'12px'}>
                       <Checkbox
                         isDisabled={!!item.deleted_at}
@@ -221,7 +252,6 @@ export function ModalAssignMID(props: {
               })}
             </Flex>
           </InfiniteScroll>
-          </Box>
         </ModalBody>
         <ModalFooter>
           <Flex w={'100%'} justify={'start'} gap={'30px'} flexWrap={'nowrap'}>
