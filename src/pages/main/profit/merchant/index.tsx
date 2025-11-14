@@ -66,6 +66,7 @@ export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const toast = useToast();
   const [loading, setLoading] = useState<boolean>(false);
+  const [loadingMid, setLoadingMid] = useState<boolean>(false);
   const [list_profit_merchant, setListProfitMerchant] = useState<IPagination<Merchant>>({
     total: 0,
     data: [],
@@ -219,37 +220,44 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
-  async function getMidList() {
-    setLoading(true);
+  async function getMidList(searchQuery = '') {
+    setLoadingMid(true);
     try {
       const response = (await axios.get('/mid-filter', {
         params: {
-          limit: 9999,
+          limit: 10,
           offset: 0,
-          search: ""
+          search: searchQuery
         },
       })).data;
-      if (!response || response.data.length === 0) return;
-      const map_mid_list = response.data.map((item: any) => { return { label: item.mid, value: item.mid } });
+      
+      if (!response) return;
+      
+      const map_mid_list = response.data?.map((item: any) => {
+        return { label: item.mid, value: item.mid }
+      }) || [];
+      
       setMidPagination({
-        hasMore: response.limit === response.data.length,
+        hasMore: response.data?.length === 10,
         limit: 10,
         offset: 0
       })
       setMidList([...map_mid_list]);
     } catch (err: any) {
-      alert(err.response.data.toString());
+      console.error('Error fetching MID list:', err);
+      setMidList([]);
     } finally {
-      setLoading(false);
+      setLoadingMid(false);
     }
   }
   
   async function getMidListScroll() {
-    setLoading(true);
+    if (!midPagination.hasMore || loadingMid) {
+      return;
+    }
+    
+    setLoadingMid(true);
     try {
-      if (!midPagination.hasMore) {
-        return;
-      }
       const newOffset = midPagination.offset + midPagination.limit;
       const response = (await axios.get('/mid-filter', {
         params: {
@@ -258,21 +266,34 @@ export default function (props: WithAdminPageProps) {
           search: debouncedMid
         }
       })).data;
-      console.log(response)
 
-      if (!response || response.data.length === 0) return;
-      const map_mid_list = response.data.map((item: any) => { return { label: item.mid, value: item.mid } });
+      if (!response || !response.data || response.data.length === 0) {
+        setMidPagination(prev => ({
+          ...prev,
+          hasMore: false
+        }));
+        return;
+      }
+      
+      const map_mid_list = response.data.map((item: any) => {
+        return { label: item.mid, value: item.mid }
+      });
       
       setMidPagination(prev => ({
-          ...prev,
-          hasMore: response.limit === response.data.length,
-          offset: newOffset
-        }))
+        ...prev,
+        hasMore: response.data.length === prev.limit,
+        offset: newOffset
+      }));
+      
       setMidList(prev => [...prev, ...map_mid_list]);
     } catch (err: any) {
-      alert(err.response.data.toString());
+      console.error('Error fetching more MID:', err);
+      setMidPagination(prev => ({
+        ...prev,
+        hasMore: false
+      }));
     } finally {
-      setLoading(false);
+      setLoadingMid(false);
     }
   }
 
@@ -414,6 +435,13 @@ export default function (props: WithAdminPageProps) {
   useEffect(() => {
     getMidList();
   }, []);
+
+  // Handle search debounce - reset and fetch new data
+  useEffect(() => {
+    if (isAdvancedFilterOpen) {
+      getMidList(debouncedMid);
+    }
+  }, [debouncedMid, isAdvancedFilterOpen]);
 
   useEffect(() => {
     const partnerOption: any = [];
