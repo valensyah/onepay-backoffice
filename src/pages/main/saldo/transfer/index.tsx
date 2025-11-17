@@ -1084,7 +1084,7 @@ export default function (props: WithAdminPageProps) {
   );
 
   function action(trx: SendMoneyTransaction, getStatus?: any) {
-    if (trx.status === 'FAILED' && trx.fraud_status === 'NORMAL') {
+    if (trx.status === 'SUCCESS') {
       return (
         <Popover variant={'responsive'}>
           <PopoverTrigger>
@@ -1111,7 +1111,7 @@ export default function (props: WithAdminPageProps) {
           </Portal>
         </Popover>
       );
-    } else if (trx.status === 'ON_PROCESS' || trx.status === 'SUCCESS') {
+    } else if (trx.status === 'ON_PROCESS') {
       return (
         <Popover variant={'responsive'}>
           <PopoverTrigger>
@@ -1220,7 +1220,7 @@ export default function (props: WithAdminPageProps) {
               src={'/icons/update-status-fraud.svg'}
             />
           </Box>
-          <Text ml={8}>Update Fraud</Text>
+          <Text ml={8}>Add Potential Fraud</Text>
         </Link>
       </Flex>
     );
