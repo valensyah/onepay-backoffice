@@ -981,7 +981,6 @@ export default function (props: WithAdminPageProps) {
                 colorScheme="blue"
                 isDisabled={
                   tempSelectedPgList.length === 0 ||
-                  tempSelectedMidList.length === 0 ||
                   (tempRangeDate.length > 0 &&
                     (tempRangeDate.length < 2 ||
                       !tempRangeDate[0] ||
