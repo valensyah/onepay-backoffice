@@ -104,17 +104,16 @@ const MIDMonitoringCard = ({
                 ))}
 
                 {/* Pagination, Tampilkan jika lebih dari 1 halaman */}
-                {numberOfPages && numberOfPages > 1 && (
-                  <Flex pt={'10'} justify="center">
-                    <Pagination
-                      page={page || 0}
-                      numberOfPages={numberOfPages}
-                      limit={limit || 10}
-                      onPageChange={onPageChange}
-                      onLimitChange={onLimitChange}
-                    />
-                  </Flex>
-                )}
+
+                <Flex pt={'8'} justify="center">
+                  <Pagination
+                    page={page || 0}
+                    numberOfPages={numberOfPages ?? 0}
+                    limit={limit || 10}
+                    onPageChange={onPageChange}
+                    onLimitChange={onLimitChange}
+                  />
+                </Flex>
               </Flex>
             ) : (
               <Flex justify="center" align="center" py={8}>
