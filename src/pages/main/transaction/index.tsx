@@ -627,10 +627,9 @@ export default function (props: WithAdminPageProps) {
         params: {
           limit: 10,
           offset: 0,
-          search: ''
+          search: queryMid
         }
       })).data;
-      console.log(response)
       if (!response || response.data.length === 0) return;
       const map_mid_list = response.data.map((item: any) => { return { label: item.mid, value: item.mid } });
       setMidPagination({
@@ -648,7 +647,6 @@ export default function (props: WithAdminPageProps) {
   }
 
   async function getMidList() {
-    console.log("Test")
     try {
       if (!midPagination.hasMore) {
         return;
@@ -774,14 +772,9 @@ export default function (props: WithAdminPageProps) {
     }
   }, [range_date]);
 
-  // useEffect(() => {
-  //   setMidPagination({
-  //     hasMore: false,
-  //     limit: 10,
-  //     offset: 0
-  //   });
-  //   getMidList();
-  // }, [debouncedMid])
+  useEffect(() => {
+    getMidInit();
+  }, [debouncedMid])
 
   const copyToClipboard = async (text: string, label: string) => {
     try {
@@ -1426,7 +1419,7 @@ export default function (props: WithAdminPageProps) {
         isOpen={isAdvancedFilterOpen}
         onClose={() => {
           setIsAdvancedFilterOpen(false);
-          resetFilter()
+          // resetFilter()
           // Keep the temporary values when closing modal
         }}
       >
