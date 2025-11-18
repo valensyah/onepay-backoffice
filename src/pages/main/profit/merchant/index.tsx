@@ -346,7 +346,7 @@ export default function (props: WithAdminPageProps) {
 
     try {
       const totalData = list_profit_merchant.total ?? 0;
-      const partner_id = querySelectPartner ? Number(querySelectPartner) : null;
+      const partner_id = tempQuerySelectPartner ? Number(tempQuerySelectPartner) : null;
 
       if (totalData === 0) {
         console.log(process.env.LIMIT_EXPORT_DATA ?? 25000);
@@ -376,7 +376,7 @@ export default function (props: WithAdminPageProps) {
             q: q,
             partner_id: partner_id,
             pg_id: tempPg,
-            mid: midName,
+            ...(midName.length > 0 && { mid: midName.join(',') }),
           },
         });
 
