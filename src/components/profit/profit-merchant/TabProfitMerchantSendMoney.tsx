@@ -159,6 +159,8 @@ export function TabProfitMerchantSendMoney() {
               channel_id: queryPaymentChannel,
               status: 'SUCCESS',
               pg_id: pg,
+              ...(partner && partner !== 'undefined' && { partner_id: Number(partner) }),
+              ...(mid && mid !== 'undefined' && { mid: mid }),
             },
           });
 

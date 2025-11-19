@@ -158,6 +158,8 @@ export function TabProfitMerchantTopup() {
               merchant_id: Number(id),
               search: q,
               pg_id: pg,
+              ...(partner && partner !== 'undefined' && { partner_id: Number(partner) }),
+              ...(mid && mid !== 'undefined' && { mid: mid }),
             },
           });
 

@@ -160,6 +160,8 @@ export function TabProfitMerchantTransaction() {
               merchant_id: id,
               status: 'SETTLED',
               pg_id: pg,
+              ...(partner && partner !== 'undefined' && { partner_id: Number(partner) }),
+              ...(mid && mid !== 'undefined' && { mid: mid }),
             }
           });
 
