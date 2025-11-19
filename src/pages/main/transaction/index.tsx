@@ -61,6 +61,7 @@ import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
 import { DateRangeFilter } from '@/components/table-search-filter/DateRangeFilter';
 import { XInputSelect } from '@/components/form/input/XInputSelect';
 import { XInputText } from '@/components/form/input/XInputText';
+import { useDebounce } from 'use-debounce';
 
 // TransactionGridItem component
 interface TransactionGridItemProps {
@@ -200,18 +201,19 @@ export default function (props: WithAdminPageProps) {
 
   // Temporary states for advanced filter
   const [tempQuery, setTempQuery] = useState<string>('');
-  const [tempQueryMerchant, setTempQueryMerchant] = useState<string>('');
-  const [tempQueryStatus, setTempQueryStatus] = useState<string>('');
   const [tempPg, setTempPg] = useState<string[]>([]);
   const [tempSelectedPgList, setTempSelectedPgList] = useState<{ label: string; value: string }[]>(
     []
   );
-  const [tempRangeDate, setTempRangeDate] = useState<Date[]>([]);
 
-  const FRAUD_VARIABLE = {
-    UP: 95,
-    DOWN: 75,
-  };
+  const [midList, setMidList] = useState<{ label: string; value: number }[]>([]);
+  const [mid, setMid] = useState<string[]>([]);
+  const [midPagination, setMidPagination] = useState({
+    hasMore: false,
+    limit: 10,
+    offset: 0,
+  });
+  const [debouncedMid] = useDebounce(queryMid, 500);
 
   const handleQueryChange = (newQuery: string) => {
     setQ(newQuery.trim());
@@ -232,7 +234,7 @@ export default function (props: WithAdminPageProps) {
           merchant_name: queryMerchant,
           pg_name: tempPg.length > 0 ? tempPg : undefined,
           status: queryStatus,
-          mid: queryMid
+          mid: mid,
         },
       });
 
@@ -271,7 +273,7 @@ export default function (props: WithAdminPageProps) {
           merchant_name: queryMerchant,
           status: queryStatus,
           pg_name: tempPg.length > 0 ? tempPg : undefined,
-          mid: queryMid
+          mid: mid,
         },
       });
 
@@ -343,7 +345,7 @@ export default function (props: WithAdminPageProps) {
             merchant_name: queryMerchant,
             status: queryStatus,
             pg_name: tempPg.length > 0 ? tempPg : undefined,
-            mid: queryMid
+            mid,
           },
         });
 
@@ -612,9 +614,83 @@ export default function (props: WithAdminPageProps) {
       setPage(0);
       setIsAdvancedFilterOpen(false);
       setQueryMid('');
-      
+      setMid([]);
+
       setLoading(false);
       setIsLoadedDataInit(true);
+    }
+  }
+
+  async function getMidInit() {
+    try {
+      const response = (
+        await axios.get('/mid-filter', {
+          params: {
+            limit: 10,
+            offset: 0,
+            search: queryMid,
+          },
+        })
+      ).data;
+      if (!response || response.data.length === 0) return;
+      const map_mid_list = response.data.map((item: any) => {
+        return { label: item.mid, value: item.mid };
+      });
+      setMidPagination({
+        hasMore: response.limit === response.data.length,
+        limit: 10,
+        offset: 0,
+      });
+      setMidList([...map_mid_list]);
+    } catch (error: any) {
+      toast({
+        description: error?.response?.data.toString() || 'Cannot get mid list!',
+        ...defaultErrorToastProps,
+      });
+    }
+  }
+
+  async function getMidList() {
+    try {
+      if (!midPagination.hasMore) {
+        return;
+      }
+      const newOffset = midPagination.offset + midPagination.limit;
+      const response = (
+        await axios.get('/mid-filter', {
+          params: {
+            limit: midPagination.limit,
+            offset: newOffset,
+            search: debouncedMid,
+          },
+        })
+      ).data;
+      console.log(response);
+      if (!response || response.data.length === 0) return;
+      const map_mid_list = response.data.map((item: any) => {
+        return { label: item.mid, value: item.mid };
+      });
+      setMidPagination((prev) => ({
+        ...prev,
+        hasMore: response.limit === response.data.length,
+        offset: newOffset,
+      }));
+      setMidList((prev) => [...prev, ...map_mid_list]);
+    } catch (error: any) {
+      toast({
+        description: error?.response?.data.toString() || 'Cannot get mid list!',
+        ...defaultErrorToastProps,
+      });
+    }
+  }
+
+  const handleRemoveMid = (mid_id: string) => {
+    setMid((prev) => prev.filter((item) => item !== mid_id));
+  };
+
+  function loadMoreMid() {
+    if (midPagination.hasMore) {
+      getMidList();
     }
   }
 
@@ -623,6 +699,7 @@ export default function (props: WithAdminPageProps) {
     getListMerchant();
     getListTransaction();
     getSummaryTransaction();
+    getMidInit();
   }, []);
 
   useEffect(() => {
@@ -703,6 +780,10 @@ export default function (props: WithAdminPageProps) {
     }
   }, [range_date]);
 
+  useEffect(() => {
+    getMidInit();
+  }, [debouncedMid]);
+
   const copyToClipboard = async (text: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -727,6 +808,7 @@ export default function (props: WithAdminPageProps) {
   };
 
   const volumeData = getVolumeDataByStatus();
+  console.log(midPagination);
 
   return (
     <TemplateAuth admin={props.admin}>
@@ -914,21 +996,23 @@ export default function (props: WithAdminPageProps) {
                     ))}
                   </>
                 )}
-                {
-                  queryMid && (
-                  <Badge
-                    fontSize="sm"
-                    px={3}
-                    py={1}
-                    borderRadius="10px"
-                    bg="#EDF6FF"
-                    color="#0085E4"
-                    fontWeight="600"
-                  >
-                    MID: {queryMid}
-                  </Badge>
-                )
-                }
+                {mid.length > 0 && (
+                  <Flex gap={'8px'} wrap={'wrap'}>
+                    {mid.map((val: string, index: number) => (
+                      <Badge
+                        key={index}
+                        fontSize="sm"
+                        px={3}
+                        py={1}
+                        borderRadius="10px"
+                        bg="#EDF6FF"
+                        color="#0085E4"
+                      >
+                        {val}
+                      </Badge>
+                    ))}
+                  </Flex>
+                )}
               </Flex>
             </Flex>
             <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
@@ -1340,6 +1424,7 @@ export default function (props: WithAdminPageProps) {
         isOpen={isAdvancedFilterOpen}
         onClose={() => {
           setIsAdvancedFilterOpen(false);
+          // resetFilter()
           // Keep the temporary values when closing modal
         }}
       >
@@ -1446,16 +1531,67 @@ export default function (props: WithAdminPageProps) {
                     </Tag>
                   ))}
                 </Flex>
-                <Text fontSize="sm" marginTop={'10px'}>
-                  MID
-                </Text>
-                <XInputText
-                  key='queryMid'
-                  value={queryMid}
-                  onChange={setQueryMid}
-                  placeholder={'Type MID Biller ...'}
-                  style={{ width: '100%' }}
-                />
+                <Flex direction={'column'} gap={'4px'}>
+                  <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>
+                    MID
+                  </Text>
+                  <XForm
+                    gap={'8px'}
+                    forms={[
+                      {
+                        key: 'queryMid',
+                        type: 'dropdown',
+                        value: '',
+                        placeholder: 'Select MID...',
+                        isClearable: true,
+                        options: midList,
+                        onChange: (value: string) => {
+                          console.log(value);
+                          if (mid.includes(value) || !value) {
+                            return;
+                          }
+                          setMid((prev) => [...prev, value]);
+                          // setIsSelecting(true);
+                        },
+                        onInputChange: (inputValue: string) => {
+                          setQueryMid(inputValue);
+                        },
+                        onMenuScrollToBottom: loadMoreMid,
+                      },
+                    ]}
+                  />
+                  {/* <XInputSelect
+                    key='queryMid'
+                    type={'dropdown'}
+                    value={''}
+                    options={midList}
+                    onChange={(e) => {
+                      if (mid.includes(e) && e === '') {
+                        return;
+                      }
+                      setMid((prev) => [...prev, e]);
+                    }}
+                  /> */}
+                </Flex>
+                <Flex flexWrap={'wrap'} gap={'10px'}>
+                  {mid.map((item, index) => (
+                    <Tag
+                      key={index}
+                      size="md"
+                      outlineColor={'#2394E5'}
+                      borderRadius={'2.5px'}
+                      background={'#EDF6FF'}
+                      m={1}
+                      px={3}
+                    >
+                      <TagLabel color={'#2394E5'}>{item}</TagLabel>
+                      <TagCloseButton
+                        color={'#2394E5'}
+                        onClick={() => handleRemoveMid(item.toString())}
+                      />
+                    </Tag>
+                  ))}
+                </Flex>
               </Flex>
             </Flex>
           </ModalBody>

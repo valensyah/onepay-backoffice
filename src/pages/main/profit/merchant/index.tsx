@@ -38,6 +38,7 @@ import { generateGetServerSideProps, WithAdminPageProps } from '../../../../../c
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { OnModalReady } from '@/components/modal/ModalInfo';
+import { useDebounce } from 'use-debounce';
 
 export const getServerSideProps = generateGetServerSideProps('profit');
 
@@ -65,6 +66,7 @@ export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const toast = useToast();
   const [loading, setLoading] = useState<boolean>(false);
+  const [loadingMid, setLoadingMid] = useState<boolean>(false);
   const [list_profit_merchant, setListProfitMerchant] = useState<IPagination<Merchant>>({
     total: 0,
     data: [],
@@ -132,7 +134,18 @@ export default function (props: WithAdminPageProps) {
     []
   );
   const [pgList, setPGList] = useState<{ label: string; value: string }[]>([]);
-  const [midName, setMidName] = useState<string>('');
+  const [midName, setMidName] = useState<string[]>([]);
+  const [tempSelectedMidList, setTempSelectedMidList] = useState<{ label: string; value: string }[]>([]);
+  const [optionsMid, setOptionsMid] = useState<{ label: string; value: string }[]>([]);
+  const [querySelectMid, setQuerySelectMid] = useState<string>('');
+  const [midList, setMidList] = useState<{ label: string; value: string }[]>([]);
+  const [midPagination, setMidPagination] = useState({
+    hasMore: false,
+    limit: 10,
+    offset: 0
+  });
+  const [queryMid, setQueryMid] = useState<string>('');
+  const [debouncedMid] = useDebounce(queryMid, 500);
 
   async function getListProfitMerchant() {
     setLoading(true);
@@ -157,7 +170,7 @@ export default function (props: WithAdminPageProps) {
           q: q,
           partner_id: partner_id,
           pg_id: tempPg,
-          mid_name: midName,
+          mid: midName,
         },
       });
 
@@ -207,6 +220,83 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+  async function getMidList(searchQuery = '') {
+    setLoadingMid(true);
+    try {
+      const response = (await axios.get('/mid-filter', {
+        params: {
+          limit: 10,
+          offset: 0,
+          search: searchQuery
+        },
+      })).data;
+
+      if (!response) return;
+
+      const map_mid_list = response.data?.map((item: any) => {
+        return { label: item.mid, value: item.mid }
+      }) || [];
+
+      setMidPagination({
+        hasMore: response.data?.length === 10,
+        limit: 10,
+        offset: 0
+      })
+      setMidList([...map_mid_list]);
+    } catch (err: any) {
+      console.error('Error fetching MID list:', err);
+      setMidList([]);
+    } finally {
+      setLoadingMid(false);
+    }
+  }
+
+  async function getMidListScroll() {
+    if (!midPagination.hasMore || loadingMid) {
+      return;
+    }
+
+    setLoadingMid(true);
+    try {
+      const newOffset = midPagination.offset + midPagination.limit;
+      const response = (await axios.get('/mid-filter', {
+        params: {
+          limit: midPagination.limit,
+          offset: newOffset,
+          search: debouncedMid
+        }
+      })).data;
+
+      if (!response || !response.data || response.data.length === 0) {
+        setMidPagination(prev => ({
+          ...prev,
+          hasMore: false
+        }));
+        return;
+      }
+
+      const map_mid_list = response.data.map((item: any) => {
+        return { label: item.mid, value: item.mid }
+      });
+
+      setMidPagination(prev => ({
+        ...prev,
+        hasMore: response.data.length === prev.limit,
+        offset: newOffset
+      }));
+
+      setMidList(prev => [...prev, ...map_mid_list]);
+    } catch (err: any) {
+      console.error('Error fetching more MID:', err);
+      setMidPagination(prev => ({
+        ...prev,
+        hasMore: false
+      }));
+    } finally {
+      setLoadingMid(false);
+    }
+  }
+
   async function resetFilter() {
     setLoading(true);
 
@@ -216,7 +306,9 @@ export default function (props: WithAdminPageProps) {
       setQuerySelectPG('');
       setTempPg([]);
       setTempSelectedPgList([]);
-      setMidName('');
+      setMidName([]);
+      setTempSelectedMidList([]);
+      setQueryMid('')
       const defaultRangeDate = [
         moment().startOf('month').toDate(),
         moment().endOf('month').toDate(),
@@ -284,7 +376,7 @@ export default function (props: WithAdminPageProps) {
             q: q,
             partner_id: partner_id,
             pg_id: tempPg,
-            mid_name: midName,
+            mid: midName,
           },
         });
 
@@ -326,6 +418,12 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+  function loadMoreMid() {
+    if (midPagination.hasMore) {
+      getMidListScroll();
+    }
+  }
+
   useEffect(() => {
     getPartnerList();
   }, []);
@@ -333,6 +431,17 @@ export default function (props: WithAdminPageProps) {
   useEffect(() => {
     getPG();
   }, []);
+
+  useEffect(() => {
+    getMidList();
+  }, []);
+
+  // Handle search debounce - reset and fetch new data
+  useEffect(() => {
+    if (isAdvancedFilterOpen) {
+      getMidList(debouncedMid);
+    }
+  }, [debouncedMid, isAdvancedFilterOpen]);
 
   useEffect(() => {
     const partnerOption: any = [];
@@ -357,6 +466,10 @@ export default function (props: WithAdminPageProps) {
     setOptionsPG(PGOption);
     setPGList(PGOption);
   }, [pg]);
+
+  useEffect(() => {
+    setOptionsMid(midList);
+  }, [midList]);
 
   useEffect(() => {
     if (range_date.length < 2) {
@@ -397,7 +510,14 @@ export default function (props: WithAdminPageProps) {
     if (isLoadedDataInit) {
       getListProfitMerchant();
     }
-  }, [page, limit]);
+  }, [page]);
+
+  useEffect(() => {
+    if (isLoadedDataInit) {
+      setPage(0);
+      getListProfitMerchant();
+    }
+  }, [limit]);
 
   return (
     <TemplateAuth admin={props.admin}>
@@ -471,6 +591,12 @@ export default function (props: WithAdminPageProps) {
                         tempPg.includes(Number(pg.value))
                       );
                       setTempSelectedPgList(currentSelectedPgList);
+                    }
+                    if (midName.length === 0 && tempSelectedMidList.length === 0) {
+                      const currentSelectedMIDList = optionsMid.filter((mid) =>
+                        midName.includes(mid.value)
+                      );
+                      setTempSelectedMidList([...currentSelectedMIDList]);
                     }
                     setIsAdvancedFilterOpen(true);
                   }}
@@ -550,13 +676,19 @@ export default function (props: WithAdminPageProps) {
                   </Text>
                 ))}
 
-                {
-                  midName && (
-                  <Text fontSize={'sm'} color={'#2394E5'} background={'#edf6ff'} padding={'4px'} borderRadius={'5px'} fontWeight={'700'}>
-                    MID: {midName}
+                {tempSelectedMidList.map((mid, index) => (
+                  <Text
+                    key={mid.value}
+                    fontSize={'sm'}
+                    color={'#2394E5'}
+                    background={'#edf6ff'}
+                    padding={'4px'}
+                    borderRadius={'5px'}
+                    fontWeight={'700'}
+                  >
+                    {mid.label}
                   </Text>
-                )
-                }
+                ))}
               </Flex>
             </Flex>
 
@@ -564,8 +696,13 @@ export default function (props: WithAdminPageProps) {
               loading={loading}
               data={{
                 onRowClick(row: any) {
-                  window.location.href = `/main/profit/merchant/${row.merchant_id
-                    }/?range_date=${range_date}&pg=${tempPg.join(',')}`;
+                  const params = new URLSearchParams();
+                  params.append('range_date', range_date?.toString() || '');
+                  params.append('pg', tempPg.join(','));
+                  if (midName.length > 0) {
+                    params.append('mid', midName.join(','));
+                  }
+                  window.location.href = `/main/profit/merchant/${row.merchant_id}/?${params.toString()}`;
                 },
                 header: [
                   {
@@ -779,15 +916,55 @@ export default function (props: WithAdminPageProps) {
               </Flex>
 
               <Text fontSize="sm" marginTop="10px">
-                MID
+                Multi Select MID
               </Text>
-              <XInputText
-                key='mid_name'
-                value={midName}
-                onChange={setMidName}
-                placeholder="Type MID Biller ..."
-                style={{ width: '100%' }}
-              />
+
+              <Flex direction="column" gap="5px" width="100%">
+                <XInputSelect
+                  type={'dropdown'}
+                  key={'mid-select'}
+                  onChange={(value) => {
+                    const selectedMid = optionsMid.find((mid) => mid.value === value);
+                    if (selectedMid && !tempSelectedMidList.some((item) => item.value === value)) {
+                      setTempSelectedMidList([...tempSelectedMidList, selectedMid]);
+                      setMidName([...midName, selectedMid.value])
+                    }
+                  }}
+                  placeholder={'Search MID...'}
+                  style={{ width: '100%' }}
+                  options={optionsMid.filter(
+                    (mid) => !tempSelectedMidList.some((item) => item.value === mid.value)
+                  )}
+                  onMenuScrollToBottom={loadMoreMid}
+                  onInputChange={setQueryMid}
+                />
+
+                <Flex flexWrap="wrap" gap={2} mt={2}>
+                  {tempSelectedMidList.map((mid) => (
+                    <Tag
+                      key={mid.value}
+                      size="md"
+                      borderRadius={"5px"}
+                      background={"#EDF6FF"}
+                      m={1}
+                      px={3}
+                      borderWidth={'2px'}
+                      borderColor={'#2394E5'}
+                    >
+                      <TagLabel color={"#2394E5"}>{mid.label}</TagLabel>
+                      <TagCloseButton
+                        color={'#2394E5'}
+                        onClick={() => {
+                          setTempSelectedMidList(
+                            tempSelectedMidList.filter((item) => item.value !== mid.value)
+                          );
+                          setMidName(midName.filter((item) => item !== (mid.value)));
+                        }}
+                      />
+                    </Tag>
+                  ))}
+                </Flex>
+              </Flex>
             </Flex>
           </ModalBody>
           <ModalFooter>
