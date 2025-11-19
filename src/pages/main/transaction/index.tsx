@@ -206,12 +206,12 @@ export default function (props: WithAdminPageProps) {
     []
   );
 
-  const [midList, setMidList] = useState<{ label: string, value: number }[]>([]);
+  const [midList, setMidList] = useState<{ label: string; value: number }[]>([]);
   const [mid, setMid] = useState<string[]>([]);
   const [midPagination, setMidPagination] = useState({
     hasMore: false,
     limit: 10,
-    offset: 0
+    offset: 0,
   });
   const [debouncedMid] = useDebounce(queryMid, 500);
 
@@ -234,7 +234,7 @@ export default function (props: WithAdminPageProps) {
           merchant_name: queryMerchant,
           pg_name: tempPg.length > 0 ? tempPg : undefined,
           status: queryStatus,
-          mid: mid
+          mid: mid,
         },
       });
 
@@ -273,7 +273,7 @@ export default function (props: WithAdminPageProps) {
           merchant_name: queryMerchant,
           status: queryStatus,
           pg_name: tempPg.length > 0 ? tempPg : undefined,
-          mid: mid
+          mid: mid,
         },
       });
 
@@ -345,7 +345,7 @@ export default function (props: WithAdminPageProps) {
             merchant_name: queryMerchant,
             status: queryStatus,
             pg_name: tempPg.length > 0 ? tempPg : undefined,
-            mid
+            mid,
           },
         });
 
@@ -623,26 +623,30 @@ export default function (props: WithAdminPageProps) {
 
   async function getMidInit() {
     try {
-      const response = (await axios.get('/mid-filter', {
-        params: {
-          limit: 10,
-          offset: 0,
-          search: queryMid
-        }
-      })).data;
+      const response = (
+        await axios.get('/mid-filter', {
+          params: {
+            limit: 10,
+            offset: 0,
+            search: queryMid,
+          },
+        })
+      ).data;
       if (!response || response.data.length === 0) return;
-      const map_mid_list = response.data.map((item: any) => { return { label: item.mid, value: item.mid } });
+      const map_mid_list = response.data.map((item: any) => {
+        return { label: item.mid, value: item.mid };
+      });
       setMidPagination({
         hasMore: response.limit === response.data.length,
         limit: 10,
-        offset: 0
-      })
+        offset: 0,
+      });
       setMidList([...map_mid_list]);
     } catch (error: any) {
       toast({
         description: error?.response?.data.toString() || 'Cannot get mid list!',
-        ...defaultErrorToastProps
-      })
+        ...defaultErrorToastProps,
+      });
     }
   }
 
@@ -652,27 +656,31 @@ export default function (props: WithAdminPageProps) {
         return;
       }
       const newOffset = midPagination.offset + midPagination.limit;
-      const response = (await axios.get('/mid-filter', {
-        params: {
-          limit: midPagination.limit,
-          offset: newOffset,
-          search: debouncedMid
-        }
-      })).data;
-      console.log(response)
+      const response = (
+        await axios.get('/mid-filter', {
+          params: {
+            limit: midPagination.limit,
+            offset: newOffset,
+            search: debouncedMid,
+          },
+        })
+      ).data;
+      console.log(response);
       if (!response || response.data.length === 0) return;
-      const map_mid_list = response.data.map((item: any) => { return { label: item.mid, value: item.mid } });
-      setMidPagination(prev => ({
-          ...prev,
-          hasMore: response.limit === response.data.length,
-          offset: newOffset
-        }))
-      setMidList(prev => [...prev, ...map_mid_list]);
+      const map_mid_list = response.data.map((item: any) => {
+        return { label: item.mid, value: item.mid };
+      });
+      setMidPagination((prev) => ({
+        ...prev,
+        hasMore: response.limit === response.data.length,
+        offset: newOffset,
+      }));
+      setMidList((prev) => [...prev, ...map_mid_list]);
     } catch (error: any) {
       toast({
         description: error?.response?.data.toString() || 'Cannot get mid list!',
-        ...defaultErrorToastProps
-      })
+        ...defaultErrorToastProps,
+      });
     }
   }
 
@@ -774,7 +782,7 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     getMidInit();
-  }, [debouncedMid])
+  }, [debouncedMid]);
 
   const copyToClipboard = async (text: string, label: string) => {
     try {
@@ -800,7 +808,7 @@ export default function (props: WithAdminPageProps) {
   };
 
   const volumeData = getVolumeDataByStatus();
-  console.log(midPagination)
+  console.log(midPagination);
 
   return (
     <TemplateAuth admin={props.admin}>
@@ -988,27 +996,23 @@ export default function (props: WithAdminPageProps) {
                     ))}
                   </>
                 )}
-                {
-                  mid.length > 0 && (
-                    <Flex>
-                      {
-                        mid.map((val: string, index: number) => (
-                          <Badge
-                            key={index}
-                            fontSize="sm"
-                            px={3}
-                            py={1}
-                            borderRadius="10px"
-                            bg="#EDF6FF"
-                            color="#0085E4"
-                          >
-                            {val}
-                          </Badge>
-                        ))
-                      }
-                    </Flex>
-                  )
-                }
+                {mid.length > 0 && (
+                  <Flex gap={'8px'} wrap={'wrap'}>
+                    {mid.map((val: string, index: number) => (
+                      <Badge
+                        key={index}
+                        fontSize="sm"
+                        px={3}
+                        py={1}
+                        borderRadius="10px"
+                        bg="#EDF6FF"
+                        color="#0085E4"
+                      >
+                        {val}
+                      </Badge>
+                    ))}
+                  </Flex>
+                )}
               </Flex>
             </Flex>
             <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
@@ -1229,8 +1233,9 @@ export default function (props: WithAdminPageProps) {
                         } else if (trx.data_ovo.length > 0) {
                           return 'OVO';
                         } else if (trx.data_virtual_account.length > 0) {
-                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${trx.data_virtual_account[0].virtual_account_number
-                            }`;
+                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
+                            trx.data_virtual_account[0].virtual_account_number
+                          }`;
                         } else {
                           // Handle the case where the properties are undefined
                           return 'Data not available';
@@ -1541,11 +1546,11 @@ export default function (props: WithAdminPageProps) {
                         isClearable: true,
                         options: midList,
                         onChange: (value: string) => {
-                          console.log(value)
+                          console.log(value);
                           if (mid.includes(value) || !value) {
                             return;
                           }
-                          setMid(prev => [...prev, value]);
+                          setMid((prev) => [...prev, value]);
                           // setIsSelecting(true);
                         },
                         onInputChange: (inputValue: string) => {
@@ -1580,7 +1585,10 @@ export default function (props: WithAdminPageProps) {
                       px={3}
                     >
                       <TagLabel color={'#2394E5'}>{item}</TagLabel>
-                      <TagCloseButton color={'#2394E5'} onClick={() => handleRemoveMid(item.toString())} />
+                      <TagCloseButton
+                        color={'#2394E5'}
+                        onClick={() => handleRemoveMid(item.toString())}
+                      />
                     </Tag>
                   ))}
                 </Flex>
@@ -1674,31 +1682,31 @@ export default function (props: WithAdminPageProps) {
                 {props.admin.role.list_role_permission
                   .map((rp: RolePermission) => rp.permission?.label.toLowerCase())
                   .includes('core-log') && (
-                    <Flex
-                      align={'center'}
-                      position={'relative'}
-                      cursor={'pointer'}
-                      onClick={() => {
-                        showLogStatus(trx);
-                        setCallbackUrl('');
-                      }}
-                    >
-                      {/* <Link
+                  <Flex
+                    align={'center'}
+                    position={'relative'}
+                    cursor={'pointer'}
+                    onClick={() => {
+                      showLogStatus(trx);
+                      setCallbackUrl('');
+                    }}
+                  >
+                    {/* <Link
                       href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}
                     > */}
-                      <Box position={'absolute'} zIndex={99}>
-                        <Image
-                          ml={1}
-                          w={'20px'}
-                          h={'20px'}
-                          objectFit={'contain'}
-                          src={'/icons/icon-log-status.svg'}
-                        />
-                      </Box>
-                      <Text ml={8}>Log Status</Text>
-                      {/* </Link> */}
-                    </Flex>
-                  )}
+                    <Box position={'absolute'} zIndex={99}>
+                      <Image
+                        ml={1}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/icon-log-status.svg'}
+                      />
+                    </Box>
+                    <Text ml={8}>Log Status</Text>
+                    {/* </Link> */}
+                  </Flex>
+                )}
                 <Flex
                   align={'center'}
                   position={'relative'}
