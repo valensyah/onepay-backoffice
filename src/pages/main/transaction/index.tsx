@@ -1076,6 +1076,8 @@ export default function (props: WithAdminPageProps) {
                           switch (fraud_status) {
                             case 'NORMAL':
                               return <Badge colorScheme="green">Normal</Badge>;
+                            case 'POTENTIAL_FRAUD':
+                              return <Badge colorScheme="yellow">Potential Fraud</Badge>;
                             case 'FRAUD_DETECTED':
                               return <Badge colorScheme="red">Fraud Detected</Badge>;
                             default:

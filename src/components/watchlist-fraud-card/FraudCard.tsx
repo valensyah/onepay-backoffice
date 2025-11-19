@@ -2,7 +2,7 @@ import { Flex, Image, Text, Box } from "@chakra-ui/react";
 
 interface FraudCardProps {
   title: string;
-  count: number;
+  count: number | undefined;
   icon: string;
   color: string;
 }

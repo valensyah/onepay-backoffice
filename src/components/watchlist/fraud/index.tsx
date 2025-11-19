@@ -1,727 +1,467 @@
+import { AButton } from "@/components/button/AButton";
+import { PageStep } from "@/components/page-step/PageStep";
+import { Pagination } from "@/components/pagination/Pagination";
+import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
+import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
+import { XTable } from "@/components/table/XTable";
+import { TemplateAuth } from "@/template-auth";
+import { IPagination, defaultErrorToastProps, defaultSuccessToastProps } from "@/util";
+import axios from "axios";
+import { Box, Flex, Modal, ModalBody, ModalContent, ModalFooter, ModalOverlay, Text, useToast } from "@chakra-ui/react";
+import { SendMoneyTransaction as Trx } from "data-design/src/entity/SendMoneyTransaction.entity";
+import moment from "moment";
+import { useRouter } from "next/router";
+import { useCallback, useEffect, useState } from "react";
 import {
-  Box,
-  Code,
-  Flex,
-  Text,
-  useToast,
-  Button,
-  Modal,
-  ModalOverlay,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalCloseButton,
-  useDisclosure,
-} from '@chakra-ui/react';
-import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
-import { generateGetServerSideProps } from '../../../../cookies.util';
-import { useCallback, useEffect, useState } from 'react';
-import { defaultErrorToastProps, openExcelBuffer } from '@/util';
-import { FiDownload, FiEye } from 'react-icons/fi';
-import moment from 'moment';
-import axios from 'axios';
-import { XTable } from '@/components/table/XTable';
-import { AButton } from '@/components/button/AButton';
-import { Pagination } from '@/components/pagination/Pagination';
-import TimeSearchFilter from '@/components/table-search-filter/TimeSearchFilter';
-import type { OnModalReady } from '@/components/modal/ModalInfo';
-import JSZip from 'jszip';
-import { saveAs } from 'file-saver';
-import type { AdminLog } from 'data-design/src/entity/AdminLog.entity';
-import TimeRangeSearchFilter from '@/components/table-search-filter/TimeSearchRangeFilter';
-import { ChakraJsonDisplay } from '@/components/json/json-formatter';
+    generateGetServerSideProps,
+    WithAdminPageProps,
+} from "../../../../cookies.util";
+import { OptionData } from "@/components/form/interface";
+import { FraudCard } from "@/components/watchlist-fraud-card/FraudCard";
+import { FraudList } from "data-design/src/entity/FraudList.entity";
+import { Merchant } from "data-design/src/entity/Merchant.entity";
+import { MasterChannel } from "data-design/src/entity/MasterChannel.entity";
+import { type } from "data-design/src/entity/FraudList.entity";
+import { OnModalReady } from "@/components/modal/ModalInfo";
+import saveAs from "file-saver";
+import JSZip from "jszip";
+import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
+import { FiDownload } from "react-icons/fi";
+import { useDebounce } from "use-debounce";
 
-export const getServerSideProps = generateGetServerSideProps('admin-log');
+export const getServerSideProps = generateGetServerSideProps(
+    "watchlist-fraud",
+);
 
-interface TimeRange {
-  start: {
-    hour: string;
-    minute: string;
-  };
-  end: {
-    hour: string;
-    minute: string;
-  };
+interface FraudProps {
+    setDate: (date: Date[]) => void;
 }
 
-interface AdminLogResponse {
-  total: number;
-  data: AdminLog[];
-}
-interface Options {
-  label: string;
-  value: string;
-}
-interface Time {
-  hour: string;
-  minute: string;
-}
-enum ActivitesTabType {
-  ACTIVITIES_USER = 'ACTIVITIES_USER',
-  ACTIVITIES_CORE = 'ACTIVITIES_CORE',
-}
+export default function Fraud({ setDate }: FraudProps) {
+    const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
+    const router = useRouter();
+    const [loading_download, setLoadingDownload] = useState<boolean>(false);
+    const [loading, setLoading] = useState<boolean>(false);
+    const [fraudlist, setFraudList] = useState<
+        IPagination<FraudList> & {
+            counts: { transaction: number; transfer: number; topUp: number };
+        }
+    >({
+        total: 0,
+        data: [],
+        counts: { transaction: 0, transfer: 0, topUp: 0 },
+    });
 
-const optionsMethod: Options[] = [
-  {
-    label: 'GET',
-    value: 'GET',
-  },
-  {
-    label: 'POST',
-    value: 'POST',
-  },
-  {
-    label: 'PUT',
-    value: 'PUT',
-  },
-  {
-    label: 'DELETE',
-    value: 'DELETE',
-  },
-];
+    const [page, setPage] = useState<number>(0);
+    const [limit, setLimit] = useState<number>(10);
+    const [queryType, setQueryType] = useState<string>("");
+    const [showFilters, setShowFilters] = useState<boolean>(false);
+    const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
+    const [progressExport, setProgressExport] = useState<number>(0);
+    const [q, setQ] = useState<string>('');
+    const [identifier_id, setIdentifierId] = useState<string>('');
+    const [debouncedIdentifier] = useDebounce(identifier_id, 500);
+    const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
-export default function Fraud() {
-  const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [userLog, setUserLog] = useState<AdminLogResponse>({
-    total: 0,
-    data: [],
-  });
-  const [page, setPage] = useState<number>(0);
-  const [limit, setLimit] = useState<number>(10);
-  const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
-  const [progressExport, setProgressExport] = useState<number>(0);
-  const total_page = Math.ceil(userLog.total / limit);
-  const toast = useToast();
+    const [range_date, setRangeDate] = useState<Date[]>([
+        moment().startOf("month").toDate(),
+        moment().endOf("month").toDate(),
+    ]);
 
-  const [q, setQ] = useState<string>('');
-  const [queryRole, setQueryRole] = useState<string>('');
-  const [queryMethod, setQueryMethod] = useState<string>('');
-  const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf('day').toDate(),
-    moment().endOf('day').toDate(),
-  ]);
-  const [timeRange, setTimeRange] = useState<TimeRange>({
-    start: { hour: '00', minute: '00' },
-    end: { hour: '23', minute: '59' },
-  });
-  const [timeFilterEnabled, setTimeFilterEnabled] = useState<boolean>(false);
-  const [optionsRole, setOptionsRole] = useState<Options[]>([]);
+    const total_page = Math.ceil(fraudlist.total / limit);
+    const toast = useToast();
 
-  // Modal state for viewing full response body
-  const { isOpen, onOpen, onClose } = useDisclosure();
-  const [selectedLogResponse, setSelectedLogResponse] = useState<{
-    id: number;
-    request_url: string;
-    response_body: string;
-    size_readable: string;
-  } | null>(null);
-  const [loadingResponse, setLoadingResponse] = useState(false);
+    const getFraudList = useCallback(async () => {
+        if (range_date.length < 2) {
+            return;
+        }
+        setLoading(true);
 
-  const handleQueryChange = (newQuery: string) => {
-    setQ(newQuery.trim());
-  };
+        const params = {
+            limit,
+            offset: page * limit,
+            start_date: moment(range_date[0]).format("YYYY-MM-DD"),
+            end_date: moment(range_date[1]).format("YYYY-MM-DD"),
+            search: q,
+            type: queryType,
+            fraud_status: 'FRAUD_DETECTED',
+            identifier_id: debouncedIdentifier,
+        };
 
-  // Function to load full response body
-  const loadFullResponse = async (logId: number) => {
-    setLoadingResponse(true);
-    try {
-      const response = await axios.get(`/admin-log/${logId}/response`);
-      setSelectedLogResponse(response.data);
-      onOpen();
-    } catch (err: any) {
-      toast({
-        description: err.response?.data?.message || 'Failed to load response details',
-        ...defaultErrorToastProps,
-      });
-    } finally {
-      setLoadingResponse(false);
+        try {
+            const response = await axios.get("/watchlist-fraud", { params });
+            setFraudList(response.data);
+            if (response.data.data.length === 0) {
+                toast({
+                    description: "Data tidak ditemukan atau tidak ada transaksi",
+                    ...defaultErrorToastProps,
+                });
+            }
+        } catch (err: any) {
+            alert(err.response.data.toString());
+        } finally {
+            setLoading(false);
+            setIsLoadedDataInit(true);
+        }
+    }, [
+        limit,
+        page,
+        q,
+        toast,
+        queryType,
+        range_date,
+    ]);
+
+    async function exportList() {
+        setLoadingDownload(true);
+        if (!range_date[0] || !range_date[1]) {
+            return;
+        }
+        if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
+            toast({
+                description: "Date cannot be over than 3 months",
+                ...defaultErrorToastProps,
+            });
+            return;
+        }
+
+        try {
+            const totalData = fraudlist.total ?? 0;
+
+            if (totalData === 0) {
+                console.log(process.env.LIMIT_EXPORT_DATA ?? 25000);
+                toast({
+                    description: "No transactions found for export.",
+                    ...defaultErrorToastProps,
+                });
+                return;
+            }
+
+            modalExport?.open();
+            const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 25000;
+            const totalFile = Math.ceil(totalData / limitData);
+
+            const take = parseInt(limitData);
+            let skip = 0;
+
+            const bufferList = [];
+            for (let i = 1; i <= totalFile; i++) {
+                const response = await axios.get("/watchlist-fraud/export", {
+                    params: {
+                        limit: take,
+                        offset: skip,
+                        start_date: moment(range_date[0]).format("YYYY-MM-DD"),
+                        end_date: moment(range_date[1]).format("YYYY-MM-DD"),
+                        search: q,
+                        type: queryType,
+                        fraud_status: 'FRAUD_DETECTED',
+                        identifier_id: debouncedIdentifier,
+                    },
+                });
+                bufferList.push(response.data.buffer);
+                skip = skip + take;
+                setProgressExport((i / totalFile) * 100);
+            }
+            const zip = new JSZip();
+
+            let i = 1;
+            bufferList.forEach((file: any) => {
+                zip.file(`WatchList Fraud Part ${i}.xlsx`, file.data);
+                i = i + 1;
+            });
+
+            const content = await zip.generateAsync({ type: "blob" });
+            setTimeout(() => {
+                saveAs(
+                    content,
+                    `Fraud List ${moment().format("DD-MM-YYYY HH:mm:ss")}.zip`,
+                );
+            }, 1000);
+        } catch (err: any) {
+            let errorDescription = "";
+            if (err.response.data instanceof ArrayBuffer) {
+                const decodedString = new TextDecoder().decode(
+                    new Uint8Array(err.response.data),
+                );
+                errorDescription = decodedString;
+            } else {
+                errorDescription = err.response.data.toString();
+            }
+            toast({
+                description: errorDescription,
+                ...defaultErrorToastProps,
+            });
+        } finally {
+            setTimeout(() => {
+                setLoading(false);
+                setProgressExport(0);
+                modalExport?.close();
+            }, 1000);
+        }
     }
-  };
 
-  const getRoleList = async () => {
-    try {
-      const response = await axios.get('/role/filter');
-      const data = response.data.data;
-      const optionsRole = data.map((role: any) => ({
-        label: role.name,
-        value: role.name,
-      }));
-      setOptionsRole(optionsRole);
-      return optionsRole;
-    } catch (err: any) {
-      const errorDescription =
-        err.response?.data?.toString() || err.message || 'An unexpected error occurred.';
-      toast({
-        description: errorDescription,
-        ...defaultErrorToastProps,
-      });
-    }
-  }
-
-  const getListUserActivity = async () => {
-    setLoading(true);
-    const params: any = {
-      limit,
-      search: q,
-      offset: page * limit,
-      start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-      end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-      role_name: queryRole,
-      request_method: queryMethod,
+    const handleQueryChange = (newQuery: string) => {
+        setIdentifierId(newQuery.trim());
     };
 
-    if (timeFilterEnabled) {
-      params.start_time = `${timeRange.start.hour}:${timeRange.start.minute}`;
-      params.end_time = `${timeRange.end.hour}:${timeRange.end.minute}`;
+    const handleClose = () => {
+        setIsModalOpen(false);
+        setRefundData(undefined);
     }
 
-    if (!range_date[0] || !range_date[1]) {
-      return;
-    }
-    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
-      toast({
-        description: 'Date cannot be over than 3 months',
-        ...defaultErrorToastProps,
-      });
-      return;
+    const [refund_data, setRefundData] = useState<FraudList>();
+    const handleRefund = async (data: FraudList) => {
+        setRefundData(data);
+        setIsModalOpen(true);
     }
 
-    try {
-      const response = await axios.get('/admin-log', {
-        params,
-      });
-
-      setUserLog(response.data);
-
-      // Debug: Check what data we're receiving
-      console.log('🔍 Response data sample:', {
-        total: response.data.total,
-        dataLength: response.data.data.length,
-        firstItem: response.data.data[0],
-        hasResponsePreview: !!response.data.data[0]?.response_body_preview,
-        hasLargeResponse: response.data.data[0]?.has_large_response,
-        responseBodyLength: response.data.data[0]?.response_body?.length,
-        responsePreviewLength: response.data.data[0]?.response_body_preview?.length,
-      });
-
-      if (response.data.total === 0) {
-        toast({
-          description: 'Data tidak ditemukan atau tidak ada transaksi',
-          ...defaultErrorToastProps,
-        });
-      }
-    } catch (err: any) {
-      toast({
-        description: err.response.data.toString(),
-        ...defaultErrorToastProps,
-      });
-    } finally {
-      setLoading(false);
-      setIsLoadedDataInit(true);
-    }
-  }
-
-  async function exportList() {
-    setLoading(true);
-
-    if (!range_date[0] || !range_date[1]) {
-      return;
+    const proceedRefund = async () => {
+        try {
+            const body = {
+                partner_reff: [refund_data?.partner_reff],
+                type: refund_data?.type,
+                type_trans: "REFUND"
+            };
+            const response = (await axios.post('/void-refund', body)).data;
+            if (response.status === 200) {
+                toast({
+                    description: response.data[0],
+                    ...defaultSuccessToastProps,
+                });
+                return
+            }
+            toast({
+                description: response.data[0],
+                ...defaultErrorToastProps,
+            });
+        } catch (error: any) {
+            toast({
+                description: error?.response?.data?.data[0].toString() || error?.response?.data.toString() || "Refund failed",
+                ...defaultErrorToastProps,
+            });
+        } finally {
+            setIsModalOpen(false);
+            setRefundData(undefined);
+        }
     }
 
-    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
-      toast({
-        description: 'Date cannot be over than 3 months',
-        ...defaultErrorToastProps,
-      });
-      return;
-    }
+    useEffect(() => {
+        getFraudList();
+    }, []);
 
-    try {
-      const totalData = userLog.total ?? 0;
+    useEffect(() => {
+        if (isLoadedDataInit) {
+            setPage(0);
+            getFraudList();
+        }
+    }, [debouncedIdentifier, queryType]);
 
-      console.log('totalData', totalData);
+    useEffect(() => {
+        if (isLoadedDataInit) {
+            getFraudList();
+        }
+    }, [page, limit]);
 
-      if (totalData === 0) {
-        console.log(process.env.LIMIT_EXPORT_DATA ?? 25000);
-        toast({
-          description: 'No transactions found for export.',
-          ...defaultErrorToastProps,
-        });
-        return;
-      }
+    useEffect(() => {
+        setDate(range_date);
+        if (isLoadedDataInit) {
+            if (range_date.length < 2) {
+                return;
+            }
 
-      modalExport?.open();
-      const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 25000;
-      const totalFile = Math.ceil(totalData / limitData);
+            const start_date = range_date[0];
+            const end_date = moment(range_date[1]);
+            end_date.set({ h: 23, m: 59, s: 59 });
 
-      console.log('totalFile', totalFile);
+            const diff_day = end_date.diff(start_date, "days");
 
-      const take = Number.parseInt(limitData);
-      let skip = 0;
+            if (diff_day >= 90) {
+                toast({
+                    description: "Date cannot over than 3 month",
+                    ...defaultErrorToastProps,
+                });
+                setPage(0);
+                return;
+            }
 
-      const bufferList = [];
+            setPage(0);
+            getFraudList();
+        }
+    }, [range_date]);
 
-      for (let i = 1; i <= totalFile; i++) {
-        const response = await axios.get('/admin-log-export', {
-          params: {
-            limit: take,
-            search: q,
-            offset: skip,
-            start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-            end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-            role_name: queryRole,
-            request_method: queryMethod,
-          },
-          // responseType: "arraybuffer",
-        });
-
-        bufferList.push(response.data.buffer);
-        skip = skip + take;
-        setProgressExport((i / totalFile) * 100);
-      }
-
-      const zip = new JSZip();
-
-      let i = 1;
-      interface BufferFile {
-        data: Uint8Array | ArrayBuffer;
-      }
-
-      for (const file of bufferList as BufferFile[]) {
-        zip.file(`Activites Log Part ${i}.xlsx`, file.data);
-        i = i + 1;
-      }
-
-      const content = await zip.generateAsync({ type: 'blob' });
-      setTimeout(() => {
-        saveAs(content, `Activites Log List ${moment().format('DD-MM-YYYY HH-mm-ss')}.zip`);
-      }, 1000);
-    } catch (err: any) {
-      let errorDescription = '';
-      if (err.response?.data instanceof ArrayBuffer) {
-        const decodedString = new TextDecoder().decode(new Uint8Array(err.response.data));
-        errorDescription = decodedString;
-      } else {
-        errorDescription = err.response.data.toString();
-        // errorDescription = err.message;
-        // errorDescription = "Ada error"
-      }
-      toast({
-        description: errorDescription,
-        ...defaultErrorToastProps,
-      });
-    } finally {
-      setTimeout(() => {
-        setLoading(false);
-        setProgressExport(0);
-        modalExport?.close();
-      }, 1000);
-    }
-  }
-
-  const handleApplyTimeRange = (startTime: Time, endTime: Time) => {
-    const startMinutes = parseInt(startTime.hour) * 60 + parseInt(startTime.minute);
-    const endMinutes = parseInt(endTime.hour) * 60 + parseInt(endTime.minute);
-
-    if (startMinutes > endMinutes) {
-      toast({
-        description: 'Start time cannot be greater than end time',
-        ...defaultErrorToastProps,
-      });
-      return;
-    }
-
-    setTimeRange({ start: startTime, end: endTime });
-    setTimeFilterEnabled(true);
-  };
-
-  const resetTimeFilter = () => {
-    setTimeRange({
-      start: { hour: '00', minute: '00' },
-      end: { hour: '23', minute: '59' },
-    });
-    setTimeFilterEnabled(false);
-  };
-
-  useEffect(() => {
-    getRoleList();
-    getListUserActivity();    
-  }, []);
-
-  useEffect(() => {
-    if (isLoadedDataInit) {
-      getListUserActivity();
-    }
-  }, [page]);
-
-  useEffect(() => {
-    if (isLoadedDataInit) {
-      setPage(0);
-      getListUserActivity();
-    }
-  },  [limit, q, range_date, queryRole, queryMethod, timeRange, timeFilterEnabled, toast])
-
-  return (
-    <>
-      <Flex p={'12px'} align={'center'} gap={'10px'} flexWrap={'wrap'}>
-        <TableSearchFilter
-          query={q}
-          onQueryChange={handleQueryChange}
-          onDatesChange={setRangeDate}
-          placeholder="Search "
-          dates={range_date}
-          disabledDateFilter={true}
-          enableTooltip={true}
-          tooltipText="Search by name, description, ip, device, browser"
-        />
-        <TableSearchFilter
-          query={queryRole}
-          onQueryChange={setQueryRole}
-          onDatesChange={setRangeDate}
-          dates={range_date}
-          enabledDropdownFilter={true}
-          placeholder={'Role'}
-          options={optionsRole}
-          disabledDateFilter={true}
-          clearValue={queryRole === ''}
-        />
-        <TableSearchFilter
-          query={queryMethod}
-          onQueryChange={setQueryMethod}
-          onDatesChange={setRangeDate}
-          dates={range_date}
-          enabledDropdownFilter={true}
-          placeholder={'Method'}
-          options={optionsMethod}
-          clearValue={queryMethod === ''}
-        />
-        <TimeRangeSearchFilter
-          startTime={timeRange.start}
-          endTime={timeRange.end}
-          onApplyTimeRange={handleApplyTimeRange}
-          onReset={resetTimeFilter}
-          enabled={timeFilterEnabled}
-        />
-        <AButton
-          isLoading={loading}
-          onClick={exportList}
-          bgColor={'white'}
-          color={'#2394E5'}
-          borderWidth={'1px'}
-          borderColor={'#2394E5'}
-          leftIcon={<FiDownload />}
-        >
-          Export
-        </AButton>
-      </Flex>
-      <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
-        <XTable
-          loading={loading}
-          data={{
-            header: [
-              {
-                label: 'Ref ID',
-                key: 'ref',
-                renderValue: (user: AdminLog) => user.id,
-              },
-              {
-                label: 'Name',
-                key: 'name',
-                renderValue: (user: AdminLog) => user.admin?.name ?? 'IT Support',
-              },
-              {
-                label: 'Role',
-                key: 'role',
-                renderValue: (user: AdminLog) => user.admin?.role.name ?? '-',
-              },
-              {
-                label: 'IP',
-                key: 'ip',
-                renderValue: (user: AdminLog) => user.ip,
-              },
-              {
-                label: 'Device',
-                key: 'device',
-                renderValue: (user: AdminLog) => user.device,
-              },
-              {
-                label: 'Browser',
-                key: 'browser',
-                renderValue: (user: AdminLog) => user.browser,
-              },
-              {
-                label: 'Page Name',
-                key: 'page_name',
-                renderValue: (user: AdminLog) => {
-                  return user.page_name && user.page_name !== '-' ? <AButton
-                    bgColor={'#EDF6FF'}
-                    border={'1px'}
-                    borderColor={'#2394E5'}
-                    color={'#2394E5'}
-                    borderRadius={'4px'}
-                    fontSize={'14px'}
-                    fontWeight={'semibold'}
-                    py={0}
-                    px={'12px'}
-                    letterSpacing={'0.4px'}
-                  >{user.page_name}</AButton> : '-'
-                },
-              },
-              {
-                label: 'Request Method',
-                key: 'method',
-                renderValue: (user: AdminLog) => user.request_method,
-              },
-              {
-                label: 'DTO',
-                key: 'DTO',
-                renderValue: (user: AdminLog) => {
-                  if (!user?.log) return '-';
-
-                  try {
-                    const data = JSON.parse(user.log || '{}');
-                    return <ChakraJsonDisplay data={data} isLimit maxChars={50} />;
-                  } catch (error) {
-                    return (
-                      <Box color="red.500" p={2} fontSize="sm">
-                        <Text fontWeight="bold">Error parsing JSON</Text>
-                        <Code
-                          colorScheme="gray"
-                          p={2}
-                          mt={1}
-                          borderRadius="md"
-                          whiteSpace="pre-wrap"
-                          display="block"
-                          maxH="50px"
-                          maxW="100px"
-                          overflowY="auto"
-                          width="100%"
-                          fontSize="xs"
-                        >
-                          {user.request_body}
-                        </Code>
-                      </Box>
-                    );
-                  }
-                },
-              },
-              {
-                label: 'Response Data',
-                key: 'response_data',
-                renderValue: (user: AdminLog) => {
-                  const responsePreview = (user as any).response_body_preview || user.response_body;
-                  const hasLargeResponse = (user as any).has_large_response;
-
-                  console.log('🔍 Rendering response for user:', {
-                    id: user.id,
-                    hasResponsePreview: !!responsePreview,
-                    hasLargeResponse,
-                    responseLength: responsePreview?.length,
-                    originalResponseLength: user.response_body?.length,
-                  });
-
-                  if (!responsePreview) return '-';
-
-                  const isLarge =
-                    hasLargeResponse || (responsePreview && responsePreview.length > 500);
-                  const isTruncated = responsePreview?.includes('[TRUNCATED]');
-
-                  return (
-                    <Box>
-                      {responsePreview && (
-                        <Box maxW="700px">
-                          {(() => {
-                            try {
-                              // Try to parse and format JSON with enhanced ChakraJsonDisplay
-                              let cleanedPreview = responsePreview.replace('...[TRUNCATED]', '');
-
-                              // First attempt: try parsing as-is
-                              let parsed;
-                              try {
-                                parsed = JSON.parse(cleanedPreview);
-                              } catch (firstError) {
-                                // Second attempt: try unescaping the JSON string first
-                                try {
-                                  // Remove outer quotes if present and unescape
-                                  if (
-                                    cleanedPreview.startsWith('"') &&
-                                    cleanedPreview.endsWith('"')
-                                  ) {
-                                    cleanedPreview = cleanedPreview.slice(1, -1);
-                                  }
-                                  // Unescape the JSON
-                                  const unescaped = cleanedPreview
-                                    .replace(/\\"/g, '"')
-                                    .replace(/\\\\/g, '\\');
-                                  parsed = JSON.parse(unescaped);
-                                } catch (secondError) {
-                                  // If both attempts fail, throw the original error
-                                  throw firstError;
-                                }
-                              }
-
-                              return (
-                                <ChakraJsonDisplay
-                                  data={parsed}
-                                  isLimit
-                                  maxChars={400}
-                                  maxHeight="700px"
-                                  enableViewFull={isLarge || hasLargeResponse || isTruncated}
-                                  onViewFull={loadFullResponse}
-                                  logId={user.id}
-                                  truncated={isTruncated}
-                                />
-                              );
-                            } catch (error) {
-                              // If not valid JSON, show as formatted code with View Full button
-                              return (
-                                <Box>
-                                  {(isLarge || hasLargeResponse || isTruncated) && (
-                                    <Button
-                                      size="xs"
-                                      colorScheme="blue"
-                                      variant="outline"
-                                      leftIcon={<FiEye />}
-                                      onClick={() => loadFullResponse(user.id!)}
-                                      isLoading={loadingResponse}
-                                      title="View full response"
-                                      mb={2}
-                                    >
-                                      View Full
-                                    </Button>
-                                  )}
-                                  <Code
-                                    colorScheme="gray"
-                                    p={2}
-                                    borderRadius="md"
-                                    whiteSpace="pre-wrap"
-                                    display="block"
-                                    maxH="200px"
-                                    overflowY="auto"
-                                    fontSize="xs"
-                                  >
-                                    {responsePreview.substring(0, 400) +
-                                      (responsePreview.length > 400 ? '...' : '')}
-                                  </Code>
-                                </Box>
-                              );
-                            }
-                          })()}
-                        </Box>
-                      )}
-                    </Box>
-                  );
-                },
-              },
-              {
-                label: 'Description',
-                key: 'description',
-                renderValue: (user: AdminLog) => user.action_category,
-              },
-              {
-                label: 'Date Created',
-                key: 'date_created',
-                renderValue: (user: AdminLog) =>
-                  moment(user.created_at).format('DD-MM-YYYY HH:mm:ss'),
-              },
-            ],
-            data: userLog.data,
-          }}
-        />
-        <Flex p={'12px 18px'}>
-          <Pagination
-            page={page}
-            numberOfPages={total_page}
-            limit={limit}
-            onLimitChange={(newLimit) => {
-              setLimit(newLimit);
-            }}
-            onPageChange={(newPage) => {
-              setPage(newPage);
-            }}
-          />
-        </Flex>
-      </Flex>
-
-      {/* Modal for viewing full response body */}
-      <Modal isOpen={isOpen} onClose={onClose} size="full">
-        <ModalOverlay />
-        <ModalContent>
-          <ModalHeader>
-            <Flex align="center" gap={3}>
-              <Text>Full Response Body</Text>
-              {selectedLogResponse && (
-                <Box>
-                  <Text fontSize="sm" color="gray.600">
-                    Log ID: {selectedLogResponse.id} | Size: {selectedLogResponse.size_readable}
-                  </Text>
-                  <Text fontSize="xs" color="gray.500" isTruncated maxW="400px">
-                    URL: {selectedLogResponse.request_url}
-                  </Text>
-                </Box>
-              )}
-            </Flex>
-          </ModalHeader>
-          <ModalCloseButton />
-          <ModalBody pb={6}>
-            {selectedLogResponse && (
-              <Box>
-                <Box
-                  border="1px solid"
-                  borderColor="gray.200"
-                  borderRadius="md"
-                  p={4}
-                  maxH="80vh"
-                  overflowY="auto"
-                  bg="gray.50"
-                >
-                  {(() => {
-                    try {
-                      // Try to parse as JSON and use ChakraJsonDisplay
-                      const parsed = JSON.parse(selectedLogResponse.response_body);
-                      return <ChakraJsonDisplay data={parsed} isLimit={false} />;
-                    } catch (error) {
-                      // Show raw content in code block if not JSON
-                      return (
-                        <Code
-                          w="100%"
-                          whiteSpace="pre-wrap"
-                          display="block"
-                          fontSize="sm"
-                          bg="transparent"
-                        >
-                          {selectedLogResponse.response_body}
-                        </Code>
-                      );
-                    }
-                  })()}
-                </Box>
-
-                <Flex mt={4} justify="space-between" align="center">
-                  <Text fontSize="sm" color="gray.600">
-                    Total characters: {selectedLogResponse.response_body.length.toLocaleString()}
-                  </Text>
-                  <Button
-                    onClick={() => {
-                      navigator.clipboard.writeText(selectedLogResponse.response_body);
-                      toast({
-                        description: 'Response body copied to clipboard',
-                        status: 'success',
-                        duration: 2000,
-                      });
-                    }}
-                    size="sm"
-                    colorScheme="blue"
-                  >
-                    Copy to Clipboard
-                  </Button>
+    return (
+        <>
+            <Flex align={'center'} p={'12px'}>
+                <Flex w={'100%'} align={'center'} gap={'10px'} flexWrap={'nowrap'}>
+                    <TableSearchFilter
+                        query={identifier_id}
+                        onQueryChange={handleQueryChange}
+                        onDatesChange={setRangeDate}
+                        placeholder="Search "
+                        dates={range_date}
+                        disabledDateFilter={true}
+                        enableTooltip={true}
+                        tooltipText="Search Ref, Parter ref, etc.."
+                    />
+                    <TableSearchFilter
+                        query={queryType}
+                        onQueryChange={setQueryType}
+                        onDatesChange={setRangeDate}
+                        dates={range_date}
+                        enabledDropdownFilter={true}
+                        placeholder={'Type'}
+                        options={[
+                            {
+                                label: 'TRANSACTION',
+                                value: 'TRANSACTION',
+                            },
+                            {
+                                label: 'TOPUP',
+                                value: 'TOPUP',
+                            },
+                            {
+                                label: 'TRANSFER',
+                                value: 'TRANSFER',
+                            },
+                        ]}
+                        disabledDateFilter={false}
+                        clearValue={queryType === ''}
+                        fullWidth={false}
+                    />
                 </Flex>
-              </Box>
-            )}
-          </ModalBody>
-        </ModalContent>
-      </Modal>
-    </>
-  );
+                <AButton
+                    isLoading={loading}
+                    onClick={exportList}
+                    bgColor={'white'}
+                    color={'#2394E5'}
+                    borderWidth={'1px'}
+                    borderColor={'#2394E5'}
+                    leftIcon={<FiDownload />}
+                >
+                    Export
+                </AButton>
+            </Flex>
+            <ShadowContainer p={0}>
+                <Flex direction={"column"} w={"100%"} gap={"12px"}>
+                    <Flex
+                        borderRadius={"12px"}
+                        bg={"#FFF"}
+                        direction={"column"}
+                        gap={"12px"}
+                    >
+                        <XTable
+                            loading={loading}
+                            data={{
+                                header: [
+                                    {
+                                        label: 'Suspected Fraud At',
+                                        key: 'suspected_fraud_at',
+                                        renderValue: (data: FraudList) => moment(data.transaction_date).format('DD-MM-YYYY HH:mm:ss'),
+                                    },
+                                    {
+                                        label: 'Identifier ID',
+                                        key: 'identifier_id',
+                                        renderValue: (data: FraudList) => data.identifier_id,
+                                    },
+                                    {
+                                        label: 'Partner Ref',
+                                        key: 'partner_ref',
+                                        renderValue: (data: FraudList) => data.partner_reff,
+                                    },
+                                    {
+                                        label: 'Payment Type',
+                                        key: 'payment_type',
+                                        renderValue: (data: FraudList) => data.transaction.type,
+                                    },
+                                    {
+                                        label: 'Type',
+                                        key: 'type',
+                                        renderValue: (data: FraudList) => data.type,
+                                    },
+                                    {
+                                        label: 'Merchant Name',
+                                        key: 'merchant_name',
+                                        renderValue: (data: FraudList) => data.merchant.name,
+                                    },
+                                    {
+                                        label: 'Customer Name',
+                                        key: 'customer_name',
+                                        renderValue: (data: FraudList) => data.customer_name,
+                                    },
+                                    {
+                                        label: 'Payment Gateaway',
+                                        key: 'payment_gateaway',
+                                        renderValue: (data: FraudList) => data.pg_name,
+                                    },
+                                    {
+                                        label: 'Action',
+                                        key: 'action',
+                                        renderValue: (data: FraudList) => {
+                                            return (
+                                                <Box>
+                                                    <Text fontSize="sm" fontWeight={'bold'} color="#0085E4" onClick={() => handleRefund(data)}>
+                                                        Fraud & Refund
+                                                    </Text>
+                                                </Box>
+                                            )
+                                        },
+                                    },
+                                ],
+                                data: fraudlist.data,
+                            }}
+                        />
+                        <Flex p={"12px 18px"}>
+                            <Pagination
+                                page={page}
+                                numberOfPages={total_page}
+                                limit={limit}
+                                onLimitChange={setLimit}
+                                onPageChange={setPage}
+                            />
+                        </Flex>
+                    </Flex>
+                </Flex>
+            </ShadowContainer>
+            <ModalExportLoading
+                setOnModalReady={setModalExport}
+                progressExport={progressExport}
+            />
+            <Modal isOpen={isModalOpen} onClose={() => handleClose()}>
+                <ModalOverlay></ModalOverlay>
+                <ModalContent>
+                    <ModalBody p={'40px'}>
+                        <Text fontWeight={800} color={'#6E7191'} fontSize={'24px'}>
+                            Fraud & Refund
+                        </Text>
+                        <Text fontWeight={300} color={'#2B2B2B'} fontSize={'17px'}>
+                            Are you sure you want to mark this transaction as fraud and proceed with the refund?
+                        </Text>
+                    </ModalBody>
+                    <ModalFooter>
+                        <Flex w={'100%'} justify={'start'} gap={'30px'} flexWrap={'nowrap'}>
+                            <AButton bg={'#FF3355'} color={'white'} onClick={() => handleClose()} w={'50%'}>
+                                Cancel
+                            </AButton>
+                            <AButton
+                                bg={'white'}
+                                color={'#7E8587'}
+                                border={'1px'}
+                                borderColor={'#7E8587'}
+                                _hover={{
+                                    color: '#0085E4',
+                                    bg: '#FFFF',
+                                    border: '1px',
+                                    borderColor: '#0085E4',
+                                }}
+                                onClick={() => proceedRefund()}
+                                w={'50%'}
+                            >
+                                Yes, Continue
+                            </AButton>
+                        </Flex>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
+        </>
+    );
 }

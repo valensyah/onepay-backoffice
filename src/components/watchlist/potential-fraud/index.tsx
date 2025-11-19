@@ -1,253 +1,132 @@
+import { AButton } from "@/components/button/AButton";
+import { Pagination } from "@/components/pagination/Pagination";
+import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
+import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
+import { XTable } from "@/components/table/XTable";
+import { IPagination, defaultErrorToastProps, defaultSuccessToastProps } from "@/util";
+import axios from "axios";
+import { Box, Flex, Modal, ModalBody, ModalContent, ModalFooter, ModalOverlay, Text, useToast } from "@chakra-ui/react";
+import moment from "moment";
+import { useRouter } from "next/router";
+import { useCallback, useEffect, useState } from "react";
 import {
-    Box,
-    Code,
-    Flex,
-    Text,
-    useToast,
-    Button,
-    Modal,
-    ModalOverlay,
-    ModalContent,
-    ModalHeader,
-    ModalBody,
-    ModalCloseButton,
-    useDisclosure,
-    ModalFooter,
-} from '@chakra-ui/react';
-import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
-import { generateGetServerSideProps } from '../../../../cookies.util';
-import { useCallback, useEffect, useState } from 'react';
-import { defaultErrorToastProps, openExcelBuffer } from '@/util';
-import { FiDownload, FiEye } from 'react-icons/fi';
-import moment from 'moment';
-import axios from 'axios';
-import { XTable } from '@/components/table/XTable';
-import { AButton } from '@/components/button/AButton';
-import { Pagination } from '@/components/pagination/Pagination';
-import TimeSearchFilter from '@/components/table-search-filter/TimeSearchFilter';
-import type { OnModalReady } from '@/components/modal/ModalInfo';
-import JSZip from 'jszip';
-import { saveAs } from 'file-saver';
-import type { AdminLog } from 'data-design/src/entity/AdminLog.entity';
-import TimeRangeSearchFilter from '@/components/table-search-filter/TimeSearchRangeFilter';
-import { ChakraJsonDisplay } from '@/components/json/json-formatter';
+    generateGetServerSideProps,
+    WithAdminPageProps,
+} from "../../../../cookies.util";
+import { FraudList } from "data-design/src/entity/FraudList.entity";
+import { type } from "data-design/src/entity/FraudList.entity";
+import { OnModalReady } from "@/components/modal/ModalInfo";
+import saveAs from "file-saver";
+import JSZip from "jszip";
+import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
+import { FiDownload } from "react-icons/fi";
+import { useDebounce } from "use-debounce";
+import { AdminLog } from "data-design/src/entity/AdminLog.entity";
+import { ApiError } from "next/dist/server/api-utils";
 
-export const getServerSideProps = generateGetServerSideProps('admin-log');
+export const getServerSideProps = generateGetServerSideProps(
+    "watchlist-fraud",
+);
 
-interface TimeRange {
-    start: {
-        hour: string;
-        minute: string;
-    };
-    end: {
-        hour: string;
-        minute: string;
-    };
-}
-
-interface AdminLogResponse {
-    total: number;
-    data: AdminLog[];
-}
 interface Options {
     label: string;
     value: string;
 }
-interface Time {
-    hour: string;
-    minute: string;
-}
-enum ActivitesTabType {
-    ACTIVITIES_USER = 'ACTIVITIES_USER',
-    ACTIVITIES_CORE = 'ACTIVITIES_CORE',
+
+interface PotentialFraudProps {
+    setDate: (date: Date[]) => void;
 }
 
-const optionsMethod: Options[] = [
-    {
-        label: 'GET',
-        value: 'GET',
-    },
-    {
-        label: 'POST',
-        value: 'POST',
-    },
-    {
-        label: 'PUT',
-        value: 'PUT',
-    },
-    {
-        label: 'DELETE',
-        value: 'DELETE',
-    },
-];
-
-export default function PotentialFraud() {
+export default function PotentialFraud({ setDate }: PotentialFraudProps) {
     const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
+    const router = useRouter();
+    const [loading_download, setLoadingDownload] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(false);
-    const [userLog, setUserLog] = useState<AdminLogResponse>({
+    const [fraudlist, setFraudList] = useState<
+        IPagination<FraudList>
+    >({
         total: 0,
         data: [],
     });
+    const [identifier_id, setIdentifierId] = useState<string>('');
     const [page, setPage] = useState<number>(0);
     const [limit, setLimit] = useState<number>(10);
+    const [queryType, setQueryType] = useState<string>("");
+    const [showFilters, setShowFilters] = useState<boolean>(false);
     const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
     const [progressExport, setProgressExport] = useState<number>(0);
-    const total_page = Math.ceil(userLog.total / limit);
-    const toast = useToast();
-
     const [q, setQ] = useState<string>('');
-    const [queryRole, setQueryRole] = useState<string>('');
-    const [queryMethod, setQueryMethod] = useState<string>('');
-    const [range_date, setRangeDate] = useState<Date[]>([
-        moment().startOf('day').toDate(),
-        moment().endOf('day').toDate(),
-    ]);
-    const [timeRange, setTimeRange] = useState<TimeRange>({
-        start: { hour: '00', minute: '00' },
-        end: { hour: '23', minute: '59' },
-    });
-    const [timeFilterEnabled, setTimeFilterEnabled] = useState<boolean>(false);
-    const [optionsRole, setOptionsRole] = useState<Options[]>([]);
-
-    // Modal state for viewing full response body
-    const { isOpen, onOpen, onClose } = useDisclosure();
-    const [selectedLogResponse, setSelectedLogResponse] = useState<{
-        id: number;
-        request_url: string;
-        response_body: string;
-        size_readable: string;
-    } | null>(null);
-    const [loadingResponse, setLoadingResponse] = useState(false);
+    const [debouncedIdentifier] = useDebounce(identifier_id, 500);
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
-    const handleQueryChange = (newQuery: string) => {
-        setQ(newQuery.trim());
-    };
+    const [range_date, setRangeDate] = useState<Date[]>([
+        moment().startOf("month").toDate(),
+        moment().endOf("month").toDate(),
+    ]);
 
-    // Function to load full response body
-    const loadFullResponse = async (logId: number) => {
-        setLoadingResponse(true);
-        try {
-            const response = await axios.get(`/admin-log/${logId}/response`);
-            setSelectedLogResponse(response.data);
-            onOpen();
-        } catch (err: any) {
-            toast({
-                description: err.response?.data?.message || 'Failed to load response details',
-                ...defaultErrorToastProps,
-            });
-        } finally {
-            setLoadingResponse(false);
+    const total_page = Math.ceil(fraudlist.total / limit);
+    const toast = useToast();
+
+    const getFraudList = useCallback(async () => {
+        if (range_date.length < 2) {
+            return;
         }
-    };
-
-    const getRoleList = async () => {
-        try {
-            const response = await axios.get('/role/filter');
-            const data = response.data.data;
-            const optionsRole = data.map((role: any) => ({
-                label: role.name,
-                value: role.name,
-            }));
-            setOptionsRole(optionsRole);
-            return optionsRole;
-        } catch (err: any) {
-            const errorDescription =
-                err.response?.data?.toString() || err.message || 'An unexpected error occurred.';
-            toast({
-                description: errorDescription,
-                ...defaultErrorToastProps,
-            });
-        }
-    }
-
-    const getListUserActivity = async () => {
         setLoading(true);
-        const params: any = {
+
+        const params = {
             limit,
-            search: q,
             offset: page * limit,
-            start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-            end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-            role_name: queryRole,
-            request_method: queryMethod,
+            start_date: moment(range_date[0]).format("YYYY-MM-DD"),
+            end_date: moment(range_date[1]).format("YYYY-MM-DD"),
+            type: queryType,
+            fraud_status: 'POTENTIAL_FRAUD',
+            identifier_id: debouncedIdentifier,
         };
 
-        if (timeFilterEnabled) {
-            params.start_time = `${timeRange.start.hour}:${timeRange.start.minute}`;
-            params.end_time = `${timeRange.end.hour}:${timeRange.end.minute}`;
-        }
-
-        if (!range_date[0] || !range_date[1]) {
-            return;
-        }
-        if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
-            toast({
-                description: 'Date cannot be over than 3 months',
-                ...defaultErrorToastProps,
-            });
-            return;
-        }
-
         try {
-            const response = await axios.get('/admin-log', {
-                params,
-            });
-
-            setUserLog(response.data);
-
-            // Debug: Check what data we're receiving
-            console.log('🔍 Response data sample:', {
-                total: response.data.total,
-                dataLength: response.data.data.length,
-                firstItem: response.data.data[0],
-                hasResponsePreview: !!response.data.data[0]?.response_body_preview,
-                hasLargeResponse: response.data.data[0]?.has_large_response,
-                responseBodyLength: response.data.data[0]?.response_body?.length,
-                responsePreviewLength: response.data.data[0]?.response_body_preview?.length,
-            });
-
-            if (response.data.total === 0) {
+            const response = await axios.get("/watchlist-fraud", { params });
+            setFraudList(response.data);
+            if (response.data.data.length === 0) {
                 toast({
-                    description: 'Data tidak ditemukan atau tidak ada transaksi',
+                    description: "Data tidak ditemukan atau tidak ada transaksi",
                     ...defaultErrorToastProps,
                 });
             }
         } catch (err: any) {
-            toast({
-                description: err.response.data.toString(),
-                ...defaultErrorToastProps,
-            });
+            alert(err.response.data.toString());
         } finally {
             setLoading(false);
             setIsLoadedDataInit(true);
         }
-    }
+    }, [
+        limit,
+        page,
+        identifier_id,
+        toast,
+        queryType,
+        range_date,
+    ]);
 
     async function exportList() {
-        setLoading(true);
-
+        setLoadingDownload(true);
         if (!range_date[0] || !range_date[1]) {
             return;
         }
-
-        if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
+        if (moment(range_date[1]).diff(range_date[0], "days") >= 90) {
             toast({
-                description: 'Date cannot be over than 3 months',
+                description: "Date cannot be over than 3 months",
                 ...defaultErrorToastProps,
             });
             return;
         }
 
         try {
-            const totalData = userLog.total ?? 0;
-
-            console.log('totalData', totalData);
+            const totalData = fraudlist.total ?? 0;
 
             if (totalData === 0) {
                 console.log(process.env.LIMIT_EXPORT_DATA ?? 25000);
                 toast({
-                    description: 'No transactions found for export.',
+                    description: "No transactions found for export.",
                     ...defaultErrorToastProps,
                 });
                 return;
@@ -257,57 +136,50 @@ export default function PotentialFraud() {
             const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 25000;
             const totalFile = Math.ceil(totalData / limitData);
 
-            console.log('totalFile', totalFile);
-
-            const take = Number.parseInt(limitData);
+            const take = parseInt(limitData);
             let skip = 0;
 
             const bufferList = [];
-
             for (let i = 1; i <= totalFile; i++) {
-                const response = await axios.get('/admin-log-export', {
+                const response = await axios.get("/watchlist-fraud/export", {
                     params: {
                         limit: take,
-                        search: q,
                         offset: skip,
-                        start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-                        end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-                        role_name: queryRole,
-                        request_method: queryMethod,
+                        start_date: moment(range_date[0]).format("YYYY-MM-DD"),
+                        end_date: moment(range_date[1]).format("YYYY-MM-DD"),
+                        identifier_id: debouncedIdentifier,
+                        type: queryType,
+                        fraud_status: 'POTENTIAL_FRAUD'
                     },
-                    // responseType: "arraybuffer",
                 });
-
                 bufferList.push(response.data.buffer);
                 skip = skip + take;
                 setProgressExport((i / totalFile) * 100);
             }
-
             const zip = new JSZip();
 
             let i = 1;
-            interface BufferFile {
-                data: Uint8Array | ArrayBuffer;
-            }
-
-            for (const file of bufferList as BufferFile[]) {
-                zip.file(`Activites Log Part ${i}.xlsx`, file.data);
+            bufferList.forEach((file: any) => {
+                zip.file(`WatchList Fraud Part ${i}.xlsx`, file.data);
                 i = i + 1;
-            }
+            });
 
-            const content = await zip.generateAsync({ type: 'blob' });
+            const content = await zip.generateAsync({ type: "blob" });
             setTimeout(() => {
-                saveAs(content, `Activites Log List ${moment().format('DD-MM-YYYY HH-mm-ss')}.zip`);
+                saveAs(
+                    content,
+                    `Fraud List ${moment().format("DD-MM-YYYY HH:mm:ss")}.zip`,
+                );
             }, 1000);
         } catch (err: any) {
-            let errorDescription = '';
-            if (err.response?.data instanceof ArrayBuffer) {
-                const decodedString = new TextDecoder().decode(new Uint8Array(err.response.data));
+            let errorDescription = "";
+            if (err.response.data instanceof ArrayBuffer) {
+                const decodedString = new TextDecoder().decode(
+                    new Uint8Array(err.response.data),
+                );
                 errorDescription = decodedString;
             } else {
                 errorDescription = err.response.data.toString();
-                // errorDescription = err.message;
-                // errorDescription = "Ada error"
             }
             toast({
                 description: errorDescription,
@@ -322,90 +194,133 @@ export default function PotentialFraud() {
         }
     }
 
-    const handleApplyTimeRange = (startTime: Time, endTime: Time) => {
-        const startMinutes = parseInt(startTime.hour) * 60 + parseInt(startTime.minute);
-        const endMinutes = parseInt(endTime.hour) * 60 + parseInt(endTime.minute);
-
-        if (startMinutes > endMinutes) {
-            toast({
-                description: 'Start time cannot be greater than end time',
-                ...defaultErrorToastProps,
-            });
-            return;
-        }
-
-        setTimeRange({ start: startTime, end: endTime });
-        setTimeFilterEnabled(true);
-    };
-
-    const resetTimeFilter = () => {
-        setTimeRange({
-            start: { hour: '00', minute: '00' },
-            end: { hour: '23', minute: '59' },
-        });
-        setTimeFilterEnabled(false);
+    const handleQueryChange = (newQuery: string) => {
+        setIdentifierId(newQuery.trim());
     };
 
     const handleClose = () => {
         setIsModalOpen(false);
+        setRefundData(undefined);
+    }
+
+    const [refund_data, setRefundData] = useState<FraudList>();
+    const handleRefund = async (data: FraudList) => {
+        setRefundData(data);
+        setIsModalOpen(true);
+    }
+
+    const proceedRefund = async () => {
+        try {
+            const body = {
+                partner_reff: [refund_data?.partner_reff],
+                type: refund_data?.type,
+                type_trans: "REFUND"
+            };
+            const response = (await axios.post('/void-refund', body)).data;
+            if (response.status === 200) {
+                toast({
+                    description: response.data[0],
+                    ...defaultSuccessToastProps,
+                });
+                return
+            }
+            toast({
+                description: response.data[0],
+                ...defaultErrorToastProps,
+            });
+        } catch (error: any) {
+            toast({
+                description: error?.response?.data?.data[0].toString() || error?.response?.data.toString() || "Refund failed",
+                ...defaultErrorToastProps,
+            });
+        } finally {
+            setIsModalOpen(false);
+            setRefundData(undefined);
+        }
     }
 
     useEffect(() => {
-        getRoleList();
-        getListUserActivity();
+        getFraudList();
     }, []);
 
     useEffect(() => {
         if (isLoadedDataInit) {
-            getListUserActivity();
+            setPage(0);
+            getFraudList();
         }
-    }, [page]);
+    }, [debouncedIdentifier, queryType]);
 
     useEffect(() => {
         if (isLoadedDataInit) {
-            setPage(0);
-            getListUserActivity();
+            getFraudList();
         }
-    }, [limit, q, range_date, queryRole, queryMethod, timeRange, timeFilterEnabled, toast])
+    }, [page, limit]);
+
+    useEffect(() => {
+        setDate(range_date);
+        if (isLoadedDataInit) {
+            if (range_date.length < 2) {
+                return;
+            }
+
+            const start_date = range_date[0];
+            const end_date = moment(range_date[1]);
+            end_date.set({ h: 23, m: 59, s: 59 });
+
+            const diff_day = end_date.diff(start_date, "days");
+
+            if (diff_day >= 90) {
+                toast({
+                    description: "Date cannot over than 3 month",
+                    ...defaultErrorToastProps,
+                });
+                setPage(0);
+                return;
+            }
+
+            setPage(0);
+            getFraudList();
+        }
+    }, [range_date]);
 
     return (
         <>
             <Flex align={'center'} p={'12px'}>
                 <Flex w={'100%'} align={'center'} gap={'10px'} flexWrap={'nowrap'}>
                     <TableSearchFilter
-                        query={q}
+                        query={identifier_id}
                         onQueryChange={handleQueryChange}
                         onDatesChange={setRangeDate}
                         placeholder="Search "
                         dates={range_date}
                         disabledDateFilter={true}
                         enableTooltip={true}
-                        tooltipText="Search Ref, Parter ref, etc.."
+                        tooltipText="Search Ref, Partner ref, etc.."
                     />
                     <TableSearchFilter
-                        query={queryRole}
-                        onQueryChange={setQueryRole}
+                        query={queryType}
+                        onQueryChange={setQueryType}
                         onDatesChange={setRangeDate}
                         dates={range_date}
                         enabledDropdownFilter={true}
                         placeholder={'Type'}
-                        options={optionsRole}
-                        disabledDateFilter={true}
-                        clearValue={queryRole === ''}
+                        options={[
+                            {
+                                label: 'TRANSACTION',
+                                value: 'TRANSACTION',
+                            },
+                            {
+                                label: 'TOPUP',
+                                value: 'TOPUP',
+                            },
+                            {
+                                label: 'TRANSFER',
+                                value: 'TRANSFER',
+                            },
+                        ]}
+                        disabledDateFilter={false}
+                        clearValue={queryType === ''}
                         fullWidth={false}
-                        smallWidth={true}
-                    />
-                    <TableSearchFilter
-                        query={queryMethod}
-                        onQueryChange={setQueryMethod}
-                        onDatesChange={setRangeDate}
-                        dates={range_date}
-                        enabledDropdownFilter={true}
-                        placeholder={'Status'}
-                        options={optionsMethod}
-                        clearValue={queryMethod === ''}
-                        fullWidth={false}
-                        smallWidth={true}
                     />
                 </Flex>
                 <AButton
@@ -420,84 +335,91 @@ export default function PotentialFraud() {
                     Export
                 </AButton>
             </Flex>
-            <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
-                <XTable
-                    loading={loading}
-                    data={{
-                        header: [
-                            {
-                                label: 'Suspected Fraud At',
-                                key: 'suspected_fraud_at',
-                                renderValue: (user: AdminLog) => moment(user.created_at).format('DD-MM-YYYY HH:mm:ss'),
-                            },
-                            {
-                                label: 'Identifier ID',
-                                key: 'identifier_id',
-                                renderValue: (user: AdminLog) => '12313123123123',
-                            },
-                            {
-                                label: 'Partner Ref',
-                                key: 'partner_ref',
-                                renderValue: (user: AdminLog) => '12313123123123',
-                            },
-                            {
-                                label: 'Payment Type',
-                                key: 'payment_type',
-                                renderValue: (user: AdminLog) => 'OVO',
-                            },
-                            {
-                                label: 'Type',
-                                key: 'type',
-                                renderValue: (user: AdminLog) => 'Transaction',
-                            },
-                            {
-                                label: 'Merchant Name',
-                                key: 'merchant_name',
-                                renderValue: (user: AdminLog) => 'Test Merchant',
-                            },
-                            {
-                                label: 'Customer Name',
-                                key: 'customer_name',
-                                renderValue: (user: AdminLog) => 'User Test',
-                            },
-                            {
-                                label: 'Payment Gateaway',
-                                key: 'payment_gateaway',
-                                renderValue: (user: AdminLog) => '100.000',
-                            },
-                            {
-                                label: 'Action',
-                                key: 'action',
-                                renderValue: (user: AdminLog) => {
-                                    return (
-                                        <Box>
-                                            <Text fontSize="sm" fontWeight={'bold'} color="#0085E4">
-                                                Fraud & Refund
-                                            </Text>
-                                        </Box>
-                                    )
-                                },
-                            },
-                        ],
-                        data: userLog.data,
-                    }}
-                />
-                <Flex p={'12px 18px'}>
-                    <Pagination
-                        page={page}
-                        numberOfPages={total_page}
-                        limit={limit}
-                        onLimitChange={(newLimit) => {
-                            setLimit(newLimit);
-                        }}
-                        onPageChange={(newPage) => {
-                            setPage(newPage);
-                        }}
-                    />
+            <ShadowContainer p={0}>
+                <Flex direction={"column"} w={"100%"} gap={"12px"}>
+                    <Flex
+                        borderRadius={"12px"}
+                        bg={"#FFF"}
+                        direction={"column"}
+                        gap={"12px"}
+                    >
+                        <XTable
+                            loading={loading}
+                            data={{
+                                header: [
+                                    {
+                                        label: 'Suspected Fraud At',
+                                        key: 'suspected_fraud_at',
+                                        renderValue: (data: FraudList) => moment(data.transaction_date).format('DD-MM-YYYY HH:mm:ss'),
+                                    },
+                                    {
+                                        label: 'Identifier ID',
+                                        key: 'identifier_id',
+                                        renderValue: (data: FraudList) => data.identifier_id,
+                                    },
+                                    {
+                                        label: 'Partner Ref',
+                                        key: 'partner_ref',
+                                        renderValue: (data: FraudList) => data.partner_reff,
+                                    },
+                                    {
+                                        label: 'Payment Type',
+                                        key: 'payment_type',
+                                        renderValue: (data: FraudList) => data.transaction.type,
+                                    },
+                                    {
+                                        label: 'Type',
+                                        key: 'type',
+                                        renderValue: (data: FraudList) => data.type,
+                                    },
+                                    {
+                                        label: 'Merchant Name',
+                                        key: 'merchant_name',
+                                        renderValue: (data: FraudList) => data.merchant.name,
+                                    },
+                                    {
+                                        label: 'Customer Name',
+                                        key: 'customer_name',
+                                        renderValue: (data: FraudList) => data.customer_name,
+                                    },
+                                    {
+                                        label: 'Payment Gateaway',
+                                        key: 'payment_gateaway',
+                                        renderValue: (data: FraudList) => data.pg_name,
+                                    },
+                                    {
+                                        label: 'Action',
+                                        key: 'action',
+                                        renderValue: (data: FraudList) => {
+                                            return (
+                                                <Box>
+                                                    <Text fontSize="sm" fontWeight={'bold'} color="#0085E4" onClick={() => handleRefund(data)}> 
+                                                        Fraud & Refund
+                                                    </Text>
+                                                </Box>
+                                            )
+                                        },
+                                    },
+                                ],
+                                data: fraudlist.data,
+                            }}
+                        />
+                        <Flex p={"12px 18px"}>
+                            <Pagination
+                                page={page}
+                                numberOfPages={total_page}
+                                limit={limit}
+                                onLimitChange={setLimit}
+                                onPageChange={setPage}
+                            />
+                        </Flex>
+                    </Flex>
                 </Flex>
-            </Flex>
-
-            {/* Modal for viewing full response body */}
+            </ShadowContainer>
+            <ModalExportLoading
+                setOnModalReady={setModalExport}
+                progressExport={progressExport}
+            />
             <Modal isOpen={isModalOpen} onClose={() => handleClose()}>
                 <ModalOverlay></ModalOverlay>
                 <ModalContent>
@@ -525,7 +447,7 @@ export default function PotentialFraud() {
                                     border: '1px',
                                     borderColor: '#0085E4',
                                 }}
-                                onClick={() => handleClose()}
+                                onClick={() => proceedRefund()}
                                 w={'50%'}
                             >
                                 Yes, Continue
