@@ -140,9 +140,9 @@ export default function (props: WithAdminPageProps) {
   const [querySelectMid, setQuerySelectMid] = useState<string>('');
   const [midList, setMidList] = useState<{ label: string; value: string }[]>([]);
   const [midPagination, setMidPagination] = useState({
-      hasMore: false,
-      limit: 10,
-      offset: 0
+    hasMore: false,
+    limit: 10,
+    offset: 0
   });
   const [queryMid, setQueryMid] = useState<string>('');
   const [debouncedMid] = useDebounce(queryMid, 500);
@@ -230,13 +230,13 @@ export default function (props: WithAdminPageProps) {
           search: searchQuery
         },
       })).data;
-      
+
       if (!response) return;
-      
+
       const map_mid_list = response.data?.map((item: any) => {
         return { label: item.mid, value: item.mid }
       }) || [];
-      
+
       setMidPagination({
         hasMore: response.data?.length === 10,
         limit: 10,
@@ -250,12 +250,12 @@ export default function (props: WithAdminPageProps) {
       setLoadingMid(false);
     }
   }
-  
+
   async function getMidListScroll() {
     if (!midPagination.hasMore || loadingMid) {
       return;
     }
-    
+
     setLoadingMid(true);
     try {
       const newOffset = midPagination.offset + midPagination.limit;
@@ -274,17 +274,17 @@ export default function (props: WithAdminPageProps) {
         }));
         return;
       }
-      
+
       const map_mid_list = response.data.map((item: any) => {
         return { label: item.mid, value: item.mid }
       });
-      
+
       setMidPagination(prev => ({
         ...prev,
         hasMore: response.data.length === prev.limit,
         offset: newOffset
       }));
-      
+
       setMidList(prev => [...prev, ...map_mid_list]);
     } catch (err: any) {
       console.error('Error fetching more MID:', err);
@@ -511,7 +511,7 @@ export default function (props: WithAdminPageProps) {
       getListProfitMerchant();
     }
   }, [page]);
-  
+
   useEffect(() => {
     if (isLoadedDataInit) {
       setPage(0);
@@ -696,8 +696,16 @@ export default function (props: WithAdminPageProps) {
               loading={loading}
               data={{
                 onRowClick(row: any) {
-                  window.location.href = `/main/profit/merchant/${row.merchant_id
-                    }/?range_date=${range_date}&pg=${tempPg.join(',')}`;
+                  const params = new URLSearchParams();
+                  params.append('range_date', range_date?.toString() || '');
+                  params.append('pg', tempPg.join(','));
+                  if (querySelectPartner) {
+                    params.append('partner', querySelectPartner);
+                  }
+                  if (midName.length > 0) {
+                    params.append('mid', midName.join(','));
+                  }
+                  window.location.href = `/main/profit/merchant/${row.merchant_id}/?${params.toString()}`;
                 },
                 header: [
                   {

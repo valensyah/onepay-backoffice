@@ -29,6 +29,7 @@ export function TabProfitMerchantTransaction() {
   const { id } = router.query;
   const { pg } = router.query;
   const { range_date } = router.query;
+  const { partner, mid } = router.query;
   const [loading, setLoading] = useState<boolean>(false);
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
@@ -74,6 +75,8 @@ export function TabProfitMerchantTransaction() {
             status: 'SETTLED',
             type: queryPaymentChannel && Number(queryPaymentChannel),
             pg_id: pg,
+            ...(partner && partner !== 'undefined' && { partner_id: Number(partner) }),
+            ...(mid && mid !== 'undefined' && { mid: mid }),
           },
         });
 
@@ -157,20 +160,22 @@ export function TabProfitMerchantTransaction() {
               merchant_id: id,
               status: 'SETTLED',
               pg_id: pg,
+              ...(partner && partner !== 'undefined' && { partner_id: Number(partner) }),
+              ...(mid && mid !== 'undefined' && { mid: mid }),
             }
           });
 
           bufferList.push(data.data.buffer)
           skip = skip + take;
-          setProgressExport((i / totalFile) *100);
+          setProgressExport((i / totalFile) * 100);
         }
 
         const zip = new JSZip();
 
         let i = 1;
         bufferList.forEach((file: any) => {
-            zip.file(`Transaction Profit List Part ${i}.xlsx`, file.data);
-            i = i +  1;
+          zip.file(`Transaction Profit List Part ${i}.xlsx`, file.data);
+          i = i + 1;
         });
 
         const content = await zip.generateAsync({ type: 'blob' });
@@ -369,7 +374,7 @@ export function TabProfitMerchantTransaction() {
               renderValue(trx: Transaction) {
                 return formatRupiah(
                   Number(trx.company_fee_final) +
-                    Number(trx.company_additional_fee_final),
+                  Number(trx.company_additional_fee_final),
                 );
               },
             },
@@ -379,7 +384,7 @@ export function TabProfitMerchantTransaction() {
               renderValue(trx: Transaction) {
                 return formatRupiah(
                   Number(trx.partner_fee_final) +
-                    Number(trx.partner_additional_fee_final),
+                  Number(trx.partner_additional_fee_final),
                 );
               },
             },
@@ -389,7 +394,7 @@ export function TabProfitMerchantTransaction() {
               renderValue(trx: Transaction) {
                 return formatRupiah(
                   Number(trx.third_party_fee_final) +
-                    Number(trx.third_party_additional_fee_final),
+                  Number(trx.third_party_additional_fee_final),
                 );
               },
             },
@@ -399,7 +404,7 @@ export function TabProfitMerchantTransaction() {
               renderValue(trx: Transaction) {
                 return formatRupiah(
                   Number(trx.aggregator_fee) +
-                    Number(trx.aggregator_additional_fee_final),
+                  Number(trx.aggregator_additional_fee_final),
                 );
               },
             },
@@ -409,7 +414,7 @@ export function TabProfitMerchantTransaction() {
               renderValue(trx: Transaction) {
                 return formatRupiah(
                   Number(trx.team_fee_final) +
-                    Number(trx.team_additional_fee_final),
+                  Number(trx.team_additional_fee_final),
                 );
               },
             },
