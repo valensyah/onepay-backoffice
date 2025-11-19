@@ -699,9 +699,6 @@ export default function (props: WithAdminPageProps) {
                   const params = new URLSearchParams();
                   params.append('range_date', range_date?.toString() || '');
                   params.append('pg', tempPg.join(','));
-                  if (querySelectPartner) {
-                    params.append('partner', querySelectPartner);
-                  }
                   if (midName.length > 0) {
                     params.append('mid', midName.join(','));
                   }
