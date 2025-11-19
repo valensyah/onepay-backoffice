@@ -27,7 +27,7 @@ export function TabProfitMerchantTopup() {
   const router = useRouter();
   const { id, pg } = router.query;
   const { range_date } = router.query;
-  const { partner, mid } = router.query;
+  const { partner } = router.query;
   const [loading, setLoading] = useState<boolean>(false);
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
@@ -74,7 +74,6 @@ export function TabProfitMerchantTopup() {
             channel_id: queryPaymentChannel && queryPaymentChannel,
             pg_id: pg,
             ...(partner && partner !== 'undefined' && { partner_id: Number(partner) }),
-            ...(mid && mid !== 'undefined' && { mid: mid }),
           },
         });
 
@@ -159,7 +158,6 @@ export function TabProfitMerchantTopup() {
               search: q,
               pg_id: pg,
               ...(partner && partner !== 'undefined' && { partner_id: Number(partner) }),
-              ...(mid && mid !== 'undefined' && { mid: mid }),
             },
           });
 
