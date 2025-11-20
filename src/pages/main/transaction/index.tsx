@@ -1727,6 +1727,27 @@ export default function (props: WithAdminPageProps) {
                   </Box>
                   <Text ml={8}>Update Status</Text>
                 </Flex>
+                {(currentStatus === 'EXPIRED' || currentStatus === 'UNPAID') && (
+                  <Flex
+                    align={'center'}
+                    position={'relative'}
+                    cursor={'pointer'}
+                    onClick={() => {
+                      // TODO: Implement void action
+                    }}
+                  >
+                    <Box position={'absolute'} zIndex={99}>
+                      <Image
+                        ml={1}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/void.svg'}
+                      />
+                    </Box>
+                    <Text ml={8}>Void</Text>
+                  </Flex>
+                )}
                 {(currentStatus === 'PAID' || currentStatus === 'SETTLED') && (
                   <Flex
                     align={'center'}
