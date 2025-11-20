@@ -115,6 +115,7 @@ export default function (props: WithAdminPageProps) {
   const [loading_update_status, setLoadingUpdateStatus] = useState<boolean>(false);
   const [loading_fraud_status, setLoadingFraudStatus] = useState<boolean>(false);
   const [loading_log_status, setLoadingLogStatus] = useState<boolean>(false);
+  const [loading_void, setLoadingVoid] = useState<boolean>(false);
   const [queryMerchant, setQueryMerchant] = useState<string>('');
   const [callback_url, setCallbackUrl] = useState<string>('');
   const [fraud_description, setFraudTransaction] = useState<string>('');
@@ -464,6 +465,31 @@ export default function (props: WithAdminPageProps) {
       }
     } finally {
       setLoadingResendWebhook(false);
+    }
+  }
+
+  async function voidTransaction(transaction: Transaction) {
+    setLoadingVoid(true);
+    try {
+      const response = await axios.post('/void-refund', {
+        partner_reff: [transaction.partner_reff],
+        type: 'TRANSACTION',
+        type_trans: 'VOID',
+      });
+
+      toast({
+        description: response.data.data[0] || 'Void transaction success',
+        ...defaultSuccessToastProps,
+      });
+      modalVoid.onClose();
+      getListTransaction();
+    } catch (err: any) {
+      toast({
+        description: err.response?.data?.toString() || 'Failed to void transaction',
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setLoadingVoid(false);
     }
   }
 
@@ -2368,10 +2394,8 @@ export default function (props: WithAdminPageProps) {
               Cancel
             </Button>
             <Button
-              onClick={() => {
-                // TODO: Implement void transaction API call
-                modalVoid.onClose();
-              }}
+              onClick={() => voidTransaction(transaction)}
+              isLoading={loading_void}
               bgColor="white"
               color="#000"
               borderWidth="1px"
