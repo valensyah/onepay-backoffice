@@ -472,7 +472,7 @@ export default function (props: WithAdminPageProps) {
     try {
       const response = await axios.post('/void-refund', {
         partner_reff: [transaction.partner_reff],
-        type: 'TRANSFER',
+        type: transaction.pra_disburse?.assign_payment_method?.type === 'WITHDRAW' ? 'WITHDRAW' : 'TRANSFER',
         type_trans: 'VOID',
       });
 
