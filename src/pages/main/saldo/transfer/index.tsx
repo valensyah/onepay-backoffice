@@ -898,13 +898,20 @@ export default function (props: WithAdminPageProps) {
                       label: 'Fraud Status',
                       key: 'id',
                       renderValue(trx: SendMoneyTransaction) {
-                        return trx.fraud_status === 'NORMAL' ? (
-                          <Badge colorScheme="green">Normal</Badge>
-                        ) : trx.fraud_status === 'FRAUD_DETECTED' ? (
-                          <Badge colorScheme="red">Fraud Detected</Badge>
-                        ) : (
-                          <Badge colorScheme="green">-</Badge>
-                        );
+                        const getStatusStyle = (fraud_status: string) => {
+                          switch (fraud_status) {
+                            case 'NORMAL':
+                              return <Badge colorScheme="green">Normal</Badge>;
+                            case 'POTENTIAL_FRAUD':
+                              return <Badge colorScheme="yellow">Potential Fraud</Badge>;
+                            case 'FRAUD_DETECTED':
+                              return <Badge colorScheme="red">Fraud Detected</Badge>;
+                            default:
+                              return <Badge>UNKNOWN</Badge>;
+                          }
+                        };
+
+                        return getStatusStyle(trx.fraud_status);
                       },
                     },
                     {
