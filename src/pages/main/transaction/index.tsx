@@ -1776,10 +1776,7 @@ export default function (props: WithAdminPageProps) {
                 {props.admin.role.list_role_permission
                   .map((rp: RolePermission) => rp.permission?.label.toLowerCase())
                   .includes('watchlist-fraud') &&
-                  (currentStatus === 'FAILED' ||
-                    (trx.void_refund &&
-                      trx.void_refund.length > 0 &&
-                      trx.void_refund[0].type === 'REFUND')) && (
+                  (currentStatus === 'PAID' || currentStatus === 'SETTLED') && (
                     <Flex
                       align={'center'}
                       position={'relative'}
@@ -1798,7 +1795,7 @@ export default function (props: WithAdminPageProps) {
                           src={'/icons/wallet-search.svg'}
                         />
                       </Box>
-                      <Text ml={8}>Update Fraud</Text>
+                      <Text ml={8}>Add Potential Fraud</Text>
                     </Flex>
                   )}
               </Flex>
