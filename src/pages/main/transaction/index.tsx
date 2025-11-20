@@ -115,6 +115,7 @@ export default function (props: WithAdminPageProps) {
   const [loading_update_status, setLoadingUpdateStatus] = useState<boolean>(false);
   const [loading_fraud_status, setLoadingFraudStatus] = useState<boolean>(false);
   const [loading_log_status, setLoadingLogStatus] = useState<boolean>(false);
+  const [loading_void, setLoadingVoid] = useState<boolean>(false);
   const [queryMerchant, setQueryMerchant] = useState<string>('');
   const [callback_url, setCallbackUrl] = useState<string>('');
   const [fraud_description, setFraudTransaction] = useState<string>('');
@@ -134,6 +135,7 @@ export default function (props: WithAdminPageProps) {
   const modalUpdate = useDisclosure();
   const modalFraud = useDisclosure();
   const modalLog = useDisclosure();
+  const modalVoid = useDisclosure();
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
   const [pg, setPg] = useState<string[]>([]);
@@ -463,6 +465,31 @@ export default function (props: WithAdminPageProps) {
       }
     } finally {
       setLoadingResendWebhook(false);
+    }
+  }
+
+  async function voidTransaction(transaction: Transaction) {
+    setLoadingVoid(true);
+    try {
+      const response = await axios.post('/void-refund', {
+        partner_reff: [transaction.partner_reff],
+        type: 'TRANSACTION',
+        type_trans: 'VOID',
+      });
+
+      toast({
+        description: response.data.data[0] || 'Void transaction success',
+        ...defaultSuccessToastProps,
+      });
+      modalVoid.onClose();
+      getListTransaction();
+    } catch (err: any) {
+      toast({
+        description: err.response?.data?.toString() || 'Failed to void transaction',
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setLoadingVoid(false);
     }
   }
 
@@ -830,6 +857,7 @@ export default function (props: WithAdminPageProps) {
           {modalUpdateStatus(transaction)}
           {modalFraudReport(transaction)}
           {modalLogStatus(transaction)}
+          {modalVoidTransaction(transaction)}
         </Portal>
         <Box bgColor={'white'} borderRadius={10}>
           <Flex gap={'18px'}>
@@ -1729,6 +1757,28 @@ export default function (props: WithAdminPageProps) {
                   </Box>
                   <Text ml={8}>Update Status</Text>
                 </Flex>
+                {(currentStatus === 'EXPIRED' || currentStatus === 'UNPAID') && (
+                  <Flex
+                    align={'center'}
+                    position={'relative'}
+                    cursor={'pointer'}
+                    onClick={() => {
+                      setTransaction(trx);
+                      modalVoid.onOpen();
+                    }}
+                  >
+                    <Box position={'absolute'} zIndex={99}>
+                      <Image
+                        ml={1}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/void.svg'}
+                      />
+                    </Box>
+                    <Text ml={8}>Void</Text>
+                  </Flex>
+                )}
                 {(currentStatus === 'PAID' || currentStatus === 'SETTLED') && (
                   <Flex
                     align={'center'}
@@ -2202,6 +2252,159 @@ export default function (props: WithAdminPageProps) {
           <ModalFooter>
             <Button onClick={modalLog.onClose} color={'white'} bgColor={'grey'} mx={'auto'}>
               Close
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+    );
+  }
+
+  function modalVoidTransaction(transaction: Transaction) {
+    // Get payment method
+    const getPaymentMethod = () => {
+      if (transaction.data_qris && transaction.data_qris.length > 0) {
+        return 'QRIS';
+      } else if (transaction.data_ewallet && transaction.data_ewallet.length > 0) {
+        return 'E-Wallet';
+      } else if (transaction.data_ovo && transaction.data_ovo.length > 0) {
+        return 'OVO';
+      } else if (transaction.data_virtual_account && transaction.data_virtual_account.length > 0) {
+        return `${transaction.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
+          transaction.data_virtual_account[0].virtual_account_number
+        }`;
+      } else {
+        return '-';
+      }
+    };
+
+    // Get payment gateway
+    const getPaymentGateway = () => {
+      return (
+        transaction?.pg_name?.toLocaleUpperCase() ||
+        transaction?.type?.assign_payment_method?.pg?.name?.toLocaleUpperCase() ||
+        '-'
+      );
+    };
+
+    return (
+      <Modal isOpen={modalVoid.isOpen} onClose={modalVoid.onClose} isCentered>
+        <ModalOverlay />
+        <ModalContent maxW="450px">
+          <ModalHeader
+            fontSize="20px"
+            fontWeight="bold"
+            color="#000"
+            // borderBottom="1px dashed #E0E0E0"
+            pb={4}
+          >
+            Void Transaction
+          </ModalHeader>
+          <ModalCloseButton />
+          <ModalBody py={6}>
+            <Flex direction="column" gap={3}>
+              <Text fontSize="14px" color="#666" mb={2}>
+                Please check the following details:
+              </Text>
+              <Box bgColor="#F5F5F5" borderRadius="8px" p={4}>
+                <Flex direction="column" gap={2}>
+                  <Flex>
+                    <Text fontSize="14px" color="#000" minW="140px">
+                      Payment Gateway
+                    </Text>
+                    <Text fontSize="14px" color="#000" mr={2}>
+                      :
+                    </Text>
+                    <Text fontSize="14px" color="#000" fontWeight="500">
+                      {getPaymentGateway()}
+                    </Text>
+                  </Flex>
+                  <Flex>
+                    <Text fontSize="14px" color="#000" minW="140px">
+                      Transaction ID
+                    </Text>
+                    <Text fontSize="14px" color="#000" mr={2}>
+                      :
+                    </Text>
+                    <Text fontSize="14px" color="#000" fontWeight="500">
+                      {transaction.id}
+                    </Text>
+                  </Flex>
+                  <Flex>
+                    <Text fontSize="14px" color="#000" minW="140px">
+                      Partner Reff
+                    </Text>
+                    <Text fontSize="14px" color="#000" mr={2}>
+                      :
+                    </Text>
+                    <Text fontSize="14px" color="#000" fontWeight="500">
+                      {transaction.partner_reff || '-'}
+                    </Text>
+                  </Flex>
+                  <Flex>
+                    <Text fontSize="14px" color="#000" minW="140px">
+                      Payment Method
+                    </Text>
+                    <Text fontSize="14px" color="#000" mr={2}>
+                      :
+                    </Text>
+                    <Text fontSize="14px" color="#000" fontWeight="500">
+                      {getPaymentMethod()}
+                    </Text>
+                  </Flex>
+                  <Flex>
+                    <Text fontSize="14px" color="#000" minW="140px">
+                      Fee Final
+                    </Text>
+                    <Text fontSize="14px" color="#000" mr={2}>
+                      :
+                    </Text>
+                    <Text fontSize="14px" color="#000" fontWeight="500">
+                      {formatRupiah(Number(transaction.fee_final) + Number(transaction.aditional_fee_final))}
+                    </Text>
+                  </Flex>
+                  <Flex>
+                    <Text fontSize="14px" color="#000" minW="140px">
+                      Amount
+                    </Text>
+                    <Text fontSize="14px" color="#000" mr={2}>
+                      :
+                    </Text>
+                    <Text fontSize="14px" color="#000" fontWeight="500">
+                      {formatRupiah(transaction.amount)}
+                    </Text>
+                  </Flex>
+                </Flex>
+              </Box>
+              <Text fontSize="14px" color="#666" mt={3} pt={4}>
+                Ensure all information is correct before void the transaction
+              </Text>
+            </Flex>
+          </ModalBody>
+          <ModalFooter gap={3}>
+            <Button
+              onClick={modalVoid.onClose}
+              bgColor="#FF0000"
+              color="white"
+              _hover={{ bgColor: '#CC0000' }}
+              borderRadius="25px"
+              px={8}
+              width="48%"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => voidTransaction(transaction)}
+              isLoading={loading_void}
+              bgColor="white"
+              color="#000"
+              borderWidth="1px"
+              borderColor="#E0E0E0"
+              _hover={{ bgColor: '#F5F5F5' }}
+              borderRadius="25px"
+              px={8}
+              width="48%"
+            >
+              Yes, Void
             </Button>
           </ModalFooter>
         </ModalContent>
