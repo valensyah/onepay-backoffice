@@ -310,19 +310,19 @@ export default function (props: WithAdminPageProps) {
       // Then show appropriate toast
       if (hasSuccess && !hasErrors) {
         toast({
-          description: res.data.data.error,
+          description: res.data.data[0],
           status: 'success',
           duration: 5000,
           isClosable: true,
         });
       } else if (hasErrors && !hasSuccess) {
         toast({
-          description: res.data.data.error,
+          description: res.data.data[0],
           ...defaultErrorToastProps,
         });
       } else if (hasErrors && hasSuccess) {
         toast({
-          description: res.data.data.error,
+          description: res.data.data[0],
           status: 'warning',
           duration: 5000,
           isClosable: true,
