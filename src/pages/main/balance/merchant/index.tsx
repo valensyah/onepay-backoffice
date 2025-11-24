@@ -299,27 +299,30 @@ export default function (props: WithAdminPageProps) {
       });
 
       setResProcessRefund(res.data.data);
-      modalRefundSuccessReview.onOpen();
-      
+
       // Check if there are any errors in the response
       const hasErrors = res.data.data.some((msg: string) => msg.startsWith('Error:'));
       const hasSuccess = res.data.data.some((msg: string) => msg.startsWith('Success:'));
-      
+
+      // Open modal first to show detailed results
+      modalRefundSuccessReview.onOpen();
+
+      // Then show appropriate toast
       if (hasSuccess && !hasErrors) {
         toast({
-          description: `All ${type} operations completed successfully`,
+          description: res.data.data.error,
           status: 'success',
           duration: 5000,
           isClosable: true,
         });
       } else if (hasErrors && !hasSuccess) {
         toast({
-          description: `All ${type} operations failed. Please check the summary.`,
+          description: res.data.data.error,
           ...defaultErrorToastProps,
         });
       } else if (hasErrors && hasSuccess) {
         toast({
-          description: `${type} completed with some errors. Please check the summary.`,
+          description: res.data.data.error,
           status: 'warning',
           duration: 5000,
           isClosable: true,
@@ -483,23 +486,23 @@ export default function (props: WithAdminPageProps) {
           <PopoverContent maxWidth="200px" maxHeight="300px">
             <PopoverBody>
               <Flex direction={'column'} gap={3} mr={2}>
-                 {props.admin?.role?.list_role_permission
-                .map((rp: any) => rp.permission?.label)
-                .includes('balance-history') && (
-                <Flex align={'center'} position={'relative'} cursor={'pointer'}>
-                  <Link href={`/main/balance/history/${mtop.merchant.id}`}>
-                    <Box position={'absolute'} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={'20px'}
-                        h={'20px'}
-                        objectFit={'contain'}
-                        src={'/icons/wallet-search.svg'}
-                      />
-                    </Box>
-                    <Text ml={8}>History Balance</Text>
-                  </Link>
-                </Flex>
+                {props.admin?.role?.list_role_permission
+                  .map((rp: any) => rp.permission?.label)
+                  .includes('balance-history') && (
+                  <Flex align={'center'} position={'relative'} cursor={'pointer'}>
+                    <Link href={`/main/balance/history/${mtop.merchant.id}`}>
+                      <Box position={'absolute'} zIndex={99}>
+                        <Image
+                          ml={1}
+                          w={'20px'}
+                          h={'20px'}
+                          objectFit={'contain'}
+                          src={'/icons/wallet-search.svg'}
+                        />
+                      </Box>
+                      <Text ml={8}>History Balance</Text>
+                    </Link>
+                  </Flex>
                 )}
                 <Flex
                   align={'center'}
@@ -522,9 +525,9 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Add Transfer</Text>
                   </Link>
                 </Flex>
-                 {props.admin?.role?.list_role_permission
-                .map((rp: any) => rp.permission?.label)
-                .includes('cashback') && (
+                {props.admin?.role?.list_role_permission
+                  .map((rp: any) => rp.permission?.label)
+                  .includes('cashback') && (
                   <Flex align={'center'} position={'relative'} cursor={'pointer'}>
                     <Link href={`/main/balance/merchant/cashback/${mtop.merchant.id}`}>
                       <Box position={'absolute'} zIndex={99}>
@@ -541,8 +544,8 @@ export default function (props: WithAdminPageProps) {
                   </Flex>
                 )}
                 {props.admin?.role?.list_role_permission
-                .map((rp: any) => rp.permission?.label)
-                .includes('void-refund') && (
+                  .map((rp: any) => rp.permission?.label)
+                  .includes('void-refund') && (
                   <>
                     <Flex
                       align={'center'}
