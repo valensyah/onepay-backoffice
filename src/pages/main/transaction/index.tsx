@@ -1692,7 +1692,7 @@ export default function (props: WithAdminPageProps) {
           </Text>
         </PopoverTrigger>
         <Portal>
-          <PopoverContent maxWidth="200px" maxHeight="300px">
+          <PopoverContent maxWidth="280px" maxHeight="300px" marginRight="62px">
             <PopoverBody>
               <Flex direction={'column'} gap={3} mr={2}>
                 <Flex align={'center'} position={'relative'} cursor={'pointer'}>
@@ -1757,7 +1757,7 @@ export default function (props: WithAdminPageProps) {
                   </Box>
                   <Text ml={8}>Update Status</Text>
                 </Flex>
-                {(currentStatus === 'EXPIRED' || currentStatus === 'UNPAID') && (
+                {(currentStatus !== 'SETTLED') && (
                   <Flex
                     align={'center'}
                     position={'relative'}
@@ -1828,7 +1828,7 @@ export default function (props: WithAdminPageProps) {
                 {props.admin.role.list_role_permission
                   .map((rp: RolePermission) => rp.permission?.label.toLowerCase())
                   .includes('watchlist-fraud') &&
-                  (currentStatus === 'PAID' || currentStatus === 'SETTLED') && (
+                  (currentStatus === 'SETTLED') && (
                     <Flex
                       align={'center'}
                       position={'relative'}
