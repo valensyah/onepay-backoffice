@@ -33,7 +33,6 @@ import {
   useToast,
 } from '@chakra-ui/react';
 import axios from 'axios';
-
 import { XInputSelect } from '@/components/form/input/XInputSelect';
 import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
 import { OnModalReady } from '@/components/modal/ModalInfo';
@@ -300,10 +299,38 @@ export default function (props: WithAdminPageProps) {
       });
 
       setResProcessRefund(res.data.data);
+
+      // Check if there are any errors in the response
+      const hasErrors = res.data.data.some((msg: string) => msg.startsWith('Error:'));
+      const hasSuccess = res.data.data.some((msg: string) => msg.startsWith('Success:'));
+
+      // Open modal first to show detailed results
       modalRefundSuccessReview.onOpen();
+
+      // Then show appropriate toast
+      if (hasSuccess && !hasErrors) {
+        toast({
+          description: res.data.data[0],
+          status: 'success',
+          duration: 5000,
+          isClosable: true,
+        });
+      } else if (hasErrors && !hasSuccess) {
+        toast({
+          description: res.data.data[0],
+          ...defaultErrorToastProps,
+        });
+      } else if (hasErrors && hasSuccess) {
+        toast({
+          description: res.data.data[0],
+          status: 'warning',
+          duration: 5000,
+          isClosable: true,
+        });
+      }
     } catch (err: any) {
       toast({
-        description: err.response.data.toString(),
+        description: err.response?.data?.toString() || 'An error occurred',
         ...defaultErrorToastProps,
       });
     } finally {
@@ -459,23 +486,23 @@ export default function (props: WithAdminPageProps) {
           <PopoverContent maxWidth="200px" maxHeight="300px">
             <PopoverBody>
               <Flex direction={'column'} gap={3} mr={2}>
-                 {props.admin?.role?.list_role_permission
-                .map((rp: any) => rp.permission?.label)
-                .includes('balance-history') && (
-                <Flex align={'center'} position={'relative'} cursor={'pointer'}>
-                  <Link href={`/main/balance/history/${mtop.merchant.id}`}>
-                    <Box position={'absolute'} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={'20px'}
-                        h={'20px'}
-                        objectFit={'contain'}
-                        src={'/icons/wallet-search.svg'}
-                      />
-                    </Box>
-                    <Text ml={8}>History Balance</Text>
-                  </Link>
-                </Flex>
+                {props.admin?.role?.list_role_permission
+                  .map((rp: any) => rp.permission?.label)
+                  .includes('balance-history') && (
+                  <Flex align={'center'} position={'relative'} cursor={'pointer'}>
+                    <Link href={`/main/balance/history/${mtop.merchant.id}`}>
+                      <Box position={'absolute'} zIndex={99}>
+                        <Image
+                          ml={1}
+                          w={'20px'}
+                          h={'20px'}
+                          objectFit={'contain'}
+                          src={'/icons/wallet-search.svg'}
+                        />
+                      </Box>
+                      <Text ml={8}>History Balance</Text>
+                    </Link>
+                  </Flex>
                 )}
                 <Flex
                   align={'center'}
@@ -498,9 +525,9 @@ export default function (props: WithAdminPageProps) {
                     <Text ml={8}>Add Transfer</Text>
                   </Link>
                 </Flex>
-                 {props.admin?.role?.list_role_permission
-                .map((rp: any) => rp.permission?.label)
-                .includes('cashback') && (
+                {props.admin?.role?.list_role_permission
+                  .map((rp: any) => rp.permission?.label)
+                  .includes('cashback') && (
                   <Flex align={'center'} position={'relative'} cursor={'pointer'}>
                     <Link href={`/main/balance/merchant/cashback/${mtop.merchant.id}`}>
                       <Box position={'absolute'} zIndex={99}>
@@ -517,8 +544,8 @@ export default function (props: WithAdminPageProps) {
                   </Flex>
                 )}
                 {props.admin?.role?.list_role_permission
-                .map((rp: any) => rp.permission?.label)
-                .includes('void-refund') && (
+                  .map((rp: any) => rp.permission?.label)
+                  .includes('void-refund') && (
                   <>
                     <Flex
                       align={'center'}
@@ -769,6 +796,9 @@ export default function (props: WithAdminPageProps) {
   }
 
   function modalRefundBalanceSuccessReview() {
+    const successMessages = resProcessRefund.filter((msg) => msg.startsWith('Success:'));
+    const errorMessages = resProcessRefund.filter((msg) => msg.startsWith('Error:'));
+
     return (
       <Modal
         isOpen={modalRefundSuccessReview.isOpen}
@@ -781,20 +811,62 @@ export default function (props: WithAdminPageProps) {
         <ModalContent>
           <Flex p={6}>
             <Text my={'auto'} fontWeight={'bold'} fontSize={'xl'}>
-              Sumarry {type}
+              Summary {type}
             </Text>
           </Flex>
           <ModalBody pb={6}>
-            <Flex direction={'column'}>
-              <Text fontWeight={700} color={'#6E7191'} mb={5}>
-                You have successfully processed a {type} for the following transaction(s):
-              </Text>
+            <Flex direction={'column'} gap={4}>
+              {successMessages.length > 0 && (
+                <Flex direction={'column'}>
+                  <Text fontWeight={700} color={'#15C593'} mb={3}>
+                    ✓ Successful Operations ({successMessages.length})
+                  </Text>
+                  <Flex direction={'column'} gap={2} fontWeight={400}>
+                    {successMessages.map((item, index) => (
+                      <Flex
+                        key={index}
+                        p={3}
+                        bg={'#15C5931A'}
+                        borderRadius={'md'}
+                        align={'center'}
+                        gap={2}
+                      >
+                        <Text color={'#15C593'}>✓</Text>
+                        <Text color={'#15C593'}>{item.replace('Success: ', '')}</Text>
+                      </Flex>
+                    ))}
+                  </Flex>
+                </Flex>
+              )}
 
-              <Flex direction={'column'} fontWeight={400} color={'#8F90A6'}>
-                {resProcessRefund.map((item, index) => (
-                  <Text key={index}>{item}</Text>
-                ))}
-              </Flex>
+              {errorMessages.length > 0 && (
+                <Flex direction={'column'}>
+                  <Text fontWeight={700} color={'#E70000'} mb={3}>
+                    ✗ Failed Operations ({errorMessages.length})
+                  </Text>
+                  <Flex direction={'column'} gap={2} fontWeight={400}>
+                    {errorMessages.map((item, index) => (
+                      <Flex
+                        key={index}
+                        p={3}
+                        bg={'#E700001A'}
+                        borderRadius={'md'}
+                        align={'center'}
+                        gap={2}
+                      >
+                        <Text color={'#E70000'}>✗</Text>
+                        <Text color={'#E70000'}>{item.replace('Error: ', '')}</Text>
+                      </Flex>
+                    ))}
+                  </Flex>
+                </Flex>
+              )}
+
+              {resProcessRefund.length === 0 && (
+                <Text fontWeight={400} color={'#8F90A6'} textAlign={'center'}>
+                  No transactions were processed.
+                </Text>
+              )}
             </Flex>
           </ModalBody>
 
