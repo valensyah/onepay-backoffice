@@ -310,8 +310,8 @@ export default function PotentialFraud({ setDate }: PotentialFraudProps) {
                                 value: 'TRANSACTION',
                             },
                             {
-                                label: 'TOPUP',
-                                value: 'TOPUP',
+                                label: 'WITHDRAW',
+                                value: 'WITHDRAW',
                             },
                             {
                                 label: 'TRANSFER',
@@ -350,7 +350,7 @@ export default function PotentialFraud({ setDate }: PotentialFraudProps) {
                                     {
                                         label: 'Suspected Fraud At',
                                         key: 'suspected_fraud_at',
-                                        renderValue: (data: FraudList) => moment(data.transaction_date).format('DD-MM-YYYY HH:mm:ss'),
+                                        renderValue: (data: FraudList) => moment(data.created_at).format('DD-MM-YYYY HH:mm:ss'),
                                     },
                                     {
                                         label: 'Identifier ID',
@@ -358,14 +358,14 @@ export default function PotentialFraud({ setDate }: PotentialFraudProps) {
                                         renderValue: (data: FraudList) => data.identifier_id,
                                     },
                                     {
-                                        label: 'Partner Ref',
-                                        key: 'partner_ref',
+                                        label: 'Partner Reff',
+                                        key: 'partner_reff',
                                         renderValue: (data: FraudList) => data.partner_reff,
                                     },
                                     {
                                         label: 'Payment Type',
                                         key: 'payment_type',
-                                        renderValue: (data: FraudList) => data.transaction.type,
+                                        renderValue: (data: FraudList) =>  data.account_number !== "" ? data.channel + "-" + data.account_number : data.channel,
                                     },
                                     {
                                         label: 'Type',
@@ -384,7 +384,7 @@ export default function PotentialFraud({ setDate }: PotentialFraudProps) {
                                     },
                                     {
                                         label: 'Payment Gateaway',
-                                        key: 'payment_gateaway',
+                                        key: 'payment_gateway',
                                         renderValue: (data: FraudList) => data.pg_name,
                                     },
                                     {
