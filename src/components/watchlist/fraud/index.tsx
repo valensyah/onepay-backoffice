@@ -1,27 +1,18 @@
 import { AButton } from "@/components/button/AButton";
-import { PageStep } from "@/components/page-step/PageStep";
 import { Pagination } from "@/components/pagination/Pagination";
 import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
 import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
 import { XTable } from "@/components/table/XTable";
-import { TemplateAuth } from "@/template-auth";
 import { IPagination, defaultErrorToastProps, defaultSuccessToastProps } from "@/util";
 import axios from "axios";
 import { Box, Flex, Modal, ModalBody, ModalContent, ModalFooter, ModalOverlay, Text, useToast } from "@chakra-ui/react";
-import { SendMoneyTransaction as Trx } from "data-design/src/entity/SendMoneyTransaction.entity";
 import moment from "moment";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
 import {
     generateGetServerSideProps,
-    WithAdminPageProps,
 } from "../../../../cookies.util";
-import { OptionData } from "@/components/form/interface";
-import { FraudCard } from "@/components/watchlist-fraud-card/FraudCard";
 import { FraudList } from "data-design/src/entity/FraudList.entity";
-import { Merchant } from "data-design/src/entity/Merchant.entity";
-import { MasterChannel } from "data-design/src/entity/MasterChannel.entity";
-import { type } from "data-design/src/entity/FraudList.entity";
 import { OnModalReady } from "@/components/modal/ModalInfo";
 import saveAs from "file-saver";
 import JSZip from "jszip";
@@ -59,8 +50,7 @@ export default function Fraud({ setDate }: FraudProps) {
     const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
     const [progressExport, setProgressExport] = useState<number>(0);
     const [q, setQ] = useState<string>('');
-    const [identifier_id, setIdentifierId] = useState<string>('');
-    const [debouncedIdentifier] = useDebounce(identifier_id, 500);
+    const [debounceSearch] = useDebounce(q, 500);
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
     const [range_date, setRangeDate] = useState<Date[]>([
@@ -82,10 +72,9 @@ export default function Fraud({ setDate }: FraudProps) {
             offset: page * limit,
             start_date: moment(range_date[0]).format("YYYY-MM-DD"),
             end_date: moment(range_date[1]).format("YYYY-MM-DD"),
-            search: q,
+            search: debounceSearch,
             type: queryType,
             fraud_status: 'FRAUD_DETECTED',
-            identifier_id: debouncedIdentifier,
         };
 
         try {
@@ -106,7 +95,7 @@ export default function Fraud({ setDate }: FraudProps) {
     }, [
         limit,
         page,
-        q,
+        debounceSearch,
         toast,
         queryType,
         range_date,
@@ -152,10 +141,9 @@ export default function Fraud({ setDate }: FraudProps) {
                         offset: skip,
                         start_date: moment(range_date[0]).format("YYYY-MM-DD"),
                         end_date: moment(range_date[1]).format("YYYY-MM-DD"),
-                        search: q,
+                        search: debounceSearch,
                         type: queryType,
                         fraud_status: 'FRAUD_DETECTED',
-                        identifier_id: debouncedIdentifier,
                     },
                 });
                 bufferList.push(response.data.buffer);
@@ -201,7 +189,7 @@ export default function Fraud({ setDate }: FraudProps) {
     }
 
     const handleQueryChange = (newQuery: string) => {
-        setIdentifierId(newQuery.trim());
+        setQ(newQuery.trim());
     };
 
     const handleClose = () => {
@@ -254,13 +242,20 @@ export default function Fraud({ setDate }: FraudProps) {
             setPage(0);
             getFraudList();
         }
-    }, [debouncedIdentifier, queryType]);
+    }, [debounceSearch, queryType]);
 
     useEffect(() => {
         if (isLoadedDataInit) {
             getFraudList();
         }
-    }, [page, limit]);
+    }, [page]);
+    
+    useEffect(() => {
+        if (isLoadedDataInit) {
+            setPage(0)
+            getFraudList();
+        }
+    }, [limit]);
 
     useEffect(() => {
         setDate(range_date);
@@ -294,7 +289,7 @@ export default function Fraud({ setDate }: FraudProps) {
             <Flex align={'center'} p={'12px'}>
                 <Flex w={'100%'} align={'center'} gap={'10px'} flexWrap={'nowrap'}>
                     <TableSearchFilter
-                        query={identifier_id}
+                        query={q}
                         onQueryChange={handleQueryChange}
                         onDatesChange={setRangeDate}
                         placeholder="Search "
@@ -359,9 +354,9 @@ export default function Fraud({ setDate }: FraudProps) {
                                         renderValue: (data: FraudList) => moment(data.created_at).format('DD-MM-YYYY HH:mm:ss'),
                                     },
                                     {
-                                        label: 'Identifier ID',
-                                        key: 'identifier_id',
-                                        renderValue: (data: FraudList) => data.identifier_id,
+                                        label: 'Trx Id',
+                                        key: 'trx_id',
+                                        renderValue: (data: FraudList) => data.merchant_reff || data.identifier_id || "-",
                                     },
                                     {
                                         label: 'Partner Reff',
