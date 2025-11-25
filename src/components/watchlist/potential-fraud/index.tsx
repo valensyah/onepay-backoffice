@@ -41,22 +41,25 @@ interface PotentialFraudProps {
 }
 
 export default function PotentialFraud({ setDate, onRefund }: PotentialFraudProps) {
-  const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
-  const [loading_download, setLoadingDownload] = useState<boolean>(false);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [fraudlist, setFraudList] = useState<IPagination<FraudList>>({
-    total: 0,
-    data: [],
-  });
-  const [page, setPage] = useState<number>(0);
-  const [limit, setLimit] = useState<number>(10);
-  const [queryType, setQueryType] = useState<string>('');
-  const [showFilters, setShowFilters] = useState<boolean>(false);
-  const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
-  const [progressExport, setProgressExport] = useState<number>(0);
-  const [q, setQ] = useState<string>('');
-  const [debounceSearch] = useDebounce(q, 500);
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+    const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
+    const [loading_download, setLoadingDownload] = useState<boolean>(false);
+    const [refund_loading, setRefundLoading] = useState<boolean>(false);
+    const [loading, setLoading] = useState<boolean>(false);
+    const [fraudlist, setFraudList] = useState<
+        IPagination<FraudList>
+    >({
+        total: 0,
+        data: [],
+    });
+    const [page, setPage] = useState<number>(0);
+    const [limit, setLimit] = useState<number>(10);
+    const [queryType, setQueryType] = useState<string>("");
+    const [showFilters, setShowFilters] = useState<boolean>(false);
+    const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
+    const [progressExport, setProgressExport] = useState<number>(0);
+    const [q, setQ] = useState<string>('');
+    const [debounceSearch] = useDebounce(q, 500);
+    const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
   const [range_date, setRangeDate] = useState<Date[]>([
     moment().startOf('month').toDate(),
@@ -196,38 +199,50 @@ export default function PotentialFraud({ setDate, onRefund }: PotentialFraudProp
     setIsModalOpen(true);
   };
 
-  const proceedRefund = async () => {
-    try {
-      const body = {
-        partner_reff: [refund_data?.partner_reff],
-        type: refund_data?.type,
-        type_trans: 'REFUND',
-      };
-      const response = (await axios.post('/void-refund', body)).data;
-      if (response.status === 200) {
-        toast({
-          description: response.data[0],
-          ...defaultSuccessToastProps,
-        });
-        return;
-      }
-      toast({
-        description: response.data[0],
-        ...defaultErrorToastProps,
-      });
-      getFraudList();
-      onRefund();
-    } catch (error: any) {
-      toast({
-        description:
-          error?.response?.data?.data[0].toString() ||
-          error?.response?.data.toString() ||
-          'Refund failed',
-        ...defaultErrorToastProps,
-      });
-    } finally {
-      setIsModalOpen(false);
-      setRefundData(undefined);
+    const proceedRefund = async () => {
+        try {
+            setRefundLoading(true);
+            const body = {
+                partner_reff: [refund_data?.partner_reff],
+                type: refund_data?.type,
+                type_trans: "REFUND"
+            };
+            const response = (await axios.post('/void-refund', body));
+            // Check if there are any errors in the response
+            const hasErrors = response.data.data.some((msg: string) => msg.startsWith('Error:'));
+            const hasSuccess = response.data.data.some((msg: string) => msg.startsWith('Success:'));
+
+            // Then show appropriate toast
+            if (hasSuccess && !hasErrors) {
+                toast({
+                    description: response.data.data[0],
+                    ...defaultSuccessToastProps,
+                });
+                getFraudList()
+                onRefund()
+            } else if (hasErrors && !hasSuccess) {
+                toast({
+                    description: response.data.data[0],
+                    ...defaultErrorToastProps,
+                });
+            } else if (hasErrors && hasSuccess) {
+                toast({
+                    description: response.data.data[0],
+                    status: 'warning',
+                    duration: 5000,
+                    isClosable: true,
+                });
+            }
+        } catch (error: any) {
+            toast({
+                description: error?.response?.data?.data[0].toString() || error?.response?.data.toString() || "Refund failed",
+                ...defaultErrorToastProps,
+            });
+        } finally {
+            setIsModalOpen(false);
+            setRefundData(undefined);
+            setRefundLoading(false);
+        }
     }
   };
 
@@ -281,181 +296,180 @@ export default function PotentialFraud({ setDate, onRefund }: PotentialFraudProp
     }
   }, [range_date]);
 
-  return (
-    <>
-      <Flex align={'center'} p={'12px'}>
-        <Flex w={'100%'} align={'center'} gap={'10px'} flexWrap={'nowrap'}>
-          <TableSearchFilter
-            query={q}
-            onQueryChange={handleQueryChange}
-            onDatesChange={setRangeDate}
-            placeholder="Search "
-            dates={range_date}
-            disabledDateFilter={true}
-            enableTooltip={true}
-            tooltipText="Search Ref, Partner ref, etc.."
-          />
-          <TableSearchFilter
-            query={queryType}
-            onQueryChange={setQueryType}
-            onDatesChange={setRangeDate}
-            dates={range_date}
-            enabledDropdownFilter={true}
-            placeholder={'Type'}
-            options={[
-              {
-                label: 'TRANSACTION',
-                value: 'TRANSACTION',
-              },
-              {
-                label: 'WITHDRAW',
-                value: 'WITHDRAW',
-              },
-              {
-                label: 'TRANSFER',
-                value: 'TRANSFER',
-              },
-            ]}
-            disabledDateFilter={false}
-            clearValue={queryType === ''}
-            fullWidth={false}
-          />
-        </Flex>
-        <AButton
-          isLoading={loading}
-          onClick={exportList}
-          bgColor={'white'}
-          color={'#2394E5'}
-          borderWidth={'1px'}
-          borderColor={'#2394E5'}
-          leftIcon={<FiDownload />}
-        >
-          Export
-        </AButton>
-      </Flex>
-      <ShadowContainer p={0}>
-        <Flex direction={'column'} w={'100%'} gap={'12px'}>
-          <Flex borderRadius={'12px'} bg={'#FFF'} direction={'column'} gap={'12px'}>
-            <XTable
-              loading={loading}
-              data={{
-                header: [
-                  {
-                    label: 'Suspected Fraud At',
-                    key: 'suspected_fraud_at',
-                    renderValue: (data: FraudList) =>
-                      moment(data.created_at).format('DD-MM-YYYY HH:mm:ss'),
-                  },
-                  {
-                    label: 'Trx Id',
-                    key: 'trx_id',
-                    renderValue: (data: FraudList) =>
-                      data.merchant_reff || data.identifier_id || '-',
-                  },
-                  {
-                    label: 'Partner Reff',
-                    key: 'partner_reff',
-                    renderValue: (data: FraudList) => data.partner_reff,
-                  },
-                  {
-                    label: 'Payment Type',
-                    key: 'payment_type',
-                    renderValue: (data: FraudList) =>
-                      data.account_number !== ''
-                        ? data.channel + '-' + data.account_number
-                        : data.channel,
-                  },
-                  {
-                    label: 'Type',
-                    key: 'type',
-                    renderValue: (data: FraudList) => data.type,
-                  },
-                  {
-                    label: 'Merchant Name',
-                    key: 'merchant_name',
-                    renderValue: (data: FraudList) => data.merchant.name,
-                  },
-                  {
-                    label: 'Customer Name',
-                    key: 'customer_name',
-                    renderValue: (data: FraudList) => data.customer_name,
-                  },
-                  {
-                    label: 'Payment Gateaway',
-                    key: 'payment_gateway',
-                    renderValue: (data: FraudList) => data.pg_name,
-                  },
-                  {
-                    label: 'Action',
-                    key: 'action',
-                    renderValue: (data: FraudList) => {
-                      return (
-                        <Box>
-                          <Text
-                            fontSize="sm"
-                            fontWeight={'bold'}
-                            color="#0085E4"
-                            onClick={() => handleRefund(data)}
-                          >
-                            Fraud & Refund
-                          </Text>
-                        </Box>
-                      );
-                    },
-                  },
-                ],
-                data: fraudlist.data,
-              }}
+    return (
+        <>
+            <Flex align={'center'} p={'12px'}>
+                <Flex w={'100%'} align={'center'} gap={'10px'} flexWrap={'nowrap'}>
+                    <TableSearchFilter
+                        query={q}
+                        onQueryChange={handleQueryChange}
+                        onDatesChange={setRangeDate}
+                        placeholder="Search "
+                        dates={range_date}
+                        disabledDateFilter={true}
+                        enableTooltip={true}
+                        tooltipText="Search Ref, Partner ref, etc.."
+                    />
+                    <TableSearchFilter
+                        query={queryType}
+                        onQueryChange={setQueryType}
+                        onDatesChange={setRangeDate}
+                        dates={range_date}
+                        enabledDropdownFilter={true}
+                        placeholder={'Type'}
+                        options={[
+                            {
+                                label: 'TRANSACTION',
+                                value: 'TRANSACTION',
+                            },
+                            {
+                                label: 'WITHDRAW',
+                                value: 'WITHDRAW',
+                            },
+                            {
+                                label: 'TRANSFER',
+                                value: 'TRANSFER',
+                            },
+                        ]}
+                        disabledDateFilter={false}
+                        clearValue={queryType === ''}
+                        fullWidth={false}
+                    />
+                </Flex>
+                <AButton
+                    isLoading={loading}
+                    onClick={exportList}
+                    bgColor={'white'}
+                    color={'#2394E5'}
+                    borderWidth={'1px'}
+                    borderColor={'#2394E5'}
+                    leftIcon={<FiDownload />}
+                >
+                    Export
+                </AButton>
+            </Flex>
+            <ShadowContainer p={0}>
+                <Flex direction={"column"} w={"100%"} gap={"12px"}>
+                    <Flex
+                        borderRadius={"12px"}
+                        bg={"#FFF"}
+                        direction={"column"}
+                        gap={"12px"}
+                    >
+                        <XTable
+                            loading={loading}
+                            data={{
+                                header: [
+                                    {
+                                        label: 'Suspected Fraud At',
+                                        key: 'suspected_fraud_at',
+                                        renderValue: (data: FraudList) => moment(data.created_at).format('DD-MM-YYYY HH:mm:ss'),
+                                    },
+                                    {
+                                        label: 'Trx Id',
+                                        key: 'trx_id',
+                                        renderValue: (data: FraudList) => data.merchant_reff || data.identifier_id || "-",
+                                    },
+                                    {
+                                        label: 'Partner Reff',
+                                        key: 'partner_reff',
+                                        renderValue: (data: FraudList) => data.partner_reff,
+                                    },
+                                    {
+                                        label: 'Payment Type',
+                                        key: 'payment_type',
+                                        renderValue: (data: FraudList) => data.account_number !== "" ? data.channel + "-" + data.account_number : data.channel,
+                                    },
+                                    {
+                                        label: 'Type',
+                                        key: 'type',
+                                        renderValue: (data: FraudList) => data.type,
+                                    },
+                                    {
+                                        label: 'Merchant Name',
+                                        key: 'merchant_name',
+                                        renderValue: (data: FraudList) => data.merchant.name,
+                                    },
+                                    {
+                                        label: 'Customer Name',
+                                        key: 'customer_name',
+                                        renderValue: (data: FraudList) => data.customer_name,
+                                    },
+                                    {
+                                        label: 'Payment Gateaway',
+                                        key: 'payment_gateway',
+                                        renderValue: (data: FraudList) => data.pg_name,
+                                    },
+                                    {
+                                        label: 'Action',
+                                        key: 'action',
+                                        renderValue: (data: FraudList) => {
+                                            return (
+                                                <Box>
+                                                    <Text cursor={'pointer'} fontSize="sm" fontWeight={'bold'} color="#0085E4" onClick={() => handleRefund(data)}>
+                                                        Fraud & Refund
+                                                    </Text>
+                                                </Box>
+                                            )
+                                        },
+                                    },
+                                ],
+                                data: fraudlist.data,
+                            }}
+                        />
+                        <Flex p={"12px 18px"}>
+                            <Pagination
+                                page={page}
+                                numberOfPages={total_page}
+                                limit={limit}
+                                onLimitChange={setLimit}
+                                onPageChange={setPage}
+                            />
+                        </Flex>
+                    </Flex>
+                </Flex>
+            </ShadowContainer>
+            <ModalExportLoading
+                setOnModalReady={setModalExport}
+                progressExport={progressExport}
             />
-            <Flex p={'12px 18px'}>
-              <Pagination
-                page={page}
-                numberOfPages={total_page}
-                limit={limit}
-                onLimitChange={setLimit}
-                onPageChange={setPage}
-              />
-            </Flex>
-          </Flex>
-        </Flex>
-      </ShadowContainer>
-      <ModalExportLoading setOnModalReady={setModalExport} progressExport={progressExport} />
-      <Modal isOpen={isModalOpen} onClose={() => handleClose()}>
-        <ModalOverlay></ModalOverlay>
-        <ModalContent>
-          <ModalBody p={'40px'}>
-            <Text fontWeight={800} color={'#6E7191'} fontSize={'24px'}>
-              Fraud & Refund
-            </Text>
-            <Text fontWeight={300} color={'#2B2B2B'} fontSize={'17px'}>
-              Are you sure you want to mark this transaction as fraud and proceed with the refund?
-            </Text>
-          </ModalBody>
-          <ModalFooter>
-            <Flex w={'100%'} justify={'start'} gap={'30px'} flexWrap={'nowrap'}>
-              <AButton bg={'#FF3355'} color={'white'} onClick={() => handleClose()} w={'50%'}>
-                Cancel
-              </AButton>
-              <AButton
-                bg={'white'}
-                color={'#7E8587'}
-                border={'1px'}
-                borderColor={'#7E8587'}
-                _hover={{
-                  color: '#0085E4',
-                  bg: '#FFFF',
-                  border: '1px',
-                  borderColor: '#0085E4',
-                }}
-                onClick={() => proceedRefund()}
-                w={'50%'}
-              >
-                Yes, Continue
-              </AButton>
-            </Flex>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
-    </>
-  );
+            <Modal isOpen={isModalOpen} onClose={() => handleClose()}>
+                <ModalOverlay></ModalOverlay>
+                <ModalContent>
+                    <ModalBody p={'40px'}>
+                        <Text fontWeight={800} color={'#6E7191'} fontSize={'24px'}>
+                            Fraud & Refund
+                        </Text>
+                        <Text fontWeight={300} color={'#2B2B2B'} fontSize={'17px'}>
+                            Are you sure you want to mark this transaction as fraud and proceed with the refund?
+                        </Text>
+                    </ModalBody>
+                    <ModalFooter>
+                        <Flex w={'100%'} justify={'start'} gap={'30px'} flexWrap={'nowrap'}>
+                            <AButton bg={'#FF3355'} color={'white'} onClick={() => handleClose()} w={'50%'}>
+                                Cancel
+                            </AButton>
+                            <AButton
+                                isLoading={refund_loading}
+                                bg={'white'}
+                                color={'#7E8587'}
+                                border={'1px'}
+                                borderColor={'#7E8587'}
+                                _hover={{
+                                    color: '#0085E4',
+                                    bg: '#FFFF',
+                                    border: '1px',
+                                    borderColor: '#0085E4',
+                                }}
+                                onClick={() => proceedRefund()}
+                                w={'50%'}
+                            >
+                                Yes, Continue
+                            </AButton>
+                        </Flex>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
+        </>
+    );
 }
