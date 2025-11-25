@@ -11,18 +11,14 @@ import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
 import {
     generateGetServerSideProps,
-    WithAdminPageProps,
 } from "../../../../cookies.util";
 import { FraudList } from "data-design/src/entity/FraudList.entity";
-import { type } from "data-design/src/entity/FraudList.entity";
 import { OnModalReady } from "@/components/modal/ModalInfo";
 import saveAs from "file-saver";
 import JSZip from "jszip";
 import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
 import { FiDownload } from "react-icons/fi";
 import { useDebounce } from "use-debounce";
-import { AdminLog } from "data-design/src/entity/AdminLog.entity";
-import { ApiError } from "next/dist/server/api-utils";
 
 export const getServerSideProps = generateGetServerSideProps(
     "watchlist-fraud",
@@ -35,11 +31,11 @@ interface Options {
 
 interface PotentialFraudProps {
     setDate: (date: Date[]) => void;
+    onRefund: () => void;
 }
 
-export default function PotentialFraud({ setDate }: PotentialFraudProps) {
+export default function PotentialFraud({ setDate, onRefund }: PotentialFraudProps) {
     const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
-    const router = useRouter();
     const [loading_download, setLoadingDownload] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(false);
     const [fraudlist, setFraudList] = useState<
@@ -227,6 +223,8 @@ export default function PotentialFraud({ setDate }: PotentialFraudProps) {
                 description: response.data[0],
                 ...defaultErrorToastProps,
             });
+            getFraudList()
+            onRefund()
         } catch (error: any) {
             toast({
                 description: error?.response?.data?.data[0].toString() || error?.response?.data.toString() || "Refund failed",

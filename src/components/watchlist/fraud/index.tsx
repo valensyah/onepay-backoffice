@@ -3,9 +3,9 @@ import { Pagination } from "@/components/pagination/Pagination";
 import { ShadowContainer } from "@/components/shadow-container/ShadowContainer";
 import { TableSearchFilter } from "@/components/table-search-filter/TableSearchFilter";
 import { XTable } from "@/components/table/XTable";
-import { IPagination, defaultErrorToastProps, defaultSuccessToastProps } from "@/util";
+import { IPagination, defaultErrorToastProps } from "@/util";
 import axios from "axios";
-import { Box, Flex, Modal, ModalBody, ModalContent, ModalFooter, ModalOverlay, Text, useToast } from "@chakra-ui/react";
+import { Flex, useToast } from "@chakra-ui/react";
 import moment from "moment";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
@@ -16,7 +16,6 @@ import { FraudList } from "data-design/src/entity/FraudList.entity";
 import { OnModalReady } from "@/components/modal/ModalInfo";
 import saveAs from "file-saver";
 import JSZip from "jszip";
-import { ModalExportLoading } from "@/components/modal/ModalExportLoading";
 import { FiDownload } from "react-icons/fi";
 import { useDebounce } from "use-debounce";
 
@@ -191,47 +190,6 @@ export default function Fraud({ setDate }: FraudProps) {
     const handleQueryChange = (newQuery: string) => {
         setQ(newQuery.trim());
     };
-
-    const handleClose = () => {
-        setIsModalOpen(false);
-        setRefundData(undefined);
-    }
-
-    const [refund_data, setRefundData] = useState<FraudList>();
-    const handleRefund = async (data: FraudList) => {
-        setRefundData(data);
-        setIsModalOpen(true);
-    }
-
-    const proceedRefund = async () => {
-        try {
-            const body = {
-                partner_reff: [refund_data?.partner_reff],
-                type: refund_data?.type,
-                type_trans: "REFUND"
-            };
-            const response = (await axios.post('/void-refund', body)).data;
-            if (response.status === 200) {
-                toast({
-                    description: response.data[0],
-                    ...defaultSuccessToastProps,
-                });
-                return
-            }
-            toast({
-                description: response.data[0],
-                ...defaultErrorToastProps,
-            });
-        } catch (error: any) {
-            toast({
-                description: error?.response?.data?.data[0].toString() || error?.response?.data.toString() || "Refund failed",
-                ...defaultErrorToastProps,
-            });
-        } finally {
-            setIsModalOpen(false);
-            setRefundData(undefined);
-        }
-    }
 
     useEffect(() => {
         getFraudList();

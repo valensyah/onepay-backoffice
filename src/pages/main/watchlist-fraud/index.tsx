@@ -155,7 +155,7 @@ export default function (props: WithAdminPageProps) {
             />
             {active_tab === ActivitesTabType.POTENTIAL_FRAUD
               ? (
-                <PotentialFraud setDate={setRangeDate} />
+                <PotentialFraud setDate={setRangeDate} onRefund={getSummaryWatchlist} />
               ) : (
                 <Fraud setDate={setRangeDate} />
               )
