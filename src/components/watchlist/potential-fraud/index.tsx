@@ -205,20 +205,32 @@ export default function PotentialFraud({ setDate, onRefund }: PotentialFraudProp
         type: refund_data?.type,
         type_trans: 'REFUND',
       };
-      const response = (await axios.post('/void-refund', body)).data;
-      if (response.status === 200) {
+      const response = await axios.post('/void-refund', body);
+      // Check if there are any errors in the response
+      const hasErrors = response.data.data.some((msg: string) => msg.startsWith('Error:'));
+      const hasSuccess = response.data.data.some((msg: string) => msg.startsWith('Success:'));
+
+      // Then show appropriate toast
+      if (hasSuccess && !hasErrors) {
         toast({
-          description: response.data[0],
+          description: response.data.data[0],
           ...defaultSuccessToastProps,
         });
-        return;
+        getFraudList();
+        onRefund();
+      } else if (hasErrors && !hasSuccess) {
+        toast({
+          description: response.data.data[0],
+          ...defaultErrorToastProps,
+        });
+      } else if (hasErrors && hasSuccess) {
+        toast({
+          description: response.data.data[0],
+          status: 'warning',
+          duration: 5000,
+          isClosable: true,
+        });
       }
-      toast({
-        description: response.data[0],
-        ...defaultErrorToastProps,
-      });
-      getFraudList();
-      onRefund();
     } catch (error: any) {
       toast({
         description:
