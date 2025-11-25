@@ -213,7 +213,7 @@ export default function PotentialFraud({ setDate, onRefund }: PotentialFraudProp
                 type: refund_data?.type,
                 type_trans: "REFUND"
             };
-            const response = (await axios.post('/void-refund', body)).data;
+            const response = (await axios.post('/void-refund', body));
             // Check if there are any errors in the response
             const hasErrors = response.data.data.some((msg: string) => msg.startsWith('Error:'));
             const hasSuccess = response.data.data.some((msg: string) => msg.startsWith('Success:'));
