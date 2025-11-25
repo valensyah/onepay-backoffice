@@ -45,7 +45,7 @@ export default function (props: WithAdminPageProps) {
     moment().startOf('month').toDate(),
     moment().endOf('month').toDate(),
   ]);
-  
+
   // Ref untuk prevent duplicate calls dari React Strict Mode
   const isCallingRef = useRef(false);
 
@@ -54,8 +54,8 @@ export default function (props: WithAdminPageProps) {
       const response = (
         await axios.get('/summary/watchlist-fraud', {
           params: {
-            start_date: range_date[0],
-            end_date: range_date[1],
+            start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+            end_date: moment(range_date[1]).format('YYYY-MM-DD'),
           },
         })
       ).data;
@@ -86,7 +86,7 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     console.log('🔍 Date useEffect triggered with:', dateRange);
-    
+
     if (!dateRange.start || !dateRange.end) {
       console.log('⚠️ Date range incomplete, skipping');
       return;
