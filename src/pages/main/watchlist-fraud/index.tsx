@@ -6,7 +6,7 @@ import axios from 'axios';
 import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
 import moment from 'moment';
 import { useRouter } from 'next/router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
 import { FraudCard } from '@/components/watchlist-fraud-card/FraudCard';
 import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
@@ -45,6 +45,9 @@ export default function (props: WithAdminPageProps) {
     moment().startOf('month').toDate(),
     moment().endOf('month').toDate(),
   ]);
+  
+  // Ref untuk prevent duplicate calls dari React Strict Mode
+  const isCallingRef = useRef(false);
 
   const getSummaryWatchlist = async () => {
     try {
@@ -68,22 +71,35 @@ export default function (props: WithAdminPageProps) {
     }
   };
 
+  // Memoize date values untuk prevent unnecessary re-renders
+  const dateRange = useMemo(() => {
+    const start = range_date[0]?.getTime();
+    const end = range_date[1]?.getTime();
+    console.log('📅 useMemo recalculated:', { start, end });
+    return { start, end };
+  }, [range_date[0]?.getTime(), range_date[1]?.getTime()]);
+
   useEffect(() => {
+    console.log('🎯 Init useEffect - setting active tab');
     setActiveTab(ActivitesTabType.POTENTIAL_FRAUD);
   }, []);
 
   useEffect(() => {
-    if (range_date.length < 2) {
+    console.log('🔍 Date useEffect triggered with:', dateRange);
+    
+    if (!dateRange.start || !dateRange.end) {
+      console.log('⚠️ Date range incomplete, skipping');
       return;
     }
 
-    const start_date = range_date[0];
-    const end_date = moment(range_date[1]);
+    const start_date = new Date(dateRange.start);
+    const end_date = moment(new Date(dateRange.end));
     end_date.set({ h: 23, m: 59, s: 59 });
 
     const diff_day = end_date.diff(start_date, 'days');
 
     if (diff_day >= 90) {
+      console.log('❌ Date range too large (>90 days)');
       toast({
         description: 'Date cannot over than 3 month',
         ...defaultErrorToastProps,
@@ -91,8 +107,21 @@ export default function (props: WithAdminPageProps) {
       return;
     }
 
-    getSummaryWatchlist();
-  }, [range_date]);
+    // Prevent duplicate calls dari React Strict Mode
+    if (isCallingRef.current) {
+      console.log('⏭️ Already calling, skipping duplicate');
+      return;
+    }
+
+    isCallingRef.current = true;
+    console.log('✅ Calling getSummaryWatchlist from parent useEffect');
+    getSummaryWatchlist().finally(() => {
+      // Reset setelah 100ms untuk allow legitimate re-calls
+      setTimeout(() => {
+        isCallingRef.current = false;
+      }, 100);
+    });
+  }, [dateRange.start, dateRange.end]);
 
   return (
     <TemplateAuth admin={props.admin}>
