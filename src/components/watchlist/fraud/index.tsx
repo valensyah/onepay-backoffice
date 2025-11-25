@@ -388,19 +388,6 @@ export default function Fraud({ setDate }: FraudProps) {
                                         key: 'payment_gateway',
                                         renderValue: (data: FraudList) => data.pg_name,
                                     },
-                                    {
-                                        label: 'Action',
-                                        key: 'action',
-                                        renderValue: (data: FraudList) => {
-                                            return (
-                                                <Box>
-                                                    <Text fontSize="sm" fontWeight={'bold'} color="#0085E4" onClick={() => handleRefund(data)}>
-                                                        Fraud & Refund
-                                                    </Text>
-                                                </Box>
-                                            )
-                                        },
-                                    },
                                 ],
                                 data: fraudlist.data,
                             }}
@@ -417,46 +404,6 @@ export default function Fraud({ setDate }: FraudProps) {
                     </Flex>
                 </Flex>
             </ShadowContainer>
-            <ModalExportLoading
-                setOnModalReady={setModalExport}
-                progressExport={progressExport}
-            />
-            <Modal isOpen={isModalOpen} onClose={() => handleClose()}>
-                <ModalOverlay></ModalOverlay>
-                <ModalContent>
-                    <ModalBody p={'40px'}>
-                        <Text fontWeight={800} color={'#6E7191'} fontSize={'24px'}>
-                            Fraud & Refund
-                        </Text>
-                        <Text fontWeight={300} color={'#2B2B2B'} fontSize={'17px'}>
-                            Are you sure you want to mark this transaction as fraud and proceed with the refund?
-                        </Text>
-                    </ModalBody>
-                    <ModalFooter>
-                        <Flex w={'100%'} justify={'start'} gap={'30px'} flexWrap={'nowrap'}>
-                            <AButton bg={'#FF3355'} color={'white'} onClick={() => handleClose()} w={'50%'}>
-                                Cancel
-                            </AButton>
-                            <AButton
-                                bg={'white'}
-                                color={'#7E8587'}
-                                border={'1px'}
-                                borderColor={'#7E8587'}
-                                _hover={{
-                                    color: '#0085E4',
-                                    bg: '#FFFF',
-                                    border: '1px',
-                                    borderColor: '#0085E4',
-                                }}
-                                onClick={() => proceedRefund()}
-                                w={'50%'}
-                            >
-                                Yes, Continue
-                            </AButton>
-                        </Flex>
-                    </ModalFooter>
-                </ModalContent>
-            </Modal>
         </>
     );
 }
