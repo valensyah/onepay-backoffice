@@ -24,6 +24,7 @@ interface TableSearchFilterProps {
   tooltipText?: string;
   allowEmptyDates?: boolean; // New prop to allow empty date picker on first load
   fullWidth?: boolean; // If true, width will be 100%, otherwise 250px
+  smallWidth?: boolean;
 }
 
 const TYPING_TIME_DELAY = 500;
@@ -50,7 +51,7 @@ export function TableSearchFilter(props: TableSearchFilterProps) {
           value={props.value ?? ''}
           onChange={props.onQueryChange}
           placeholder={props.placeholder ?? 'Select merchant'}
-          style={{ width: props.fullWidth ? '400px' : '250px' }}
+          style={{ width: props.fullWidth ? '400px' : props.smallWidth ? '104px' : '250px' }}
           options={props.options}
           clearValue={props.clearValue}
         />
