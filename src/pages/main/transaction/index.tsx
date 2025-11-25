@@ -1757,7 +1757,7 @@ export default function (props: WithAdminPageProps) {
                   </Box>
                   <Text ml={8}>Update Status</Text>
                 </Flex>
-                {(currentStatus !== 'SETTLED') && (
+                {(currentStatus === 'UNPAID' || currentStatus === 'PAID' || currentStatus === 'EXPIRED') && (
                   <Flex
                     align={'center'}
                     position={'relative'}
