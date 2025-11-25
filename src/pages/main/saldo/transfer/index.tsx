@@ -476,10 +476,32 @@ export default function (props: WithAdminPageProps) {
         type_trans: 'VOID',
       });
 
-      toast({
-        description: response.data.data[0] || 'Void transfer success',
-        ...defaultSuccessToastProps,
-      });
+      // Check if there are any errors in the response
+      const hasErrors = response.data.data.some((msg: string) => msg.startsWith('Error:'));
+      const hasSuccess = response.data.data.some((msg: string) => msg.startsWith('Success:'));
+
+      // Then show appropriate toast
+      if (hasSuccess && !hasErrors) {
+        toast({
+          description: response.data.data[0],
+          status: 'success',
+          duration: 5000,
+          isClosable: true,
+        });
+      } else if (hasErrors && !hasSuccess) {
+        toast({
+          description: response.data.data[0],
+          ...defaultErrorToastProps,
+        });
+      } else if (hasErrors && hasSuccess) {
+        toast({
+          description: response.data.data[0],
+          status: 'warning',
+          duration: 5000,
+          isClosable: true,
+        });
+      }
+
       modalVoid.onClose();
       getListTransaction();
     } catch (err: any) {
