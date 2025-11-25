@@ -41,25 +41,23 @@ interface PotentialFraudProps {
 }
 
 export default function PotentialFraud({ setDate, onRefund }: PotentialFraudProps) {
-    const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
-    const [loading_download, setLoadingDownload] = useState<boolean>(false);
-    const [refund_loading, setRefundLoading] = useState<boolean>(false);
-    const [loading, setLoading] = useState<boolean>(false);
-    const [fraudlist, setFraudList] = useState<
-        IPagination<FraudList>
-    >({
-        total: 0,
-        data: [],
-    });
-    const [page, setPage] = useState<number>(0);
-    const [limit, setLimit] = useState<number>(10);
-    const [queryType, setQueryType] = useState<string>("");
-    const [showFilters, setShowFilters] = useState<boolean>(false);
-    const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
-    const [progressExport, setProgressExport] = useState<number>(0);
-    const [q, setQ] = useState<string>('');
-    const [debounceSearch] = useDebounce(q, 500);
-    const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
+  const [loading_download, setLoadingDownload] = useState<boolean>(false);
+  const [refund_loading, setRefundLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [fraudlist, setFraudList] = useState<IPagination<FraudList>>({
+    total: 0,
+    data: [],
+  });
+  const [page, setPage] = useState<number>(0);
+  const [limit, setLimit] = useState<number>(10);
+  const [queryType, setQueryType] = useState<string>('');
+  const [showFilters, setShowFilters] = useState<boolean>(false);
+  const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
+  const [progressExport, setProgressExport] = useState<number>(0);
+  const [q, setQ] = useState<string>('');
+  const [debounceSearch] = useDebounce(q, 500);
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
   const [range_date, setRangeDate] = useState<Date[]>([
     moment().startOf('month').toDate(),
@@ -199,50 +197,52 @@ export default function PotentialFraud({ setDate, onRefund }: PotentialFraudProp
     setIsModalOpen(true);
   };
 
-    const proceedRefund = async () => {
-        try {
-            setRefundLoading(true);
-            const body = {
-                partner_reff: [refund_data?.partner_reff],
-                type: refund_data?.type,
-                type_trans: "REFUND"
-            };
-            const response = (await axios.post('/void-refund', body));
-            // Check if there are any errors in the response
-            const hasErrors = response.data.data.some((msg: string) => msg.startsWith('Error:'));
-            const hasSuccess = response.data.data.some((msg: string) => msg.startsWith('Success:'));
+  const proceedRefund = async () => {
+    try {
+      setRefundLoading(true);
+      const body = {
+        partner_reff: [refund_data?.partner_reff],
+        type: refund_data?.type,
+        type_trans: 'REFUND',
+      };
+      const response = await axios.post('/void-refund', body);
+      // Check if there are any errors in the response
+      const hasErrors = response.data.data.some((msg: string) => msg.startsWith('Error:'));
+      const hasSuccess = response.data.data.some((msg: string) => msg.startsWith('Success:'));
 
-            // Then show appropriate toast
-            if (hasSuccess && !hasErrors) {
-                toast({
-                    description: response.data.data[0],
-                    ...defaultSuccessToastProps,
-                });
-                getFraudList()
-                onRefund()
-            } else if (hasErrors && !hasSuccess) {
-                toast({
-                    description: response.data.data[0],
-                    ...defaultErrorToastProps,
-                });
-            } else if (hasErrors && hasSuccess) {
-                toast({
-                    description: response.data.data[0],
-                    status: 'warning',
-                    duration: 5000,
-                    isClosable: true,
-                });
-            }
-        } catch (error: any) {
-            toast({
-                description: error?.response?.data?.data[0].toString() || error?.response?.data.toString() || "Refund failed",
-                ...defaultErrorToastProps,
-            });
-        } finally {
-            setIsModalOpen(false);
-            setRefundData(undefined);
-            setRefundLoading(false);
-        }
+      // Then show appropriate toast
+      if (hasSuccess && !hasErrors) {
+        toast({
+          description: response.data.data[0],
+          ...defaultSuccessToastProps,
+        });
+        getFraudList();
+        onRefund();
+      } else if (hasErrors && !hasSuccess) {
+        toast({
+          description: response.data.data[0],
+          ...defaultErrorToastProps,
+        });
+      } else if (hasErrors && hasSuccess) {
+        toast({
+          description: response.data.data[0],
+          status: 'warning',
+          duration: 5000,
+          isClosable: true,
+        });
+      }
+    } catch (error: any) {
+      toast({
+        description:
+          error?.response?.data?.data[0].toString() ||
+          error?.response?.data.toString() ||
+          'Refund failed',
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setIsModalOpen(false);
+      setRefundData(undefined);
+      setRefundLoading(false);
     }
   };
 
@@ -271,6 +271,7 @@ export default function PotentialFraud({ setDate, onRefund }: PotentialFraudProp
   }, [limit]);
 
   useEffect(() => {
+    setDate(range_date);
     if (isLoadedDataInit) {
       if (range_date.length < 2) {
         return;
