@@ -485,9 +485,7 @@ export default function (props: WithAdminPageProps) {
       if (hasSuccess && !hasErrors) {
         toast({
           description: response.data.data[0],
-          status: 'success',
-          duration: 5000,
-          isClosable: true,
+          ...defaultSuccessToastProps,
         });
       } else if (hasErrors && !hasSuccess) {
         toast({
