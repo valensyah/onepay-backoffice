@@ -37,6 +37,7 @@ interface PotentialFraudProps {
 export default function PotentialFraud({ setDate, onRefund }: PotentialFraudProps) {
     const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
     const [loading_download, setLoadingDownload] = useState<boolean>(false);
+    const [refund_loading, setRefundLoading] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(false);
     const [fraudlist, setFraudList] = useState<
         IPagination<FraudList>
@@ -206,25 +207,38 @@ export default function PotentialFraud({ setDate, onRefund }: PotentialFraudProp
 
     const proceedRefund = async () => {
         try {
+            setRefundLoading(true);
             const body = {
                 partner_reff: [refund_data?.partner_reff],
                 type: refund_data?.type,
                 type_trans: "REFUND"
             };
             const response = (await axios.post('/void-refund', body)).data;
-            if (response.status === 200) {
+            // Check if there are any errors in the response
+            const hasErrors = response.data.data.some((msg: string) => msg.startsWith('Error:'));
+            const hasSuccess = response.data.data.some((msg: string) => msg.startsWith('Success:'));
+
+            // Then show appropriate toast
+            if (hasSuccess && !hasErrors) {
                 toast({
-                    description: response.data[0],
+                    description: response.data.data[0],
                     ...defaultSuccessToastProps,
                 });
-                return
+                getFraudList()
+                onRefund()
+            } else if (hasErrors && !hasSuccess) {
+                toast({
+                    description: response.data.data[0],
+                    ...defaultErrorToastProps,
+                });
+            } else if (hasErrors && hasSuccess) {
+                toast({
+                    description: response.data.data[0],
+                    status: 'warning',
+                    duration: 5000,
+                    isClosable: true,
+                });
             }
-            toast({
-                description: response.data[0],
-                ...defaultErrorToastProps,
-            });
-            getFraudList()
-            onRefund()
         } catch (error: any) {
             toast({
                 description: error?.response?.data?.data[0].toString() || error?.response?.data.toString() || "Refund failed",
@@ -233,6 +247,7 @@ export default function PotentialFraud({ setDate, onRefund }: PotentialFraudProp
         } finally {
             setIsModalOpen(false);
             setRefundData(undefined);
+            setRefundLoading(false);
         }
     }
 
@@ -369,7 +384,7 @@ export default function PotentialFraud({ setDate, onRefund }: PotentialFraudProp
                                     {
                                         label: 'Payment Type',
                                         key: 'payment_type',
-                                        renderValue: (data: FraudList) =>  data.account_number !== "" ? data.channel + "-" + data.account_number : data.channel,
+                                        renderValue: (data: FraudList) => data.account_number !== "" ? data.channel + "-" + data.account_number : data.channel,
                                     },
                                     {
                                         label: 'Type',
@@ -397,7 +412,7 @@ export default function PotentialFraud({ setDate, onRefund }: PotentialFraudProp
                                         renderValue: (data: FraudList) => {
                                             return (
                                                 <Box>
-                                                    <Text fontSize="sm" fontWeight={'bold'} color="#0085E4" onClick={() => handleRefund(data)}> 
+                                                    <Text cursor={'pointer'} fontSize="sm" fontWeight={'bold'} color="#0085E4" onClick={() => handleRefund(data)}>
                                                         Fraud & Refund
                                                     </Text>
                                                 </Box>
@@ -441,6 +456,7 @@ export default function PotentialFraud({ setDate, onRefund }: PotentialFraudProp
                                 Cancel
                             </AButton>
                             <AButton
+                                isLoading={refund_loading}
                                 bg={'white'}
                                 color={'#7E8587'}
                                 border={'1px'}
