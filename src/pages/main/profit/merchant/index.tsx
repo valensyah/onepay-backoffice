@@ -39,6 +39,7 @@ import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { OnModalReady } from '@/components/modal/ModalInfo';
 import { useDebounce } from 'use-debounce';
+import { ModalExportLoading } from '@/components/modal/ModalExportLoading';
 
 export const getServerSideProps = generateGetServerSideProps('profit');
 
@@ -358,7 +359,7 @@ export default function (props: WithAdminPageProps) {
       }
 
       modalExport?.open();
-      const limitData: number | any = process.env.LIMIT_EXPORT_DATA ?? 25000;
+      const limitData: number | any = 10;
       const totalFile = Math.ceil(totalData / limitData);
 
       const take = parseInt(limitData);
@@ -798,6 +799,7 @@ export default function (props: WithAdminPageProps) {
           </Flex>
         </ShadowContainer>
       </Flex>
+      <ModalExportLoading setOnModalReady={setModalExport} progressExport={progressExport} />
 
       <Modal
         isOpen={isAdvancedFilterOpen}
