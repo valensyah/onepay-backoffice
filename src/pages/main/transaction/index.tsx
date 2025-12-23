@@ -987,6 +987,7 @@ export default function (props: WithAdminPageProps) {
                     color="#0085E4"
                     fontWeight="600"
                   >
+                    {type_date}{' '}
                     {moment(range_date[0]).format('DD MMM YYYY')} -{' '}
                     {moment(range_date[1]).format('DD MMM YYYY')}
                   </Badge>
