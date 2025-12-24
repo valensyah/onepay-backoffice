@@ -1508,7 +1508,7 @@ export default function (props: WithAdminPageProps) {
                   { label: 'Transaction Date', value: 'transaction' },
                   { label: 'Payment Date', value: 'payment' },
                   { label: 'Settlement Date', value: 'settlement' },
-                  { label: 'Expired Date', value: 'expired' },
+                  { label: 'Expired Date', value: 'expiry' },
                   { label: 'Failed Date', value: 'failed' },
                 ]}
               />
