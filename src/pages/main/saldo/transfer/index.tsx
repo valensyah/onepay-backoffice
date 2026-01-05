@@ -36,6 +36,7 @@ import {
   ModalHeader,
   TagCloseButton,
   TagLabel,
+  Divider,
 } from '@chakra-ui/react';
 import axios from 'axios';
 import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
@@ -1921,28 +1922,48 @@ export default function (props: WithAdminPageProps) {
                 <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>
                   Range Date
                 </Text>
-                <XInputRangeDate
-                  rightItem={
-                    <Image
-                      mr={'12px'}
-                      w={'20px'}
-                      h={'20px'}
-                      objectFit={'contain'}
-                      src={'/icons/icon-calendar.svg'}
-                    />
-                  }
-                  minDate={new Date('2024-04-07')}
-                  type={'range-date'}
-                  dates={range_date}
-                  onDateChange={setRangeDate}
-                  key={''}
-                  style={{
-                    paddingRight: '36px',
-                    width: '100%',
-                    background: 'white',
-                    borderColor: !validRange ? '#E70000' : '#D9DBE9',
-                  }}
-                />
+                <Flex gap={'0px'} border={'1px solid #A0A3BD'} rounded={'md'} align={'center'} justify={'space-between'} pl={'12px'}>
+                  <XInputRangeDate
+                    leftItem={
+                      <Image
+                        mr={'12px'}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/icon-calendar.svg'}
+                      />
+                    }
+                    minDate={new Date('2024-04-07')}
+                    type={'range-date'}
+                    dates={range_date}
+                    onDateChange={setRangeDate}
+                    key={''}
+                    style={{
+                      paddingLeft: '36px',
+                      width: '100%',
+                    }}
+                  />
+                  <Divider width={'4px'} color={'black'} orientation='vertical' height={'100px'} maxHeight={'24px'}></Divider>
+                  <XInputSelect
+                    isClearable={false}
+                    key={''}
+                    type={'dropdown'}
+                    value={querymerchantName}
+                    style={{
+                      width: '100%',
+                      border: '0px',
+                      borderColor: 'transparent',
+                      borderRadius: '8px'
+                    }}
+                    options={[
+                      { label: "Created Date", value: "CREATED_DATE" },
+                      { label: "Success Date", value: "SUCCESS_DATE" },
+                      { label: "Process Date", value: "PROCESS_DATE" },
+                      { label: "Failed Date", value: "FAILED_DATE" },
+                    ]}
+                    onChange={(e) => setQueryMerchantName(e)}
+                  />
+                </Flex>
                 {!validRange && (
                   <Text fontSize={'12px'} fontWeight={'semibold'} color={'#E70000'}>
                     Date cannot over than 3 month
