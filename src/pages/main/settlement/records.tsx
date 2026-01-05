@@ -7,7 +7,7 @@ import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
 import { TableSearchFilter } from '@/components/table-search-filter/TableSearchFilter';
 import { XTable } from '@/components/table/XTable';
 import { TemplateAuth } from '@/template-auth';
-import { defaultErrorToastProps, IPagination } from '@/util';
+import { defaultErrorToastProps, defaultSuccessToastProps, IPagination } from '@/util';
 import { RecordsIcon } from '@/components/icons/RecordsIcon';
 import { SettlementInProgress } from '@/components/settlement/SettlementInProgress';
 import { Badge, Flex, Text, useToast, Tag } from '@chakra-ui/react';
@@ -19,6 +19,13 @@ import { useRouter } from 'next/router';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
+import { FiXCircle } from 'react-icons/fi';
+import { Modal,
+  ModalOverlay,
+  ModalContent,
+  ModalHeader,
+  ModalFooter,
+  ModalBody, } from '@chakra-ui/react';
 
 export const getServerSideProps = generateGetServerSideProps('settlement');
 
@@ -75,6 +82,7 @@ export default function (props: WithAdminPageProps) {
   const total_page = Math.ceil((list_transaction.total || 0) / limit);
   const toast = useToast();
   const pathname = usePathname();
+  const [modalCancel, setModalCancel] = useState(false);
 
   const getListPg = async () => {
     try {
@@ -157,6 +165,13 @@ export default function (props: WithAdminPageProps) {
       setLoading(false);
       setIsLoadedDataInit(true);
     }
+  }
+
+  async function cancelSettlement() {
+    toast({
+      ...defaultSuccessToastProps,
+      description: "Settlement Canceled!"
+    })
   }
 
   useEffect(() => {
@@ -425,6 +440,16 @@ export default function (props: WithAdminPageProps) {
                         return <Tag>{description}</Tag>; // No need to wrap in a Tag if it's short enough
                       },
                     },
+                    {
+                      label: 'Action',
+                      key: 'action',
+                      renderValue(trx: Settlement) {
+                        return <AButton onClick={() => setModalCancel(true)} isDisabled={trx.status === "CANCELLED"} gap={'4px'} bg={trx.status !== "CANCELLED" ? '#0085E4' : '#D4D4D4'} rounded={'full'} py={'6px'} px={'16px'}>
+                          {trx.status !== "CANCELLED" && <FiXCircle width={'15px'} height={'15px'}/>}
+                          <Text fontSize={'12px'} color={'white'}>{trx.status !== "CANCELLED" ? 'Cancel Settlement' : 'Cancelled'}</Text>
+                        </AButton>
+                      },
+                    },
                   ],
                   data: list_transaction.data,
                 }}
@@ -442,6 +467,36 @@ export default function (props: WithAdminPageProps) {
           </Flex>
         </ShadowContainer>
       </Flex>
+      <Modal isOpen={modalCancel} onClose={() => setModalCancel(false)}>
+        <ModalOverlay />
+        <ModalContent>
+          <ModalHeader fontSize={'24px'} color={'#6E7191'} fontWeight={'bold'}>Cancel Settlement</ModalHeader>
+          <ModalBody p={'20px'}>
+            <Text fontSize={'17px'} textAlign={'left'}>
+              This action will stop the settlement process and update the settlement status to Failed. This action cannot be undone.
+            </Text>
+          </ModalBody>
+          <ModalFooter w={'full'}>
+            <Flex gap={'24px'} w={'full'}>
+              <AButton
+                py={'13px'}
+                w={'100%'}
+                textAlign={'center'}
+                bg={'transparent'}
+                border={'1px'}
+                borderColor={'#8080808C'}
+                color={'#8080808C'}
+                onClick={() => setModalCancel(false)}
+              >
+                Cancel
+              </AButton>
+              <AButton py={'13px'} w={'100%'} textAlign={'center'} onClick={() => cancelSettlement()}>
+                cancel Settlement
+              </AButton>
+            </Flex>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
     </TemplateAuth>
   );
 }
