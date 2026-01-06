@@ -83,6 +83,7 @@ export default function (props: WithAdminPageProps) {
   const toast = useToast();
   const pathname = usePathname();
   const [modalCancel, setModalCancel] = useState(false);
+  const [cancel_data, setCancelData] = useState({});
 
   const getListPg = async () => {
     try {
@@ -167,11 +168,34 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
+  function setCancelationData(data: Record<string, any>) {
+    setCancelData(data);
+    setModalCancel(true);
+  }
+
   async function cancelSettlement() {
-    toast({
-      ...defaultSuccessToastProps,
-      description: "Settlement Canceled!"
-    })
+    try {
+      const result = (await axios.post('/cancel-settlement', cancel_data)).data;
+      if (result.success) {
+        toast({
+          ...defaultSuccessToastProps,
+          description: result.message
+        });
+        setModalCancel(false);
+        setCancelData({});
+      }
+      toast({
+        ...defaultErrorToastProps,
+        description: result.message
+      });
+      setModalCancel(false);
+      setCancelData({});
+    } catch (error: any) {
+      toast({
+        ...defaultErrorToastProps,
+        description: error?.response?.data?.message || error?.response?.data.toString() || "Fail to cancel settlement."
+      });
+    }
   }
 
   useEffect(() => {
@@ -444,7 +468,7 @@ export default function (props: WithAdminPageProps) {
                       label: 'Action',
                       key: 'action',
                       renderValue(trx: Settlement) {
-                        return <AButton onClick={() => setModalCancel(true)} isDisabled={trx.status === "CANCELLED"} gap={'4px'} bg={trx.status !== "CANCELLED" ? '#0085E4' : '#D4D4D4'} rounded={'full'} py={'6px'} px={'16px'}>
+                        return <AButton onClick={() => setCancelationData({ pgCode: trx.pg.pg_code, settlementId: trx.id })} isDisabled={trx.status === "CANCELLED"} gap={'4px'} bg={trx.status !== "CANCELLED" ? '#0085E4' : '#D4D4D4'} rounded={'full'} py={'6px'} px={'16px'}>
                           {trx.status !== "CANCELLED" && <FiXCircle width={'15px'} height={'15px'}/>}
                           <Text fontSize={'12px'} color={'white'}>{trx.status !== "CANCELLED" ? 'Cancel Settlement' : 'Cancelled'}</Text>
                         </AButton>
