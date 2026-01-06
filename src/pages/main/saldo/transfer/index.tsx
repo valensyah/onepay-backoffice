@@ -127,6 +127,7 @@ export default function (props: WithAdminPageProps) {
   const [queryStatus, setQueryStatus] = useState<string>('');
   const [querymerchantName, setQueryMerchantName] = useState<string>('');
   const [optionsBank, setOptionsBank] = useState<{ label: string; value: string }[]>([]);
+  const [type_date, setTypeDate] = useState<string>('CREATED_DATE');
 
   const getChannelOptions = async () => {
     try {
@@ -227,6 +228,7 @@ export default function (props: WithAdminPageProps) {
       status: queryStatus,
       bank_code: queryBank,
       pg_name: pg,
+      type_date: type_date,
     };
 
     try {
@@ -327,6 +329,7 @@ export default function (props: WithAdminPageProps) {
             status: queryStatus,
             bank_code: queryBank,
             pg_name: pg,
+            type_date: type_date,
           },
         });
 
@@ -1948,7 +1951,7 @@ export default function (props: WithAdminPageProps) {
                     isClearable={false}
                     key={''}
                     type={'dropdown'}
-                    value={querymerchantName}
+                    value={type_date}
                     style={{
                       width: '100%',
                       border: '0px',
@@ -1961,7 +1964,7 @@ export default function (props: WithAdminPageProps) {
                       { label: "Process Date", value: "PROCESS_DATE" },
                       { label: "Failed Date", value: "FAILED_DATE" },
                     ]}
-                    onChange={(e) => setQueryMerchantName(e)}
+                    onChange={(e) => setTypeDate(e)}
                   />
                 </Flex>
                 {!validRange && (
