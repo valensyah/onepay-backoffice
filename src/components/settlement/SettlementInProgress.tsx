@@ -359,20 +359,20 @@ export function SettlementInProgress({
       return (
         <Flex direction="column" align="center" gap={2} py={4}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="10" stroke="#FF9500" strokeWidth="2" />
+            <circle cx="12" cy="12" r="10" stroke="#FF3355" strokeWidth="2" />
             <path
               d="M12 8v4m0 4h.01"
-              stroke="#FF9500"
+              stroke="#FF3355"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           </svg>
-          <Text color="#FF9500" fontWeight="600">
+          <Text color="#FF3355" fontWeight="600">
             Settlement Cancelled
           </Text>
           <Text color="gray.400" fontSize="sm">
-            Settlement processing was cancelled by user request
+            Settlement was cancelled by user request
           </Text>
           {progressData && (
             <Flex direction="row" gap={4} fontSize="sm" color="gray.600" mt={2}>
@@ -402,21 +402,21 @@ export function SettlementInProgress({
               settlementStatus === 'completed'
                 ? '#10B981'
                 : settlementStatus === 'cancelled'
-                ? '#FF9500'
+                ? '#FF3355'
                 : '#D9DBE9'
             }
-            bg={'#FFF'}
+            bg={settlementStatus === 'completed' ? '#eaf6f2ff' : settlementStatus === 'cancelled' ? '#f8f3f4ff' : '#D9DBE9'}
             border={`1px solid ${
               settlementStatus === 'completed'
                 ? '#10B981'
                 : settlementStatus === 'cancelled'
-                ? '#FF9500'
+                ? '#FF3355'
                 : '#D9DBE9'
             }`}
             borderRadius={'xl'}
           >
-            <Flex direction={'column'} w={'100%'} gap={'10px'} bgColor={'white'}>
-              <AccordionButton _hover={{ background: 'white' }} p={0}>
+            <Flex direction={'column'} w={'100%'} gap={'10px'}>
+              <AccordionButton p={0}>
                 <Flex
                   direction={'row'}
                   w={'100%'}
