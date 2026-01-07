@@ -405,7 +405,7 @@ export function SettlementInProgress({
                 ? '#FF3355'
                 : '#D9DBE9'
             }
-            bg={settlementStatus === 'completed' ? '#eaf6f2ff' : settlementStatus === 'cancelled' ? '#f8f3f4ff' : '#D9DBE9'}
+            bg={settlementStatus === 'completed' ? '#eaf6f2ff' : settlementStatus === 'cancelled' ? '#f8f3f4ff' : '#EFEFF0'}
             border={`1px solid ${
               settlementStatus === 'completed'
                 ? '#10B981'
