@@ -184,12 +184,6 @@ export default function (props: WithAdminPageProps) {
         setModalCancel(false);
         setCancelData({});
       }
-      toast({
-        ...defaultErrorToastProps,
-        description: result.message
-      });
-      setModalCancel(false);
-      setCancelData({});
     } catch (error: any) {
       toast({
         ...defaultErrorToastProps,
