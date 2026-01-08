@@ -59,6 +59,7 @@ import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
 import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
 import { XInputSelect } from '@/components/form/input/XInputSelect';
 import { channel } from 'diagnostics_channel';
+import { XInputRangeDateCustomDialog } from '@/components/form/input/XInputRangeDateCustomDialog';
 
 export const getServerSideProps = generateGetServerSideProps('transfer');
 
@@ -1941,7 +1942,7 @@ export default function (props: WithAdminPageProps) {
                   Range Date
                 </Text>
                 <Flex gap={'0px'} border={'1px solid #A0A3BD'} rounded={'md'} align={'center'} justify={'space-between'} pl={'12px'}>
-                  <XInputRangeDate
+                  <XInputRangeDateCustomDialog
                     leftItem={
                       <Image
                         mr={'12px'}
