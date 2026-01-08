@@ -10,7 +10,7 @@ import { TemplateAuth } from '@/template-auth';
 import { defaultErrorToastProps, defaultSuccessToastProps, IPagination } from '@/util';
 import { RecordsIcon } from '@/components/icons/RecordsIcon';
 import { SettlementInProgress } from '@/components/settlement/SettlementInProgress';
-import { Badge, Flex, Text, useToast, Tag } from '@chakra-ui/react';
+import { Badge, Flex, Text, useToast, Tag, Spinner, keyframes } from '@chakra-ui/react';
 import axios from 'axios';
 import { Settlement } from 'data-design/src/entity/Settlement.entity';
 import { MasterPG, PGStatus } from 'data-design/src/entity/MasterPG.entity';
@@ -20,12 +20,14 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
 import { FiXCircle } from 'react-icons/fi';
-import { Modal,
+import {
+  Modal,
   ModalOverlay,
   ModalContent,
   ModalHeader,
   ModalFooter,
-  ModalBody, } from '@chakra-ui/react';
+  ModalBody,
+} from '@chakra-ui/react';
 
 export const getServerSideProps = generateGetServerSideProps('settlement');
 
@@ -33,6 +35,10 @@ export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
   const router = useRouter();
   const [loading, setLoading] = useState<boolean>(false);
+  const [cancelLoading, setCancelLoading] = useState<boolean>(false);
+  const [cancelStatus, setCancelStatus] = useState<
+    'idle' | 'cancelling' | 'waiting' | 'success' | 'error'
+  >('idle');
   const [queryPg, setQueryPg] = useState<string>('');
   const [optionsDataPaymentGateway, setOptionsDataPaymentGateway] = useState<OptionData[]>([]);
   const [queryStatus, setQueryStatus] = useState<string>('');
@@ -57,6 +63,10 @@ export default function (props: WithAdminPageProps) {
     {
       label: 'FAILED',
       value: 'FAILED',
+    },
+    {
+      label: 'CANCELLED',
+      value: 'CANCELLED',
     },
     {
       label: 'DONE',
@@ -173,22 +183,87 @@ export default function (props: WithAdminPageProps) {
     setModalCancel(true);
   }
 
+  // Poll settlement status until it becomes CANCELLED
+  async function pollSettlementStatus(
+    settlementId: number,
+    maxAttempts = 60,
+    interval = 2000
+  ): Promise<boolean> {
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      try {
+        const response = await axios.get(`/settlement/${settlementId}`);
+        if (response.data.success && response.data.data.status === 'CANCELLED') {
+          return true;
+        }
+        // Wait before next poll
+        await new Promise((resolve) => setTimeout(resolve, interval));
+      } catch {
+        // Continue polling even if there's an error
+        await new Promise((resolve) => setTimeout(resolve, interval));
+      }
+    }
+    return false;
+  }
+
   async function cancelSettlement() {
+    setCancelLoading(true);
+    setCancelStatus('cancelling');
+
     try {
       const result = (await axios.post('/cancel-settlement', cancel_data)).data;
+
       if (result.success) {
+        // Start polling for status update
+        setCancelStatus('waiting');
+
+        const settlementId = (cancel_data as any).settlementId;
+        const isCancelled = await pollSettlementStatus(settlementId);
+
+        if (isCancelled) {
+          setCancelStatus('success');
+          toast({
+            ...defaultSuccessToastProps,
+            description: 'Settlement cancelled successfully',
+          });
+
+          // Wait a moment to show success state before closing
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+
+          setModalCancel(false);
+          setCancelData({});
+          setCancelStatus('idle');
+
+          // Refresh the list
+          getListTransaction();
+        } else {
+          setCancelStatus('error');
+          toast({
+            ...defaultErrorToastProps,
+            description: 'Cancellation sent but status update timed out. Please refresh the page.',
+          });
+        }
+      } else {
+        setCancelStatus('error');
         toast({
-          ...defaultSuccessToastProps,
-          description: result.message
+          ...defaultErrorToastProps,
+          description: result.message || 'Failed to cancel settlement',
         });
-        setModalCancel(false);
-        setCancelData({});
       }
     } catch (error: any) {
+      setCancelStatus('error');
       toast({
         ...defaultErrorToastProps,
-        description: error?.response?.data?.message || error?.response?.data.toString() || "Fail to cancel settlement."
+        description:
+          error?.response?.data?.message ||
+          error?.response?.data?.toString() ||
+          'Failed to cancel settlement.',
       });
+    } finally {
+      setCancelLoading(false);
+      // Reset status after a delay if error
+      if (cancelStatus === 'error') {
+        setTimeout(() => setCancelStatus('idle'), 3000);
+      }
     }
   }
 
@@ -408,6 +483,13 @@ export default function (props: WithAdminPageProps) {
                             </Badge>
                           );
                         }
+                        if (trx.status === 'CANCELLED') {
+                          return (
+                            <Badge bg={'red.100'} borderRadius={'base'} px={2} py={1} color={'red'}>
+                              {trx.status}
+                            </Badge>
+                          );
+                        }
                         return (
                           <Badge bg={'red.100'} borderRadius={'base'} px={2} py={1} color={'red'}>
                             {trx.status}
@@ -462,10 +544,30 @@ export default function (props: WithAdminPageProps) {
                       label: 'Action',
                       key: 'action',
                       renderValue(trx: Settlement) {
-                        return <AButton onClick={() => setCancelationData({ pgCode: trx.pg.pg_code, settlementId: trx.id })} isDisabled={trx.status === "CANCELLED"} gap={'4px'} bg={trx.status !== "CANCELLED" ? '#0085E4' : '#D4D4D4'} rounded={'full'} py={'6px'} px={'16px'}>
-                          {trx.status !== "CANCELLED" && <FiXCircle width={'15px'} height={'15px'}/>}
-                          <Text fontSize={'12px'} color={'white'}>{trx.status !== "CANCELLED" ? 'Cancel Settlement' : 'Cancelled'}</Text>
-                        </AButton>
+                        return (
+                          <AButton
+                            onClick={() =>
+                              setCancelationData({ pgCode: trx.pg.pg_code, settlementId: trx.id })
+                            }
+                            isDisabled={
+                              trx.status === 'CANCELLED' ||
+                              trx.status === 'INITIAL' ||
+                              trx.status === 'DONE'
+                            }
+                            gap={'4px'}
+                            bg={trx.status !== 'CANCELLED' ? '#0085E4' : '#D4D4D4'}
+                            rounded={'full'}
+                            py={'6px'}
+                            px={'16px'}
+                          >
+                            {trx.status !== 'CANCELLED' && (
+                              <FiXCircle width={'15px'} height={'15px'} />
+                            )}
+                            <Text fontSize={'12px'} color={'white'}>
+                              {trx.status !== 'CANCELLED' ? 'Cancel Settlement' : 'Cancelled'}
+                            </Text>
+                          </AButton>
+                        );
                       },
                     },
                   ],
@@ -488,31 +590,167 @@ export default function (props: WithAdminPageProps) {
       <Modal isOpen={modalCancel} onClose={() => setModalCancel(false)}>
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader fontSize={'24px'} color={'#6E7191'} fontWeight={'bold'}>Cancel Settlement</ModalHeader>
+          <ModalHeader fontSize={'24px'} color={'#6E7191'} fontWeight={'bold'}>
+            Cancel Settlement
+          </ModalHeader>
           <ModalBody p={'20px'}>
-            <Text fontSize={'17px'} textAlign={'left'}>
-              This action will stop the settlement process and update the settlement status to Failed. This action cannot be undone.
-            </Text>
+            {cancelStatus === 'idle' && (
+              <Text fontSize={'17px'} textAlign={'left'}>
+                This action will stop the settlement process and update the settlement status to
+                Cancelled. This action cannot be undone.
+              </Text>
+            )}
+
+            {cancelStatus === 'cancelling' && (
+              <Flex direction="column" align="center" gap={4} py={4}>
+                <Spinner
+                  thickness="4px"
+                  speed="0.65s"
+                  emptyColor="gray.200"
+                  color="blue.500"
+                  size="xl"
+                />
+                <Text fontSize="md" color="gray.600" fontWeight="500">
+                  Sending cancellation request...
+                </Text>
+              </Flex>
+            )}
+
+            {cancelStatus === 'waiting' && (
+              <Flex direction="column" align="center" gap={4} py={4}>
+                <Flex position="relative">
+                  <Spinner
+                    thickness="4px"
+                    speed="1s"
+                    emptyColor="gray.200"
+                    color="orange.400"
+                    size="xl"
+                  />
+                </Flex>
+                <Text fontSize="md" color="orange.600" fontWeight="500">
+                  Waiting for settlement to be cancelled...
+                </Text>
+                <Text fontSize="sm" color="gray.500">
+                  This may take a few moments
+                </Text>
+              </Flex>
+            )}
+
+            {cancelStatus === 'success' && (
+              <Flex direction="column" align="center" gap={4} py={4}>
+                <Flex
+                  w="60px"
+                  h="60px"
+                  borderRadius="full"
+                  bg="green.100"
+                  align="center"
+                  justify="center"
+                >
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M5 12l5 5L20 7"
+                      stroke="#10B981"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </Flex>
+                <Text fontSize="lg" color="green.600" fontWeight="600">
+                  Settlement Cancelled Successfully!
+                </Text>
+              </Flex>
+            )}
+
+            {cancelStatus === 'error' && (
+              <Flex direction="column" align="center" gap={4} py={4}>
+                <Flex
+                  w="60px"
+                  h="60px"
+                  borderRadius="full"
+                  bg="red.100"
+                  align="center"
+                  justify="center"
+                >
+                  <FiXCircle size={32} color="#EF4444" />
+                </Flex>
+                <Text fontSize="lg" color="red.600" fontWeight="600">
+                  Cancellation Failed
+                </Text>
+                <Text fontSize="sm" color="gray.500">
+                  Please try again or contact support
+                </Text>
+              </Flex>
+            )}
           </ModalBody>
-          <ModalFooter w={'full'}>
-            <Flex gap={'24px'} w={'full'}>
-              <AButton
-                py={'13px'}
-                w={'100%'}
-                textAlign={'center'}
-                bg={'transparent'}
-                border={'1px'}
-                borderColor={'#8080808C'}
-                color={'#8080808C'}
-                onClick={() => setModalCancel(false)}
-              >
-                Cancel
-              </AButton>
-              <AButton py={'13px'} w={'100%'} textAlign={'center'} onClick={() => cancelSettlement()}>
-                cancel Settlement
-              </AButton>
-            </Flex>
-          </ModalFooter>
+          {cancelStatus === 'idle' && (
+            <ModalFooter w={'full'}>
+              <Flex gap={'24px'} w={'full'}>
+                <AButton
+                  py={'13px'}
+                  w={'100%'}
+                  textAlign={'center'}
+                  bg={'transparent'}
+                  border={'1px'}
+                  borderColor={'#8080808C'}
+                  color={'#8080808C'}
+                  onClick={() => setModalCancel(false)}
+                >
+                  Go Back
+                </AButton>
+                <AButton
+                  py={'13px'}
+                  w={'100%'}
+                  textAlign={'center'}
+                  onClick={() => cancelSettlement()}
+                  isLoading={cancelLoading}
+                  bg="red.500"
+                  _hover={{ bg: 'red.600' }}
+                >
+                  Yes, Cancel Settlement
+                </AButton>
+              </Flex>
+            </ModalFooter>
+          )}
+
+          {(cancelStatus === 'cancelling' || cancelStatus === 'waiting') && (
+            <ModalFooter w={'full'}>
+              <Text fontSize="sm" color="gray.400" textAlign="center" w="full">
+                Please wait... Do not close this window.
+              </Text>
+            </ModalFooter>
+          )}
+
+          {cancelStatus === 'error' && (
+            <ModalFooter w={'full'}>
+              <Flex gap={'24px'} w={'full'}>
+                <AButton
+                  py={'13px'}
+                  w={'100%'}
+                  textAlign={'center'}
+                  bg={'transparent'}
+                  border={'1px'}
+                  borderColor={'#8080808C'}
+                  color={'#8080808C'}
+                  onClick={() => {
+                    setModalCancel(false);
+                    setCancelStatus('idle');
+                  }}
+                >
+                  Close
+                </AButton>
+                <AButton
+                  py={'13px'}
+                  w={'100%'}
+                  textAlign={'center'}
+                  onClick={() => cancelSettlement()}
+                  isLoading={cancelLoading}
+                >
+                  Try Again
+                </AButton>
+              </Flex>
+            </ModalFooter>
+          )}
         </ModalContent>
       </Modal>
     </TemplateAuth>
