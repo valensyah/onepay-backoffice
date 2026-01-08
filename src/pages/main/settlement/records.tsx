@@ -94,6 +94,7 @@ export default function (props: WithAdminPageProps) {
   const pathname = usePathname();
   const [modalCancel, setModalCancel] = useState(false);
   const [cancel_data, setCancelData] = useState({});
+  const [settlementRefreshTrigger, setSettlementRefreshTrigger] = useState(0);
 
   const getListPg = async () => {
     try {
@@ -233,8 +234,9 @@ export default function (props: WithAdminPageProps) {
           setCancelData({});
           setCancelStatus('idle');
 
-          // Refresh the list
+          // Refresh both the list and the SettlementInProgress component
           getListTransaction();
+          setSettlementRefreshTrigger((prev) => prev + 1);
         } else {
           setCancelStatus('error');
           toast({
@@ -358,6 +360,7 @@ export default function (props: WithAdminPageProps) {
             // Handle settlement cancellation
             console.log('Canceling settlement:', settlementId);
           }}
+          refreshTrigger={settlementRefreshTrigger}
         />
 
         <ShadowContainer p={0}>
@@ -545,28 +548,27 @@ export default function (props: WithAdminPageProps) {
                       key: 'action',
                       renderValue(trx: Settlement) {
                         return (
-                          <AButton
-                            onClick={() =>
-                              setCancelationData({ pgCode: trx.pg.pg_code, settlementId: trx.id })
-                            }
-                            isDisabled={
-                              trx.status === 'CANCELLED' ||
-                              trx.status === 'INITIAL' ||
-                              trx.status === 'DONE'
-                            }
-                            gap={'4px'}
-                            bg={trx.status !== 'CANCELLED' ? '#0085E4' : '#D4D4D4'}
-                            rounded={'full'}
-                            py={'6px'}
-                            px={'16px'}
-                          >
-                            {trx.status !== 'CANCELLED' && (
-                              <FiXCircle width={'15px'} height={'15px'} />
+                          <>
+                            {trx.status === 'PROCESSING' && (
+                              <AButton
+                                onClick={() =>
+                                  setCancelationData({
+                                    pgCode: trx.pg.pg_code,
+                                    settlementId: trx.id,
+                                  })
+                                }
+                                gap={'4px'}
+                                bg={'#0085E4'}
+                                rounded={'full'}
+                                py={'2px'}
+                                px={'16px'}
+                              >
+                                <Text fontSize={'12px'} color={'white'}>
+                                  {'Cancel Settlement'}
+                                </Text>
+                              </AButton>
                             )}
-                            <Text fontSize={'12px'} color={'white'}>
-                              {trx.status !== 'CANCELLED' ? 'Cancel Settlement' : 'Cancelled'}
-                            </Text>
-                          </AButton>
+                          </>
                         );
                       },
                     },
@@ -704,8 +706,6 @@ export default function (props: WithAdminPageProps) {
                   textAlign={'center'}
                   onClick={() => cancelSettlement()}
                   isLoading={cancelLoading}
-                  bg="red.500"
-                  _hover={{ bg: 'red.600' }}
                 >
                   Yes, Cancel Settlement
                 </AButton>

@@ -62,6 +62,7 @@ interface SettlementInProgressProps {
   autoRefresh?: boolean;
   refreshInterval?: number;
   showStuckCheck?: boolean;
+  refreshTrigger?: number; // Increment this to trigger a refresh from parent
 }
 
 export function SettlementInProgress({
@@ -70,6 +71,7 @@ export function SettlementInProgress({
   autoRefresh = true,
   refreshInterval = 15000,
   showStuckCheck = true,
+  refreshTrigger = 0,
 }: SettlementInProgressProps) {
   const [progressData, setProgressData] = useState<SettlementProgress | null>(null);
   const [loading, setLoading] = useState(false);
@@ -252,6 +254,14 @@ export function SettlementInProgress({
     setSettlementStatus('loading');
     fetchLatestProcessingSettlement();
   }, []);
+
+  // Watch for external refresh trigger from parent component
+  useEffect(() => {
+    if (refreshTrigger > 0) {
+      console.log('External refresh triggered:', refreshTrigger);
+      fetchLatestProcessingSettlement();
+    }
+  }, [refreshTrigger]);
 
   useEffect(() => {
     if (!autoRefresh || !shouldPoll || settlementStatus === 'completed') return;
