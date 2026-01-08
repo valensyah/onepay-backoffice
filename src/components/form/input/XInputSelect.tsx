@@ -41,12 +41,18 @@ export function XInputSelect(props: XInputSelectProps) {
               ...props.style,
             };
           },
-          control(x) {
+          control(x, state) {
             return {
               ...x,
-              border: isError
-                ? 'solid 1px red !important'
-                : 'solid 1px #A0A3BD !important',
+              border: state.isFocused
+                  ? "1px solid transparent"
+                  : props.style?.border ?? "1px solid #A0A3BD",
+
+                _focus: {
+                  boxShadow: "none",
+                  outline: "none",
+                  borderColor: props.style?.borderColor ?? x.borderColor
+                },
             };
           },
         }}

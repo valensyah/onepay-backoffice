@@ -834,19 +834,44 @@ export default function (props: WithAdminPageProps) {
                 Filter by:{' '}
               </Text>
               <Flex wrap={'wrap'} borderRadius={'4px'} gap={2} my={'auto'}>
+                
                 {range_date[0] && range_date[1] && (
-                  <Badge
-                    fontSize="sm"
-                    px={3}
-                    py={1}
-                    borderRadius="10px"
-                    bg="#EDF6FF"
-                    color="#0085E4"
-                    fontWeight="600"
-                  >
-                    {moment(range_date[0]).format('DD MMM YYYY')} -{' '}
-                    {moment(range_date[1]).format('DD MMM YYYY')}
-                  </Badge>
+                  <>
+                    <Text
+                      fontSize="sm"
+                      px={3}
+                      py={1}
+                      borderRadius="10px"
+                      bg="#EDF6FF"
+                      color="#0085E4"
+                      fontWeight="600"
+                    >
+                      {
+                        type_date === "CREATED_DATE" && "Created Date"
+                      }
+                      {
+                        type_date === "PROCESS_DATE" && "On Process Date"
+                      }
+                      {
+                        type_date === "FAILED_DATE" && "Failed Date"
+                      }
+                      {
+                        type_date === "SUCCESS_DATE" && "Success Date"
+                      }
+                    </Text>
+                    <Badge
+                      fontSize="sm"
+                      px={3}
+                      py={1}
+                      borderRadius="10px"
+                      bg="#EDF6FF"
+                      color="#0085E4"
+                      fontWeight="600"
+                    >
+                      {moment(range_date[0]).format('DD MMM YYYY')} -{' '}
+                      {moment(range_date[1]).format('DD MMM YYYY')}
+                    </Badge>
+                  </>
                 )}
                 {q && (
                   <Badge

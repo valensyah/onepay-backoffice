@@ -20,6 +20,17 @@ export function XInputRangeDate(props: XInputRangeDateProps) {
           inputProps: {
             p: '14px',
             placeholder: props.allowEmpty ? 'Select date range' : undefined,
+            border: 'none',
+            _focus: {
+              border: 'none',
+              boxShadow: 'none',
+              outline: 'none',
+            },
+            _active: {
+              border: 'none',
+              boxShadow: 'none',
+              outline: 'none',
+            },
             ...(props.style as any),
           },
         }}
