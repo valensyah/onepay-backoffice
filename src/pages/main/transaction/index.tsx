@@ -200,6 +200,7 @@ export default function (props: WithAdminPageProps) {
   const total_page = Math.ceil(list_transaction.total / limit);
   const toast = useToast();
   const [webhookType, setWebhookType] = useState<'PAID' | 'SETTLED'>('PAID');
+  const [type_date, setTypeDate] = useState<string>('transaction');
 
   // Temporary states for advanced filter
   const [tempQuery, setTempQuery] = useState<string>('');
@@ -237,6 +238,7 @@ export default function (props: WithAdminPageProps) {
           pg_name: tempPg.length > 0 ? tempPg : undefined,
           status: queryStatus,
           mid: mid,
+          type_date,
         },
       });
 
@@ -276,6 +278,7 @@ export default function (props: WithAdminPageProps) {
           status: queryStatus,
           pg_name: tempPg.length > 0 ? tempPg : undefined,
           mid: mid,
+          type_date,
         },
       });
 
@@ -348,6 +351,7 @@ export default function (props: WithAdminPageProps) {
             status: queryStatus,
             pg_name: tempPg.length > 0 ? tempPg : undefined,
             mid,
+            type_date,
           },
         });
 
@@ -622,6 +626,7 @@ export default function (props: WithAdminPageProps) {
           type,
           start_date: moment(moment().startOf('month').toDate()).format('YYYY-MM-DD'),
           end_date: moment(moment().endOf('month').toDate()).format('YYYY-MM-DD'),
+          type_date: 'transaction',
         },
       });
 
@@ -632,6 +637,7 @@ export default function (props: WithAdminPageProps) {
           type,
           start_date: moment(moment().startOf('month').toDate()).format('YYYY-MM-DD'),
           end_date: moment(moment().endOf('month').toDate()).format('YYYY-MM-DD'),
+          type_date: 'transaction',
         },
       });
 
@@ -657,6 +663,7 @@ export default function (props: WithAdminPageProps) {
       setTempPg([]);
       setTempSelectedPgList([]);
       setRangeDate([moment().startOf('month').toDate(), moment().endOf('month').toDate()]);
+      setTypeDate('transaction');
       setPage(0);
       setIsAdvancedFilterOpen(false);
       setQueryMid('');
@@ -980,6 +987,7 @@ export default function (props: WithAdminPageProps) {
                     color="#0085E4"
                     fontWeight="600"
                   >
+                    {type_date}{' '}
                     {moment(range_date[0]).format('DD MMM YYYY')} -{' '}
                     {moment(range_date[1]).format('DD MMM YYYY')}
                   </Badge>
@@ -1493,6 +1501,16 @@ export default function (props: WithAdminPageProps) {
                 enableTooltip={true}
                 tooltipText="Search by ID, Identifier ID, Partner Reff, VA, or Customer Name"
                 fullWidth={true}
+                enableDateTypeDropdown={true}
+                selectedDateType={type_date}
+                onDateTypeChange={setTypeDate}
+                dateTypeOptions={[
+                  { label: 'Transaction Date', value: 'transaction' },
+                  { label: 'Payment Date', value: 'payment' },
+                  { label: 'Settlement Date', value: 'settlement' },
+                  { label: 'Expired Date', value: 'expiry' },
+                  { label: 'Failed Date', value: 'failed' },
+                ]}
               />
               {range_date &&
                 range_date.length === 2 &&
@@ -1776,7 +1794,9 @@ export default function (props: WithAdminPageProps) {
                   </Box>
                   <Text ml={8}>Update Status</Text>
                 </Flex>
-                {(currentStatus === 'UNPAID' || currentStatus === 'PAID' || currentStatus === 'EXPIRED') && (
+                {(currentStatus === 'UNPAID' ||
+                  currentStatus === 'PAID' ||
+                  currentStatus === 'EXPIRED') && (
                   <Flex
                     align={'center'}
                     position={'relative'}
@@ -1847,7 +1867,7 @@ export default function (props: WithAdminPageProps) {
                 {props.admin.role.list_role_permission
                   .map((rp: RolePermission) => rp.permission?.label.toLowerCase())
                   .includes('watchlist-fraud') &&
-                  (currentStatus === 'SETTLED') && (
+                  currentStatus === 'SETTLED' && (
                     <Flex
                       align={'center'}
                       position={'relative'}
@@ -2378,7 +2398,9 @@ export default function (props: WithAdminPageProps) {
                       :
                     </Text>
                     <Text fontSize="14px" color="#000" fontWeight="500">
-                      {formatRupiah(Number(transaction.fee_final) + Number(transaction.aditional_fee_final))}
+                      {formatRupiah(
+                        Number(transaction.fee_final) + Number(transaction.aditional_fee_final)
+                      )}
                     </Text>
                   </Flex>
                   <Flex>
