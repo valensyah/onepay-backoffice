@@ -97,6 +97,8 @@ export function SettlementInProgress({
           page: 1,
           sort_by: 'created_at',
           sort_order: 'DESC',
+          start_date: moment().startOf('day').format('YYYY-MM-DD'),
+          end_date: moment().endOf('day').format('YYYY-MM-DD'),
         },
       });
 
@@ -415,7 +417,13 @@ export function SettlementInProgress({
                 ? '#FF3355'
                 : '#D9DBE9'
             }
-            bg={settlementStatus === 'completed' ? '#eaf6f2ff' : settlementStatus === 'cancelled' ? '#f8f3f4ff' : '#EFEFF0'}
+            bg={
+              settlementStatus === 'completed'
+                ? '#eaf6f2ff'
+                : settlementStatus === 'cancelled'
+                ? '#f8f3f4ff'
+                : '#EFEFF0'
+            }
             border={`1px solid ${
               settlementStatus === 'completed'
                 ? '#10B981'
@@ -544,7 +552,9 @@ export function SettlementInProgress({
                 />
                 <Flex direction={'row'} gap={'2px'}>
                   <Text color={'#555770'}>
-                    {(progressData.total_records_processed + progressData.total_records_failed).toLocaleString()}
+                    {(
+                      progressData.total_records_processed + progressData.total_records_failed
+                    ).toLocaleString()}
                   </Text>
                   <Text color={'#555770'}>/</Text>
                   <Text color={'#555770'}>{progressData?.total_records_all.toLocaleString()}</Text>
