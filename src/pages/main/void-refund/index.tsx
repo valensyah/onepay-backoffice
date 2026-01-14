@@ -90,8 +90,8 @@ export default function (props: WithAdminPageProps) {
             params: {
               limit,
               offset: page * limit,
-              start_date: formatDateForAPI(startDate),
-              end_date: formatEndDateForAPI(endDate),
+              start_date: startDate,
+              end_date: endDate,
               search: q,
               type: type,
               according_to: typeTrans,
@@ -122,8 +122,8 @@ export default function (props: WithAdminPageProps) {
         (
           await axios.get('/void-refund-summary', {
             params: {
-              start_date: formatDateForAPI(startDate),
-              end_date: formatEndDateForAPI(endDate),
+              start_date: startDate,
+              end_date: endDate,
               search: q,
               type: type,
               according_to: typeTrans,
@@ -180,13 +180,16 @@ export default function (props: WithAdminPageProps) {
 
       const bufferList = [];
 
+      const startDate = moment(range_date[0]).format('YYYY-MM-DD');
+      const endDate = moment(range_date[1]).format('YYYY-MM-DD');
+
       for (let i = 1; i <= totalFile; i++) {
         const data = await axios.get('/void-refund/export', {
           params: {
             limit,
             offset: page * limit,
-            start_date: range_date[0],
-            end_date: range_date[1],
+            start_date: startDate,
+            end_date: endDate,
             search: q,
             type: type,
             according_to: typeTrans,
