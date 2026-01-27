@@ -204,6 +204,40 @@ export default function (props: WithAdminPageProps) {
   const [isAdvanceFilter, setAdvance] = useState<boolean>(false);
   const [validRange, setValidRange] = useState<boolean>(true);
 
+  async function getSummaryTransaction() {
+    if (!range_date[0] || !range_date[1]) {
+      return;
+    }
+
+    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
+      return;
+    }
+
+    const params = {
+      limit,
+      offset: page * limit,
+      start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+      end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+      account_name: q,
+      merchant_name: querymerchantName,
+      status: queryStatus,
+      bank_code: queryBank,
+      pg_name: pg,
+      type_date: type_date,
+    };
+
+    try {
+      const response = await axios.get('/send-money/summary', { params });
+      setSummary(response.data.data);
+    } catch (err: any) {
+      console.error(err);
+      toast({
+        description: 'Failed to fetch summary: ' + err.toString(),
+        ...defaultErrorToastProps,
+      });
+    }
+  }
+
   async function getListTransaction() {
     setLoading(true);
 
@@ -235,7 +269,7 @@ export default function (props: WithAdminPageProps) {
     try {
       const response = await axios.get('/send-money', { params });
       setListTransaction(response.data);
-      setSummary(response.data.summary);
+      // setSummary(response.data.summary); // Removed: Handled by getSummaryTransaction now
       if (response.data.total === 0) {
         toast({
           description: 'Data tidak ditemukan atau tidak ada transaksi',
@@ -477,7 +511,10 @@ export default function (props: WithAdminPageProps) {
     try {
       const response = await axios.post('/void-refund', {
         partner_reff: [transaction.partner_reff],
-        type: transaction.pra_disburse?.assign_payment_method?.type === 'WITHDRAW' ? 'WITHDRAW' : 'TRANSFER',
+        type:
+          transaction.pra_disburse?.assign_payment_method?.type === 'WITHDRAW'
+            ? 'WITHDRAW'
+            : 'TRANSFER',
         type_trans: 'VOID',
       });
 
@@ -568,7 +605,7 @@ export default function (props: WithAdminPageProps) {
     try {
       const response = await axios.get('/send-money', { params });
       setListTransaction(response.data);
-      setSummary(response.data.summary);
+      getSummaryTransaction(); // Refresh summary on reset
       if (response.data.total === 0) {
         toast({
           description: 'Data tidak ditemukan atau tidak ada transaksi',
@@ -594,15 +631,21 @@ export default function (props: WithAdminPageProps) {
   };
 
   useEffect(() => {
-    getListMerchant();
     getListTransaction();
-    getListPG();
-    getChannelOptions();
+    getSummaryTransaction(); // Init fetch
   }, []);
+
+  const handleOpenFilter = () => {
+    if (pgList.length === 0) getListPG();
+    if (optionsBank.length === 0) getChannelOptions();
+    if (optionsMerchant.length === 0) getListMerchant();
+    setAdvance(true);
+  };
 
   useEffect(() => {
     if (isLoadedDataInit) {
       getListTransaction();
+      getSummaryTransaction();
     }
   }, [page]);
 
@@ -610,6 +653,7 @@ export default function (props: WithAdminPageProps) {
     if (isLoadedDataInit) {
       setPage(0);
       getListTransaction();
+      getSummaryTransaction();
     }
   }, [limit]);
 
@@ -617,6 +661,7 @@ export default function (props: WithAdminPageProps) {
     if (isLoadedDataInit) {
       setPage(0);
       getListTransaction();
+      getSummaryTransaction();
     }
   }, [q]);
 
@@ -643,7 +688,6 @@ export default function (props: WithAdminPageProps) {
       return;
     }
   }, [range_date]);
-
 
   return (
     <TemplateAuth admin={props.admin}>
@@ -795,7 +839,7 @@ export default function (props: WithAdminPageProps) {
               </Flex>
               <Flex gap={'12px'}>
                 <AButton
-                  onClick={() => setAdvance(true)}
+                  onClick={handleOpenFilter}
                   bgColor={'white'}
                   color={'#2394E5'}
                   borderWidth={'1px'}
@@ -835,7 +879,6 @@ export default function (props: WithAdminPageProps) {
                 Filter by:{' '}
               </Text>
               <Flex wrap={'wrap'} borderRadius={'4px'} gap={2} my={'auto'}>
-                
                 {range_date[0] && range_date[1] && (
                   <>
                     <Badge
@@ -847,18 +890,10 @@ export default function (props: WithAdminPageProps) {
                       color="#0085E4"
                       fontWeight="600"
                     >
-                      {
-                        type_date === "CREATED_DATE" && "Created Date"
-                      }
-                      {
-                        type_date === "PROCESS_DATE" && "On Process Date"
-                      }
-                      {
-                        type_date === "FAILED_DATE" && "Failed Date"
-                      }
-                      {
-                        type_date === "SUCCESS_DATE" && "Success Date"
-                      }{' '}
+                      {type_date === 'CREATED_DATE' && 'Created Date'}
+                      {type_date === 'PROCESS_DATE' && 'On Process Date'}
+                      {type_date === 'FAILED_DATE' && 'Failed Date'}
+                      {type_date === 'SUCCESS_DATE' && 'Success Date'}{' '}
                       {moment(range_date[0]).format('DD MMM YYYY')} -{' '}
                       {moment(range_date[1]).format('DD MMM YYYY')}
                     </Badge>
@@ -1733,7 +1768,9 @@ export default function (props: WithAdminPageProps) {
   function modalVoidTransfer(transaction: SendMoneyTransaction) {
     // Get payment gateway
     const getPaymentGateway = () => {
-      return transaction?.pg_name || transaction?.pra_disburse?.assign_payment_method?.pg?.name || '-';
+      return (
+        transaction?.pg_name || transaction?.pra_disburse?.assign_payment_method?.pg?.name || '-'
+      );
     };
 
     // Get bank name
@@ -1819,7 +1856,9 @@ export default function (props: WithAdminPageProps) {
                       :
                     </Text>
                     <Text fontSize="14px" color="#000" fontWeight="500">
-                      {formatRupiah(Number(transaction.fee_final) + Number(transaction.aditional_fee_final))}
+                      {formatRupiah(
+                        Number(transaction.fee_final) + Number(transaction.aditional_fee_final)
+                      )}
                     </Text>
                   </Flex>
                   <Flex>
@@ -1941,7 +1980,14 @@ export default function (props: WithAdminPageProps) {
                 <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>
                   Range Date
                 </Text>
-                <Flex gap={'0px'} border={'1px solid #A0A3BD'} rounded={'md'} align={'center'} justify={'space-between'} pl={'12px'}>
+                <Flex
+                  gap={'0px'}
+                  border={'1px solid #A0A3BD'}
+                  rounded={'md'}
+                  align={'center'}
+                  justify={'space-between'}
+                  pl={'12px'}
+                >
                   <XInputRangeDateCustomDialog
                     leftItem={
                       <Image
@@ -1962,7 +2008,13 @@ export default function (props: WithAdminPageProps) {
                       width: '100%',
                     }}
                   />
-                  <Divider width={'4px'} color={'black'} orientation='vertical' height={'100px'} maxHeight={'24px'}></Divider>
+                  <Divider
+                    width={'4px'}
+                    color={'black'}
+                    orientation="vertical"
+                    height={'100px'}
+                    maxHeight={'24px'}
+                  ></Divider>
                   <XInputSelect
                     isClearable={false}
                     key={''}
@@ -1972,13 +2024,13 @@ export default function (props: WithAdminPageProps) {
                       width: '100%',
                       border: '0px',
                       borderColor: 'transparent',
-                      borderRadius: '8px'
+                      borderRadius: '8px',
                     }}
                     options={[
-                      { label: "Created Date", value: "CREATED_DATE" },
-                      { label: "Success Date", value: "SUCCESS_DATE" },
-                      { label: "Process Date", value: "PROCESS_DATE" },
-                      { label: "Failed Date", value: "FAILED_DATE" },
+                      { label: 'Created Date', value: 'CREATED_DATE' },
+                      { label: 'Success Date', value: 'SUCCESS_DATE' },
+                      { label: 'Process Date', value: 'PROCESS_DATE' },
+                      { label: 'Failed Date', value: 'FAILED_DATE' },
                     ]}
                     onChange={(e) => setTypeDate(e)}
                   />
@@ -2091,6 +2143,7 @@ export default function (props: WithAdminPageProps) {
                 onClick={() => {
                   setPage(0);
                   getListTransaction();
+                  getSummaryTransaction();
                   setAdvance(false);
                 }}
                 isDisabled={range_date.length < 2 || !validRange}
