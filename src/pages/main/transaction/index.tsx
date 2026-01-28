@@ -748,11 +748,14 @@ export default function (props: WithAdminPageProps) {
   }
 
   useEffect(() => {
-    getListPG();
-    getListMerchant();
-    getListTransaction();
-    getSummaryTransaction();
-    getMidInit();
+    const initializeData = async () => {
+      getListPG();
+      getListMerchant();
+      getMidInit();
+      await getListTransaction();
+      await getSummaryTransaction();
+    };
+    initializeData();
   }, []);
 
   useEffect(() => {
@@ -770,10 +773,13 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     if (isLoadedDataInit) {
-      setPage(0);
-      setTempQuery(q);
-      getListTransaction();
-      getSummaryTransaction();
+      const fetchData = async () => {
+        setPage(0);
+        setTempQuery(q);
+        await getListTransaction();
+        await getSummaryTransaction();
+      };
+      fetchData();
     }
   }, [q]);
 
