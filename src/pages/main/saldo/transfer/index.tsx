@@ -657,7 +657,6 @@ export default function (props: WithAdminPageProps) {
       setPage(0);
       (async () => {
         await getListTransaction();
-        await getSummaryTransaction();
       })();
     }
   }, [limit]);
