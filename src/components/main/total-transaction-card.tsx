@@ -171,7 +171,7 @@ const TransactionCard = ({ countTransactionData, countTransferData, filterDate, 
             </Text>
           </Skeleton>
           <Skeleton
-            isLoaded={!!loadingCountTransaction || !loadingCountTransfer}
+            isLoaded={!loadingCountTransaction || !loadingCountTransfer}
             height={!loadingCountTransaction || !loadingCountTransfer ? '20px' : 'auto'}
             width={!loadingCountTransaction || !loadingCountTransfer ? '200px' : 'auto'}
           >

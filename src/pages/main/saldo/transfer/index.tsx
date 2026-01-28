@@ -37,6 +37,7 @@ import {
   TagCloseButton,
   TagLabel,
   Divider,
+  Skeleton,
 } from '@chakra-ui/react';
 import axios from 'axios';
 import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
@@ -84,7 +85,7 @@ export namespace TransactionData {
   }
 }
 
-interface SendMoneyTransaction extends Trx {}
+interface SendMoneyTransaction extends Trx { }
 
 export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
@@ -112,7 +113,8 @@ export default function (props: WithAdminPageProps) {
   const modalLog = useDisclosure();
   const modalVoid = useDisclosure();
 
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [loadingSummary, setLoadingSummary] = useState<boolean>(true);
   const [list_transaction, setListTransaction] = useState<IPagination<SendMoneyTransaction>>({
     total: 0,
     data: [],
@@ -205,6 +207,7 @@ export default function (props: WithAdminPageProps) {
   const [validRange, setValidRange] = useState<boolean>(true);
 
   async function getSummaryTransaction() {
+    setLoadingSummary(true);
     if (!range_date[0] || !range_date[1]) {
       return;
     }
@@ -235,6 +238,8 @@ export default function (props: WithAdminPageProps) {
         description: 'Failed to fetch summary: ' + err.toString(),
         ...defaultErrorToastProps,
       });
+    } finally {
+      setLoadingSummary(false);
     }
   }
 
@@ -595,6 +600,9 @@ export default function (props: WithAdminPageProps) {
   };
 
   const resetFilter = async () => {
+    setLoading(true);
+    setLoadingSummary(true);
+    
     const params = {
       limit,
       offset: 0,
@@ -620,6 +628,7 @@ export default function (props: WithAdminPageProps) {
       });
     } finally {
       setLoading(false);
+      setLoadingSummary(false);
       setIsLoadedDataInit(true);
       setAdvance(false);
       setRangeDate([moment().toDate(), moment().toDate()]);
@@ -712,108 +721,112 @@ export default function (props: WithAdminPageProps) {
             <Text fontSize={'1.9em'} fontWeight={900}>
               History Transfer Merchant
             </Text>
-            <Card w={'100%'} h={'154px'} bg={'white'} borderRadius={'8px'}>
-              <Flex w={'100%'} h={'100%'} direction={'column'} justifyContent={'space-between'}>
-                <Flex direction={'row'} w={'100%'} h={'82px'} py={'16px'} px={'30px'}>
-                  <Box w={'100%'} h={'100%'}>
-                    <Flex direction={'row'} gap={'8px'} mb={'6px'}>
-                      <Text color={'gray.400'} fontWeight={'bold'}>
-                        Total Volume Success Transfer
+            <Skeleton
+              isLoaded={!loadingSummary}
+            >
+              <Card w={'100%'} h={'154px'} bg={'white'} borderRadius={'8px'}>
+                <Flex w={'100%'} h={'100%'} direction={'column'} justifyContent={'space-between'}>
+                  <Flex direction={'row'} w={'100%'} h={'82px'} py={'16px'} px={'30px'}>
+                    <Box w={'100%'} h={'100%'}>
+                      <Flex direction={'row'} gap={'8px'} mb={'6px'}>
+                        <Text color={'gray.400'} fontWeight={'bold'}>
+                          Total Volume Success Transfer
+                        </Text>
+                      </Flex>
+                      <Text color={'black'} fontSize={'26px'} fontWeight={'bold'}>
+                        {formatRupiah(summary?.volume_success.vol)}
+                      </Text>
+                      <Text color={'gray.400'} fontSize={'12px'}>
+                        Fee Final{' '}
+                        <Text as={'span'} fontWeight={'bold'}>
+                          {formatRupiah(summary?.volume_success?.fee_final || 0)}
+                        </Text>
+                      </Text>
+                    </Box>
+                    <Box w={'100%'} h={'100%'}>
+                      <Flex direction={'row'} gap={'8px'} mb={'6px'}>
+                        <Text color={'gray.400'} fontWeight={'bold'}>
+                          Total Volume Process Transfer
+                        </Text>
+                      </Flex>
+                      <Text color={'black'} fontSize={'26px'} fontWeight={'bold'}>
+                        {formatRupiah(summary?.volume_on_process.vol)}
+                      </Text>
+                      <Text color={'gray.400'} fontSize={'12px'}>
+                        Fee Final{' '}
+                        <Text as={'span'} fontWeight={'bold'}>
+                          {formatRupiah(summary?.volume_on_process?.fee_final || 0)}
+                        </Text>
+                      </Text>
+                    </Box>
+                  </Flex>
+                  <Flex
+                    direction={'row'}
+                    w={'100%'}
+                    h={'46px'}
+                    bg={'#0085E4'}
+                    borderBottomRadius={'8px'}
+                  >
+                    <Flex
+                      justifyContent={'center'}
+                      alignItems={'center'}
+                      w={'100%'}
+                      h={'100%'}
+                      gap={'8px'}
+                    >
+                      <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>
+                        Total
+                      </Text>
+                      <Text fontWeight={'semibold'} color={'#FFFFFF'}>
+                        {summary?.volume_total.count}
                       </Text>
                     </Flex>
-                    <Text color={'black'} fontSize={'26px'} fontWeight={'bold'}>
-                      {formatRupiah(summary?.volume_success.vol)}
-                    </Text>
-                    <Text color={'gray.400'} fontSize={'12px'}>
-                      Fee Final{' '}
-                      <Text as={'span'} fontWeight={'bold'}>
-                        {formatRupiah(summary?.volume_success?.fee_final || 0)}
+                    <Flex
+                      justifyContent={'center'}
+                      alignItems={'center'}
+                      w={'100%'}
+                      h={'100%'}
+                      gap={'8px'}
+                    >
+                      <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>
+                        Success
                       </Text>
-                    </Text>
-                  </Box>
-                  <Box w={'100%'} h={'100%'}>
-                    <Flex direction={'row'} gap={'8px'} mb={'6px'}>
-                      <Text color={'gray.400'} fontWeight={'bold'}>
-                        Total Volume Process Transfer
+                      <Text fontWeight={'semibold'} color={'#FFFFFF'}>
+                        {summary?.volume_success.count}
                       </Text>
                     </Flex>
-                    <Text color={'black'} fontSize={'26px'} fontWeight={'bold'}>
-                      {formatRupiah(summary?.volume_on_process.vol)}
-                    </Text>
-                    <Text color={'gray.400'} fontSize={'12px'}>
-                      Fee Final{' '}
-                      <Text as={'span'} fontWeight={'bold'}>
-                        {formatRupiah(summary?.volume_on_process?.fee_final || 0)}
+                    <Flex
+                      justifyContent={'center'}
+                      alignItems={'center'}
+                      w={'100%'}
+                      h={'100%'}
+                      gap={'8px'}
+                    >
+                      <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>
+                        On Process
                       </Text>
-                    </Text>
-                  </Box>
-                </Flex>
-                <Flex
-                  direction={'row'}
-                  w={'100%'}
-                  h={'46px'}
-                  bg={'#0085E4'}
-                  borderBottomRadius={'8px'}
-                >
-                  <Flex
-                    justifyContent={'center'}
-                    alignItems={'center'}
-                    w={'100%'}
-                    h={'100%'}
-                    gap={'8px'}
-                  >
-                    <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>
-                      Total
-                    </Text>
-                    <Text fontWeight={'semibold'} color={'#FFFFFF'}>
-                      {summary?.volume_total.count}
-                    </Text>
-                  </Flex>
-                  <Flex
-                    justifyContent={'center'}
-                    alignItems={'center'}
-                    w={'100%'}
-                    h={'100%'}
-                    gap={'8px'}
-                  >
-                    <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>
-                      Success
-                    </Text>
-                    <Text fontWeight={'semibold'} color={'#FFFFFF'}>
-                      {summary?.volume_success.count}
-                    </Text>
-                  </Flex>
-                  <Flex
-                    justifyContent={'center'}
-                    alignItems={'center'}
-                    w={'100%'}
-                    h={'100%'}
-                    gap={'8px'}
-                  >
-                    <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>
-                      On Process
-                    </Text>
-                    <Text fontWeight={'semibold'} color={'#FFFFFF'}>
-                      {summary?.volume_on_process.count}
-                    </Text>
-                  </Flex>
-                  <Flex
-                    justifyContent={'center'}
-                    alignItems={'center'}
-                    w={'100%'}
-                    h={'100%'}
-                    gap={'8px'}
-                  >
-                    <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>
-                      Failed
-                    </Text>
-                    <Text fontWeight={'semibold'} color={'#FFFFFF'}>
-                      {summary?.volume_failed.count}
-                    </Text>
+                      <Text fontWeight={'semibold'} color={'#FFFFFF'}>
+                        {summary?.volume_on_process.count}
+                      </Text>
+                    </Flex>
+                    <Flex
+                      justifyContent={'center'}
+                      alignItems={'center'}
+                      w={'100%'}
+                      h={'100%'}
+                      gap={'8px'}
+                    >
+                      <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>
+                        Failed
+                      </Text>
+                      <Text fontWeight={'semibold'} color={'#FFFFFF'}>
+                        {summary?.volume_failed.count}
+                      </Text>
+                    </Flex>
                   </Flex>
                 </Flex>
-              </Flex>
-            </Card>
+              </Card>
+            </Skeleton>
           </Flex>
           <Portal>
             {modalResendWebhook(transaction)}
@@ -2146,6 +2159,8 @@ export default function (props: WithAdminPageProps) {
                 onClick={async () => {
                   setPage(0);
                   setAdvance(false);
+                  setLoading(true);
+                  setLoadingSummary(true);
                   await getListTransaction();
                   await getSummaryTransaction();
                 }}

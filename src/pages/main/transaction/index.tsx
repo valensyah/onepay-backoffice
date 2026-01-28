@@ -39,6 +39,7 @@ import {
   Tag,
   TagLabel,
   TagCloseButton,
+  Skeleton,
 } from '@chakra-ui/react';
 import { CopyIcon } from '@chakra-ui/icons';
 import axios from 'axios';
@@ -110,6 +111,7 @@ export default function (props: WithAdminPageProps) {
   const { type } = router.query;
   const [loading_download, setLoadingDownload] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const [loadingSummary, setLoadingSummary] = useState<boolean>(true);
   const [queryStatus, setQueryStatus] = useState<string>('');
   const [loading_resend_webhook, setLoadingResendWebhook] = useState<boolean>(false);
   const [loading_update_status, setLoadingUpdateStatus] = useState<boolean>(false);
@@ -223,6 +225,7 @@ export default function (props: WithAdminPageProps) {
   };
 
   async function getSummaryTransaction() {
+    setLoadingSummary(true);
     if (!range_date[0] || !range_date[1]) {
       return;
     }
@@ -246,6 +249,7 @@ export default function (props: WithAdminPageProps) {
     } catch (err: any) {
       console.error('Error fetching summary:', err);
       setSummary(DEFAULT_SUMMARY_TRANSACTION);
+      setLoadingSummary(false);
     }
   }
 
@@ -616,9 +620,9 @@ export default function (props: WithAdminPageProps) {
   }
 
   async function resetFilter() {
-    setLoading(true);
-
     try {
+      setLoading(true);
+      setLoadingSummary(true);
       const listResponse = await axios.get('/transaction', {
         params: {
           limit: limit,
@@ -629,6 +633,7 @@ export default function (props: WithAdminPageProps) {
           type_date: 'transaction',
         },
       });
+      setLoading(false);
 
       setListTransaction(listResponse.data);
 
@@ -640,7 +645,7 @@ export default function (props: WithAdminPageProps) {
           type_date: 'transaction',
         },
       });
-
+      setLoadingSummary(false);
       setSummary(response.data);
 
       if (listResponse.data.total === 0) {
@@ -669,7 +674,6 @@ export default function (props: WithAdminPageProps) {
       setQueryMid('');
       setMid([]);
 
-      setLoading(false);
       setIsLoadedDataInit(true);
     }
   }
@@ -890,49 +894,53 @@ export default function (props: WithAdminPageProps) {
           {modalLogStatus(transaction)}
           {modalVoidTransaction(transaction)}
         </Portal>
-        <Box bgColor={'white'} borderRadius={10}>
-          <Flex gap={'18px'}>
-            <DashboardCard
-              leftAlign
-              title={volumeData.title}
-              description={formatRupiah(volumeData.value)}
-              cleanBg
-              color="black"
-            />
-            <DashboardCard
-              leftAlign
-              title={'Total Volume Settled Transaction'}
-              description={formatRupiah(summary.volume_settled.vol_final)}
-              cleanBg
-              color="black"
-            />
-          </Flex>
-          <Grid
-            margin={0}
-            templateColumns="repeat(6, 1fr)"
-            bgColor={'blue.500'}
-            color={'white'}
-            borderBottomLeftRadius={10}
-            borderBottomRightRadius={10}
-            textAlign={'center'}
-          >
-            <TransactionGridItem
-              text="Total"
-              count={
-                (summary.volume_paid.count ?? 0) +
-                (summary.volume_settled.count ?? 0) +
-                (summary.volume_unpaid.count ?? 0) +
-                (summary.volume_expired?.count ?? 0) +
-                (summary.volume_failed?.count ?? 0)
-              }
-            />
-            <TransactionGridItem text="Paid" count={summary.volume_paid.count} />
-            <TransactionGridItem text="Settled" count={summary.volume_settled.count} />
-            <TransactionGridItem text="Unpaid" count={summary.volume_unpaid.count} />
-            <TransactionGridItem text="Expired" count={summary.volume_expired?.count} />
-            <TransactionGridItem text="Failed" count={summary.volume_failed?.count} />
-          </Grid>
-        </Box>
+        <Skeleton
+          isLoaded={!loadingSummary}
+        >
+          <Box bgColor={'white'} borderRadius={10}>
+            <Flex gap={'18px'}>
+              <DashboardCard
+                leftAlign
+                title={volumeData.title}
+                description={formatRupiah(volumeData.value)}
+                cleanBg
+                color="black"
+              />
+              <DashboardCard
+                leftAlign
+                title={'Total Volume Settled Transaction'}
+                description={formatRupiah(summary.volume_settled.vol_final)}
+                cleanBg
+                color="black"
+              />
+            </Flex>
+            <Grid
+              margin={0}
+              templateColumns="repeat(6, 1fr)"
+              bgColor={'blue.500'}
+              color={'white'}
+              borderBottomLeftRadius={10}
+              borderBottomRightRadius={10}
+              textAlign={'center'}
+            >
+              <TransactionGridItem
+                text="Total"
+                count={
+                  (summary.volume_paid.count ?? 0) +
+                  (summary.volume_settled.count ?? 0) +
+                  (summary.volume_unpaid.count ?? 0) +
+                  (summary.volume_expired?.count ?? 0) +
+                  (summary.volume_failed?.count ?? 0)
+                }
+              />
+              <TransactionGridItem text="Paid" count={summary.volume_paid.count} />
+              <TransactionGridItem text="Settled" count={summary.volume_settled.count} />
+              <TransactionGridItem text="Unpaid" count={summary.volume_unpaid.count} />
+              <TransactionGridItem text="Expired" count={summary.volume_expired?.count} />
+              <TransactionGridItem text="Failed" count={summary.volume_failed?.count} />
+            </Grid>
+          </Box>
+        </Skeleton>
         <ShadowContainer p={0}>
           <Flex direction={'column'} w={'100%'} gap={'12px'}>
             <Flex p={'12px'} justify={'space-between'}>
@@ -1295,9 +1303,8 @@ export default function (props: WithAdminPageProps) {
                         } else if (trx.data_ovo.length > 0) {
                           return 'OVO';
                         } else if (trx.data_virtual_account.length > 0) {
-                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
-                            trx.data_virtual_account[0].virtual_account_number
-                          }`;
+                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${trx.data_virtual_account[0].virtual_account_number
+                            }`;
                         } else {
                           // Handle the case where the properties are undefined
                           return 'Data not available';
@@ -1694,6 +1701,8 @@ export default function (props: WithAdminPageProps) {
                 onClick={async () => {
                   setSelectedPgList(tempSelectedPgList);
                   setPage(0);
+                  setLoadingSummary(true);
+                  setLoading(true);
 
                   setIsAdvancedFilterOpen(false);
 
@@ -1753,31 +1762,31 @@ export default function (props: WithAdminPageProps) {
                 {props.admin.role.list_role_permission
                   .map((rp: RolePermission) => rp.permission?.label.toLowerCase())
                   .includes('core-log') && (
-                  <Flex
-                    align={'center'}
-                    position={'relative'}
-                    cursor={'pointer'}
-                    onClick={() => {
-                      showLogStatus(trx);
-                      setCallbackUrl('');
-                    }}
-                  >
-                    {/* <Link
+                    <Flex
+                      align={'center'}
+                      position={'relative'}
+                      cursor={'pointer'}
+                      onClick={() => {
+                        showLogStatus(trx);
+                        setCallbackUrl('');
+                      }}
+                    >
+                      {/* <Link
                       href={`/main/transaction/${trx.id}/log-status?partner_reff=${trx.partner_reff}`}
                     > */}
-                    <Box position={'absolute'} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={'20px'}
-                        h={'20px'}
-                        objectFit={'contain'}
-                        src={'/icons/icon-log-status.svg'}
-                      />
-                    </Box>
-                    <Text ml={8}>Log Status</Text>
-                    {/* </Link> */}
-                  </Flex>
-                )}
+                      <Box position={'absolute'} zIndex={99}>
+                        <Image
+                          ml={1}
+                          w={'20px'}
+                          h={'20px'}
+                          objectFit={'contain'}
+                          src={'/icons/icon-log-status.svg'}
+                        />
+                      </Box>
+                      <Text ml={8}>Log Status</Text>
+                      {/* </Link> */}
+                    </Flex>
+                  )}
                 <Flex
                   align={'center'}
                   position={'relative'}
@@ -1801,27 +1810,27 @@ export default function (props: WithAdminPageProps) {
                 {(currentStatus === 'UNPAID' ||
                   currentStatus === 'PAID' ||
                   currentStatus === 'EXPIRED') && (
-                  <Flex
-                    align={'center'}
-                    position={'relative'}
-                    cursor={'pointer'}
-                    onClick={() => {
-                      setTransaction(trx);
-                      modalVoid.onOpen();
-                    }}
-                  >
-                    <Box position={'absolute'} zIndex={99}>
-                      <Image
-                        ml={1}
-                        w={'20px'}
-                        h={'20px'}
-                        objectFit={'contain'}
-                        src={'/icons/void.svg'}
-                      />
-                    </Box>
-                    <Text ml={8}>Void</Text>
-                  </Flex>
-                )}
+                    <Flex
+                      align={'center'}
+                      position={'relative'}
+                      cursor={'pointer'}
+                      onClick={() => {
+                        setTransaction(trx);
+                        modalVoid.onOpen();
+                      }}
+                    >
+                      <Box position={'absolute'} zIndex={99}>
+                        <Image
+                          ml={1}
+                          w={'20px'}
+                          h={'20px'}
+                          objectFit={'contain'}
+                          src={'/icons/void.svg'}
+                        />
+                      </Box>
+                      <Text ml={8}>Void</Text>
+                    </Flex>
+                  )}
                 {(currentStatus === 'PAID' || currentStatus === 'SETTLED') && (
                   <Flex
                     align={'center'}
@@ -2312,9 +2321,8 @@ export default function (props: WithAdminPageProps) {
       } else if (transaction.data_ovo && transaction.data_ovo.length > 0) {
         return 'OVO';
       } else if (transaction.data_virtual_account && transaction.data_virtual_account.length > 0) {
-        return `${transaction.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
-          transaction.data_virtual_account[0].virtual_account_number
-        }`;
+        return `${transaction.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${transaction.data_virtual_account[0].virtual_account_number
+          }`;
       } else {
         return '-';
       }

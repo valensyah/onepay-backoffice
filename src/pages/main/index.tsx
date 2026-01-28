@@ -59,10 +59,6 @@ export default function (props: WithAdminPageProps) {
   const [loadingCountTransfer, setLoadingCountTransfer] = useState<boolean>(true);
   const [loadingReportVolume, setLoadingReportVolume] = useState<boolean>(true);
   const [loadingCountTransaction, setLoadingCountTransaction] = useState<boolean>(true);
-
-
-  const [pgLimitLoading, setPgLimitLoading] = useState<boolean>(false);
-  const [thresholdLoading, setThresholdLoading] = useState<boolean>(false);
   const [profitLoading, setProfitLoading] = useState<boolean>(true);
 
   // State untuk MID Monitoring data dan loading
@@ -246,6 +242,12 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     if (range_date[0] && range_date[1]) {
+      setLoadingSummaryDashboard(true);
+      setLoadingCountTransfer(true);
+      setLoadingReportVolume(true);
+      setLoadingCountTransaction(true);
+      setProfitLoading(true);
+
       init();
       dailyTrxHandler();
     }
