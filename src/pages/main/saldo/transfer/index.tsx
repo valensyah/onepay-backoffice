@@ -602,7 +602,7 @@ export default function (props: WithAdminPageProps) {
   const resetFilter = async () => {
     setLoading(true);
     setLoadingSummary(true);
-    
+
     const params = {
       limit,
       offset: 0,
@@ -723,6 +723,7 @@ export default function (props: WithAdminPageProps) {
             </Text>
             <Skeleton
               isLoaded={!loadingSummary}
+              borderRadius={10}
             >
               <Card w={'100%'} h={'154px'} bg={'white'} borderRadius={'8px'}>
                 <Flex w={'100%'} h={'100%'} direction={'column'} justifyContent={'space-between'}>

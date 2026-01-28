@@ -249,6 +249,7 @@ export default function (props: WithAdminPageProps) {
     } catch (err: any) {
       console.error('Error fetching summary:', err);
       setSummary(DEFAULT_SUMMARY_TRANSACTION);
+    } finally {
       setLoadingSummary(false);
     }
   }
@@ -896,6 +897,7 @@ export default function (props: WithAdminPageProps) {
         </Portal>
         <Skeleton
           isLoaded={!loadingSummary}
+          borderRadius={10}
         >
           <Box bgColor={'white'} borderRadius={10}>
             <Flex gap={'18px'}>
