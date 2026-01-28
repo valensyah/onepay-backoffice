@@ -194,8 +194,8 @@ export default function (props: WithAdminPageProps) {
   const [limit, setLimit] = useState<number>(10);
   const [q, setQ] = useState<string>('');
   const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf('month').toDate(),
-    moment().endOf('month').toDate(),
+    moment().toDate(),
+    moment().toDate(),
   ]);
   const total_page = Math.ceil(list_transaction.total / limit);
   const toast = useToast();
@@ -624,8 +624,8 @@ export default function (props: WithAdminPageProps) {
           limit: limit,
           offset: 0,
           type,
-          start_date: moment(moment().startOf('month').toDate()).format('YYYY-MM-DD'),
-          end_date: moment(moment().endOf('month').toDate()).format('YYYY-MM-DD'),
+          start_date: moment(moment().toDate()).format('YYYY-MM-DD'),
+          end_date: moment(moment().toDate()).format('YYYY-MM-DD'),
           type_date: 'transaction',
         },
       });
@@ -635,8 +635,8 @@ export default function (props: WithAdminPageProps) {
       const response = await axios.get('/summary/transaction', {
         params: {
           type,
-          start_date: moment(moment().startOf('month').toDate()).format('YYYY-MM-DD'),
-          end_date: moment(moment().endOf('month').toDate()).format('YYYY-MM-DD'),
+          start_date: moment(moment().toDate()).format('YYYY-MM-DD'),
+          end_date: moment(moment().toDate()).format('YYYY-MM-DD'),
           type_date: 'transaction',
         },
       });
@@ -662,7 +662,7 @@ export default function (props: WithAdminPageProps) {
       setQueryStatus('');
       setTempPg([]);
       setTempSelectedPgList([]);
-      setRangeDate([moment().startOf('month').toDate(), moment().endOf('month').toDate()]);
+      setRangeDate([moment().toDate(), moment().toDate()]);
       setTypeDate('transaction');
       setPage(0);
       setIsAdvancedFilterOpen(false);

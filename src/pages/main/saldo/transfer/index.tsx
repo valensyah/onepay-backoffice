@@ -176,8 +176,8 @@ export default function (props: WithAdminPageProps) {
   const [optionsMerchant, setOptionsMerchant] = useState<{ label: string; value: string }[]>([]);
   const [showFilters, setShowFilters] = useState<boolean>(false);
   const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf('month').toDate(),
-    moment().endOf('month').toDate(),
+    moment().toDate(),
+    moment().toDate(),
   ]);
   const total_page = Math.ceil(list_transaction.total / limit);
   const toast = useToast();
@@ -598,8 +598,8 @@ export default function (props: WithAdminPageProps) {
     const params = {
       limit,
       offset: 0,
-      start_date: moment(moment().startOf('month').toDate()).format('YYYY-MM-DD'),
-      end_date: moment(moment().endOf('month').toDate()).format('YYYY-MM-DD'),
+      start_date: moment(moment().toDate()).format('YYYY-MM-DD'),
+      end_date: moment(moment().toDate()).format('YYYY-MM-DD'),
     };
 
     try {
@@ -622,7 +622,7 @@ export default function (props: WithAdminPageProps) {
       setLoading(false);
       setIsLoadedDataInit(true);
       setAdvance(false);
-      setRangeDate([moment().startOf('month').toDate(), moment().endOf('month').toDate()]);
+      setRangeDate([moment().toDate(), moment().toDate()]);
       setQueryBank('');
       setQueryStatus('');
       setQueryMerchantName('');
@@ -631,8 +631,10 @@ export default function (props: WithAdminPageProps) {
   };
 
   useEffect(() => {
-    getListTransaction();
-    getSummaryTransaction(); // Init fetch
+    (async () => {
+      await getListTransaction();
+      await getSummaryTransaction(); // Init fetch
+    })();
   }, []);
 
   const handleOpenFilter = () => {
@@ -644,24 +646,29 @@ export default function (props: WithAdminPageProps) {
 
   useEffect(() => {
     if (isLoadedDataInit) {
-      getListTransaction();
-      getSummaryTransaction();
+      (async () => {
+        await getListTransaction();
+      })();
     }
   }, [page]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
       setPage(0);
-      getListTransaction();
-      getSummaryTransaction();
+      (async () => {
+        await getListTransaction();
+        await getSummaryTransaction();
+      })();
     }
   }, [limit]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
       setPage(0);
-      getListTransaction();
-      getSummaryTransaction();
+      (async () => {
+        await getListTransaction();
+        await getSummaryTransaction();
+      })();
     }
   }, [q]);
 
