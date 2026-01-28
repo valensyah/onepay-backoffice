@@ -655,9 +655,6 @@ export default function (props: WithAdminPageProps) {
   useEffect(() => {
     if (isLoadedDataInit) {
       setPage(0);
-      (async () => {
-        await getListTransaction();
-      })();
     }
   }, [limit]);
 

@@ -9,7 +9,8 @@ interface Props {
     startDate: string;
     endDate: string;
   };
-  loading?: boolean;
+  loadingCountTransfer?: boolean;
+  loadingCountTransaction?: boolean;
 }
 
 const StatItem = ({
@@ -94,7 +95,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return null;
 };
 
-const TransactionCard = ({ data, filterDate, loading }: Props) => {
+const TransactionCard = ({ data, filterDate, loadingCountTransaction, loadingCountTransfer }: Props) => {
   // Calculate totals and percentages for transactions
   const totalTransactions =
     Number(data.count_transaction.count_settled_transaction) +
@@ -159,9 +160,9 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
       <Box bg="white" p={6} borderRadius="xl" shadow="lg" boxShadow="lg">
         <Flex align="center" mb={1}>
           <Skeleton
-            isLoaded={!loading}
-            height={loading ? '28px' : 'auto'}
-            width={loading ? '150px' : 'auto'}
+            isLoaded={!loadingCountTransaction || !loadingCountTransfer}
+            height={!loadingCountTransaction || !loadingCountTransfer ? '28px' : 'auto'}
+            width={!loadingCountTransaction || !loadingCountTransfer ? '150px' : 'auto'}
             mr={4}
           >
             <Text fontSize="xl" fontWeight="500" color="gray.700" mr={4}>
@@ -169,9 +170,9 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
             </Text>
           </Skeleton>
           <Skeleton
-            isLoaded={!loading}
-            height={loading ? '20px' : 'auto'}
-            width={loading ? '200px' : 'auto'}
+            isLoaded={!!loadingCountTransaction || !loadingCountTransfer}
+            height={!loadingCountTransaction || !loadingCountTransfer ? '20px' : 'auto'}
+            width={!loadingCountTransaction || !loadingCountTransfer ? '200px' : 'auto'}
           >
             <Text fontSize="sm" color="gray.500">
               {filterDate.startDate} - {filterDate.endDate}
@@ -183,12 +184,12 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
           {/* Total Transaction Section */}
           <Box>
             <Flex justify="space-between" align="baseline" mb={6}>
-              <Skeleton isLoaded={!loading} height={loading ? '24px' : 'auto'}>
+              <Skeleton isLoaded={!loadingCountTransaction} height={loadingCountTransaction ? '24px' : 'auto'}>
                 <Text fontSize="lg" fontWeight="500" color="gray.600">
                   Total Transaction
                 </Text>
               </Skeleton>
-              <Skeleton isLoaded={!loading} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransaction} borderRadius="md">
                 <Box
                   bg="#E6F0FA"
                   px={4}
@@ -205,7 +206,7 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
             </Flex>
 
             <Grid templateColumns="repeat(4, 1fr)" gap={4}>
-              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransaction} height={loadingCountTransaction ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Settled"
                   value={Number(data.count_transaction.count_settled_transaction).toLocaleString(
@@ -215,7 +216,7 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
                   color="#10B981"
                 />
               </Skeleton>
-              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransaction} height={loadingCountTransaction ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Paid"
                   value={Number(data.count_transaction.count_paid_transaction).toLocaleString(
@@ -225,7 +226,7 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
                   color="#3B82F6"
                 />
               </Skeleton>
-              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransaction} height={loadingCountTransaction ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Unpaid"
                   value={Number(data.count_transaction.count_unpaid_transaction).toLocaleString(
@@ -235,7 +236,7 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
                   color="#F59E0B"
                 />
               </Skeleton>
-              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransaction} height={loadingCountTransaction ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Failed"
                   value={Number(data.count_transaction.count_failed_transaction).toLocaleString(
@@ -254,12 +255,12 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
           {/* Total Transfer Section */}
           <Box>
             <Flex justify="space-between" align="baseline" mb={6}>
-              <Skeleton isLoaded={!loading} height={loading ? '24px' : 'auto'}>
+              <Skeleton isLoaded={!loadingCountTransfer} height={loadingCountTransfer ? '24px' : 'auto'}>
                 <Text fontSize="lg" fontWeight="500" color="gray.600">
                   Total Transfer
                 </Text>
               </Skeleton>
-              <Skeleton isLoaded={!loading} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransfer} borderRadius="md">
                 <Box
                   bg="#FDE8EA"
                   px={4}
@@ -276,7 +277,7 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
             </Flex>
 
             <Grid templateColumns="repeat(3, 1fr)" gap={4}>
-              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransfer} height={loadingCountTransfer ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Success"
                   value={Number(data.count_transfer.count_send_money_success).toLocaleString(
@@ -286,7 +287,7 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
                   color="#10B981"
                 />
               </Skeleton>
-              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransfer} height={loadingCountTransfer ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Process"
                   value={Number(data.count_transfer.count_send_money_on_process).toLocaleString(
@@ -296,7 +297,7 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
                   color="#F59E0B"
                 />
               </Skeleton>
-              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransfer} height={loadingCountTransfer ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Failed"
                   value={Number(data.count_transfer.count_send_money_failed).toLocaleString(

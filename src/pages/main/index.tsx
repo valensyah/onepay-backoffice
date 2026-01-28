@@ -51,6 +51,13 @@ export default function (props: WithAdminPageProps) {
   // State untuk profit data dan loading
   const [profitCompanyData, setProfitCompanyData] = useState(null);
   const [dailyTrxLoading, setDailyTrxLoading] = useState<boolean>(false);
+
+  const [loadingSummaryDashboard, setLoadingSummaryDashboard] = useState<boolean>(false);
+  const [loadingCountTransfer, setLoadingCountTransfer] = useState<boolean>(false);
+  const [loadingReportVolume, setLoadingReportVolume] = useState<boolean>(false);
+  const [loadingCountTransaction, setLoadingCountTransaction] = useState<boolean>(false);
+
+
   const [pgLimitLoading, setPgLimitLoading] = useState<boolean>(false);
   const [thresholdLoading, setThresholdLoading] = useState<boolean>(false);
   const [profitLoading, setProfitLoading] = useState<boolean>(false);
@@ -94,51 +101,97 @@ export default function (props: WithAdminPageProps) {
   const [selectedPgTreshold, setSelectedPgTreshold] = useState<DashboardData.PgDailyLimit>();
   const [selectedPgTresholdDate, setSelectedPgTresholdDate] = useState<Date>(new Date());
 
+  async function summaryDashboard() {
+    setLoadingSummaryDashboard(true);
+    try {
+      return await axios.get('/summary/dashboard', {
+        params: {
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+        },
+      })
+    } catch (err: any) {
+      toast({
+        ...defaultErrorToastProps,
+        description: err.response?.data?.toString() || 'Failed to fetch daily transaction data',
+      });
+    } finally {
+      setLoadingSummaryDashboard(false);
+    }
+  }
+
+  async function countTransfer() {
+    setLoadingCountTransfer(true);
+    try {
+      return await axios.get('/summary/daily-count-trf', {
+        params: {
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+        },
+      })
+    } catch (err: any) {
+      toast({
+        ...defaultErrorToastProps,
+        description: err.response?.data?.toString() || 'Failed to fetch daily transaction data',
+      });
+    } finally {
+      setLoadingCountTransfer(false);
+    }
+  }
+
+  async function reportVolume() {
+    setLoadingReportVolume(true);
+    try {
+      return await axios.get('/summary/report-volume', {
+        params: {
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+        },
+      })
+    } catch (err: any) {
+      toast({
+        ...defaultErrorToastProps,
+        description: err.response?.data?.toString() || 'Failed to fetch daily transaction data',
+      });
+    } finally {
+      setLoadingReportVolume(false);
+    }
+  }
+
+  async function countTransaction() {
+    setLoadingCountTransaction(true);
+    try {
+      return await axios.get('/summary/daily-count-trx', {
+        params: {
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+        },
+      })
+    } catch (err: any) {
+      toast({
+        ...defaultErrorToastProps,
+        description: err.response?.data?.toString() || 'Failed to fetch daily transaction data',
+      });
+    } finally {
+      setLoadingCountTransaction(false);
+    }
+  }
+
   async function init() {
     setLoading(true);
     try {
-      // Fetch all dashboard data in parallel for better performance
-      const [dashboardRes, countTrfRes, paymentTypeRes, reportVolumeRes, countTrxRes] =
-        await Promise.all([
-          await axios.get('/summary/dashboard', {
-            params: {
-              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-            },
-          }),
-          await axios.get('/summary/daily-count-trf', {
-            params: {
-              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-            },
-          }),
-          await axios.get('/summary/top-payment-type', {
-            params: {
-              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-            },
-          }),
-          await axios.get('/summary/report-volume', {
-            params: {
-              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-            },
-          }),
-          await axios.get('/summary/daily-count-trx', {
-            params: {
-              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-            },
-          }),
-        ]);
+      const dashboardRes = await summaryDashboard();
+      const countTrfRes = await countTransfer();
+      const countTrxRes = await countTransaction();
+      const reportVolumeRes = await reportVolume();
+
 
       // Merge all responses into one data object
       setData({
-        ...dashboardRes.data,
-        ...reportVolumeRes.data,
-        ...countTrxRes.data,
-        ...countTrfRes.data,
-        ...paymentTypeRes.data,
+        ...dashboardRes!.data,
+        ...reportVolumeRes!.data,
+        ...countTrxRes!.data,
+        ...countTrfRes!.data,
         pg_daily_limit_stats: [], // Will be set by pg_daily_limit function
       });
     } catch (err: any) {
@@ -336,27 +389,33 @@ export default function (props: WithAdminPageProps) {
           {/*      </WarningAccordion>*/}
           {/*    )*/}
           {/*)}*/}
-          <TotalRecordCard summaryData={data} filterDate={range_date} loading={loading} />
+          <TotalRecordCard 
+            summaryData={data} 
+            filterDate={range_date} 
+            loadingSummaryDashboard={loadingSummaryDashboard}
+            loadingReportVolume={loadingReportVolume}
+          />
           <TransactionCard
             data={data}
             filterDate={{
               startDate: moment(range_date[0]).format('DD MMM YYYY'),
               endDate: moment(range_date[1]).format('DD MMM YYYY'),
             }}
-            loading={loading}
+            loadingCountTransaction={loadingCountTransaction}
+            loadingCountTransfer={loadingCountTransfer}
           />
 
           {(props.admin.role.name.toLowerCase() === 'investor' ||
             props.admin.role.name.toLowerCase() === 'management' ||
             props.admin.role.name.toLowerCase() === 'super admin') && (
-            <>
-              <ProfitCompanyCard
-                data={profitCompanyData}
-                role={props.admin.role.name.toLowerCase()}
-                loading={profitLoading}
-              />
-            </>
-          )}
+              <>
+                <ProfitCompanyCard
+                  data={profitCompanyData}
+                  role={props.admin.role.name.toLowerCase()}
+                  loading={profitLoading}
+                />
+              </>
+            )}
 
           <TotalVolumeTransactionChart
             data={dailyTrxResults}

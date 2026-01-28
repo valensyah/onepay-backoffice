@@ -7,7 +7,8 @@ import moment from 'moment';
 interface TotalRecordCardProps {
   summaryData: DashboardData.SummaryDashboard;
   filterDate: Date[];
-  loading?: boolean;
+  loadingSummaryDashboard?: boolean;
+  loadingReportVolume?: boolean;
 }
 
 const TransactionCard = ({
@@ -78,16 +79,16 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
       <Flex direction={'row'} gap={'10px'} borderBottom={'1px solid #E5E5E5'} pb={'20px'}>
         <Flex direction={'column'} flex={1}>
           <Flex align={'center'} gap={'10px'}>
-            <Skeleton isLoaded={!props.loading} borderRadius={'4px'}>
+            <Skeleton isLoaded={!props.loadingSummaryDashboard} borderRadius={'4px'}>
               <Image src="/icons/icon-wallet-blue.svg" borderRadius={'4px'} boxSize={'32px'} />
             </Skeleton>
-            <Skeleton isLoaded={!props.loading} height={props.loading ? '20px' : 'auto'} flex={1}>
+            <Skeleton isLoaded={!props.loadingSummaryDashboard} height={props.loadingSummaryDashboard ? '20px' : 'auto'} flex={1}>
               <Text color="#252525" fontSize="15px" fontWeight="400">
                 Total Volume Available Balance All Merchant
               </Text>
             </Skeleton>
           </Flex>
-          <Skeleton isLoaded={!props.loading} height={props.loading ? '40px' : 'auto'} mt={2}>
+          <Skeleton isLoaded={!props.loadingSummaryDashboard} height={props.loadingSummaryDashboard ? '40px' : 'auto'} mt={2}>
             <Text color="#555770" fontSize="32px" fontWeight="800">
               {formatRupiah(props.summaryData.total_merchant_balance ?? 0)}
             </Text>
@@ -95,16 +96,16 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
         </Flex>
         <Flex direction={'column'} flex={1}>
           <Flex align={'center'} gap={'10px'}>
-            <Skeleton isLoaded={!props.loading} borderRadius={'4px'}>
+            <Skeleton isLoaded={!props.loadingSummaryDashboard} borderRadius={'4px'}>
               <Image src="/icons/icon-shop.svg" borderRadius={'4px'} boxSize={'32px'} />
             </Skeleton>
-            <Skeleton isLoaded={!props.loading} height={props.loading ? '20px' : 'auto'} flex={1}>
+            <Skeleton isLoaded={!props.loadingSummaryDashboard} height={props.loadingSummaryDashboard ? '20px' : 'auto'} flex={1}>
               <Text color="#252525" fontSize="15px" fontWeight="400">
                 Total Active Merchant
               </Text>
             </Skeleton>
           </Flex>
-          <Skeleton isLoaded={!props.loading} height={props.loading ? '40px' : 'auto'} mt={2}>
+          <Skeleton isLoaded={!props.loadingSummaryDashboard} height={props.loadingSummaryDashboard ? '40px' : 'auto'} mt={2}>
             <Text color="#555770" fontSize="32px" fontWeight="800">
               {props.summaryData.count_verified_merchant}
             </Text>
@@ -114,15 +115,15 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
 
       <Box mb={6}>
         <Flex direction="row" alignItems={'center'} gap={'6px'} mb={'8px'}>
-          <Skeleton isLoaded={!props.loading} height={props.loading ? '20px' : 'auto'}>
+          <Skeleton isLoaded={!props.loadingReportVolume} height={props.loadingReportVolume ? '20px' : 'auto'}>
             <Text fontSize={'16px'} fontWeight="700" color="#555770">
               Total Report Volume
             </Text>
           </Skeleton>
           <Skeleton
-            isLoaded={!props.loading}
-            height={props.loading ? '16px' : 'auto'}
-            width={props.loading ? '150px' : 'auto'}
+            isLoaded={!props.loadingReportVolume}
+            height={props.loadingReportVolume ? '16px' : 'auto'}
+            width={props.loadingReportVolume ? '150px' : 'auto'}
           >
             <Text fontSize={'11px'} fontWeight={'300'} color="gray.500">
               {moment(props.filterDate[0]).format('DD MMM YYYY') ?? '-'} -{' '}
@@ -133,9 +134,9 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
 
         <Grid templateColumns="repeat(3, 1fr)" gap={6}>
           <Skeleton
-            isLoaded={!props.loading}
+            isLoaded={!props.loadingReportVolume}
             borderRadius="xl"
-            height={props.loading ? '120px' : 'auto'}
+            height={props.loadingReportVolume ? '120px' : 'auto'}
           >
             <TransactionCard
               title="Paid Transaction"
@@ -146,9 +147,9 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
             />
           </Skeleton>
           <Skeleton
-            isLoaded={!props.loading}
+            isLoaded={!props.loadingReportVolume}
             borderRadius="xl"
-            height={props.loading ? '120px' : 'auto'}
+            height={props.loadingReportVolume ? '120px' : 'auto'}
           >
             <TransactionCard
               title="Settled Transaction"
@@ -159,9 +160,9 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
             />
           </Skeleton>
           <Skeleton
-            isLoaded={!props.loading}
+            isLoaded={!props.loadingReportVolume}
             borderRadius="xl"
-            height={props.loading ? '120px' : 'auto'}
+            height={props.loadingReportVolume ? '120px' : 'auto'}
           >
             <TransactionCard
               title="Success Transfer"
