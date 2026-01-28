@@ -2147,10 +2147,10 @@ export default function (props: WithAdminPageProps) {
                   border: '1px',
                   borderColor: '#0085E4',
                 }}
-                onClick={() => {
+                onClick={async () => {
                   setPage(0);
-                  getListTransaction();
-                  getSummaryTransaction();
+                  await getListTransaction();
+                  await getSummaryTransaction();
                   setAdvance(false);
                 }}
                 isDisabled={range_date.length < 2 || !validRange}

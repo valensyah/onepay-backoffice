@@ -1692,15 +1692,15 @@ export default function (props: WithAdminPageProps) {
                   !range_date[1] ||
                   moment(range_date[1]).diff(range_date[0], 'days') >= 90
                 }
-                onClick={() => {
+                onClick={async () => {
                   setSelectedPgList(tempSelectedPgList);
 
                   setPage(0);
 
                   // Use immediate values in API call to avoid race condition
-                  getListTransaction();
+                  await getListTransaction();
 
-                  getSummaryTransaction();
+                  await getSummaryTransaction();
 
                   setIsAdvancedFilterOpen(false);
                 }}
