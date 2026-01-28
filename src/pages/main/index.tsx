@@ -55,15 +55,15 @@ export default function (props: WithAdminPageProps) {
   const [profitCompanyData, setProfitCompanyData] = useState(null);
   const [dailyTrxLoading, setDailyTrxLoading] = useState<boolean>(false);
 
-  const [loadingSummaryDashboard, setLoadingSummaryDashboard] = useState<boolean>(false);
-  const [loadingCountTransfer, setLoadingCountTransfer] = useState<boolean>(false);
-  const [loadingReportVolume, setLoadingReportVolume] = useState<boolean>(false);
-  const [loadingCountTransaction, setLoadingCountTransaction] = useState<boolean>(false);
+  const [loadingSummaryDashboard, setLoadingSummaryDashboard] = useState<boolean>(true);
+  const [loadingCountTransfer, setLoadingCountTransfer] = useState<boolean>(true);
+  const [loadingReportVolume, setLoadingReportVolume] = useState<boolean>(true);
+  const [loadingCountTransaction, setLoadingCountTransaction] = useState<boolean>(true);
 
 
   const [pgLimitLoading, setPgLimitLoading] = useState<boolean>(false);
   const [thresholdLoading, setThresholdLoading] = useState<boolean>(false);
-  const [profitLoading, setProfitLoading] = useState<boolean>(false);
+  const [profitLoading, setProfitLoading] = useState<boolean>(true);
 
   // State untuk MID Monitoring data dan loading
   const [midMonitoringData, setMidMonitoringData] = useState<any>({ data: [], count: 0 });
