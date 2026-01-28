@@ -98,33 +98,33 @@ export default function (props: WithAdminPageProps) {
     setLoading(true);
     try {
       // Fetch all dashboard data in parallel for better performance
-      const [dashboardRes, reportVolumeRes, countTrxRes, countTrfRes, paymentTypeRes] =
+      const [dashboardRes, countTrfRes, paymentTypeRes, reportVolumeRes, countTrxRes] =
         await Promise.all([
-          axios.get('/summary/dashboard', {
+          await axios.get('/summary/dashboard', {
             params: {
               start_date: moment(range_date[0]).format('YYYY-MM-DD'),
               end_date: moment(range_date[1]).format('YYYY-MM-DD'),
             },
           }),
-          axios.get('/summary/report-volume', {
+          await axios.get('/summary/daily-count-trf', {
             params: {
               start_date: moment(range_date[0]).format('YYYY-MM-DD'),
               end_date: moment(range_date[1]).format('YYYY-MM-DD'),
             },
           }),
-          axios.get('/summary/daily-count-trx', {
+          await axios.get('/summary/top-payment-type', {
             params: {
               start_date: moment(range_date[0]).format('YYYY-MM-DD'),
               end_date: moment(range_date[1]).format('YYYY-MM-DD'),
             },
           }),
-          axios.get('/summary/daily-count-trf', {
+          await axios.get('/summary/report-volume', {
             params: {
               start_date: moment(range_date[0]).format('YYYY-MM-DD'),
               end_date: moment(range_date[1]).format('YYYY-MM-DD'),
             },
           }),
-          axios.get('/summary/top-payment-type', {
+          await axios.get('/summary/daily-count-trx', {
             params: {
               start_date: moment(range_date[0]).format('YYYY-MM-DD'),
               end_date: moment(range_date[1]).format('YYYY-MM-DD'),
