@@ -1694,15 +1694,14 @@ export default function (props: WithAdminPageProps) {
                 }
                 onClick={async () => {
                   setSelectedPgList(tempSelectedPgList);
-
                   setPage(0);
+
+                  setIsAdvancedFilterOpen(false);
 
                   // Use immediate values in API call to avoid race condition
                   await getListTransaction();
 
                   await getSummaryTransaction();
-
-                  setIsAdvancedFilterOpen(false);
                 }}
               >
                 Apply Filter

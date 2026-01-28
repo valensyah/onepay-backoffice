@@ -2149,9 +2149,9 @@ export default function (props: WithAdminPageProps) {
                 }}
                 onClick={async () => {
                   setPage(0);
+                  setAdvance(false);
                   await getListTransaction();
                   await getSummaryTransaction();
-                  setAdvance(false);
                 }}
                 isDisabled={range_date.length < 2 || !validRange}
               >
