@@ -5,10 +5,11 @@ import { formatRupiah } from '../input-number';
 import moment from 'moment';
 
 interface TotalRecordCardProps {
-  summaryData: DashboardData.SummaryDashboard;
   filterDate: Date[];
   loadingSummaryDashboard?: boolean;
   loadingReportVolume?: boolean;
+  reportVolumeData: DashboardData.ReportVolumeData;
+  summaryDashboardData: DashboardData.SummaryDashboardData;
 }
 
 const TransactionCard = ({
@@ -90,7 +91,7 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
           </Flex>
           <Skeleton isLoaded={!props.loadingSummaryDashboard} height={props.loadingSummaryDashboard ? '40px' : 'auto'} mt={2}>
             <Text color="#555770" fontSize="32px" fontWeight="800">
-              {formatRupiah(props.summaryData.total_merchant_balance ?? 0)}
+              {formatRupiah(props.summaryDashboardData.total_merchant_balance ?? 0)}
             </Text>
           </Skeleton>
         </Flex>
@@ -107,7 +108,7 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
           </Flex>
           <Skeleton isLoaded={!props.loadingSummaryDashboard} height={props.loadingSummaryDashboard ? '40px' : 'auto'} mt={2}>
             <Text color="#555770" fontSize="32px" fontWeight="800">
-              {props.summaryData.count_verified_merchant}
+              {props.summaryDashboardData.count_verified_merchant}
             </Text>
           </Skeleton>
         </Flex>
@@ -141,7 +142,7 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
             <TransactionCard
               title="Paid Transaction"
               amount={formatAmount(
-                props.summaryData.report_volume.total_paid_amount?.toString() ?? null
+                props.reportVolumeData.report_volume.total_paid_amount?.toString() ?? null
               )}
               bgColor="#DC3545"
             />
@@ -154,7 +155,7 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
             <TransactionCard
               title="Settled Transaction"
               amount={formatAmount(
-                props.summaryData.report_volume.total_settled_amount?.toString() ?? null
+                props.reportVolumeData.report_volume.total_settled_amount?.toString() ?? null
               )}
               bgColor="#FF7F50"
             />
@@ -167,7 +168,7 @@ export default function TotalRecordCard(props: TotalRecordCardProps) {
             <TransactionCard
               title="Success Transfer"
               amount={formatAmount(
-                props.summaryData.report_volume.send_money_success_amount?.toString() ?? null
+                props.reportVolumeData.report_volume.send_money_success_amount?.toString() ?? null
               )}
               bgColor="#00C09E"
             />

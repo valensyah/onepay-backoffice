@@ -4,13 +4,14 @@ import { DashboardData } from './interface';
 import moment from 'moment';
 
 interface Props {
-  data: DashboardData.SummaryDashboard;
   filterDate: {
     startDate: string;
     endDate: string;
   };
   loadingCountTransfer?: boolean;
   loadingCountTransaction?: boolean;
+  countTransactionData: DashboardData.CountTransactionData;
+  countTransferData: DashboardData.CountTransferData;
 }
 
 const StatItem = ({
@@ -95,62 +96,62 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return null;
 };
 
-const TransactionCard = ({ data, filterDate, loadingCountTransaction, loadingCountTransfer }: Props) => {
+const TransactionCard = ({ countTransactionData, countTransferData, filterDate, loadingCountTransaction, loadingCountTransfer }: Props) => {
   // Calculate totals and percentages for transactions
   const totalTransactions =
-    Number(data.count_transaction.count_settled_transaction) +
-    Number(data.count_transaction.count_paid_transaction) +
-    Number(data.count_transaction.count_unpaid_transaction) +
-    Number(data.count_transaction.count_failed_transaction);
+    Number(countTransactionData.count_transaction.count_settled_transaction) +
+    Number(countTransactionData.count_transaction.count_paid_transaction) +
+    Number(countTransactionData.count_transaction.count_unpaid_transaction) +
+    Number(countTransactionData.count_transaction.count_failed_transaction);
 
   const settledPercentage =
     totalTransactions > 0
       ? (
-          (Number(data.count_transaction.count_settled_transaction) / totalTransactions) *
+          (Number(countTransactionData.count_transaction.count_settled_transaction) / totalTransactions) *
           100
         ).toFixed(0) + '%'
       : '0%';
   const paidPercentage =
     totalTransactions > 0
-      ? ((Number(data.count_transaction.count_paid_transaction) / totalTransactions) * 100).toFixed(
+      ? ((Number(countTransactionData.count_transaction.count_paid_transaction) / totalTransactions) * 100).toFixed(
           0
         ) + '%'
       : '0%';
   const unpaidPercentage =
     totalTransactions > 0
       ? (
-          (Number(data.count_transaction.count_unpaid_transaction) / totalTransactions) *
+          (Number(countTransactionData.count_transaction.count_unpaid_transaction) / totalTransactions) *
           100
         ).toFixed(1) + '%'
       : '0%';
   const failedPercentage =
     totalTransactions > 0
       ? (
-          (Number(data.count_transaction.count_failed_transaction) / totalTransactions) *
+          (Number(countTransactionData.count_transaction.count_failed_transaction) / totalTransactions) *
           100
         ).toFixed(2) + '%'
       : '0%';
 
   // Calculate totals and percentages for transfers
   const totalTransfers =
-    Number(data.count_transfer.count_send_money_success) +
-    Number(data.count_transfer.count_send_money_on_process) +
-    Number(data.count_transfer.count_send_money_failed);
+    Number(countTransferData.count_transfer.count_send_money_success) +
+    Number(countTransferData.count_transfer.count_send_money_on_process) +
+    Number(countTransferData.count_transfer.count_send_money_failed);
 
   const successPercentage =
     totalTransfers > 0
-      ? ((Number(data.count_transfer.count_send_money_success) / totalTransfers) * 100).toFixed(0) +
+      ? ((Number(countTransferData.count_transfer.count_send_money_success) / totalTransfers) * 100).toFixed(0) +
         '%'
       : '0%';
   const processPercentage =
     totalTransfers > 0
-      ? ((Number(data.count_transfer.count_send_money_on_process) / totalTransfers) * 100).toFixed(
+      ? ((Number(countTransferData.count_transfer.count_send_money_on_process) / totalTransfers) * 100).toFixed(
           0
         ) + '%'
       : '0%';
   const transferFailedPercentage =
     totalTransfers > 0
-      ? ((Number(data.count_transfer.count_send_money_failed) / totalTransfers) * 100).toFixed(0) +
+      ? ((Number(countTransferData.count_transfer.count_send_money_failed) / totalTransfers) * 100).toFixed(0) +
         '%'
       : '0%';
 
@@ -209,7 +210,7 @@ const TransactionCard = ({ data, filterDate, loadingCountTransaction, loadingCou
               <Skeleton isLoaded={!loadingCountTransaction} height={loadingCountTransaction ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Settled"
-                  value={Number(data.count_transaction.count_settled_transaction).toLocaleString(
+                  value={Number(countTransactionData.count_transaction.count_settled_transaction).toLocaleString(
                     'en-US'
                   )}
                   percentage={settledPercentage}
@@ -219,7 +220,7 @@ const TransactionCard = ({ data, filterDate, loadingCountTransaction, loadingCou
               <Skeleton isLoaded={!loadingCountTransaction} height={loadingCountTransaction ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Paid"
-                  value={Number(data.count_transaction.count_paid_transaction).toLocaleString(
+                  value={Number(countTransactionData.count_transaction.count_paid_transaction).toLocaleString(
                     'en-US'
                   )}
                   percentage={paidPercentage}
@@ -229,7 +230,7 @@ const TransactionCard = ({ data, filterDate, loadingCountTransaction, loadingCou
               <Skeleton isLoaded={!loadingCountTransaction} height={loadingCountTransaction ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Unpaid"
-                  value={Number(data.count_transaction.count_unpaid_transaction).toLocaleString(
+                  value={Number(countTransactionData.count_transaction.count_unpaid_transaction).toLocaleString(
                     'en-US'
                   )}
                   percentage={unpaidPercentage}
@@ -239,7 +240,7 @@ const TransactionCard = ({ data, filterDate, loadingCountTransaction, loadingCou
               <Skeleton isLoaded={!loadingCountTransaction} height={loadingCountTransaction ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Failed"
-                  value={Number(data.count_transaction.count_failed_transaction).toLocaleString(
+                  value={Number(countTransactionData.count_transaction.count_failed_transaction).toLocaleString(
                     'en-US'
                   )}
                   percentage={failedPercentage}
@@ -280,7 +281,7 @@ const TransactionCard = ({ data, filterDate, loadingCountTransaction, loadingCou
               <Skeleton isLoaded={!loadingCountTransfer} height={loadingCountTransfer ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Success"
-                  value={Number(data.count_transfer.count_send_money_success).toLocaleString(
+                  value={Number(countTransferData.count_transfer.count_send_money_success).toLocaleString(
                     'en-US'
                   )}
                   percentage={successPercentage}
@@ -290,7 +291,7 @@ const TransactionCard = ({ data, filterDate, loadingCountTransaction, loadingCou
               <Skeleton isLoaded={!loadingCountTransfer} height={loadingCountTransfer ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Process"
-                  value={Number(data.count_transfer.count_send_money_on_process).toLocaleString(
+                  value={Number(countTransferData.count_transfer.count_send_money_on_process).toLocaleString(
                     'en-US'
                   )}
                   percentage={processPercentage}
@@ -300,7 +301,7 @@ const TransactionCard = ({ data, filterDate, loadingCountTransaction, loadingCou
               <Skeleton isLoaded={!loadingCountTransfer} height={loadingCountTransfer ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Failed"
-                  value={Number(data.count_transfer.count_send_money_failed).toLocaleString(
+                  value={Number(countTransferData.count_transfer.count_send_money_failed).toLocaleString(
                     'en-US'
                   )}
                   percentage={transferFailedPercentage}
