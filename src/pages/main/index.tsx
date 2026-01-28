@@ -43,10 +43,6 @@ export default function (props: WithAdminPageProps) {
     },
   });
 
-  const [data, setData] = useState<DashboardData.SummaryDashboard>({
-    pg_daily_limit_stats: [],
-  });
-
   const [dailyTrxResults, setDailyTrxResults] = useState<DashboardData.DailyTrx[]>([]);
   const [pg_daily_limit_stats, setPgDailyLimitStats] = useState<DashboardData.PgDailyLimit[]>([]);
   const [range_date, setRangeDate] = useState<Date[]>([

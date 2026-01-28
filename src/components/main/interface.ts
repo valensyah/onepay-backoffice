@@ -71,6 +71,16 @@ export namespace DashboardData {
   }
 
   export interface SummaryDashboard {
+    total_merchant_balance: number;
+    transaction_by_payment_type: VolumeTrxWithPM[];
+    latest_verified_merchant: Merchant[];
+    count_verified_merchant: number;
+    total_transfer: TotalTransfer;
+    report_volume: ReportVolume;
+    count_transaction: CountTransaction;
+    is_limit: boolean;
+    max_daily_amount: number;
+    count_transfer: CountTransfer;
     pg_daily_limit_stats: PgDailyLimit[];
   }
 
