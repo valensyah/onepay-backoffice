@@ -4,12 +4,14 @@ import { DashboardData } from './interface';
 import moment from 'moment';
 
 interface Props {
-  data: DashboardData.SummaryDashboard;
   filterDate: {
     startDate: string;
     endDate: string;
   };
-  loading?: boolean;
+  loadingCountTransfer?: boolean;
+  loadingCountTransaction?: boolean;
+  countTransactionData: DashboardData.CountTransactionData;
+  countTransferData: DashboardData.CountTransferData;
 }
 
 const StatItem = ({
@@ -94,62 +96,62 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return null;
 };
 
-const TransactionCard = ({ data, filterDate, loading }: Props) => {
+const TransactionCard = ({ countTransactionData, countTransferData, filterDate, loadingCountTransaction, loadingCountTransfer }: Props) => {
   // Calculate totals and percentages for transactions
   const totalTransactions =
-    Number(data.count_transaction.count_settled_transaction) +
-    Number(data.count_transaction.count_paid_transaction) +
-    Number(data.count_transaction.count_unpaid_transaction) +
-    Number(data.count_transaction.count_failed_transaction);
+    Number(countTransactionData.count_transaction.count_settled_transaction) +
+    Number(countTransactionData.count_transaction.count_paid_transaction) +
+    Number(countTransactionData.count_transaction.count_unpaid_transaction) +
+    Number(countTransactionData.count_transaction.count_failed_transaction);
 
   const settledPercentage =
     totalTransactions > 0
       ? (
-          (Number(data.count_transaction.count_settled_transaction) / totalTransactions) *
+          (Number(countTransactionData.count_transaction.count_settled_transaction) / totalTransactions) *
           100
         ).toFixed(0) + '%'
       : '0%';
   const paidPercentage =
     totalTransactions > 0
-      ? ((Number(data.count_transaction.count_paid_transaction) / totalTransactions) * 100).toFixed(
+      ? ((Number(countTransactionData.count_transaction.count_paid_transaction) / totalTransactions) * 100).toFixed(
           0
         ) + '%'
       : '0%';
   const unpaidPercentage =
     totalTransactions > 0
       ? (
-          (Number(data.count_transaction.count_unpaid_transaction) / totalTransactions) *
+          (Number(countTransactionData.count_transaction.count_unpaid_transaction) / totalTransactions) *
           100
         ).toFixed(1) + '%'
       : '0%';
   const failedPercentage =
     totalTransactions > 0
       ? (
-          (Number(data.count_transaction.count_failed_transaction) / totalTransactions) *
+          (Number(countTransactionData.count_transaction.count_failed_transaction) / totalTransactions) *
           100
         ).toFixed(2) + '%'
       : '0%';
 
   // Calculate totals and percentages for transfers
   const totalTransfers =
-    Number(data.count_transfer.count_send_money_success) +
-    Number(data.count_transfer.count_send_money_on_process) +
-    Number(data.count_transfer.count_send_money_failed);
+    Number(countTransferData.count_transfer.count_send_money_success) +
+    Number(countTransferData.count_transfer.count_send_money_on_process) +
+    Number(countTransferData.count_transfer.count_send_money_failed);
 
   const successPercentage =
     totalTransfers > 0
-      ? ((Number(data.count_transfer.count_send_money_success) / totalTransfers) * 100).toFixed(0) +
+      ? ((Number(countTransferData.count_transfer.count_send_money_success) / totalTransfers) * 100).toFixed(0) +
         '%'
       : '0%';
   const processPercentage =
     totalTransfers > 0
-      ? ((Number(data.count_transfer.count_send_money_on_process) / totalTransfers) * 100).toFixed(
+      ? ((Number(countTransferData.count_transfer.count_send_money_on_process) / totalTransfers) * 100).toFixed(
           0
         ) + '%'
       : '0%';
   const transferFailedPercentage =
     totalTransfers > 0
-      ? ((Number(data.count_transfer.count_send_money_failed) / totalTransfers) * 100).toFixed(0) +
+      ? ((Number(countTransferData.count_transfer.count_send_money_failed) / totalTransfers) * 100).toFixed(0) +
         '%'
       : '0%';
 
@@ -159,9 +161,9 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
       <Box bg="white" p={6} borderRadius="xl" shadow="lg" boxShadow="lg">
         <Flex align="center" mb={1}>
           <Skeleton
-            isLoaded={!loading}
-            height={loading ? '28px' : 'auto'}
-            width={loading ? '150px' : 'auto'}
+            isLoaded={!loadingCountTransaction || !loadingCountTransfer}
+            height={!loadingCountTransaction || !loadingCountTransfer ? '28px' : 'auto'}
+            width={!loadingCountTransaction || !loadingCountTransfer ? '150px' : 'auto'}
             mr={4}
           >
             <Text fontSize="xl" fontWeight="500" color="gray.700" mr={4}>
@@ -169,9 +171,9 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
             </Text>
           </Skeleton>
           <Skeleton
-            isLoaded={!loading}
-            height={loading ? '20px' : 'auto'}
-            width={loading ? '200px' : 'auto'}
+            isLoaded={!loadingCountTransaction || !loadingCountTransfer}
+            height={!loadingCountTransaction || !loadingCountTransfer ? '20px' : 'auto'}
+            width={!loadingCountTransaction || !loadingCountTransfer ? '200px' : 'auto'}
           >
             <Text fontSize="sm" color="gray.500">
               {filterDate.startDate} - {filterDate.endDate}
@@ -183,12 +185,12 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
           {/* Total Transaction Section */}
           <Box>
             <Flex justify="space-between" align="baseline" mb={6}>
-              <Skeleton isLoaded={!loading} height={loading ? '24px' : 'auto'}>
+              <Skeleton isLoaded={!loadingCountTransaction} height={loadingCountTransaction ? '24px' : 'auto'}>
                 <Text fontSize="lg" fontWeight="500" color="gray.600">
                   Total Transaction
                 </Text>
               </Skeleton>
-              <Skeleton isLoaded={!loading} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransaction} borderRadius="md">
                 <Box
                   bg="#E6F0FA"
                   px={4}
@@ -205,40 +207,40 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
             </Flex>
 
             <Grid templateColumns="repeat(4, 1fr)" gap={4}>
-              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransaction} height={loadingCountTransaction ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Settled"
-                  value={Number(data.count_transaction.count_settled_transaction).toLocaleString(
+                  value={Number(countTransactionData.count_transaction.count_settled_transaction).toLocaleString(
                     'en-US'
                   )}
                   percentage={settledPercentage}
                   color="#10B981"
                 />
               </Skeleton>
-              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransaction} height={loadingCountTransaction ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Paid"
-                  value={Number(data.count_transaction.count_paid_transaction).toLocaleString(
+                  value={Number(countTransactionData.count_transaction.count_paid_transaction).toLocaleString(
                     'en-US'
                   )}
                   percentage={paidPercentage}
                   color="#3B82F6"
                 />
               </Skeleton>
-              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransaction} height={loadingCountTransaction ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Unpaid"
-                  value={Number(data.count_transaction.count_unpaid_transaction).toLocaleString(
+                  value={Number(countTransactionData.count_transaction.count_unpaid_transaction).toLocaleString(
                     'en-US'
                   )}
                   percentage={unpaidPercentage}
                   color="#F59E0B"
                 />
               </Skeleton>
-              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransaction} height={loadingCountTransaction ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Failed"
-                  value={Number(data.count_transaction.count_failed_transaction).toLocaleString(
+                  value={Number(countTransactionData.count_transaction.count_failed_transaction).toLocaleString(
                     'en-US'
                   )}
                   percentage={failedPercentage}
@@ -254,12 +256,12 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
           {/* Total Transfer Section */}
           <Box>
             <Flex justify="space-between" align="baseline" mb={6}>
-              <Skeleton isLoaded={!loading} height={loading ? '24px' : 'auto'}>
+              <Skeleton isLoaded={!loadingCountTransfer} height={loadingCountTransfer ? '24px' : 'auto'}>
                 <Text fontSize="lg" fontWeight="500" color="gray.600">
                   Total Transfer
                 </Text>
               </Skeleton>
-              <Skeleton isLoaded={!loading} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransfer} borderRadius="md">
                 <Box
                   bg="#FDE8EA"
                   px={4}
@@ -276,30 +278,30 @@ const TransactionCard = ({ data, filterDate, loading }: Props) => {
             </Flex>
 
             <Grid templateColumns="repeat(3, 1fr)" gap={4}>
-              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransfer} height={loadingCountTransfer ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Success"
-                  value={Number(data.count_transfer.count_send_money_success).toLocaleString(
+                  value={Number(countTransferData.count_transfer.count_send_money_success).toLocaleString(
                     'en-US'
                   )}
                   percentage={successPercentage}
                   color="#10B981"
                 />
               </Skeleton>
-              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransfer} height={loadingCountTransfer ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Process"
-                  value={Number(data.count_transfer.count_send_money_on_process).toLocaleString(
+                  value={Number(countTransferData.count_transfer.count_send_money_on_process).toLocaleString(
                     'en-US'
                   )}
                   percentage={processPercentage}
                   color="#F59E0B"
                 />
               </Skeleton>
-              <Skeleton isLoaded={!loading} height={loading ? '100px' : 'auto'} borderRadius="md">
+              <Skeleton isLoaded={!loadingCountTransfer} height={loadingCountTransfer ? '100px' : 'auto'} borderRadius="md">
                 <StatItem
                   label="Failed"
-                  value={Number(data.count_transfer.count_send_money_failed).toLocaleString(
+                  value={Number(countTransferData.count_transfer.count_send_money_failed).toLocaleString(
                     'en-US'
                   )}
                   percentage={transferFailedPercentage}
