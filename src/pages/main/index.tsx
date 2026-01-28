@@ -104,12 +104,16 @@ export default function (props: WithAdminPageProps) {
   async function summaryDashboard() {
     setLoadingSummaryDashboard(true);
     try {
-      return await axios.get('/summary/dashboard', {
+      const dashboardRes = await axios.get('/summary/dashboard', {
         params: {
           start_date: moment(range_date[0]).format('YYYY-MM-DD'),
           end_date: moment(range_date[1]).format('YYYY-MM-DD'),
         },
       })
+      setData({
+        ...dashboardRes!.data,
+        pg_daily_limit_stats: []
+      });
     } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
@@ -123,12 +127,16 @@ export default function (props: WithAdminPageProps) {
   async function countTransfer() {
     setLoadingCountTransfer(true);
     try {
-      return await axios.get('/summary/daily-count-trf', {
+      const countTrfRes = await axios.get('/summary/daily-count-trf', {
         params: {
           start_date: moment(range_date[0]).format('YYYY-MM-DD'),
           end_date: moment(range_date[1]).format('YYYY-MM-DD'),
         },
       })
+       setData({
+        ...countTrfRes!.data,
+        pg_daily_limit_stats: []
+      });
     } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
@@ -142,12 +150,17 @@ export default function (props: WithAdminPageProps) {
   async function reportVolume() {
     setLoadingReportVolume(true);
     try {
-      return await axios.get('/summary/report-volume', {
+      const reportVolumeRes = await axios.get('/summary/report-volume', {
         params: {
           start_date: moment(range_date[0]).format('YYYY-MM-DD'),
           end_date: moment(range_date[1]).format('YYYY-MM-DD'),
         },
       })
+
+      setData({
+        ...reportVolumeRes!.data,
+        pg_daily_limit_stats: []
+      });
     } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
@@ -161,12 +174,17 @@ export default function (props: WithAdminPageProps) {
   async function countTransaction() {
     setLoadingCountTransaction(true);
     try {
-      return await axios.get('/summary/daily-count-trx', {
+      const countTrxRes = await axios.get('/summary/daily-count-trx', {
         params: {
           start_date: moment(range_date[0]).format('YYYY-MM-DD'),
           end_date: moment(range_date[1]).format('YYYY-MM-DD'),
         },
       })
+
+      setData({
+        ...countTrxRes!.data,
+        pg_daily_limit_stats: []
+      });
     } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
@@ -180,20 +198,10 @@ export default function (props: WithAdminPageProps) {
   async function init() {
     setLoading(true);
     try {
-      const dashboardRes = await summaryDashboard();
-      const countTrfRes = await countTransfer();
-      const countTrxRes = await countTransaction();
-      const reportVolumeRes = await reportVolume();
-
-
-      // Merge all responses into one data object
-      setData({
-        ...dashboardRes!.data,
-        ...reportVolumeRes!.data,
-        ...countTrxRes!.data,
-        ...countTrfRes!.data,
-        pg_daily_limit_stats: [], // Will be set by pg_daily_limit function
-      });
+      await summaryDashboard();
+      await countTransfer();
+      await countTransaction();
+      await reportVolume();
     } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
