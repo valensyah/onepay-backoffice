@@ -111,6 +111,7 @@ export default function (props: WithAdminPageProps) {
         },
       })
       setData({
+        ...data,
         ...dashboardRes!.data,
         pg_daily_limit_stats: []
       });
@@ -134,6 +135,7 @@ export default function (props: WithAdminPageProps) {
         },
       })
        setData({
+        ...data,
         ...countTrfRes!.data,
         pg_daily_limit_stats: []
       });
@@ -158,6 +160,7 @@ export default function (props: WithAdminPageProps) {
       })
 
       setData({
+        ...data,
         ...reportVolumeRes!.data,
         pg_daily_limit_stats: []
       });
@@ -182,6 +185,7 @@ export default function (props: WithAdminPageProps) {
       })
 
       setData({
+        ...data,
         ...countTrxRes!.data,
         pg_daily_limit_stats: []
       });
