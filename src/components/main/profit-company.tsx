@@ -148,38 +148,33 @@ const MonthCard = ({ label, amount, isNow, role, data, loading }: Month) => {
 };
 
 export default function ProfitOnepayMonthlyCard({
-  data,
   role,
-  loading,
+  profitFirstLoading,
+  profitSecondLoading,
+  profitThirdLoading,
+  profitFourthLoading,
+  profitFirstData,
+  profitSecondData,
+  profitThirdData,
+  profitFourthData,
 }: {
-  data?: any;
   role?: string;
-  loading?: boolean;
+  profitFirstLoading: boolean;
+  profitSecondLoading: boolean;
+  profitThirdLoading: boolean;
+  profitFourthLoading: boolean;
+  profitFirstData?: any;
+  profitSecondData?: any;
+  profitThirdData?: any;
+  profitFourthData?: any;
 }) {
-  console.log('ProfitOnepayMonthlyCard data : ', data);
-  const months: Month[] = data
-    ? data.map((monthData: any, index: number) => ({
-        label: monthData.month_name,
-        amount: monthData.profit_company,
-        isNow: index === data.length - 1, // Last month is current
-        role,
-        data: monthData, // Pass full data for breakdown
-        loading,
-      }))
-    : [
-        { label: 'August', amount: 120_000_000, isNow: true, role, loading },
-        { label: 'July', amount: 120_000_000, role, loading },
-        { label: 'June', amount: 120_000_000, role, loading },
-        { label: 'May', amount: 95_000_000, role, loading },
-      ];
-
   return (
     <ChakraProvider>
       <Box bg="white" p={6} borderRadius="xl" boxShadow="lg">
         <Skeleton
-          isLoaded={!loading}
-          height={loading ? '28px' : 'auto'}
-          width={loading ? '150px' : 'auto'}
+          isLoaded={!profitFirstLoading || !profitSecondLoading || !profitThirdLoading || !profitFourthLoading}
+          height={profitFirstLoading || profitSecondLoading || profitThirdLoading || profitFourthLoading ? '28px' : 'auto'}
+          width={profitFirstLoading || profitSecondLoading || profitThirdLoading || profitFourthLoading ? '150px' : 'auto'}
           mb={1}
         >
           <Text fontSize="xl" fontWeight={600} color="gray.700" mb={1}>
@@ -187,9 +182,9 @@ export default function ProfitOnepayMonthlyCard({
           </Text>
         </Skeleton>
         <Skeleton
-          isLoaded={!loading}
-          height={loading ? '20px' : 'auto'}
-          width={loading ? '80%' : 'auto'}
+          isLoaded={!profitFirstLoading || !profitSecondLoading || !profitThirdLoading || !profitFourthLoading}
+          height={profitFirstLoading || profitSecondLoading || profitThirdLoading || profitFourthLoading ? '20px' : 'auto'}
+          width={profitFirstLoading || profitSecondLoading || profitThirdLoading || profitFourthLoading ? '80%' : 'auto'}
           mb={6}
         >
           <Text fontSize="sm" color="gray.500" mb={6}>
@@ -199,23 +194,50 @@ export default function ProfitOnepayMonthlyCard({
         </Skeleton>
 
         <Flex gap={3} wrap="wrap">
-          {loading
-            ? // Show 4 skeleton cards when loading
-              [1, 2, 3, 4].map((index) => (
-                <Skeleton key={index} flex="1" height="200px" borderRadius="xl" minWidth="200px" />
-              ))
-            : months
-                .slice()
-                .reverse()
-                .map((m, index) => (
-                  <MonthCard
-                    key={`${m.label}-${index}`}
-                    {...m}
-                    role={role}
-                    data={m.data}
-                    loading={loading}
-                  />
-                ))}
+          {/* First Month */}
+          <Skeleton isLoaded={!profitFirstLoading} flex="1" height="200px" borderRadius="xl" minWidth="200px">
+            <MonthCard
+              label={profitFirstData ? profitFirstData.month_label || '' : ''}             
+              amount={profitFirstData ? profitFirstData?.profit_company || 0 : 0}
+              isNow={true}
+              role={role}
+              data={profitFirstData}
+              loading={profitFirstLoading}
+            />
+          </Skeleton>
+          {/* Second Month */}
+          <Skeleton isLoaded={!profitSecondLoading} flex="1" height="200px" borderRadius="xl" minWidth="200px">
+            <MonthCard
+              label={profitSecondData ? profitSecondData.month_label || '' : ''}             
+              amount={profitSecondData ? profitSecondData?.profit_company || 0 : 0}
+              isNow={false}
+              role={role}
+              data={profitSecondData}
+              loading={profitSecondLoading}
+            />
+          </Skeleton>
+          {/* Third Month */}
+          <Skeleton isLoaded={!profitThirdLoading} flex="1" height="200px" borderRadius="xl" minWidth="200px">
+            <MonthCard
+              label={profitThirdData ? profitThirdData.month_label || '' : ''}             
+              amount={profitThirdData ? profitThirdData?.profit_company || 0 : 0}
+              isNow={false}
+              role={role}
+              data={profitThirdData}
+              loading={profitThirdLoading}
+            />
+          </Skeleton>
+          {/* Fourth Month */}
+          <Skeleton isLoaded={!profitFourthLoading} flex="1" height="200px" borderRadius="xl" minWidth="200px">
+            <MonthCard
+              label={profitFourthData ? profitFourthData.month_label || '' : ''}             
+              amount={profitFourthData ? profitFourthData?.profit_company || 0 : 0}
+              isNow={false}
+              role={role}
+              data={profitFourthData}
+              loading={profitFourthLoading}
+            />
+          </Skeleton>
         </Flex>
       </Box>
     </ChakraProvider>

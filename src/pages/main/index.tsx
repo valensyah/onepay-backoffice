@@ -13,6 +13,7 @@ import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
 import { defaultErrorToastProps } from '@/util';
 import ProfitCompanyCard from '@/components/main/profit-company';
 import MIDMonitoringCard from '@/components/main/mid-monitoring-card';
+import { start } from 'repl';
 
 
 export default function (props: WithAdminPageProps) {
@@ -21,9 +22,9 @@ export default function (props: WithAdminPageProps) {
     total_merchant_balance: 0,
     count_verified_merchant: 0,
   });
-  
+
   const [countTransferData, setCountTransferData] = useState<DashboardData.CountTransferData>({
-     count_transfer: {
+    count_transfer: {
       count_send_money_success: 0,
       count_send_money_on_process: 0,
       count_send_money_failed: 0,
@@ -52,14 +53,23 @@ export default function (props: WithAdminPageProps) {
   const toast = useToast();
 
   // State untuk profit data dan loading
-  const [profitCompanyData, setProfitCompanyData] = useState(null);
+  const [profitCompanyFirstData, setProfitCompanyFirstData] = useState(null);
+  const [profitCompanySecondData, setProfitCompanySecondData] = useState(null);
+  const [profitCompanyThirdData, setProfitCompanyThirdData] = useState(null);
+  const [profitCompanyFourthData, setProfitCompanyFourthData] = useState(null);
+
   const [dailyTrxLoading, setDailyTrxLoading] = useState<boolean>(false);
+  const [isFirstOpen, setIsFirstOpen] = useState<boolean>(true);
 
   const [loadingSummaryDashboard, setLoadingSummaryDashboard] = useState<boolean>(true);
   const [loadingCountTransfer, setLoadingCountTransfer] = useState<boolean>(true);
   const [loadingReportVolume, setLoadingReportVolume] = useState<boolean>(true);
   const [loadingCountTransaction, setLoadingCountTransaction] = useState<boolean>(true);
-  const [profitLoading, setProfitLoading] = useState<boolean>(true);
+
+  const [profitFirstLoading, setProfitFirstLoading] = useState<boolean>(true);
+  const [profitSecondLoading, setProfitSecondLoading] = useState<boolean>(true);
+  const [profitThirdLoading, setProfitThirdLoading] = useState<boolean>(true);
+  const [profitFourthLoading, setProfitFourthLoading] = useState<boolean>(true);
 
   // State untuk MID Monitoring data dan loading
   const [midMonitoringData, setMidMonitoringData] = useState<any>({ data: [], count: 0 });
@@ -148,7 +158,7 @@ export default function (props: WithAdminPageProps) {
         },
       })
 
-     setCountTransactionData(countTrxRes!.data);
+      setCountTransactionData(countTrxRes!.data);
     } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
@@ -162,10 +172,16 @@ export default function (props: WithAdminPageProps) {
   async function init() {
     setLoading(true);
     try {
+      await dailyTrxHandler();
       await summaryDashboard();
       await countTransfer();
       await countTransaction();
       await reportVolume();
+
+      if (isFirstOpen) {
+        await profitCompanyHandler();
+        setIsFirstOpen(false);
+      }
     } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
@@ -197,22 +213,44 @@ export default function (props: WithAdminPageProps) {
   }
 
   const profitCompanyHandler = async () => {
-    setProfitLoading(true);
-    try {
-      const response = await axios.get('/profit-total-company', {
-        params: {
-          role: props.admin.role.name.toLowerCase(),
-        },
-      });
+    setProfitFirstLoading(true);
+    setProfitSecondLoading(true);
+    setProfitThirdLoading(true);
+    setProfitFourthLoading(true);
 
-      setProfitCompanyData(response.data);
+    try {
+      for (let i = 0; i <= 3; i++) {
+        const startDate = moment().subtract(i, 'months').startOf('month').format('YYYY-MM-DD');
+        const endDate = moment().subtract(i, 'months').endOf('month').format('YYYY-MM-DD');
+
+        const response = await axios.get('/profit-total-company', {
+          params: {
+            role: props.admin.role.name.toLowerCase(),
+            start_date: startDate,
+            end_date: endDate,
+          },
+        });
+
+        if (i === 3) {
+          setProfitCompanyFourthData(response.data);
+          setProfitFourthLoading(false);
+        } else if (i === 2) {
+          setProfitCompanyThirdData(response.data);
+          setProfitThirdLoading(false);
+        } else if (i === 1) {
+          setProfitCompanySecondData(response.data);
+          setProfitSecondLoading(false);
+        } else if (i === 0) {
+          setProfitCompanyFirstData(response.data);
+          setProfitFirstLoading(false);
+        }
+      }
+
     } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
         description: err.response?.data?.toString() || 'Failed to fetch profit company data',
       });
-    } finally {
-      setProfitLoading(false);
     }
   };
 
@@ -246,16 +284,10 @@ export default function (props: WithAdminPageProps) {
       setLoadingCountTransfer(true);
       setLoadingReportVolume(true);
       setLoadingCountTransaction(true);
-      setProfitLoading(true);
-
       init();
-      dailyTrxHandler();
     }
-  }, [range_date]);
-
-  useEffect(() => {
-    profitCompanyHandler();
-  }, []);
+  }, [range_date]
+  );
 
   useEffect(() => {
     getMidMonitoring(midMonitoringLimit, midMonitoringOffset);
@@ -303,8 +335,8 @@ export default function (props: WithAdminPageProps) {
           {/*      </WarningAccordion>*/}
           {/*    )*/}
           {/*)}*/}
-          <TotalRecordCard 
-            filterDate={range_date} 
+          <TotalRecordCard
+            filterDate={range_date}
             loadingSummaryDashboard={loadingSummaryDashboard}
             loadingReportVolume={loadingReportVolume}
             summaryDashboardData={summaryDashboardData}
@@ -326,9 +358,15 @@ export default function (props: WithAdminPageProps) {
             props.admin.role.name.toLowerCase() === 'super admin') && (
               <>
                 <ProfitCompanyCard
-                  data={profitCompanyData}
-                  role={props.admin.role.name.toLowerCase()}
-                  loading={profitLoading}
+                profitFirstData={profitCompanyFirstData}
+                profitSecondData={profitCompanySecondData}
+                profitThirdData={profitCompanyThirdData}
+                profitFourthData={profitCompanyFourthData}
+                profitFirstLoading={profitFirstLoading}
+                profitSecondLoading={profitSecondLoading}
+                profitThirdLoading={profitThirdLoading}
+                profitFourthLoading={profitFourthLoading}
+                role={props.admin.role.name.toLowerCase()}
                 />
               </>
             )}
