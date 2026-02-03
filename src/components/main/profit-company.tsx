@@ -22,7 +22,6 @@ const MonthCard = ({ label, amount, isNow, role, data, loading }: Month) => {
       borderColor={isNow ? '#2394E5' : 'gray.200'}
       borderRadius="xl"
       boxShadow={isNow ? 'md' : 'none'}
-      height="200px"
     >
       {/* Header: bulan + badge di kanan */}
       <Flex align="center" justify="space-between" mb={3}>
@@ -196,7 +195,7 @@ export default function ProfitOnepayMonthlyCard({
 
         <Flex gap={3} wrap="wrap" direction={'row'}>
           {/* First Month */}
-          <Skeleton isLoaded={!profitFirstLoading} flex="1" height="200px" borderRadius="xl" minWidth="200px">
+          <Skeleton isLoaded={!profitFirstLoading} flex="1" borderRadius="xl" minWidth="200px">
             <MonthCard
               label={profitFirstData ? profitFirstData.month_name || '' : ''}             
               amount={profitFirstData ? profitFirstData?.profit_company || 0 : 0}
@@ -207,7 +206,7 @@ export default function ProfitOnepayMonthlyCard({
             />
           </Skeleton>
           {/* Second Month */}
-          <Skeleton isLoaded={!profitSecondLoading} flex="1" height="200px" borderRadius="xl" minWidth="200px">
+          <Skeleton isLoaded={!profitSecondLoading} flex="1" borderRadius="xl" minWidth="200px">
             <MonthCard
               label={profitSecondData ? profitSecondData.month_name || '' : ''}             
               amount={profitSecondData ? profitSecondData?.profit_company || 0 : 0}
@@ -218,7 +217,7 @@ export default function ProfitOnepayMonthlyCard({
             />
           </Skeleton>
           {/* Third Month */}
-          <Skeleton isLoaded={!profitThirdLoading} flex="1" height="200px" borderRadius="xl" minWidth="200px">
+          <Skeleton isLoaded={!profitThirdLoading} flex="1" borderRadius="xl" minWidth="200px">
             <MonthCard
               label={profitThirdData ? profitThirdData.month_name || '' : ''}             
               amount={profitThirdData ? profitThirdData?.profit_company || 0 : 0}
@@ -229,7 +228,7 @@ export default function ProfitOnepayMonthlyCard({
             />
           </Skeleton>
           {/* Fourth Month */}
-          <Skeleton isLoaded={!profitFourthLoading} flex="1" height="200px" borderRadius="xl" minWidth="200px">
+          <Skeleton isLoaded={!profitFourthLoading} flex="1" borderRadius="xl" minWidth="200px">
             <MonthCard
               label={profitFourthData ? profitFourthData.month_name || '' : ''}             
               amount={profitFourthData ? profitFourthData?.profit_company || 0 : 0}
