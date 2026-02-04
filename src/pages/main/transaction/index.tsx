@@ -146,7 +146,7 @@ export default function (props: WithAdminPageProps) {
 
   const [optionsStatus] = useState<OptionData[]>([
     {
-      label: 'PAID & SETTLED',
+      label: 'SETTLED',
       value: 'SETTLED',
     },
     {
@@ -1261,11 +1261,11 @@ export default function (props: WithAdminPageProps) {
                       key: 'reference_id_third_party',
                       renderValue(trx: Transaction) {
 
-                        const referenceId = trx.transaction_id_third_party ?? '-';
+                        const referenceId = trx.reference_id_third_party ?? '-';
                         return (
                           <Flex align="center" gap={2}>
                             <Text>{referenceId}</Text>
-                            {trx.transaction_id_third_party && (
+                            {trx.reference_id_third_party && (
                               <Tooltip label="Copy Reference ID Third Party">
                                 <IconButton
                                   aria-label="Copy Reference ID Third Party"
@@ -1274,7 +1274,7 @@ export default function (props: WithAdminPageProps) {
                                   variant="ghost"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    copyToClipboard(JSON.stringify(trx.transaction_id_third_party), 'Reference ID Third Party');
+                                    copyToClipboard(JSON.stringify(trx.reference_id_third_party), 'Reference ID Third Party');
                                   }}
                                 />
                               </Tooltip>
@@ -1367,31 +1367,25 @@ export default function (props: WithAdminPageProps) {
 
                         const getStatus = () => {
                           if (
-                            moment.utc(moment()).isAfter(trx.expiry_date) &&
+                            moment.utc(moment()).isSameOrAfter(trx.expiry_date) &&
                             !trx.success &&
                             trx.status === 'WAITING_FOR_PAYMENT'
                           ) {
                             return 'EXPIRED';
-                          } else if (trx.success && trx.status === 'SETTLED') {
+                          } else if (trx.status === 'SETTLED') {
                             return 'SETTLED';
-                          } else if (!trx.success && trx.status === 'PAID') {
+                          } else if (trx.status === 'PAID') {
                             return 'PAID';
-                          } else if (!trx.success && trx.status === 'FAILED') {
+                          } else if (trx.status === 'FAILED') {
                             return 'FAILED';
+                          } else if (trx.status === 'VOIDED') {
+                            return 'VOID';
+                          } else if (trx.status === 'REFUNDED') {
+                            return 'REFUND';
                           } else {
                             return 'UNPAID';
                           }
                         };
-
-                        // Check for void_refund first (highest priority)
-                        if (trx.void_refund && trx.void_refund.length > 0) {
-                          // Directly determine status from void_refund type
-                          if (trx.void_refund[0].type === 'VOID') {
-                            return getStatusStyle('VOID');
-                          } else if (trx.void_refund[0].type === 'REFUND') {
-                            return getStatusStyle('REFUND');
-                          }
-                        }
 
                         // Then check other data types
                         let status = getStatus();
@@ -1414,30 +1408,28 @@ export default function (props: WithAdminPageProps) {
                       label: 'Action',
                       key: 'action',
                       renderValue(trx: Transaction) {
-                        const getStatus = (data: any) => {
+                        const getStatus = () => {
                           if (
-                            moment.utc(moment()).isAfter(trx.expiry_date) &&
+                            moment.utc(moment()).isSameOrAfter(trx.expiry_date) &&
                             !trx.success &&
                             trx.status === 'WAITING_FOR_PAYMENT'
                           ) {
                             return 'EXPIRED';
-                          } else if (trx.success && trx.status === 'SETTLED') {
+                          } else if (trx.status === 'SETTLED') {
                             return 'SETTLED';
-                          } else if (!trx.success && trx.status === 'PAID') {
+                          } else if (trx.status === 'PAID') {
                             return 'PAID';
-                          } else if (!trx.success && trx.status === 'FAILED') {
+                          } else if (trx.status === 'FAILED') {
                             return 'FAILED';
-                          } else if (trx.void_refund && trx.void_refund.length > 0) {
-                            if (trx.void_refund[0].type === 'VOID') {
-                              return 'VOID';
-                            } else if (trx.void_refund[0].type === 'REFUND') {
-                              console.log('REFUNDDDDDDDDDDDD');
-                              return 'REFUND';
-                            }
+                          } else if (trx.status === 'VOIDED') {
+                            return 'VOID';
+                          } else if (trx.status === 'REFUNDED') {
+                            return 'REFUND';
                           } else {
                             return 'UNPAID';
                           }
                         };
+
                         return action(trx, getStatus);
                       },
                     },

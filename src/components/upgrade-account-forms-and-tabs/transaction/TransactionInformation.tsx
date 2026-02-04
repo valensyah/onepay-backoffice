@@ -15,144 +15,66 @@ export function FormTransactionInformation(props: FormTransactionInformationProp
   let typeform = 'link';
 
   function getReferenceIDThirdParty(transaction: any) {
-    const dataSources = [
-      transaction?.data_ewallet,
-      transaction?.data_virtual_account,
-      transaction?.data_qris,
-      transaction?.data_ovo,
-    ];
-
-    for (const dataSource of dataSources) {
-      if (dataSource?.length > 0 && dataSource[0]?.reference_id_third_party) {
-        return dataSource[0].reference_id_third_party;
-      }
-    }
-
-    return '';
+    return transaction?.reference_id_third_party;
   }
 
   const referenceIdThirdParty = getReferenceIDThirdParty(props.transaction);
 
-  if (props.transaction?.data_ovo.length! > 0) {
-    if (
+   if (
       moment.utc(moment()).isAfter(props.transaction?.expiry_date) &&
       props.transaction?.success !== true &&
-      props.transaction?.data_ovo[0].status === 'WAITING_FOR_PAYMENT'
+      props.transaction?.status === 'WAITING_FOR_PAYMENT'
     ) {
       status = 'EXPIRED';
     } else if (
-      props.transaction?.success === true &&
-      props.transaction?.data_ovo[0].status === 'SETTLED'
+      props.transaction?.status === 'SETTLED'
     ) {
-      status = 'PAID & SETTLED';
+      status = 'SETTLED';
     } else if (
-      props.transaction?.success === false &&
-      props.transaction?.data_ovo[0].status === 'PAID'
+      props.transaction?.status === 'PAID'
     ) {
       status = 'PAID';
     } else if (
-      props.transaction?.success === false &&
-      props.transaction?.data_ovo[0].status === 'FAILED'
+      props.transaction?.status === 'FAILED'
     ) {
       status = 'FAILED';
-    } else {
+    } else if (
+      props.transaction?.status === 'VOIDED'
+    ) {
+      status = 'VOID';
+    } else if (
+      props.transaction?.status === 'REFUNDED'
+    ) {
+      status = 'REFUND';
+    }  else {
       status = 'UNPAID';
     }
-    unique_number = props.transaction?.data_ovo[0].payment_code;
+
+  if (props.transaction?.type?.assign_payment_method?.channel?.name === 'OVO') {
+    unique_number = props.transaction?.payment_code;
     label = 'OVO';
     typeform = 'constant';
   }
 
-  if (props.transaction?.data_ewallet.length! > 0) {
-    if (
-      moment.utc(moment()).isAfter(props.transaction?.expiry_date) &&
-      props.transaction?.success !== true &&
-      props.transaction?.data_ewallet[0].status === 'WAITING_FOR_PAYMENT'
-    ) {
-      status = 'EXPIRED';
-    } else if (
-      props.transaction?.success === true &&
-      props.transaction?.data_ewallet[0].status === 'SETTLED'
-    ) {
-      status = 'PAID & SETTLED';
-    } else if (
-      props.transaction?.success === false &&
-      props.transaction?.data_ewallet[0].status === 'PAID'
-    ) {
-      status = 'PAID';
-    } else if (
-      props.transaction?.success === false &&
-      props.transaction?.data_ewallet[0].status === 'FAILED'
-    ) {
-      status = 'FAILED';
-    } else {
-      status = 'UNPAID';
-    }
-    unique_number = props.transaction?.data_ewallet[0].payment_code;
+  if (props.transaction?.type?.assign_payment_method?.channel?.group === 'EWALLET') {
+    unique_number = props.transaction?.payment_code;
     label = 'E-Wallet';
     typeform = 'constant';
   }
 
-  if (props.transaction?.data_qris.length! > 0) {
-    if (
-      moment.utc(moment()).isAfter(props.transaction?.expiry_date) &&
-      props.transaction?.success !== true &&
-      props.transaction?.data_qris[0].status === 'WAITING_FOR_PAYMENT'
-    ) {
-      status = 'EXPIRED';
-    } else if (
-      props.transaction?.success === true &&
-      props.transaction?.data_qris[0].status === 'SETTLED'
-    ) {
-      status = 'PAID & SETTLED';
-    } else if (
-      props.transaction?.success === false &&
-      props.transaction?.data_qris[0].status === 'PAID'
-    ) {
-      status = 'PAID';
-    } else if (
-      props.transaction?.success === false &&
-      props.transaction?.data_qris[0].status === 'FAILED'
-    ) {
-      status = 'FAILED';
-    } else {
-      status = 'UNPAID';
-    }
+  if (props.transaction?.type?.assign_payment_method?.channel?.group === 'QRIS') {
     unique_number = ``;
     label = 'QR Image';
     typeform = 'link';
   }
 
   // Virtual Account
-  if (props.transaction?.data_virtual_account.length! > 0) {
-    if (
-      moment.utc(moment()).isAfter(props.transaction?.expiry_date) &&
-      props.transaction?.success !== true &&
-      props.transaction?.data_virtual_account[0].status === 'WAITING_FOR_PAYMENT'
-    ) {
-      status = 'EXPIRED';
-    } else if (
-      props.transaction?.success === true &&
-      props.transaction?.data_virtual_account[0].status === 'SETTLED'
-    ) {
-      status = 'PAID & SETTLED';
-    } else if (
-      props.transaction?.success === false &&
-      props.transaction?.data_virtual_account[0].status === 'PAID'
-    ) {
-      status = 'PAID';
-    } else if (
-      props.transaction?.success === false &&
-      props.transaction?.data_virtual_account[0].status === 'FAILED'
-    ) {
-      status = 'FAILED';
-    } else {
-      status = 'UNPAID';
-    }
-    unique_number = props.transaction?.data_virtual_account[0].virtual_account_number;
+  if (props.transaction?.type?.assign_payment_method?.channel?.group === 'VIRTUAL_ACCOUNT') {
+    unique_number = props.transaction?.virtual_account_number;
     label = 'Virtual Account';
     typeform = 'constant';
   }
+
   const paymentDetailForm: XFormItem[] = [
     {
       label: 'Identifier ID',
@@ -213,13 +135,14 @@ export function FormTransactionInformation(props: FormTransactionInformationProp
       placeholder: 'Reference',
     },
   ];
-  if (props.transaction?.type.assign_payment_method.channel.name === 'VIRTUAL_ACCOUNT') {
+  
+  if (props.transaction?.type.assign_payment_method.channel?.group === 'VIRTUAL_ACCOUNT') {
     paymentDetailForm.push({
       label: 'Virtual Account Number',
       key: '',
       prefix: ':',
       type: 'constant',
-      value: String(props.transaction?.data_virtual_account[0].virtual_account_number ?? '-'),
+      value: String(props.transaction?.virtual_account_number ?? '-'),
     });
   }
 
@@ -297,15 +220,11 @@ export function FormTransactionInformation(props: FormTransactionInformationProp
             type: 'badge',
             color:
               // First check for void/refund
-              props.transaction?.void_refund &&
-              props.transaction?.void_refund.length > 0 &&
-              props.transaction?.void_refund[0].type === 'VOID'
+              status === 'VOID'
                 ? 'purple'
-                : props.transaction?.void_refund &&
-                  props.transaction?.void_refund.length > 0 &&
-                  props.transaction?.void_refund[0].type === 'REFUND'
+                : status === 'REFUND'
                 ? 'cyan'
-                : status === 'PAID & SETTLED'
+                : status === 'SETTLED'
                 ? 'green'
                 : status === 'PAID'
                 ? 'blue'
@@ -314,13 +233,9 @@ export function FormTransactionInformation(props: FormTransactionInformationProp
                 : 'gray',
             value:
               // First check for void/refund
-              props.transaction?.void_refund &&
-              props.transaction?.void_refund.length > 0 &&
-              props.transaction?.void_refund[0].type === 'VOID'
+              status === 'VOID'
                 ? 'VOID'
-                : props.transaction?.void_refund &&
-                  props.transaction?.void_refund.length > 0 &&
-                  props.transaction?.void_refund[0].type === 'REFUND'
+                : status === 'REFUND'
                 ? 'REFUND'
                 : String(status) || '-',
             placeholder: 'Reference',
