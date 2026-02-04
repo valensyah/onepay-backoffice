@@ -146,7 +146,7 @@ export default function (props: WithAdminPageProps) {
 
   const [optionsStatus] = useState<OptionData[]>([
     {
-      label: 'PAID & SETTLED',
+      label: 'SETTLED',
       value: 'SETTLED',
     },
     {
@@ -1260,23 +1260,12 @@ export default function (props: WithAdminPageProps) {
                       label: 'Reference ID Third Party',
                       key: 'reference_id_third_party',
                       renderValue(trx: Transaction) {
-                        let dataJSON: any;
 
-                        if (trx.data_qris.length > 0) {
-                          dataJSON = trx.data_qris[0].reference_id_third_party;
-                        } else if (trx.data_ewallet.length > 0) {
-                          dataJSON = trx.data_ewallet[0].reference_id_third_party;
-                        } else if (trx.data_virtual_account.length > 0) {
-                          dataJSON = trx.data_virtual_account[0].reference_id_third_party;
-                        } else if (trx.data_ovo.length > 0) {
-                          dataJSON = trx.data_ovo[0].reference_id_third_party;
-                        }
-
-                        const referenceId = dataJSON ?? '-';
+                        const referenceId = trx.reference_id_third_party ?? '-';
                         return (
                           <Flex align="center" gap={2}>
                             <Text>{referenceId}</Text>
-                            {dataJSON && (
+                            {trx.reference_id_third_party && (
                               <Tooltip label="Copy Reference ID Third Party">
                                 <IconButton
                                   aria-label="Copy Reference ID Third Party"
@@ -1285,7 +1274,7 @@ export default function (props: WithAdminPageProps) {
                                   variant="ghost"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    copyToClipboard(dataJSON, 'Reference ID Third Party');
+                                    copyToClipboard(JSON.stringify(trx.reference_id_third_party), 'Reference ID Third Party');
                                   }}
                                 />
                               </Tooltip>
@@ -1298,15 +1287,9 @@ export default function (props: WithAdminPageProps) {
                       label: 'Payment Type',
                       key: 'method',
                       renderValue(trx: Transaction) {
-                        if (trx.data_qris.length > 0) {
-                          return 'QRIS';
-                        } else if (trx.data_ewallet.length > 0) {
-                          return 'E-Wallet';
-                        } else if (trx.data_ovo.length > 0) {
-                          return 'OVO';
-                        } else if (trx.data_virtual_account.length > 0) {
-                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${trx.data_virtual_account[0].virtual_account_number
-                            }`;
+                        const trx_type = trx.type.assign_payment_method.channel.group;
+                        if (trx_type) {
+                          return trx_type.replace("_", " ");
                         } else {
                           // Handle the case where the properties are undefined
                           return 'Data not available';
@@ -1382,50 +1365,30 @@ export default function (props: WithAdminPageProps) {
                           }
                         };
 
-                        const getStatus = (data: any) => {
+                        const getStatus = () => {
                           if (
-                            moment.utc(moment()).isAfter(trx.expiry_date) &&
+                            moment.utc(moment()).isSameOrAfter(trx.expiry_date) &&
                             !trx.success &&
-                            data[0].status === 'WAITING_FOR_PAYMENT'
+                            trx.status === 'WAITING_FOR_PAYMENT'
                           ) {
                             return 'EXPIRED';
-                          } else if (trx.success && data[0].status === 'SETTLED') {
+                          } else if (trx.status === 'SETTLED') {
                             return 'SETTLED';
-                          } else if (!trx.success && data[0].status === 'PAID') {
+                          } else if (trx.status === 'PAID') {
                             return 'PAID';
-                          } else if (!trx.success && data[0].status === 'FAILED') {
+                          } else if (trx.status === 'FAILED') {
                             return 'FAILED';
+                          } else if (trx.status === 'VOIDED') {
+                            return 'VOID';
+                          } else if (trx.status === 'REFUNDED') {
+                            return 'REFUND';
                           } else {
                             return 'UNPAID';
                           }
                         };
 
-                        // Check for void_refund first (highest priority)
-                        if (trx.void_refund && trx.void_refund.length > 0) {
-                          // Directly determine status from void_refund type
-                          if (trx.void_refund[0].type === 'VOID') {
-                            return getStatusStyle('VOID');
-                          } else if (trx.void_refund[0].type === 'REFUND') {
-                            return getStatusStyle('REFUND');
-                          }
-                        }
-
                         // Then check other data types
-                        let status = '';
-                        if (trx.data_qris && trx.data_qris.length > 0) {
-                          status = getStatus(trx.data_qris);
-                        } else if (trx.data_ewallet && trx.data_ewallet.length > 0) {
-                          status = getStatus(trx.data_ewallet);
-                        } else if (
-                          trx.data_virtual_account &&
-                          trx.data_virtual_account.length > 0
-                        ) {
-                          status = getStatus(trx.data_virtual_account);
-                        } else if (trx.data_ovo && trx.data_ovo.length > 0) {
-                          status = getStatus(trx.data_ovo);
-                        } else {
-                          status = 'UNKNOWN';
-                        }
+                        let status = getStatus();
 
                         return getStatusStyle(status);
                       },
@@ -1445,30 +1408,28 @@ export default function (props: WithAdminPageProps) {
                       label: 'Action',
                       key: 'action',
                       renderValue(trx: Transaction) {
-                        const getStatus = (data: any) => {
+                        const getStatus = () => {
                           if (
-                            moment.utc(moment()).isAfter(trx.expiry_date) &&
+                            moment.utc(moment()).isSameOrAfter(trx.expiry_date) &&
                             !trx.success &&
-                            data[0].status === 'WAITING_FOR_PAYMENT'
+                            trx.status === 'WAITING_FOR_PAYMENT'
                           ) {
                             return 'EXPIRED';
-                          } else if (trx.success && data[0].status === 'SETTLED') {
+                          } else if (trx.status === 'SETTLED') {
                             return 'SETTLED';
-                          } else if (!trx.success && data[0].status === 'PAID') {
+                          } else if (trx.status === 'PAID') {
                             return 'PAID';
-                          } else if (!trx.success && data[0].status === 'FAILED') {
+                          } else if (trx.status === 'FAILED') {
                             return 'FAILED';
-                          } else if (trx.void_refund && trx.void_refund.length > 0) {
-                            if (trx.void_refund[0].type === 'VOID') {
-                              return 'VOID';
-                            } else if (trx.void_refund[0].type === 'REFUND') {
-                              console.log('REFUNDDDDDDDDDDDD');
-                              return 'REFUND';
-                            }
+                          } else if (trx.status === 'VOIDED') {
+                            return 'VOID';
+                          } else if (trx.status === 'REFUNDED') {
+                            return 'REFUND';
                           } else {
                             return 'UNPAID';
                           }
                         };
+
                         return action(trx, getStatus);
                       },
                     },
@@ -1724,16 +1685,7 @@ export default function (props: WithAdminPageProps) {
   );
 
   function action(trx: Transaction, getStatus?: any) {
-    let paymentData;
-    if (trx.data_qris?.length > 0) {
-      paymentData = trx.data_qris;
-    } else if (trx.data_ewallet?.length > 0) {
-      paymentData = trx.data_ewallet;
-    } else if (trx.data_virtual_account?.length > 0) {
-      paymentData = trx.data_virtual_account;
-    } else if (trx.data_ovo?.length > 0) {
-      paymentData = trx.data_ovo;
-    }
+    let paymentData = trx;
 
     const currentStatus = paymentData ? getStatus(paymentData) : 'UNKNOWN';
     return (
@@ -2316,15 +2268,9 @@ export default function (props: WithAdminPageProps) {
   function modalVoidTransaction(transaction: Transaction) {
     // Get payment method
     const getPaymentMethod = () => {
-      if (transaction.data_qris && transaction.data_qris.length > 0) {
-        return 'QRIS';
-      } else if (transaction.data_ewallet && transaction.data_ewallet.length > 0) {
-        return 'E-Wallet';
-      } else if (transaction.data_ovo && transaction.data_ovo.length > 0) {
-        return 'OVO';
-      } else if (transaction.data_virtual_account && transaction.data_virtual_account.length > 0) {
-        return `${transaction.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${transaction.data_virtual_account[0].virtual_account_number
-          }`;
+      const trx_type = transaction.type.assign_payment_method.channel.group;
+      if (trx_type) {
+        return trx_type.replace("_", " ");
       } else {
         return '-';
       }
