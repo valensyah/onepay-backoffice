@@ -1,9 +1,6 @@
-import { Input } from '@chakra-ui/react';
 import { RangeDatepicker } from 'chakra-dayzed-datepicker';
-import moment from 'moment';
 import { InputIconContainer } from '../InputIconContainer';
-import { XFormItem, XFormItemDate, XFormItemRangeDate } from '../interface';
-import { XFormLabel } from '../XFormLabel';
+import { XFormItemRangeDate } from '../interface';
 
 interface XInputRangeDateProps extends XFormItemRangeDate {
   allowEmpty?: boolean; // New optional prop to allow empty dates

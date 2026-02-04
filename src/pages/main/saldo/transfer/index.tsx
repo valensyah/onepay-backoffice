@@ -36,6 +36,8 @@ import {
   ModalHeader,
   TagCloseButton,
   TagLabel,
+  Divider,
+  Skeleton,
 } from '@chakra-ui/react';
 import axios from 'axios';
 import { SendMoneyTransaction as Trx } from 'data-design/src/entity/SendMoneyTransaction.entity';
@@ -58,6 +60,7 @@ import { RolePermission } from 'data-design/src/entity/RolePermission.entity';
 import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
 import { XInputSelect } from '@/components/form/input/XInputSelect';
 import { channel } from 'diagnostics_channel';
+import { XInputRangeDateCustomDialog } from '@/components/form/input/XInputRangeDateCustomDialog';
 
 export const getServerSideProps = generateGetServerSideProps('transfer');
 
@@ -82,7 +85,7 @@ export namespace TransactionData {
   }
 }
 
-interface SendMoneyTransaction extends Trx {}
+interface SendMoneyTransaction extends Trx { }
 
 export default function (props: WithAdminPageProps) {
   const [isLoadedDataInit, setIsLoadedDataInit] = useState(false);
@@ -110,7 +113,8 @@ export default function (props: WithAdminPageProps) {
   const modalLog = useDisclosure();
   const modalVoid = useDisclosure();
 
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [loadingSummary, setLoadingSummary] = useState<boolean>(true);
   const [list_transaction, setListTransaction] = useState<IPagination<SendMoneyTransaction>>({
     total: 0,
     data: [],
@@ -126,6 +130,7 @@ export default function (props: WithAdminPageProps) {
   const [queryStatus, setQueryStatus] = useState<string>('');
   const [querymerchantName, setQueryMerchantName] = useState<string>('');
   const [optionsBank, setOptionsBank] = useState<{ label: string; value: string }[]>([]);
+  const [type_date, setTypeDate] = useState<string>('CREATED_DATE');
 
   const getChannelOptions = async () => {
     try {
@@ -173,8 +178,8 @@ export default function (props: WithAdminPageProps) {
   const [optionsMerchant, setOptionsMerchant] = useState<{ label: string; value: string }[]>([]);
   const [showFilters, setShowFilters] = useState<boolean>(false);
   const [range_date, setRangeDate] = useState<Date[]>([
-    moment().startOf('month').toDate(),
-    moment().endOf('month').toDate(),
+    moment().toDate(),
+    moment().toDate(),
   ]);
   const total_page = Math.ceil(list_transaction.total / limit);
   const toast = useToast();
@@ -201,6 +206,43 @@ export default function (props: WithAdminPageProps) {
   const [isAdvanceFilter, setAdvance] = useState<boolean>(false);
   const [validRange, setValidRange] = useState<boolean>(true);
 
+  async function getSummaryTransaction() {
+    setLoadingSummary(true);
+    if (!range_date[0] || !range_date[1]) {
+      return;
+    }
+
+    if (moment(range_date[1]).diff(range_date[0], 'days') >= 90) {
+      return;
+    }
+
+    const params = {
+      limit,
+      offset: page * limit,
+      start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+      end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+      account_name: q,
+      merchant_name: querymerchantName,
+      status: queryStatus,
+      bank_code: queryBank,
+      pg_name: pg,
+      type_date: type_date,
+    };
+
+    try {
+      const response = await axios.get('/send-money/summary', { params });
+      setSummary(response.data.data);
+    } catch (err: any) {
+      console.error(err);
+      toast({
+        description: 'Failed to fetch summary: ' + err.toString(),
+        ...defaultErrorToastProps,
+      });
+    } finally {
+      setLoadingSummary(false);
+    }
+  }
+
   async function getListTransaction() {
     setLoading(true);
 
@@ -226,12 +268,13 @@ export default function (props: WithAdminPageProps) {
       status: queryStatus,
       bank_code: queryBank,
       pg_name: pg,
+      type_date: type_date,
     };
 
     try {
       const response = await axios.get('/send-money', { params });
       setListTransaction(response.data);
-      setSummary(response.data.summary);
+      // setSummary(response.data.summary); // Removed: Handled by getSummaryTransaction now
       if (response.data.total === 0) {
         toast({
           description: 'Data tidak ditemukan atau tidak ada transaksi',
@@ -326,6 +369,7 @@ export default function (props: WithAdminPageProps) {
             status: queryStatus,
             bank_code: queryBank,
             pg_name: pg,
+            type_date: type_date,
           },
         });
 
@@ -472,7 +516,10 @@ export default function (props: WithAdminPageProps) {
     try {
       const response = await axios.post('/void-refund', {
         partner_reff: [transaction.partner_reff],
-        type: transaction.pra_disburse?.assign_payment_method?.type === 'WITHDRAW' ? 'WITHDRAW' : 'TRANSFER',
+        type:
+          transaction.pra_disburse?.assign_payment_method?.type === 'WITHDRAW'
+            ? 'WITHDRAW'
+            : 'TRANSFER',
         type_trans: 'VOID',
       });
 
@@ -553,17 +600,20 @@ export default function (props: WithAdminPageProps) {
   };
 
   const resetFilter = async () => {
+    setLoading(true);
+    setLoadingSummary(true);
+
     const params = {
       limit,
       offset: 0,
-      start_date: moment(moment().startOf('month').toDate()).format('YYYY-MM-DD'),
-      end_date: moment(moment().endOf('month').toDate()).format('YYYY-MM-DD'),
+      start_date: moment(moment().toDate()).format('YYYY-MM-DD'),
+      end_date: moment(moment().toDate()).format('YYYY-MM-DD'),
     };
 
     try {
       const response = await axios.get('/send-money', { params });
       setListTransaction(response.data);
-      setSummary(response.data.summary);
+      getSummaryTransaction(); // Refresh summary on reset
       if (response.data.total === 0) {
         toast({
           description: 'Data tidak ditemukan atau tidak ada transaksi',
@@ -578,9 +628,10 @@ export default function (props: WithAdminPageProps) {
       });
     } finally {
       setLoading(false);
+      setLoadingSummary(false);
       setIsLoadedDataInit(true);
       setAdvance(false);
-      setRangeDate([moment().startOf('month').toDate(), moment().endOf('month').toDate()]);
+      setRangeDate([moment().toDate(), moment().toDate()]);
       setQueryBank('');
       setQueryStatus('');
       setQueryMerchantName('');
@@ -589,29 +640,40 @@ export default function (props: WithAdminPageProps) {
   };
 
   useEffect(() => {
-    getListMerchant();
-    getListTransaction();
-    getListPG();
-    getChannelOptions();
+    (async () => {
+      await getListTransaction();
+      await getSummaryTransaction(); // Init fetch
+    })();
   }, []);
+
+  const handleOpenFilter = () => {
+    if (pgList.length === 0) getListPG();
+    if (optionsBank.length === 0) getChannelOptions();
+    if (optionsMerchant.length === 0) getListMerchant();
+    setAdvance(true);
+  };
 
   useEffect(() => {
     if (isLoadedDataInit) {
-      getListTransaction();
+      (async () => {
+        await getListTransaction();
+      })();
     }
   }, [page]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
       setPage(0);
-      getListTransaction();
     }
   }, [limit]);
 
   useEffect(() => {
     if (isLoadedDataInit) {
       setPage(0);
-      getListTransaction();
+      (async () => {
+        await getListTransaction();
+        await getSummaryTransaction();
+      })();
     }
   }, [q]);
 
@@ -639,7 +701,6 @@ export default function (props: WithAdminPageProps) {
     }
   }, [range_date]);
 
-
   return (
     <TemplateAuth admin={props.admin}>
       <Flex direction={'column'} gap={'20px'}>
@@ -660,108 +721,113 @@ export default function (props: WithAdminPageProps) {
             <Text fontSize={'1.9em'} fontWeight={900}>
               History Transfer Merchant
             </Text>
-            <Card w={'100%'} h={'154px'} bg={'white'} borderRadius={'8px'}>
-              <Flex w={'100%'} h={'100%'} direction={'column'} justifyContent={'space-between'}>
-                <Flex direction={'row'} w={'100%'} h={'82px'} py={'16px'} px={'30px'}>
-                  <Box w={'100%'} h={'100%'}>
-                    <Flex direction={'row'} gap={'8px'} mb={'6px'}>
-                      <Text color={'gray.400'} fontWeight={'bold'}>
-                        Total Volume Success Transfer
+            <Skeleton
+              isLoaded={!loadingSummary}
+              borderRadius={10}
+            >
+              <Card w={'100%'} h={'154px'} bg={'white'} borderRadius={'8px'}>
+                <Flex w={'100%'} h={'100%'} direction={'column'} justifyContent={'space-between'}>
+                  <Flex direction={'row'} w={'100%'} h={'82px'} py={'16px'} px={'30px'}>
+                    <Box w={'100%'} h={'100%'}>
+                      <Flex direction={'row'} gap={'8px'} mb={'6px'}>
+                        <Text color={'gray.400'} fontWeight={'bold'}>
+                          Total Volume Success Transfer
+                        </Text>
+                      </Flex>
+                      <Text color={'black'} fontSize={'26px'} fontWeight={'bold'}>
+                        {formatRupiah(summary?.volume_success.vol)}
+                      </Text>
+                      <Text color={'gray.400'} fontSize={'12px'}>
+                        Fee Final{' '}
+                        <Text as={'span'} fontWeight={'bold'}>
+                          {formatRupiah(summary?.volume_success?.fee_final || 0)}
+                        </Text>
+                      </Text>
+                    </Box>
+                    <Box w={'100%'} h={'100%'}>
+                      <Flex direction={'row'} gap={'8px'} mb={'6px'}>
+                        <Text color={'gray.400'} fontWeight={'bold'}>
+                          Total Volume Process Transfer
+                        </Text>
+                      </Flex>
+                      <Text color={'black'} fontSize={'26px'} fontWeight={'bold'}>
+                        {formatRupiah(summary?.volume_on_process.vol)}
+                      </Text>
+                      <Text color={'gray.400'} fontSize={'12px'}>
+                        Fee Final{' '}
+                        <Text as={'span'} fontWeight={'bold'}>
+                          {formatRupiah(summary?.volume_on_process?.fee_final || 0)}
+                        </Text>
+                      </Text>
+                    </Box>
+                  </Flex>
+                  <Flex
+                    direction={'row'}
+                    w={'100%'}
+                    h={'46px'}
+                    bg={'#0085E4'}
+                    borderBottomRadius={'8px'}
+                  >
+                    <Flex
+                      justifyContent={'center'}
+                      alignItems={'center'}
+                      w={'100%'}
+                      h={'100%'}
+                      gap={'8px'}
+                    >
+                      <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>
+                        Total
+                      </Text>
+                      <Text fontWeight={'semibold'} color={'#FFFFFF'}>
+                        {summary?.volume_total.count}
                       </Text>
                     </Flex>
-                    <Text color={'black'} fontSize={'26px'} fontWeight={'bold'}>
-                      {formatRupiah(summary?.volume_success.vol)}
-                    </Text>
-                    <Text color={'gray.400'} fontSize={'12px'}>
-                      Fee Final{' '}
-                      <Text as={'span'} fontWeight={'bold'}>
-                        {formatRupiah(summary?.volume_success?.fee_final || 0)}
+                    <Flex
+                      justifyContent={'center'}
+                      alignItems={'center'}
+                      w={'100%'}
+                      h={'100%'}
+                      gap={'8px'}
+                    >
+                      <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>
+                        Success
                       </Text>
-                    </Text>
-                  </Box>
-                  <Box w={'100%'} h={'100%'}>
-                    <Flex direction={'row'} gap={'8px'} mb={'6px'}>
-                      <Text color={'gray.400'} fontWeight={'bold'}>
-                        Total Volume Process Transfer
+                      <Text fontWeight={'semibold'} color={'#FFFFFF'}>
+                        {summary?.volume_success.count}
                       </Text>
                     </Flex>
-                    <Text color={'black'} fontSize={'26px'} fontWeight={'bold'}>
-                      {formatRupiah(summary?.volume_on_process.vol)}
-                    </Text>
-                    <Text color={'gray.400'} fontSize={'12px'}>
-                      Fee Final{' '}
-                      <Text as={'span'} fontWeight={'bold'}>
-                        {formatRupiah(summary?.volume_on_process?.fee_final || 0)}
+                    <Flex
+                      justifyContent={'center'}
+                      alignItems={'center'}
+                      w={'100%'}
+                      h={'100%'}
+                      gap={'8px'}
+                    >
+                      <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>
+                        On Process
                       </Text>
-                    </Text>
-                  </Box>
-                </Flex>
-                <Flex
-                  direction={'row'}
-                  w={'100%'}
-                  h={'46px'}
-                  bg={'#0085E4'}
-                  borderBottomRadius={'8px'}
-                >
-                  <Flex
-                    justifyContent={'center'}
-                    alignItems={'center'}
-                    w={'100%'}
-                    h={'100%'}
-                    gap={'8px'}
-                  >
-                    <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>
-                      Total
-                    </Text>
-                    <Text fontWeight={'semibold'} color={'#FFFFFF'}>
-                      {summary?.volume_total.count}
-                    </Text>
-                  </Flex>
-                  <Flex
-                    justifyContent={'center'}
-                    alignItems={'center'}
-                    w={'100%'}
-                    h={'100%'}
-                    gap={'8px'}
-                  >
-                    <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>
-                      Success
-                    </Text>
-                    <Text fontWeight={'semibold'} color={'#FFFFFF'}>
-                      {summary?.volume_success.count}
-                    </Text>
-                  </Flex>
-                  <Flex
-                    justifyContent={'center'}
-                    alignItems={'center'}
-                    w={'100%'}
-                    h={'100%'}
-                    gap={'8px'}
-                  >
-                    <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>
-                      On Process
-                    </Text>
-                    <Text fontWeight={'semibold'} color={'#FFFFFF'}>
-                      {summary?.volume_on_process.count}
-                    </Text>
-                  </Flex>
-                  <Flex
-                    justifyContent={'center'}
-                    alignItems={'center'}
-                    w={'100%'}
-                    h={'100%'}
-                    gap={'8px'}
-                  >
-                    <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>
-                      Failed
-                    </Text>
-                    <Text fontWeight={'semibold'} color={'#FFFFFF'}>
-                      {summary?.volume_failed.count}
-                    </Text>
+                      <Text fontWeight={'semibold'} color={'#FFFFFF'}>
+                        {summary?.volume_on_process.count}
+                      </Text>
+                    </Flex>
+                    <Flex
+                      justifyContent={'center'}
+                      alignItems={'center'}
+                      w={'100%'}
+                      h={'100%'}
+                      gap={'8px'}
+                    >
+                      <Text fontWeight={'thin'} color={'#FFFFFF'} fontSize={'15px'}>
+                        Failed
+                      </Text>
+                      <Text fontWeight={'semibold'} color={'#FFFFFF'}>
+                        {summary?.volume_failed.count}
+                      </Text>
+                    </Flex>
                   </Flex>
                 </Flex>
-              </Flex>
-            </Card>
+              </Card>
+            </Skeleton>
           </Flex>
           <Portal>
             {modalResendWebhook(transaction)}
@@ -790,7 +856,7 @@ export default function (props: WithAdminPageProps) {
               </Flex>
               <Flex gap={'12px'}>
                 <AButton
-                  onClick={() => setAdvance(true)}
+                  onClick={handleOpenFilter}
                   bgColor={'white'}
                   color={'#2394E5'}
                   borderWidth={'1px'}
@@ -831,18 +897,24 @@ export default function (props: WithAdminPageProps) {
               </Text>
               <Flex wrap={'wrap'} borderRadius={'4px'} gap={2} my={'auto'}>
                 {range_date[0] && range_date[1] && (
-                  <Badge
-                    fontSize="sm"
-                    px={3}
-                    py={1}
-                    borderRadius="10px"
-                    bg="#EDF6FF"
-                    color="#0085E4"
-                    fontWeight="600"
-                  >
-                    {moment(range_date[0]).format('DD MMM YYYY')} -{' '}
-                    {moment(range_date[1]).format('DD MMM YYYY')}
-                  </Badge>
+                  <>
+                    <Badge
+                      fontSize="sm"
+                      px={3}
+                      py={1}
+                      borderRadius="10px"
+                      bg="#EDF6FF"
+                      color="#0085E4"
+                      fontWeight="600"
+                    >
+                      {type_date === 'CREATED_DATE' && 'Created Date'}
+                      {type_date === 'PROCESS_DATE' && 'On Process Date'}
+                      {type_date === 'FAILED_DATE' && 'Failed Date'}
+                      {type_date === 'SUCCESS_DATE' && 'Success Date'}{' '}
+                      {moment(range_date[0]).format('DD MMM YYYY')} -{' '}
+                      {moment(range_date[1]).format('DD MMM YYYY')}
+                    </Badge>
+                  </>
                 )}
                 {q && (
                   <Badge
@@ -1713,7 +1785,9 @@ export default function (props: WithAdminPageProps) {
   function modalVoidTransfer(transaction: SendMoneyTransaction) {
     // Get payment gateway
     const getPaymentGateway = () => {
-      return transaction?.pg_name || transaction?.pra_disburse?.assign_payment_method?.pg?.name || '-';
+      return (
+        transaction?.pg_name || transaction?.pra_disburse?.assign_payment_method?.pg?.name || '-'
+      );
     };
 
     // Get bank name
@@ -1799,7 +1873,9 @@ export default function (props: WithAdminPageProps) {
                       :
                     </Text>
                     <Text fontSize="14px" color="#000" fontWeight="500">
-                      {formatRupiah(Number(transaction.fee_final) + Number(transaction.aditional_fee_final))}
+                      {formatRupiah(
+                        Number(transaction.fee_final) + Number(transaction.aditional_fee_final)
+                      )}
                     </Text>
                   </Flex>
                   <Flex>
@@ -1921,28 +1997,61 @@ export default function (props: WithAdminPageProps) {
                 <Text fontSize={'14px'} fontWeight={'semibold'} color={'#7A7575'}>
                   Range Date
                 </Text>
-                <XInputRangeDate
-                  rightItem={
-                    <Image
-                      mr={'12px'}
-                      w={'20px'}
-                      h={'20px'}
-                      objectFit={'contain'}
-                      src={'/icons/icon-calendar.svg'}
-                    />
-                  }
-                  minDate={new Date('2024-04-07')}
-                  type={'range-date'}
-                  dates={range_date}
-                  onDateChange={setRangeDate}
-                  key={''}
-                  style={{
-                    paddingRight: '36px',
-                    width: '100%',
-                    background: 'white',
-                    borderColor: !validRange ? '#E70000' : '#D9DBE9',
-                  }}
-                />
+                <Flex
+                  gap={'0px'}
+                  border={'1px solid #A0A3BD'}
+                  rounded={'md'}
+                  align={'center'}
+                  justify={'space-between'}
+                  pl={'12px'}
+                >
+                  <XInputRangeDateCustomDialog
+                    leftItem={
+                      <Image
+                        mr={'12px'}
+                        w={'20px'}
+                        h={'20px'}
+                        objectFit={'contain'}
+                        src={'/icons/icon-calendar.svg'}
+                      />
+                    }
+                    minDate={new Date('2024-04-07')}
+                    type={'range-date'}
+                    dates={range_date}
+                    onDateChange={setRangeDate}
+                    key={''}
+                    style={{
+                      paddingLeft: '36px',
+                      width: '100%',
+                    }}
+                  />
+                  <Divider
+                    width={'4px'}
+                    color={'black'}
+                    orientation="vertical"
+                    height={'100px'}
+                    maxHeight={'24px'}
+                  ></Divider>
+                  <XInputSelect
+                    isClearable={false}
+                    key={''}
+                    type={'dropdown'}
+                    value={type_date}
+                    style={{
+                      width: '100%',
+                      border: '0px',
+                      borderColor: 'transparent',
+                      borderRadius: '8px',
+                    }}
+                    options={[
+                      { label: 'Created Date', value: 'CREATED_DATE' },
+                      { label: 'Success Date', value: 'SUCCESS_DATE' },
+                      { label: 'Process Date', value: 'PROCESS_DATE' },
+                      { label: 'Failed Date', value: 'FAILED_DATE' },
+                    ]}
+                    onChange={(e) => setTypeDate(e)}
+                  />
+                </Flex>
                 {!validRange && (
                   <Text fontSize={'12px'} fontWeight={'semibold'} color={'#E70000'}>
                     Date cannot over than 3 month
@@ -2048,10 +2157,13 @@ export default function (props: WithAdminPageProps) {
                   border: '1px',
                   borderColor: '#0085E4',
                 }}
-                onClick={() => {
+                onClick={async () => {
                   setPage(0);
-                  getListTransaction();
                   setAdvance(false);
+                  setLoading(true);
+                  setLoadingSummary(true);
+                  await getListTransaction();
+                  await getSummaryTransaction();
                 }}
                 isDisabled={range_date.length < 2 || !validRange}
               >

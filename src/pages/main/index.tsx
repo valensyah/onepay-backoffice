@@ -8,38 +8,42 @@ import { DashboardData } from '@/components/main/interface';
 import TotalRecordCard from '@/components/main/total-report-card';
 import TransactionCard from '@/components/main/total-transaction-card';
 import TotalVolumeTransactionChart from '@/components/main/total-volume-transaction-chart';
-import PaymentStatCard from '@/components/main/payment-stat-card';
-import WarningAccordion from '@/components/main/warning-accordion';
 export const getServerSideProps = generateGetServerSideProps('dashboard');
 import { XInputRangeDate } from '@/components/form/input/XInputRangeDate';
 import { defaultErrorToastProps } from '@/util';
 import ProfitCompanyCard from '@/components/main/profit-company';
 import MIDMonitoringCard from '@/components/main/mid-monitoring-card';
+import { start } from 'repl';
+
 
 export default function (props: WithAdminPageProps) {
   const [loading, setLoading] = useState<boolean>(false);
-  const [data, setData] = useState<DashboardData.SummaryDashboard>({
+  const [summaryDashboardData, setSummaryDashboardData] = useState<DashboardData.SummaryDashboardData>({
     total_merchant_balance: 0,
-    transaction_by_payment_type: [],
-    latest_verified_merchant: [],
     count_verified_merchant: 0,
-    total_transfer: { sum: null },
+  });
+
+  const [countTransferData, setCountTransferData] = useState<DashboardData.CountTransferData>({
+    count_transfer: {
+      count_send_money_success: 0,
+      count_send_money_on_process: 0,
+      count_send_money_failed: 0,
+    },
+  });
+
+  const [reportVolumeData, setReportVolumeData] = useState<DashboardData.ReportVolumeData>({
     report_volume: { total_paid_amount: 0, total_settled_amount: 0, send_money_success_amount: 0 },
+  });
+
+  const [countTransactionData, setCountTransactionData] = useState<DashboardData.CountTransactionData>({
     count_transaction: {
       count_failed_transaction: 0,
       count_paid_transaction: 0,
       count_settled_transaction: 0,
       count_unpaid_transaction: 0,
     },
-    count_transfer: {
-      count_send_money_success: 0,
-      count_send_money_on_process: 0,
-      count_send_money_failed: 0,
-    },
-    is_limit: false,
-    max_daily_amount: 0,
-    pg_daily_limit_stats: [],
   });
+
   const [dailyTrxResults, setDailyTrxResults] = useState<DashboardData.DailyTrx[]>([]);
   const [pg_daily_limit_stats, setPgDailyLimitStats] = useState<DashboardData.PgDailyLimit[]>([]);
   const [range_date, setRangeDate] = useState<Date[]>([
@@ -49,11 +53,23 @@ export default function (props: WithAdminPageProps) {
   const toast = useToast();
 
   // State untuk profit data dan loading
-  const [profitCompanyData, setProfitCompanyData] = useState(null);
+  const [profitCompanyFirstData, setProfitCompanyFirstData] = useState(null);
+  const [profitCompanySecondData, setProfitCompanySecondData] = useState(null);
+  const [profitCompanyThirdData, setProfitCompanyThirdData] = useState(null);
+  const [profitCompanyFourthData, setProfitCompanyFourthData] = useState(null);
+
   const [dailyTrxLoading, setDailyTrxLoading] = useState<boolean>(false);
-  const [pgLimitLoading, setPgLimitLoading] = useState<boolean>(false);
-  const [thresholdLoading, setThresholdLoading] = useState<boolean>(false);
-  const [profitLoading, setProfitLoading] = useState<boolean>(false);
+  const [isFirstOpen, setIsFirstOpen] = useState<boolean>(true);
+
+  const [loadingSummaryDashboard, setLoadingSummaryDashboard] = useState<boolean>(true);
+  const [loadingCountTransfer, setLoadingCountTransfer] = useState<boolean>(true);
+  const [loadingReportVolume, setLoadingReportVolume] = useState<boolean>(true);
+  const [loadingCountTransaction, setLoadingCountTransaction] = useState<boolean>(true);
+
+  const [profitFirstLoading, setProfitFirstLoading] = useState<boolean>(true);
+  const [profitSecondLoading, setProfitSecondLoading] = useState<boolean>(true);
+  const [profitThirdLoading, setProfitThirdLoading] = useState<boolean>(true);
+  const [profitFourthLoading, setProfitFourthLoading] = useState<boolean>(true);
 
   // State untuk MID Monitoring data dan loading
   const [midMonitoringData, setMidMonitoringData] = useState<any>({ data: [], count: 0 });
@@ -69,78 +85,103 @@ export default function (props: WithAdminPageProps) {
   );
   // need to pass the other attribute to component
   // the only attribute use for this component was pg_daily_limit_stats_
-  const [pgThreshold, setPgThreshold] = useState<DashboardData.SummaryDashboard>({
-    total_merchant_balance: 0,
-    transaction_by_payment_type: [],
-    latest_verified_merchant: [],
-    count_verified_merchant: 0,
-    total_transfer: { sum: null },
-    report_volume: { total_paid_amount: 0, total_settled_amount: 0, send_money_success_amount: 0 },
-    count_transaction: {
-      count_failed_transaction: 0,
-      count_paid_transaction: 0,
-      count_settled_transaction: 0,
-      count_unpaid_transaction: 0,
-    },
-    count_transfer: {
-      count_send_money_success: 0,
-      count_send_money_on_process: 0,
-      count_send_money_failed: 0,
-    },
-    is_limit: false,
-    max_daily_amount: 0,
-    pg_daily_limit_stats: [],
-  });
   const [selectedPgTreshold, setSelectedPgTreshold] = useState<DashboardData.PgDailyLimit>();
-  const [selectedPgTresholdDate, setSelectedPgTresholdDate] = useState<Date>(new Date());
+
+  async function summaryDashboard() {
+    setLoadingSummaryDashboard(true);
+    try {
+      const dashboardRes = await axios.get('/summary/dashboard', {
+        params: {
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+        },
+      })
+      setSummaryDashboardData(dashboardRes!.data);
+    } catch (err: any) {
+      toast({
+        ...defaultErrorToastProps,
+        description: err.response?.data?.toString() || 'Failed to fetch daily transaction data',
+      });
+    } finally {
+      setLoadingSummaryDashboard(false);
+    }
+  }
+
+  async function countTransfer() {
+    setLoadingCountTransfer(true);
+    try {
+      const countTrfRes = await axios.get('/summary/daily-count-trf', {
+        params: {
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+        },
+      })
+      setCountTransferData(countTrfRes!.data);
+    } catch (err: any) {
+      toast({
+        ...defaultErrorToastProps,
+        description: err.response?.data?.toString() || 'Failed to fetch daily transaction data',
+      });
+    } finally {
+      setLoadingCountTransfer(false);
+    }
+  }
+
+  async function reportVolume() {
+    setLoadingReportVolume(true);
+    try {
+      const reportVolumeRes = await axios.get('/summary/report-volume', {
+        params: {
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+        },
+      })
+
+      setReportVolumeData(reportVolumeRes!.data);
+    } catch (err: any) {
+      toast({
+        ...defaultErrorToastProps,
+        description: err.response?.data?.toString() || 'Failed to fetch daily transaction data',
+      });
+    } finally {
+      setLoadingReportVolume(false);
+    }
+  }
+
+  async function countTransaction() {
+    setLoadingCountTransaction(true);
+    try {
+      const countTrxRes = await axios.get('/summary/daily-count-trx', {
+        params: {
+          start_date: moment(range_date[0]).format('YYYY-MM-DD'),
+          end_date: moment(range_date[1]).format('YYYY-MM-DD'),
+        },
+      })
+
+      setCountTransactionData(countTrxRes!.data);
+    } catch (err: any) {
+      toast({
+        ...defaultErrorToastProps,
+        description: err.response?.data?.toString() || 'Failed to fetch daily transaction data',
+      });
+    } finally {
+      setLoadingCountTransaction(false);
+    }
+  }
 
   async function init() {
     setLoading(true);
     try {
-      // Fetch all dashboard data in parallel for better performance
-      const [dashboardRes, reportVolumeRes, countTrxRes, countTrfRes, paymentTypeRes] =
-        await Promise.all([
-          axios.get('/summary/dashboard', {
-            params: {
-              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-            },
-          }),
-          axios.get('/summary/report-volume', {
-            params: {
-              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-            },
-          }),
-          axios.get('/summary/daily-count-trx', {
-            params: {
-              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-            },
-          }),
-          axios.get('/summary/daily-count-trf', {
-            params: {
-              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-            },
-          }),
-          axios.get('/summary/top-payment-type', {
-            params: {
-              start_date: moment(range_date[0]).format('YYYY-MM-DD'),
-              end_date: moment(range_date[1]).format('YYYY-MM-DD'),
-            },
-          }),
-        ]);
+      await dailyTrxHandler();
+      await summaryDashboard();
+      await countTransfer();
+      await countTransaction();
+      await reportVolume();
 
-      // Merge all responses into one data object
-      setData({
-        ...dashboardRes.data,
-        ...reportVolumeRes.data,
-        ...countTrxRes.data,
-        ...countTrfRes.data,
-        ...paymentTypeRes.data,
-        pg_daily_limit_stats: [], // Will be set by pg_daily_limit function
-      });
+      if (isFirstOpen) {
+        await profitCompanyHandler();
+        setIsFirstOpen(false);
+      }
     } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
@@ -171,71 +212,45 @@ export default function (props: WithAdminPageProps) {
     }
   }
 
-  async function pg_daily_limit() {
-    setPgLimitLoading(true);
-    try {
-      const response = await axios.get('/summary/pg-daily-limit', {
-        params: {
-          pg_daily_limit_date: moment(selectedPgTresholdDate).format('YYYY-MM-DD'),
-        },
-      });
-      setPgDailyLimitStats(response.data.pg_daily_limit_stats);
-    } catch (err: any) {
-      toast({
-        ...defaultErrorToastProps,
-        description: err.response?.data?.toString() || 'Failed to fetch PG daily limit data',
-      });
-    } finally {
-      setPgLimitLoading(false);
-    }
-  }
+  const profitCompanyHandler = async () => {
+    setProfitFirstLoading(true);
+    setProfitSecondLoading(true);
+    setProfitThirdLoading(true);
+    setProfitFourthLoading(true);
 
-  const thresholdHandler = async () => {
-    setThresholdLoading(true);
     try {
-      const response = await axios.get('/summary/threshold', {
-        params: {
-          pg_daily_limit_date: moment(selectedPgTresholdDate).format('YYYY-MM-DD'),
-        },
-      });
+      for (let i = 0; i <= 3; i++) {
+        const startDate = moment().subtract(i, 'months').startOf('month').format('YYYY-MM-DD');
+        const endDate = moment().subtract(i, 'months').endOf('month').format('YYYY-MM-DD');
 
-      // Reset selected PG threshold when data updates
-      if (selectedPgTreshold) {
-        const updatedPgThreshold = response.data.pg_daily_limit_stats.find(
-          (pg: any) => pg.pg_id === selectedPgTreshold.pg_id
-        );
-        if (updatedPgThreshold) {
-          setSelectedPgTreshold(updatedPgThreshold);
+        const response = await axios.get('/profit-total-company', {
+          params: {
+            role: props.admin.role.name.toLowerCase(),
+            start_date: startDate,
+            end_date: endDate,
+          },
+        });
+
+        if (i === 3) {
+          setProfitCompanyFourthData(response.data);
+          setProfitFourthLoading(false);
+        } else if (i === 2) {
+          setProfitCompanyThirdData(response.data);
+          setProfitThirdLoading(false);
+        } else if (i === 1) {
+          setProfitCompanySecondData(response.data);
+          setProfitSecondLoading(false);
+        } else if (i === 0) {
+          setProfitCompanyFirstData(response.data);
+          setProfitFirstLoading(false);
         }
       }
-      setPgThreshold(response.data);
-    } catch (err: any) {
-      toast({
-        ...defaultErrorToastProps,
-        description: err.response?.data?.toString() || 'Failed to fetch threshold data',
-      });
-    } finally {
-      setThresholdLoading(false);
-    }
-  };
 
-  const profitCompanyHandler = async () => {
-    setProfitLoading(true);
-    try {
-      const response = await axios.get('/profit-total-company', {
-        params: {
-          role: props.admin.role.name.toLowerCase(),
-        },
-      });
-
-      setProfitCompanyData(response.data);
     } catch (err: any) {
       toast({
         ...defaultErrorToastProps,
         description: err.response?.data?.toString() || 'Failed to fetch profit company data',
       });
-    } finally {
-      setProfitLoading(false);
     }
   };
 
@@ -263,36 +278,20 @@ export default function (props: WithAdminPageProps) {
     }
   };
 
-  // Update initialPgTreshold calculation
-  const initialPgTreshold = useMemo(() => {
-    return (
-      selectedPgTreshold ||
-      pgThreshold.pg_daily_limit_stats.find((pg) => pg.is_limit) ||
-      pgThreshold.pg_daily_limit_stats[0]
-    );
-  }, [selectedPgTreshold, pgThreshold.pg_daily_limit_stats]);
-
   useEffect(() => {
     if (range_date[0] && range_date[1]) {
+      setLoadingSummaryDashboard(true);
+      setLoadingCountTransfer(true);
+      setLoadingReportVolume(true);
+      setLoadingCountTransaction(true);
       init();
-      dailyTrxHandler();
-      pg_daily_limit();
     }
-  }, [range_date]);
-
-  useEffect(() => {
-    profitCompanyHandler();
-  }, []);
+  }, [range_date]
+  );
 
   useEffect(() => {
     getMidMonitoring(midMonitoringLimit, midMonitoringOffset);
   }, [midMonitoringLimit, midMonitoringOffset]);
-
-  useEffect(() => {
-    thresholdHandler();
-  }, [selectedPgTresholdDate]);
-
-  console.log('thresholdHandler : ', pgThreshold, '=====', data);
 
   return (
     <TemplateAuth admin={props.admin}>
@@ -336,27 +335,41 @@ export default function (props: WithAdminPageProps) {
           {/*      </WarningAccordion>*/}
           {/*    )*/}
           {/*)}*/}
-          <TotalRecordCard summaryData={data} filterDate={range_date} loading={loading} />
+          <TotalRecordCard
+            filterDate={range_date}
+            loadingSummaryDashboard={loadingSummaryDashboard}
+            loadingReportVolume={loadingReportVolume}
+            summaryDashboardData={summaryDashboardData}
+            reportVolumeData={reportVolumeData}
+          />
           <TransactionCard
-            data={data}
             filterDate={{
               startDate: moment(range_date[0]).format('DD MMM YYYY'),
               endDate: moment(range_date[1]).format('DD MMM YYYY'),
             }}
-            loading={loading}
+            loadingCountTransaction={loadingCountTransaction}
+            loadingCountTransfer={loadingCountTransfer}
+            countTransactionData={countTransactionData}
+            countTransferData={countTransferData}
           />
 
           {(props.admin.role.name.toLowerCase() === 'investor' ||
             props.admin.role.name.toLowerCase() === 'management' ||
             props.admin.role.name.toLowerCase() === 'super admin') && (
-            <>
-              <ProfitCompanyCard
-                data={profitCompanyData}
+              <>
+                <ProfitCompanyCard
+                profitFirstData={profitCompanyFirstData}
+                profitSecondData={profitCompanySecondData}
+                profitThirdData={profitCompanyThirdData}
+                profitFourthData={profitCompanyFourthData}
+                profitFirstLoading={profitFirstLoading}
+                profitSecondLoading={profitSecondLoading}
+                profitThirdLoading={profitThirdLoading}
+                profitFourthLoading={profitFourthLoading}
                 role={props.admin.role.name.toLowerCase()}
-                loading={profitLoading}
-              />
-            </>
-          )}
+                />
+              </>
+            )}
 
           <TotalVolumeTransactionChart
             data={dailyTrxResults}
