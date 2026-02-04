@@ -320,43 +320,41 @@ export function TabProfitMerchantTransaction() {
                       return <Badge colorScheme="green">PAID</Badge>;
                     case 'UNPAID':
                       return <Badge>UNPAID</Badge>;
+                    case 'FAILED':
+                      return <Badge colorScheme="red">FAILED</Badge>;
+                    case 'VOID':
+                      return <Badge colorScheme="purple">VOID</Badge>;
+                    case 'REFUND':
+                      return <Badge colorScheme="cyan">REFUND</Badge>;
                     default:
                       return <Badge>UNKNOWN</Badge>;
                   }
                 };
 
-                const getStatus = (data: any) => {
+                const getStatus = () => {
                   if (
-                    moment.utc(moment()).isAfter(trx.expiry_date) &&
-                    trx.success !== true &&
-                    data[0].status === 'WAITING_FOR_PAYMENT'
+                    moment.utc(moment()).isSameOrAfter(trx.expiry_date) &&
+                    !trx.success &&
+                    trx.status === 'WAITING_FOR_PAYMENT'
                   ) {
                     return 'EXPIRED';
-                  } else if (
-                    trx.success === true &&
-                    data[0].status === 'SETTLED'
-                  ) {
+                  } else if (trx.status === 'SETTLED') {
                     return 'SETTLED';
-                  } else if (
-                    trx.success === false &&
-                    data[0].status === 'PAID'
-                  ) {
+                  } else if (trx.status === 'PAID') {
                     return 'PAID';
+                  } else if (trx.status === 'FAILED') {
+                    return 'FAILED';
+                  } else if (trx.status === 'VOIDED') {
+                    return 'VOID';
+                  } else if (trx.status === 'REFUNDED') {
+                    return 'REFUND';
                   } else {
                     return 'UNPAID';
                   }
                 };
 
-                let status = '';
-                if (trx.data_qris.length > 0) {
-                  status = getStatus(trx.data_qris);
-                } else if (trx.data_ewallet.length > 0) {
-                  status = getStatus(trx.data_ewallet);
-                } else if (trx.data_virtual_account.length > 0) {
-                  status = getStatus(trx.data_virtual_account);
-                } else if (trx.data_ovo.length > 0) {
-                  status = getStatus(trx.data_ovo);
-                }
+                // Then check other data types
+                let status = getStatus();
 
                 return getStatusStyle(status);
               },
