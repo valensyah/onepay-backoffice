@@ -1272,16 +1272,9 @@ export default function (props: WithAdminPageProps) {
                       label: 'Payment Type',
                       key: 'method',
                       renderValue(trx: Transaction) {
-                        if (trx.data_qris.length > 0) {
-                          return 'QRIS';
-                        } else if (trx.data_ewallet.length > 0) {
-                          return 'E-Wallet';
-                        } else if (trx.data_ovo.length > 0) {
-                          return 'OVO';
-                        } else if (trx.data_virtual_account.length > 0) {
-                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
-                            trx.data_virtual_account[0].virtual_account_number
-                          }`;
+                        const trx_type = trx.type.assign_payment_method.channel.group;
+                        if (trx_type) {
+                          return trx_type.replace("_", " ");
                         } else {
                           // Handle the case where the properties are undefined
                           return 'Data not available';
@@ -2267,16 +2260,9 @@ export default function (props: WithAdminPageProps) {
   function modalVoidTransaction(transaction: Transaction) {
     // Get payment method
     const getPaymentMethod = () => {
-      if (transaction.data_qris && transaction.data_qris.length > 0) {
-        return 'QRIS';
-      } else if (transaction.data_ewallet && transaction.data_ewallet.length > 0) {
-        return 'E-Wallet';
-      } else if (transaction.data_ovo && transaction.data_ovo.length > 0) {
-        return 'OVO';
-      } else if (transaction.data_virtual_account && transaction.data_virtual_account.length > 0) {
-        return `${transaction.type?.assign_payment_method?.channel?.name?.toUpperCase()} - ${
-          transaction.data_virtual_account[0].virtual_account_number
-        }`;
+      const trx_type = transaction.type.assign_payment_method.channel.group;
+      if (trx_type) {
+        return trx_type.replace("_", " ");
       } else {
         return '-';
       }
