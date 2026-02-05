@@ -885,7 +885,7 @@ export default function (props: WithAdminPageProps) {
                       label: 'Account Number',
                       key: 'method',
                       renderValue(trx: Transaction) {
-                        trx.virtual_account_number ? trx.virtual_account_number : "-"
+                        return trx.virtual_account_number ? trx.virtual_account_number : "-"
                       },
                     },
                     {
