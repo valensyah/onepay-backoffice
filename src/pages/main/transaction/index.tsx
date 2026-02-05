@@ -1287,7 +1287,7 @@ export default function (props: WithAdminPageProps) {
                       label: 'Payment Type',
                       key: 'method',
                       renderValue(trx: Transaction) {
-                        const trx_type = trx.type.assign_payment_method.channel.group;
+                        const trx_type = trx?.type?.assign_payment_method?.channel?.group;
                         if (trx_type) {
                           return trx_type.replace("_", " ");
                         } else {
@@ -2268,7 +2268,7 @@ export default function (props: WithAdminPageProps) {
   function modalVoidTransaction(transaction: Transaction) {
     // Get payment method
     const getPaymentMethod = () => {
-      const trx_type = transaction.type.assign_payment_method.channel.group;
+      const trx_type = transaction?.type?.assign_payment_method?.channel?.group;
       if (trx_type) {
         return trx_type.replace("_", " ");
       } else {
