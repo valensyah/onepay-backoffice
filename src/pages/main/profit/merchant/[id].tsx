@@ -55,9 +55,6 @@ export default function (props: WithAdminPageProps) {
                     label: 'Transaction',
                     key: MerchantTabType.TRANSACTION
                   }, {
-                    label: 'Top Up',
-                    key: MerchantTabType.TOP_UP
-                  }, {
                     label: 'Send Money',
                     key: MerchantTabType.SEND_MONEY
                   }

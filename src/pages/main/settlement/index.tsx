@@ -872,15 +872,11 @@ export default function (props: WithAdminPageProps) {
                       label: 'Payment Type',
                       key: 'method',
                       renderValue(trx: Transaction) {
-                        if (trx.data_qris.length > 0) {
-                          return 'QRIS';
-                        } else if (trx.data_ewallet.length > 0) {
-                          return 'E-Wallet';
-                        } else if (trx.data_ovo.length > 0) {
-                          return 'OVO';
-                        } else if (trx.data_virtual_account.length > 0) {
-                          return `${trx.type?.assign_payment_method?.channel?.name?.toUpperCase()}`;
+                        const trx_type = trx?.type?.assign_payment_method?.channel?.group;
+                        if (trx_type) {
+                          return trx_type.replace("_", " ");
                         } else {
+                          // Data not available
                           return 'Data not available';
                         }
                       },
@@ -889,11 +885,7 @@ export default function (props: WithAdminPageProps) {
                       label: 'Account Number',
                       key: 'method',
                       renderValue(trx: Transaction) {
-                        if (trx.data_virtual_account.length > 0) {
-                          return `${trx.data_virtual_account[0].virtual_account_number}`;
-                        } else {
-                          return '';
-                        }
+                        trx.virtual_account_number ? trx.virtual_account_number : "-"
                       },
                     },
                     {
