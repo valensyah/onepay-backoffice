@@ -1291,7 +1291,7 @@ export default function (props: WithAdminPageProps) {
                         if (trx_type) {
                           return trx_type.replace("_", " ");
                         } else {
-                          // Handle the case where the properties are undefined
+                          // Data not available
                           return 'Data not available';
                         }
                       },
