@@ -1,7 +1,7 @@
 import { AButton } from '@/components/button/AButton';
 import { XForm } from '@/components/form/XForm';
 import { TemplateAuth } from '@/template-auth';
-import { Box, Flex, Text, Image, Tab, TabList, TabPanel, TabPanels, Tabs, Table, TableContainer, Tbody, Td, Th, Thead, Tr, Divider } from '@chakra-ui/react';
+import { Box, Flex, Text, Image, Tab, TabList, TabPanel, TabPanels, Tabs, Table, TableContainer, Tbody, Td, Th, Thead, Tr, Divider, Alert, AlertIcon, AlertTitle, AlertDescription, CloseButton, useDisclosure } from '@chakra-ui/react';
 import { useState } from 'react';
 import {
   generateGetServerSideProps,
@@ -42,23 +42,23 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
   // Form data state
   const [data, setData] = useState({
     company: {
-      business_name: 'System House',
-      company_name: 'PT Rumah Sistem Indonesia',
-      website: 'www.systemhouse.com',
-      role: 'Finance',
-      phone_number: '+62 888223456',
-      industry: 'Services',
-      employee_count: '1-10',
-      transaction_size: '<IDR 150jt',
-      province_id: 'DKI_JAKARTA',
-      province_name: 'DKI JAKARTA',
-      district_id: 'MENTENG',
-      district_name: 'Menteng',
-      city_id: 'JAKARTA_PUSAT',
-      city_name: 'Jakarta Pusat',
-      subdistrict_id: 'MENTENG_SUB',
-      subdistrict_name: 'Menteng',
-      address: 'Jl. Menteng Raya No. 01',
+      business_name: '',
+      company_name: '',
+      website: '',
+      role: '',
+      phone_number: '',
+      industry: '',
+      employee_count: '',
+      transaction_size: '',
+      province_id: '',
+      province_name: '',
+      district_id: '',
+      district_name: '',
+      city_id: '',
+      city_name: '',
+      subdistrict_id: '',
+      subdistrict_name: '',
+      address: '',
       akta_pendirian: '',
       surat_izin_operasional: '',
       nib_perusahaan: '',
@@ -81,20 +81,24 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
       npwp: ''
     },
     pic: {
-      business_name: 'Bayu Kurnia',
-      business_email: 'Bayu@gmail.com',
-      business_phone: '+61812345679',
-      technical_name: 'Sigit Dito',
-      technical_email: 'sigit@gmail.com',
-      technical_phone: '+61812345679',
-      finance_name: 'Gita Bunawan',
-      finance_email: 'gita@gmail.com',
-      finance_phone: '+61812345679'
+      business_name: '',
+      business_email: '',
+      business_phone: '',
+      technical_name: '',
+      technical_email: '',
+      technical_phone: '',
+      finance_name: '',
+      finance_email: '',
+      finance_phone: ''
     }
   });
   
   // Form errors state
   const [errors, setErrors] = useState<{[key: string]: string}>({});
+  
+  // Alert state
+  const [alertMessages, setAlertMessages] = useState<string[]>([]);
+  const { isOpen: isAlertOpen, onOpen: onAlertOpen, onClose: onAlertClose } = useDisclosure();
   
   // Dummy data for dropdowns
   const list_province = [
@@ -217,6 +221,169 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
     }, 1000);
   };
 
+  // Validation function
+  const validateFormData = () => {
+    const validationErrors: string[] = [];
+    
+    // Business Information validation
+    if (!data.company.business_name.trim()) {
+      validationErrors.push('Business name cannot be empty');
+    }
+    
+    if (businessType === 'LEGAL_ENTITY' && !data.company.company_name.trim()) {
+      validationErrors.push('Company name cannot be empty');
+    }
+    
+    if (!data.company.role.trim()) {
+      validationErrors.push('Role cannot be empty');
+    }
+    
+    if (!data.company.phone_number.trim()) {
+      validationErrors.push('Mobile number cannot be empty');
+    } else if (!data.company.phone_number.startsWith('+62')) {
+      validationErrors.push('Mobile number must start with +62');
+    }
+    
+    // Business Detail validation
+    if (!data.company.industry.trim()) {
+      validationErrors.push('Industry cannot be empty');
+    }
+    
+    if (!data.company.employee_count.trim()) {
+      validationErrors.push('Employee count cannot be empty');
+    }
+    
+    if (!data.company.transaction_size.trim()) {
+      validationErrors.push('Transaction size cannot be empty');
+    }
+    
+    // Address validation
+    if (!data.company.province_id.trim()) {
+      validationErrors.push('Province cannot be empty');
+    }
+    
+    if (!data.company.district_id.trim()) {
+      validationErrors.push('District cannot be empty');
+    }
+    
+    if (!data.company.city_id.trim()) {
+      validationErrors.push('City cannot be empty');
+    }
+    
+    if (!data.company.subdistrict_id.trim()) {
+      validationErrors.push('Subdistrict cannot be empty');
+    }
+    
+    if (!data.company.address.trim()) {
+      validationErrors.push('Address cannot be empty');
+    }
+    
+    // Document validation based on business type
+    if (businessType === 'LEGAL_ENTITY') {
+      // PIC validation for Legal Entity
+      if (!data.pic.business_name.trim()) {
+        validationErrors.push('Business PIC name cannot be empty');
+      }
+      
+      if (!data.pic.business_email.trim()) {
+        validationErrors.push('Business PIC email cannot be empty');
+      } else if (!/\S+@\S+\.\S+/.test(data.pic.business_email)) {
+        validationErrors.push('Business PIC email is invalid');
+      }
+      
+      if (!data.pic.business_phone.trim()) {
+        validationErrors.push('Business PIC phone cannot be empty');
+      } else if (!data.pic.business_phone.startsWith('+62')) {
+        validationErrors.push('Business PIC phone must start with +62');
+      }
+      
+      // Legal Entity Documents validation
+      if (!data.company.akta_pendirian) {
+        validationErrors.push('Akta Pendirian document is required');
+      }
+      if (!data.company.surat_izin_operasional) {
+        validationErrors.push('Surat Izin Operasional document is required');
+      }
+      if (!data.company.nib_perusahaan) {
+        validationErrors.push('NIB Perusahaan document is required');
+      }
+      if (!data.company.nib_number.trim()) {
+        validationErrors.push('NIB number cannot be empty');
+      }
+      if (!data.company.npwp_perusahaan) {
+        validationErrors.push('NPWP Perusahaan document is required');
+      }
+      if (!data.company.npwp_company.trim()) {
+        validationErrors.push('NPWP company number cannot be empty');
+      }
+      if (!data.company.surat_kuasa) {
+        validationErrors.push('Surat Kuasa document is required');
+      }
+      if (!data.company.nama_komisaris.trim()) {
+        validationErrors.push('Commissioner/Director name cannot be empty');
+      }
+      if (!data.company.ktp_komisaris.trim()) {
+        validationErrors.push('Commissioner/Director KTP number cannot be empty');
+      }
+      if (!data.company.identitas_komisaris) {
+        validationErrors.push('Commissioner/Director identity document is required');
+      }
+      if (!data.company.npwp_komisaris) {
+        validationErrors.push('Commissioner/Director NPWP document is required');
+      }
+    } else {
+      // Personal Documents validation
+      if (!data.company.nama_lengkap.trim()) {
+        validationErrors.push('Full name cannot be empty');
+      }
+      if (!data.company.nomor_ktp.trim()) {
+        validationErrors.push('KTP number cannot be empty');
+      }
+      if (!data.company.nomor_pokok_wajib_pajak.trim()) {
+        validationErrors.push('NPWP number cannot be empty');
+      }
+      if (!data.company.foto_selfie_ktp) {
+        validationErrors.push('Selfie with KTP photo is required');
+      }
+      if (!data.company.foto_ktp) {
+        validationErrors.push('KTP photo is required');
+      }
+      if (!data.company.npwp) {
+        validationErrors.push('NPWP document is required');
+      }
+    }
+    
+    return validationErrors;
+  };
+
+  // Save Data handler
+  const handleSaveData = () => {
+    setLoading(true);
+    console.log('Saving data...', data);
+    setTimeout(() => {
+      setLoading(false);
+      alert('Data saved successfully!');
+    }, 1000);
+  };
+
+  // Submit handler
+  const handleSubmit = () => {
+    const validationErrors = validateFormData();
+    
+    if (validationErrors.length > 0) {
+      setAlertMessages(validationErrors);
+      onAlertOpen();
+      return;
+    }
+    
+    setLoading(true);
+    console.log('Submitting form...', data);
+    setTimeout(() => {
+      setLoading(false);
+      alert('Form submitted successfully!');
+    }, 1500);
+  };
+
   // Mock upload file function
   const uploadFile = async (file: any, setLoading: (loading: boolean) => void): Promise<string> => {
     setLoading(true);
@@ -262,17 +429,177 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
               { label: 'Detail' },
             ]}
           />
-          <Back />
+
+        {/* Alert Modal - positioned above buttons */}
+        {isAlertOpen && (
+          <Box
+            mb={4}
+            w="100%"
+          >
+            <Alert status="error" borderRadius="md" boxShadow="lg">
+              <Flex direction="row" gap={4} position="relative">
+                <AlertIcon />
+                <Box flex="1" color={'#E04D51'}>
+                  <AlertTitle fontSize="lg">Modal Window</AlertTitle>
+                  <AlertDescription>
+                    <Text fontWeight="bold" mb={2}>Tabs Business Information</Text>
+                    <Box>
+                      {alertMessages.map((message, index) => (
+                        <div key={index}>• {message}</div>
+                      ))}
+                    </Box>
+                    {businessType === 'LEGAL_ENTITY' && alertMessages.some(msg => 
+                      msg.includes('document') || msg.includes('NPWP') || msg.includes('Commissioner')
+                    ) && (
+                      <>
+                        <Text fontWeight="bold" mt={3} mb={2}>Tabs Documents</Text>
+                        <Box>
+                          <div>• NPWP cannot be empty</div>
+                        </Box>
+                      </>
+                    )}
+                  </AlertDescription>
+                </Box>
+              </Flex>
+              <CloseButton
+                position="absolute"
+                right="8px"
+                top="8px"
+                onClick={onAlertClose}
+              />
+            </Alert>
+          </Box>
+        )}
+          <Flex justify="space-between" align="center">
+            <Back />
+            <Flex gap={4}>
+              <AButton
+                size="md"
+                variant="outline"
+                colorScheme="blue"
+                onClick={handleSaveData}
+                isLoading={loading}
+                minW="120px"
+              >
+                Save Data
+              </AButton>
+              <AButton
+                size="md"
+                colorScheme="blue"
+                onClick={handleSubmit}
+                isLoading={loading}
+                minW="120px"
+              >
+                Submit
+              </AButton>
+            </Flex>
+          </Flex>
         </Flex>
 
-        <Tabs orientation="vertical" size={"md"} variant='unstyled'>
+        <Tabs orientation="vertical" size={"lg"} variant='unstyled'>
           <TabList>
-            <Tab _selected={{ color: '#2394E5', bg: '#FFFFFF', boxShadow: 'inset 4px 0px 0px #2394E5' }} _focus={{ boxShadow: 'inset 4px 0px 0px #2394E5 !important' }} color={'#14142B'} bg={'#FFF'} style={{ justifyContent: 'left', margin: '1px' }} width={'13em'} fontSize={'1.2em'} fontWeight={700} lineHeight={'2.5em'}>Business Information</Tab>
+            <Tab _selected={{ color: '#2394E5', bg: '#FFFFFF', boxShadow: 'inset 4px 0px 0px #2394E5' }} _focus={{ boxShadow: 'inset 4px 0px 0px #2394E5 !important' }} color={'#14142B'} bg={'#FFF'} style={{ justifyContent: 'left', margin: '1px' }} width={'300px'} fontSize={'1.2em'} fontWeight={700} lineHeight={'2.5em'}>
+              <Box 
+                as="span" 
+                mr={3} 
+                w="30px" 
+                h="30px" 
+                bg="#F5F4F5" 
+                color="#8F90A6" 
+                borderRadius="full" 
+                display="inline-flex" 
+                alignItems="center" 
+                justifyContent="center" 
+                fontSize="14px"
+                fontWeight="bold"
+                sx={{
+                  '.chakra-tabs__tab[aria-selected=true] &': {
+                    bg: '#EDF6FF',
+                    color: '#2394E5'
+                  }
+                }}
+              >
+                1
+              </Box>
+              Business Information
+            </Tab>
             {businessType === 'LEGAL_ENTITY' && (
-              <Tab _selected={{ color: '#2394E5', bg: '#FFFFFF', boxShadow: 'inset 4px 0px 0px #0F4F7F' }} _focus={{ boxShadow: 'inset 4px 0px 0px #2394E5 !important' }} color={'#14142B'} bg={'#FFF'} style={{ justifyContent: 'left', margin: '1px' }} width={'13em'} fontSize={'1.2em'} fontWeight={700} lineHeight={'2.5em'}>PIC Data</Tab>
+              <Tab _selected={{ color: '#2394E5', bg: '#FFFFFF', boxShadow: 'inset 4px 0px 0px #0F4F7F' }} _focus={{ boxShadow: 'inset 4px 0px 0px #2394E5 !important' }} color={'#14142B'} bg={'#FFF'} style={{ justifyContent: 'left', margin: '1px' }} width={'300px'} fontSize={'1.2em'} fontWeight={700} lineHeight={'2.5em'}>
+                <Box 
+                  as="span" 
+                  mr={3} 
+                  w="30px" 
+                  h="30px" 
+                  bg="#F5F4F5" 
+                  color="#8F90A6" 
+                  borderRadius="full" 
+                  display="inline-flex" 
+                  alignItems="center" 
+                  justifyContent="center" 
+                  fontSize="14px"
+                  fontWeight="bold"
+                  sx={{
+                    '.chakra-tabs__tab[aria-selected=true] &': {
+                      bg: '#EDF6FF',
+                      color: '#2394E5'
+                    }
+                  }}
+                >
+                  2
+                </Box>
+                PIC Data
+              </Tab>
             )}
-            <Tab _selected={{ color: '#2394E5', bg: '#FFFFFF', boxShadow: 'inset 4px 0px 0px #0F4F7F' }} _focus={{ boxShadow: 'inset 4px 0px 0px #2394E5 !important' }} color={'#14142B'} bg={'#FFF'} style={{ justifyContent: 'left', margin: '1px' }} width={'13em'} fontSize={'1.2em'} fontWeight={700} lineHeight={'2.5em'}>Documents</Tab>
-            <Tab _selected={{ color: '#2394E5', bg: '#FFFFFF', boxShadow: 'inset 4px 0px 0px #0F4F7F' }} _focus={{ boxShadow: 'inset 4px 0px 0px #2394E5 !important' }} color={'#14142B'} bg={'#FFF'} style={{ justifyContent: 'left', margin: '1px' }} width={'13em'} fontSize={'1.2em'} fontWeight={700} lineHeight={'2.5em'}>Bank Account</Tab>
+            <Tab _selected={{ color: '#2394E5', bg: '#FFFFFF', boxShadow: 'inset 4px 0px 0px #0F4F7F' }} _focus={{ boxShadow: 'inset 4px 0px 0px #2394E5 !important' }} color={'#14142B'} bg={'#FFF'} style={{ justifyContent: 'left', margin: '1px' }} width={'300px'} fontSize={'1.2em'} fontWeight={700} lineHeight={'2.5em'}>
+              <Box 
+                as="span" 
+                mr={3} 
+                w="30px" 
+                h="30px" 
+                bg="#F5F4F5" 
+                color="#8F90A6" 
+                borderRadius="full" 
+                display="inline-flex" 
+                alignItems="center" 
+                justifyContent="center" 
+                fontSize="14px"
+                fontWeight="bold"
+                sx={{
+                  '.chakra-tabs__tab[aria-selected=true] &': {
+                    bg: '#EDF6FF',
+                    color: '#2394E5'
+                  }
+                }}
+              >
+                {businessType === 'LEGAL_ENTITY' ? '3' : '2'}
+              </Box>
+              Documents
+            </Tab>
+            <Tab _selected={{ color: '#2394E5', bg: '#FFFFFF', boxShadow: 'inset 4px 0px 0px #0F4F7F' }} _focus={{ boxShadow: 'inset 4px 0px 0px #2394E5 !important' }} color={'#14142B'} bg={'#FFF'} style={{ justifyContent: 'left', margin: '1px' }} width={'300px'} fontSize={'1.2em'} fontWeight={700} lineHeight={'2.5em'}>
+              <Box 
+                as="span" 
+                mr={3} 
+                w="30px" 
+                h="30px" 
+                bg="#F5F4F5" 
+                color="#8F90A6" 
+                borderRadius="full" 
+                display="inline-flex" 
+                alignItems="center" 
+                justifyContent="center" 
+                fontSize="14px"
+                fontWeight="bold"
+                sx={{
+                  '.chakra-tabs__tab[aria-selected=true] &': {
+                    bg: '#EDF6FF',
+                    color: '#2394E5'
+                  }
+                }}
+              >
+                {businessType === 'LEGAL_ENTITY' ? '4' : '3'}
+              </Box>
+              Bank Account
+            </Tab>
           </TabList>
           <TabPanels>
             <TabPanel bg={'#fff'} ml={'2px'}>
@@ -303,7 +630,14 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                         alignItems="center"
                         justifyContent="center"
                       >
-                        <Box color="#2394E5" fontSize="2xl">📎</Box>
+                        <Image
+                            src={'/onboarding-logo.png'}
+                            alt="Business Logo"
+                            boxSize="80px"
+                            objectFit="cover"
+                            borderRadius="full"
+                            display={'block'}
+                        />
                       </Box>
                       <AButton
                         size="sm"
@@ -432,6 +766,7 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                   required: true,
                                   type: 'text',
                                   value: data.company.business_name,
+                                  disabled: true,
                                   onChange: (value: any) => {
                                     setData({
                                       ...data,
