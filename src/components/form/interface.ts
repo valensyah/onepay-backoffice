@@ -46,6 +46,8 @@ export interface XFormItemText extends XFormBase {
 export interface XFormItemFile extends XFormBase {
   type?: 'file';
   value?: string;
+  accept?: string;
+  hint?: string;
   onChange?(value: any): void;
 }
 
