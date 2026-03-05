@@ -1,8 +1,9 @@
 import { AButton } from '@/components/button/AButton';
 import { XForm } from '@/components/form/XForm';
 import { TemplateAuth } from '@/template-auth';
-import { Box, Flex, Text, Image, Tab, TabList, TabPanel, TabPanels, Tabs, Table, TableContainer, Tbody, Td, Th, Thead, Tr, Divider, Alert, AlertIcon, AlertTitle, AlertDescription, CloseButton, useDisclosure } from '@chakra-ui/react';
-import { useState } from 'react';
+import { Box, Flex, Text, Image, Tab, TabList, TabPanel, TabPanels, Tabs, Divider } from '@chakra-ui/react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import {
   generateGetServerSideProps,
   WithAdminPageProps,
@@ -13,27 +14,17 @@ import { PageStep } from '@/components/page-step/PageStep';
 export const getServerSideProps = generateGetServerSideProps('merchant-verified');
 
 export default function MerchantPartnerForm(props: WithAdminPageProps) {
+  const router = useRouter();
+  const { id } = router.query;
   const [loading, setLoading] = useState<boolean>(false);
+  const [merchantData, setMerchantData] = useState<any>(null);
+  const [isApproved, setIsApproved] = useState<boolean>(false);
+  const [isDataLoading, setIsDataLoading] = useState<boolean>(true);
   const [loading_province, setLoadingProvince] = useState<boolean>(false);
   const [loading_district, setLoadingDistrict] = useState<boolean>(false);
   const [loading_city, setLoadingCity] = useState<boolean>(false);
   const [loading_subdistrict, setLoadingSubdistrict] = useState<boolean>(false);
   
-  // Document upload loading states
-  const [loading_akta_pendirian, setLoadingAktaPendirian] = useState<boolean>(false);
-  const [loading_surat_izin_operasional, setLoadingSuratIzinOperasional] = useState<boolean>(false);
-  const [loading_nib_perusahaan, setLoadingNibPerusahaan] = useState<boolean>(false);
-  const [loading_npwp_perusahaan, setLoadingNpwpPerusahaan] = useState<boolean>(false);
-  const [loading_surat_kuasa, setLoadingSuratKuasa] = useState<boolean>(false);
-  const [loading_akta_perubahan, setLoadingAktaPerubahan] = useState<boolean>(false);
-  const [loading_identitas_komisaris, setLoadingIdentitasKomisaris] = useState<boolean>(false);
-  const [loading_npwp_komisaris, setLoadingNpwpKomisaris] = useState<boolean>(false);
-  
-  // Personal document loading states
-  const [loading_foto_selfie_ktp, setLoadingFotoSelfieKtp] = useState<boolean>(false);
-  const [loading_foto_ktp, setLoadingFotoKtp] = useState<boolean>(false);
-  const [loading_akta_pendirian_pdf, setLoadingAktaPendirianPdf] = useState<boolean>(false);
-  const [loading_npwp_personal, setLoadingNpwpPersonal] = useState<boolean>(false);
   
   // Business type state
   const [businessType, setBusinessType] = useState<'LEGAL_ENTITY' | 'PERSONAL'>('LEGAL_ENTITY');
@@ -93,13 +84,6 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
     }
   });
   
-  // Form errors state
-  const [errors, setErrors] = useState<{[key: string]: string}>({});
-  
-  // Alert state
-  const [alertMessages, setAlertMessages] = useState<string[]>([]);
-  const { isOpen: isAlertOpen, onOpen: onAlertOpen, onClose: onAlertClose } = useDisclosure();
-  
   // Dummy data for dropdowns
   const list_province = [
     { id: 'DKI_JAKARTA', value: 'DKI JAKARTA' },
@@ -129,232 +113,149 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
     { id: 'PEGANGSAAN', value: 'Pegangsaan' }
   ];
   
-  // Validation function
-  const validatePhoneNumberChange = (value: string, field: string) => {
-    if (value && !value.startsWith('+62')) {
-      setErrors({ ...errors, [field]: 'Phone number must start with +62' });
-    } else {
-      const newErrors = { ...errors };
-      delete newErrors[field];
-      setErrors(newErrors);
-    }
-  };
 
-  // Dummy data for the merchant profile
-  const profile_data = {
-    status: 'VERIFIED',
-    business_type: 'LEGAL_ENTITY',
-    logo: '/default_merchant_logo.png',
-    name: 'System House',
-    email: 'admin@systemhouse.com',
-    list_user: [
-      {
-        role: 'ADMIN',
-        name: 'John Doe'
-      }
-    ],
-    merchant_legal_entity_detail: [
-      {
+  // Dummy API function to simulate fetching merchant data
+  const fetchMerchantData = async (merchantId: string) => {
+    setIsDataLoading(true);
+    // Simulate API call delay
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    // Dummy data - you can modify the status to test different scenarios
+    const dummyMerchantData = {
+      id: merchantId,
+      business_name: 'System House',
+      status: 'APPROVED', // Change to 'PENDING' or other status to test different scenarios
+      // status: 'APPROVED', // Change to 'PENDING' or other status to test different scenarios
+      business_type: 'PERSONAL',
+      // business_type: 'LEGAL_ENTITY',
+      logo: '/default_merchant_logo.png',
+      name: 'System House',
+      email: 'admin@systemhouse.com',
+      company_data: {
         business_name: 'System House',
         company_name: 'PT System Sistem Indonesia',
-        business_line: { label: 'Finance' },
-        number_of_employees: { label: '50-100 employees' },
-        transaction_size_monthly: { label: 'Rp 100M - 500M' }
-      }
-    ],
-    list_legal_entity_pic: [
-      {
-        type: 'BUSINESS',
-        name: 'Jane Smith',
-        phone_number: '+62 888252545',
-        email: 'jane@systemhouse.com'
+        website: 'www.systemhouse.com',
+        role: 'Finance',
+        phone_number: '+62 888223456',
+        industry: 'Technology',
+        employee_count: '51-100',
+        transaction_size: 'IDR 150jt - 500jt',
+        province_id: 'DKI_JAKARTA',
+        province_name: 'DKI JAKARTA',
+        district_id: 'MENTENG',
+        district_name: 'Menteng',
+        city_id: 'JAKARTA_PUSAT',
+        city_name: 'Jakarta Pusat',
+        subdistrict_id: 'MENTENG_SUB',
+        subdistrict_name: 'Menteng',
+        address: 'Jl. Menteng Raya No. 123'
       },
-      {
-        type: 'TECHNICAL',
-        name: 'Mike Johnson',
-        phone_number: '+62 888252546',
-        email: 'mike@systemhouse.com'
+      pic_data: {
+        business_name: 'Jane Smith',
+        business_email: 'jane@systemhouse.com',
+        business_phone: '+62 888252545',
+        technical_name: 'Mike Johnson',
+        technical_email: 'mike@systemhouse.com',
+        technical_phone: '+62 888252546',
+        finance_name: 'Sarah Wilson',
+        finance_email: 'sarah@systemhouse.com',
+        finance_phone: '+62 888252547'
       },
-      {
-        type: 'FINANCE',
-        name: 'Sarah Wilson',
-        phone_number: '+62 888252547',
-        email: 'sarah@systemhouse.com'
+      documents: {
+        // Legal Entity Documents
+        akta_pendirian: 'Akta Pendirian.pdf',
+        surat_izin_operasional: 'Surat Izin Operasional.pdf',
+        nib_perusahaan: 'NIB Perusahaan.pdf',
+        nib_number: '3030 3030 3030',
+        npwp_perusahaan: 'NPWP Perusahaan.pdf',
+        npwp_company: '90.123.456.7-890.123',
+        surat_kuasa: 'Surat Kuasa.pdf',
+        akta_perubahan: 'Akta Perubahan.pdf',
+        nama_komisaris: 'Roland',
+        ktp_komisaris: '3030 3030 3030',
+        identitas_komisaris: 'Identitas Pribadi Komisaris.jpg',
+        npwp_komisaris: 'NPWP Komisaris.jpg',
+        // Personal Documents
+        nama_lengkap: 'Budiman',
+        nomor_ktp: '3030 3030 3030',
+        nomor_pokok_wajib_pajak: '90.123.456.7-890.123',
+        foto_selfie_ktp: 'NPWP Komisaris.jpg',
+        foto_ktp: 'Akta Pendirian.pdf',
+        npwp_personal: 'NPWP Komisaris.jpg'
+      },
+      bank_data: {
+        account_name: 'System House',
+        account_number: '9090 9090 9090',
+        bank_name: 'Bank Mandiri'
       }
-    ],
-    list_bank_account: [
-      {
-        bank_name: 'Bank BCA',
-        bank_account_number: '1234567890',
-        bank_account_name: 'PT System Sistem Indonesia'
-      }
-    ]
+    };
+    
+    setMerchantData(dummyMerchantData);
+    setIsApproved(dummyMerchantData.status === 'APPROVED');
+    
+    // Set business type from fetched data
+    if (dummyMerchantData.business_type) {
+      setBusinessType(dummyMerchantData.business_type as 'LEGAL_ENTITY' | 'PERSONAL');
+    }
+    
+    // Pre-fill form data if merchant data exists
+    if (dummyMerchantData.company_data) {
+      setData(prevData => ({
+        ...prevData,
+        company: {
+          ...prevData.company,
+          ...dummyMerchantData.company_data,
+          // Add document data if exists (for both Legal Entity and Personal)
+          ...(dummyMerchantData.documents && {
+            // Legal Entity Documents
+            akta_pendirian: dummyMerchantData.documents.akta_pendirian || '',
+            surat_izin_operasional: dummyMerchantData.documents.surat_izin_operasional || '',
+            nib_perusahaan: dummyMerchantData.documents.nib_perusahaan || '',
+            nib_number: dummyMerchantData.documents.nib_number || '',
+            npwp_perusahaan: dummyMerchantData.documents.npwp_perusahaan || '',
+            npwp_company: dummyMerchantData.documents.npwp_company || '',
+            surat_kuasa: dummyMerchantData.documents.surat_kuasa || '',
+            akta_perubahan: dummyMerchantData.documents.akta_perubahan || '',
+            nama_komisaris: dummyMerchantData.documents.nama_komisaris || '',
+            ktp_komisaris: dummyMerchantData.documents.ktp_komisaris || '',
+            identitas_komisaris: dummyMerchantData.documents.identitas_komisaris || '',
+            npwp_komisaris: dummyMerchantData.documents.npwp_komisaris || '',
+            // Personal Documents
+            nama_lengkap: dummyMerchantData.documents.nama_lengkap || '',
+            nomor_ktp: dummyMerchantData.documents.nomor_ktp || '',
+            nomor_pokok_wajib_pajak: dummyMerchantData.documents.nomor_pokok_wajib_pajak || '',
+            foto_selfie_ktp: dummyMerchantData.documents.foto_selfie_ktp || '',
+            foto_ktp: dummyMerchantData.documents.foto_ktp || '',
+            npwp: dummyMerchantData.documents.npwp_personal || ''
+          })
+        },
+        // Add PIC data if exists
+        pic: {
+          ...prevData.pic,
+          ...(dummyMerchantData.pic_data && {
+            business_name: dummyMerchantData.pic_data.business_name || '',
+            business_email: dummyMerchantData.pic_data.business_email || '',
+            business_phone: dummyMerchantData.pic_data.business_phone || '',
+            technical_name: dummyMerchantData.pic_data.technical_name || '',
+            technical_email: dummyMerchantData.pic_data.technical_email || '',
+            technical_phone: dummyMerchantData.pic_data.technical_phone || '',
+            finance_name: dummyMerchantData.pic_data.finance_name || '',
+            finance_email: dummyMerchantData.pic_data.finance_email || '',
+            finance_phone: dummyMerchantData.pic_data.finance_phone || ''
+          })
+        }
+      }));
+    }
+    
+    setIsDataLoading(false);
   };
 
-  // Enums for comparison
-  const MerchantStatus = {
-    PENDING: 'PENDING',
-    VERIFIED: 'VERIFIED'
-  };
-
-  const BusinessType = {
-    PERSONAL: 'PERSONAL',
-    LEGAL_ENTITY: 'LEGAL_ENTITY'
-  };
-
-  const MerchantUserRole = {
-    ADMIN: 'ADMIN'
-  };
-
-  const LegalEntityPICDataType = {
-    BUSINESS: 'BUSINESS',
-    TECHNICAL: 'TECHNICAL',
-    FINANCE: 'FINANCE'
-  };
-
-  const upgradeAccount = () => {
-    setLoading(true);
-    console.log('Upgrading account...');
-    setTimeout(() => {
-      setLoading(false);
-      alert('Account upgraded successfully!');
-    }, 1000);
-  };
-
-  // Validation function
-  const validateFormData = () => {
-    const validationErrors: string[] = [];
-    
-    // Business Information validation
-    if (!data.company.business_name.trim()) {
-      validationErrors.push('Business name cannot be empty');
+  // useEffect to fetch merchant data on component mount
+  useEffect(() => {
+    if (id) {
+      fetchMerchantData(id as string);
     }
-    
-    if (businessType === 'LEGAL_ENTITY' && !data.company.company_name.trim()) {
-      validationErrors.push('Company name cannot be empty');
-    }
-    
-    if (!data.company.role.trim()) {
-      validationErrors.push('Role cannot be empty');
-    }
-    
-    if (!data.company.phone_number.trim()) {
-      validationErrors.push('Mobile number cannot be empty');
-    } else if (!data.company.phone_number.startsWith('+62')) {
-      validationErrors.push('Mobile number must start with +62');
-    }
-    
-    // Business Detail validation
-    if (!data.company.industry.trim()) {
-      validationErrors.push('Industry cannot be empty');
-    }
-    
-    if (!data.company.employee_count.trim()) {
-      validationErrors.push('Employee count cannot be empty');
-    }
-    
-    if (!data.company.transaction_size.trim()) {
-      validationErrors.push('Transaction size cannot be empty');
-    }
-    
-    // Address validation
-    if (!data.company.province_id.trim()) {
-      validationErrors.push('Province cannot be empty');
-    }
-    
-    if (!data.company.district_id.trim()) {
-      validationErrors.push('District cannot be empty');
-    }
-    
-    if (!data.company.city_id.trim()) {
-      validationErrors.push('City cannot be empty');
-    }
-    
-    if (!data.company.subdistrict_id.trim()) {
-      validationErrors.push('Subdistrict cannot be empty');
-    }
-    
-    if (!data.company.address.trim()) {
-      validationErrors.push('Address cannot be empty');
-    }
-    
-    // Document validation based on business type
-    if (businessType === 'LEGAL_ENTITY') {
-      // PIC validation for Legal Entity
-      if (!data.pic.business_name.trim()) {
-        validationErrors.push('Business PIC name cannot be empty');
-      }
-      
-      if (!data.pic.business_email.trim()) {
-        validationErrors.push('Business PIC email cannot be empty');
-      } else if (!/\S+@\S+\.\S+/.test(data.pic.business_email)) {
-        validationErrors.push('Business PIC email is invalid');
-      }
-      
-      if (!data.pic.business_phone.trim()) {
-        validationErrors.push('Business PIC phone cannot be empty');
-      } else if (!data.pic.business_phone.startsWith('+62')) {
-        validationErrors.push('Business PIC phone must start with +62');
-      }
-      
-      // Legal Entity Documents validation
-      if (!data.company.akta_pendirian) {
-        validationErrors.push('Akta Pendirian document is required');
-      }
-      if (!data.company.surat_izin_operasional) {
-        validationErrors.push('Surat Izin Operasional document is required');
-      }
-      if (!data.company.nib_perusahaan) {
-        validationErrors.push('NIB Perusahaan document is required');
-      }
-      if (!data.company.nib_number.trim()) {
-        validationErrors.push('NIB number cannot be empty');
-      }
-      if (!data.company.npwp_perusahaan) {
-        validationErrors.push('NPWP Perusahaan document is required');
-      }
-      if (!data.company.npwp_company.trim()) {
-        validationErrors.push('NPWP company number cannot be empty');
-      }
-      if (!data.company.surat_kuasa) {
-        validationErrors.push('Surat Kuasa document is required');
-      }
-      if (!data.company.nama_komisaris.trim()) {
-        validationErrors.push('Commissioner/Director name cannot be empty');
-      }
-      if (!data.company.ktp_komisaris.trim()) {
-        validationErrors.push('Commissioner/Director KTP number cannot be empty');
-      }
-      if (!data.company.identitas_komisaris) {
-        validationErrors.push('Commissioner/Director identity document is required');
-      }
-      if (!data.company.npwp_komisaris) {
-        validationErrors.push('Commissioner/Director NPWP document is required');
-      }
-    } else {
-      // Personal Documents validation
-      if (!data.company.nama_lengkap.trim()) {
-        validationErrors.push('Full name cannot be empty');
-      }
-      if (!data.company.nomor_ktp.trim()) {
-        validationErrors.push('KTP number cannot be empty');
-      }
-      if (!data.company.nomor_pokok_wajib_pajak.trim()) {
-        validationErrors.push('NPWP number cannot be empty');
-      }
-      if (!data.company.foto_selfie_ktp) {
-        validationErrors.push('Selfie with KTP photo is required');
-      }
-      if (!data.company.foto_ktp) {
-        validationErrors.push('KTP photo is required');
-      }
-      if (!data.company.npwp) {
-        validationErrors.push('NPWP document is required');
-      }
-    }
-    
-    return validationErrors;
-  };
+  }, [id]);
 
   // Save Data handler
   const handleSaveData = () => {
@@ -368,14 +269,6 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
 
   // Submit handler
   const handleSubmit = () => {
-    const validationErrors = validateFormData();
-    
-    if (validationErrors.length > 0) {
-      setAlertMessages(validationErrors);
-      onAlertOpen();
-      return;
-    }
-    
     setLoading(true);
     console.log('Submitting form...', data);
     setTimeout(() => {
@@ -384,43 +277,36 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
     }, 1500);
   };
 
-  // Mock upload file function
-  const uploadFile = async (file: any, setLoading: (loading: boolean) => void): Promise<string> => {
-    setLoading(true);
-    // Simulate file upload
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    setLoading(false);
-    return `uploaded-${file.name}`;
-  };
-
-
-  // Dummy component placeholders
-  const LegalEntityDocuments = ({ merchant }: { merchant: any }) => (
-    <Box>
-      <Text fontSize="md" mb={4}>Legal Entity Documents (Dummy Component)</Text>
-      <Text fontSize="sm" color="gray.600">
-        - Company Registration Certificate<br/>
-        - Tax Registration Certificate<br/>
-        - Business License<br/>
-        - Director's ID Card
-      </Text>
-    </Box>
-  );
-
-  const PersonalEntityDocuments = ({ merchant }: { merchant: any }) => (
-    <Box>
-      <Text fontSize="md" mb={4}>Personal Entity Documents (Dummy Component)</Text>
-      <Text fontSize="sm" color="gray.600">
-        - Personal ID Card<br/>
-        - Tax Registration Number<br/>
-        - Business Registration Certificate
-      </Text>
-    </Box>
-  );
+  // Loading state
+  if (isDataLoading) {
+    return (
+      <TemplateAuth admin={props.admin}>
+        <Flex direction={'column'} gap={'12px'} align="center" justify="center" minH="400px">
+          <Text fontSize="lg">Loading merchant data...</Text>
+        </Flex>
+      </TemplateAuth>
+    );
+  }
 
   return (
     <TemplateAuth admin={props.admin}>
       <Flex direction={'column'} gap={'12px'}>
+        {/* Status Display */}
+        {merchantData && (
+          <Box bg={isApproved ? '#E8F5E8' : '#FFF3CD'} p={4} borderRadius="md" mb={4}>
+            <Flex align="center" gap={2}>
+              <Text fontSize="sm" fontWeight="bold" color={isApproved ? '#155724' : '#856404'}>
+                Status: {merchantData.status}
+              </Text>
+              <Text fontSize="sm" color={isApproved ? '#155724' : '#856404'}>
+                {isApproved 
+                  ? '✅ This merchant is approved. Data is view-only.' 
+                  : '⚠️ This merchant is not yet approved. You can edit the data.'}
+              </Text>
+            </Flex>
+          </Box>
+        )}
+
         <Flex direction={'column'} gap={'12px'}>
           <PageStep
             items={[
@@ -430,46 +316,6 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
             ]}
           />
 
-        {/* Alert Modal - positioned above buttons */}
-        {isAlertOpen && (
-          <Box
-            mb={4}
-            w="100%"
-          >
-            <Alert status="error" borderRadius="md" boxShadow="lg">
-              <Flex direction="row" gap={4} position="relative">
-                <AlertIcon />
-                <Box flex="1" color={'#E04D51'}>
-                  <AlertTitle fontSize="lg">Modal Window</AlertTitle>
-                  <AlertDescription>
-                    <Text fontWeight="bold" mb={2}>Tabs Business Information</Text>
-                    <Box>
-                      {alertMessages.map((message, index) => (
-                        <div key={index}>• {message}</div>
-                      ))}
-                    </Box>
-                    {businessType === 'LEGAL_ENTITY' && alertMessages.some(msg => 
-                      msg.includes('document') || msg.includes('NPWP') || msg.includes('Commissioner')
-                    ) && (
-                      <>
-                        <Text fontWeight="bold" mt={3} mb={2}>Tabs Documents</Text>
-                        <Box>
-                          <div>• NPWP cannot be empty</div>
-                        </Box>
-                      </>
-                    )}
-                  </AlertDescription>
-                </Box>
-              </Flex>
-              <CloseButton
-                position="absolute"
-                right="8px"
-                top="8px"
-                onClick={onAlertClose}
-              />
-            </Alert>
-          </Box>
-        )}
           <Flex justify="space-between" align="center">
             <Back />
             <Flex gap={4}>
@@ -480,6 +326,7 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                 onClick={handleSaveData}
                 isLoading={loading}
                 minW="120px"
+                disabled={isApproved}
               >
                 Save Data
               </AButton>
@@ -489,6 +336,7 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                 onClick={handleSubmit}
                 isLoading={loading}
                 minW="120px"
+                disabled={isApproved}
               >
                 Submit
               </AButton>
@@ -644,6 +492,7 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                         variant="outline"
                         colorScheme="blue"
                         onClick={() => console.log('Upload logo clicked')}
+                        disabled={isApproved}
                       >
                         Upload Logo
                       </AButton>
@@ -671,7 +520,8 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                         align="center" 
                         gap={2}
                         cursor="pointer"
-                        onClick={() => setBusinessType('LEGAL_ENTITY')}
+                        onClick={() => !isApproved && setBusinessType('LEGAL_ENTITY')}
+                        style={{ opacity: isApproved ? 0.5 : 1, pointerEvents: isApproved ? 'none' : 'auto' }}
                       >
                         <Box
                           w={4}
@@ -691,7 +541,8 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                         align="center" 
                         gap={2}
                         cursor="pointer"
-                        onClick={() => setBusinessType('PERSONAL')}
+                        onClick={() => !isApproved && setBusinessType('PERSONAL')}
+                        style={{ opacity: isApproved ? 0.5 : 1, pointerEvents: isApproved ? 'none' : 'auto' }}
                       >
                         <Box
                           w={4}
@@ -711,12 +562,10 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                     
                     {businessType === 'LEGAL_ENTITY' && (
                       <XForm
-                        label_color="#2394E5"
                         forms={[
                           {
                             label: 'Please choose your entity Type',
                             key: 'entity_type',
-                            error: errors['entity_type'],
                             placeholder: 'PT',
                             required: true,
                             type: 'dropdown',
@@ -727,6 +576,7 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                               { label: 'Individual', value: 'Individual' }
                             ],
                             value: entityType,
+                            disabled: isApproved,
                             onChange: (value: any) => setEntityType(value)
                           }
                         ]}
@@ -761,7 +611,6 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 {
                                   label: 'Business Name',
                                   key: 'business_name',
-                                  error: errors['business_name'],
                                   placeholder: 'System House',
                                   required: true,
                                   type: 'text',
@@ -787,7 +636,6 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 {
                                   label: 'What is your role?',
                                   key: 'role',
-                                  error: errors['role'],
                                   placeholder: 'Finance',
                                   required: true,
                                   type: 'dropdown',
@@ -799,6 +647,7 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                     { label: 'Other', value: 'Other' }
                                   ],
                                   value: data.company.role,
+                                  disabled: isApproved,
                                   onChange: (value: any) => {
                                     setData({
                                       ...data,
@@ -821,11 +670,11 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 {
                                   label: 'Your Website (Optional)',
                                   key: 'website',
-                                  error: errors['website'],
                                   placeholder: 'www.systemhouse.com',
                                   required: false,
                                   type: 'text',
                                   value: data.company.website,
+                                  disabled: isApproved,
                                   onChange: (value: any) => {
                                     setData({
                                       ...data,
@@ -845,11 +694,11 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 {
                                   label: 'Please enter your mobile number',
                                   key: 'phone_number',
-                                  error: errors['phone_number'],
                                   placeholder: '+62 888223456',
                                   required: true,
                                   type: 'text',
                                   value: data.company.phone_number,
+                                  disabled: isApproved,
                                   onChange: (phone_number: any) => {
                                     setData({
                                       ...data,
@@ -858,7 +707,6 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                         phone_number,
                                       },
                                     });
-                                    validatePhoneNumberChange(phone_number, 'phone_number')
                                   },
                                 }
                               ]}
@@ -876,7 +724,6 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 {
                                   label: 'Business Name',
                                   key: 'business_name',
-                                  error: errors['business_name'],
                                   placeholder: 'Enter business name',
                                   required: true,
                                   type: 'text',
@@ -902,11 +749,11 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 {
                                   label: 'Company Name',
                                   key: 'company_name',
-                                  error: errors['company_name'],
                                   placeholder: 'Your legal company name',
                                   required: true,
                                   type: 'text',
                                   value: data.company.company_name,
+                                  disabled: isApproved,
                                   onChange: (value: any) => {
                                     setData({
                                       ...data,
@@ -930,11 +777,11 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 {
                                   label: 'Your Website (Optional)',
                                   key: 'website',
-                                  error: errors['website'],
                                   placeholder: 'Enter website URL',
                                   required: false,
                                   type: 'text',
                                   value: data.company.website,
+                                  disabled: isApproved,
                                   onChange: (value: any) => {
                                     setData({
                                       ...data,
@@ -954,7 +801,6 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 {
                                   label: 'What is your role?',
                                   key: 'role',
-                                  error: errors['role'],
                                   placeholder: 'Finance',
                                   required: true,
                                   type: 'dropdown',
@@ -966,6 +812,7 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                     { label: 'Other', value: 'Other' }
                                   ],
                                   value: data.company.role,
+                                  disabled: isApproved,
                                   onChange: (value: any) => {
                                     setData({
                                       ...data,
@@ -989,11 +836,11 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 {
                                   label: 'Please enter your mobile number',
                                   key: 'phone_number',
-                                  error: errors['phone_number'],
                                   placeholder: 'Enter your mobile number',
                                   required: true,
                                   type: 'text',
                                   value: data.company.phone_number,
+                                  disabled: isApproved,
                                   onChange: (phone_number: any) => {
                                     setData({
                                       ...data,
@@ -1002,7 +849,6 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                         phone_number,
                                       },
                                     });
-                                    validatePhoneNumberChange(phone_number, 'phone_number')
                                   },
                                 }
                               ]}
@@ -1036,7 +882,6 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                           {
                             label: 'Which industry your business in?',
                             key: 'industry',
-                            error: errors['industry'],
                             placeholder: 'Services',
                             required: true,
                             type: 'dropdown',
@@ -1049,6 +894,7 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                               { label: 'Retail', value: 'Retail' }
                             ],
                             value: data.company.industry,
+                            disabled: isApproved,
                             onChange: (value: any) => {
                               setData({
                                 ...data,
@@ -1069,7 +915,6 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                         {
                             label: 'How many employees are there in your company?',
                             key: 'employee_count',
-                            error: errors['employee_count'],
                             placeholder: '1-10',
                             required: true,
                             type: 'dropdown',
@@ -1081,6 +926,7 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                             { label: '500+', value: '500+' }
                             ],
                             value: data.company.employee_count,
+                            disabled: isApproved,
                             onChange: (value: any) => {
                             setData({
                                 ...data,
@@ -1100,7 +946,6 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                         {
                             label: 'What is your average transaction size per Month?',
                             key: 'transaction_size',
-                            error: errors['transaction_size'],
                             placeholder: '<IDR 150jt',
                             required: true,
                             type: 'dropdown',
@@ -1111,6 +956,7 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                             { label: '>IDR 1M', value: '>IDR 1M' }
                             ],
                             value: data.company.transaction_size,
+                            disabled: isApproved,
                             onChange: (value: any) => {
                             setData({
                                 ...data,
@@ -1146,12 +992,10 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                     <Flex gap={'24px'} mb={4}>
                       <Box flex={1}>
                         <XForm
-                          label_color="#2394E5"
                           forms={[
                             {
                               label: 'Provinsi',
                               key: 'province_id',
-                              error: errors['province_id'],
                               placeholder: 'Pilih',
                               required: true,
                               type: 'dropdown',
@@ -1161,10 +1005,11 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 value: p.id,
                               })),
                               value: data.company.province_id,
+                              disabled: isApproved,
                               onChange(province_id: any) {
                                 const province_name = list_province.find(
                                   (p) => p.id == province_id,
-                                )?.value;
+                                )?.value || '';
                                 setData({
                                   ...data,
                                   company: {
@@ -1180,12 +1025,10 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                       </Box>
                       <Box flex={1}>
                         <XForm
-                          label_color="#2394E5"
                           forms={[
                             {
                               label: 'Kecamatan',
                               key: 'district_id',
-                              error: errors['district_id'],
                               placeholder: 'Pilih',
                               required: true,
                               type: 'dropdown',
@@ -1195,10 +1038,11 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 value: p.id,
                               })),
                               value: data.company.district_id,
+                              disabled: isApproved,
                               onChange(district_id: any) {
                                 const district_name = list_district.find(
                                   (p) => p.id == district_id,
-                                )?.value;
+                                )?.value || '';
                                 setData({
                                   ...data,
                                   company: {
@@ -1217,12 +1061,10 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                     <Flex gap={'24px'} mb={4}>
                       <Box flex={1}>
                         <XForm
-                          label_color="#2394E5"
                           forms={[
                             {
                               label: 'Kota/Kabupaten',
                               key: 'city_id',
-                              error: errors['city_id'],
                               placeholder: 'Pilih',
                               required: true,
                               type: 'dropdown',
@@ -1232,10 +1074,11 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 value: p.id,
                               })),
                               value: data.company.city_id,
+                              disabled: isApproved,
                               onChange(city_id: any) {
                                 const city_name = list_city.find(
                                   (p) => p.id == city_id,
-                                )?.value;
+                                )?.value || '';
                                 setData({
                                   ...data,
                                   company: {
@@ -1251,12 +1094,10 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                       </Box>
                       <Box flex={1}>
                         <XForm
-                          label_color="#2394E5"
                           forms={[
                             {
                               label: 'Kelurahan',
                               key: 'subdistrict_id',
-                              error: errors['subdistrict_id'],
                               placeholder: 'Pilih',
                               required: true,
                               type: 'dropdown',
@@ -1266,10 +1107,11 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 value: p.id,
                               })),
                               value: data.company.subdistrict_id,
+                              disabled: isApproved,
                               onChange(subdistrict_id: any) {
                                 const subdistrict_name = list_subdistrict.find(
                                   (p) => p.id == subdistrict_id,
-                                )?.value;
+                                )?.value || '';
                                 setData({
                                   ...data,
                                   company: {
@@ -1287,16 +1129,15 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                     
                     <Box>
                       <XForm
-                        label_color="#2394E5"
                         forms={[
                           {
                             label: 'Alamat',
                             key: 'address',
-                            error: errors['address'],
                             placeholder: 'Enter your business address',
                             required: true,
                             type: 'textarea',
                             value: data.company.address,
+                            disabled: isApproved,
                             onChange: (value: any) => {
                               setData({
                                 ...data,
@@ -1332,16 +1173,15 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                     <Box flex={1}>
                       <Flex gap={'24px'}>
                         <XForm
-                          label_color="#2394E5"
                           forms={[
                             {
                               label: 'Name',
                               key: 'business_pic_name',
-                              error: errors['business_pic_name'],
                               placeholder: 'Enter name',
                               required: true,
                               type: 'text',
                               value: data.pic.business_name,
+                              disabled: isApproved,
                               onChange: (value: any) => {
                                 setData({
                                   ...data,
@@ -1355,11 +1195,11 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                             {
                               label: 'Mobile Number',
                               key: 'business_pic_phone',
-                              error: errors['business_pic_phone'],
                               placeholder: 'Enter mobile number',
                               required: true,
                               type: 'text',
                               value: data.pic.business_phone,
+                              disabled: isApproved,
                               onChange: (value: any) => {
                                 setData({
                                   ...data,
@@ -1368,22 +1208,20 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                     business_phone: value,
                                   },
                                 });
-                                validatePhoneNumberChange(value, 'business_pic_phone');
                               }
                             }
                           ]}
                         />
                         <XForm
-                          label_color="#2394E5"
                           forms={[
                             {
                               label: 'Email',
                               key: 'business_pic_email',
-                              error: errors['business_pic_email'],
                               placeholder: 'Enter email',
                               required: true,
                               type: 'text',
                               value: data.pic.business_email,
+                              disabled: isApproved,
                               onChange: (value: any) => {
                                 setData({
                                   ...data,
@@ -1425,8 +1263,17 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 placeholder: 'Enter name',
                                 required: true,
                                 type: 'text',
-                                value: profile_data?.list_legal_entity_pic.find(x => x.type === LegalEntityPICDataType.TECHNICAL)?.name || 'Sigit Dito',
-                                onChange: () => {}
+                                value: data.pic.technical_name,
+                                disabled: isApproved,
+                                onChange: (value: any) => {
+                                  setData({
+                                    ...data,
+                                    pic: {
+                                      ...data.pic,
+                                      technical_name: value,
+                                    },
+                                  });
+                                }
                               }
                             ]}
                           />
@@ -1440,8 +1287,17 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 placeholder: 'Enter email',
                                 required: true,
                                 type: 'text',
-                                value: profile_data?.list_legal_entity_pic.find(x => x.type === LegalEntityPICDataType.TECHNICAL)?.email || 'sigit@gmail.com',
-                                onChange: () => {}
+                                value: data.pic.technical_email,
+                                disabled: isApproved,
+                                onChange: (value: any) => {
+                                  setData({
+                                    ...data,
+                                    pic: {
+                                      ...data.pic,
+                                      technical_email: value,
+                                    },
+                                  });
+                                }
                               }
                             ]}
                           />
@@ -1457,8 +1313,17 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                               placeholder: 'Enter mobile number',
                               required: true,
                               type: 'text',
-                              value: profile_data?.list_legal_entity_pic.find(x => x.type === LegalEntityPICDataType.TECHNICAL)?.phone_number || '+61812345679',
-                              onChange: () => {}
+                              value: data.pic.technical_phone,
+                              disabled: isApproved,
+                              onChange: (value: any) => {
+                                setData({
+                                  ...data,
+                                  pic: {
+                                    ...data.pic,
+                                    technical_phone: value,
+                                  },
+                                });
+                              }
                             }
                           ]}
                         />
@@ -1491,8 +1356,17 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 placeholder: 'Enter name',
                                 required: true,
                                 type: 'text',
-                                value: profile_data?.list_legal_entity_pic.find(x => x.type === LegalEntityPICDataType.FINANCE)?.name || 'Gita Bunawan',
-                                onChange: () => {}
+                                value: data.pic.finance_name,
+                                disabled: isApproved,
+                                onChange: (value: any) => {
+                                  setData({
+                                    ...data,
+                                    pic: {
+                                      ...data.pic,
+                                      finance_name: value,
+                                    },
+                                  });
+                                }
                               }
                             ]}
                           />
@@ -1506,8 +1380,17 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                                 placeholder: 'Enter email',
                                 required: true,
                                 type: 'text',
-                                value: profile_data?.list_legal_entity_pic.find(x => x.type === LegalEntityPICDataType.FINANCE)?.email || 'gita@gmail.com',
-                                onChange: () => {}
+                                value: data.pic.finance_email,
+                                disabled: isApproved,
+                                onChange: (value: any) => {
+                                  setData({
+                                    ...data,
+                                    pic: {
+                                      ...data.pic,
+                                      finance_email: value,
+                                    },
+                                  });
+                                }
                               }
                             ]}
                           />
@@ -1523,8 +1406,17 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                               placeholder: 'Enter mobile number',
                               required: true,
                               type: 'text',
-                              value: profile_data?.list_legal_entity_pic.find(x => x.type === LegalEntityPICDataType.FINANCE)?.phone_number || '+61812345679',
-                              onChange: () => {}
+                              value: data.pic.finance_phone,
+                              disabled: isApproved,
+                              onChange: (value: any) => {
+                                setData({
+                                  ...data,
+                                  pic: {
+                                    ...data.pic,
+                                    finance_phone: value,
+                                  },
+                                });
+                              }
                             }
                           ]}
                         />
@@ -1540,592 +1432,379 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                   // Legal Entity Documents
                   <>
                     {/* Your Business Documents Section */}
-                    <Flex gap={'48px'} mb={8} align="flex-start">
-                      <Box w="230px" flex="0 0 auto">
-                        <Text 
-                          fontSize={'20px'}
-                          fontWeight={700}
-                          mb={2}
-                        >
-                          Your Business Documents
-                        </Text>
-                      </Box>
+                    <Box mb={12}>
+                      <Text 
+                        fontSize={'18px'}
+                        fontWeight={600}
+                        mb={6}
+                        color="#333"
+                      >
+                        Your Business Documents
+                      </Text>
                       
-                      <Box flex={1}>
-                        <Flex gap={'24px'}>
-                          <XForm
-                            label_color="#2394E5"
-                            forms={[
-                              {
-                                label: 'Akta Pendirian',
-                                hint: 'Must be smaller than 10 MB and only accept pdf, jpg or jpeg or png.',
-                                key: 'akta_pendirian',
-                                error: errors['akta_pendirian'],
-                                placeholder: 'Akta Pendirian',
-                                type: 'file',
-                                accept: 'application/pdf',
-                                loading: loading_akta_pendirian,
-                                value: data.company.akta_pendirian,
-                                async onChange(file: any) {
-                                  if (!file) {
-                                    setData({
-                                      ...data,
-                                      company: {
-                                        ...data.company,
-                                        akta_pendirian: '',
-                                      },
-                                    });
-                                    return;
-                                  }
-                                  const akta_pendirian: string = (await uploadFile(
-                                    file,
-                                    setLoadingAktaPendirian,
-                                  ))!;
-                                  setData({
-                                    ...data,
-                                    company: {
-                                      ...data.company,
-                                      akta_pendirian,
-                                    },
-                                  });
-                                },
-                              },
-                              {
-                                label: 'NIB Perusahaan',
-                                hint: 'Must be smaller than 10 MB and only accept pdf, jpg or jpeg or png.',
-                                key: 'nib_perusahaan',
-                                error: errors['nib_perusahaan'],
-                                placeholder: 'NIB Perusahaan',
-                                type: 'file',
-                                accept: 'application/pdf',
-                                loading: loading_nib_perusahaan,
-                                value: data.company.nib_perusahaan,
-                                async onChange(file: any) {
-                                  if (!file) {
-                                    setData({
-                                      ...data,
-                                      company: {
-                                        ...data.company,
-                                        nib_perusahaan: '',
-                                      },
-                                    });
-                                    return;
-                                  }
-                                  const nib_perusahaan: string = (await uploadFile(
-                                    file,
-                                    setLoadingNibPerusahaan,
-                                  ))!;
-                                  setData({
-                                    ...data,
-                                    company: {
-                                      ...data.company,
-                                      nib_perusahaan,
-                                    },
-                                  });
-                                },
-                              },
-                              {
-                                label: 'Nomor NIB/TDB/SIUP',
-                                key: 'nib_number',
-                                placeholder: 'Enter your NIB/TDB/SIUP number',
-                                required: true,
-                                type: 'text',
-                                value: data.company.nib_number,
-                                onChange: (value: any) => {
-                                    setData({
-                                    ...data,
-                                    company: {
-                                        ...data.company,
-                                        nib_number: value,
-                                    },
-                                    });
-                                }
-                              },
-                              {
-                                label: 'Surat Kuasa',
-                                hint: 'Must be smaller than 10 MB and only accept pdf, jpg or jpeg or png.',
-                                key: 'surat_kuasa',
-                                error: errors['surat_kuasa'],
-                                placeholder: 'Surat Kuasa',
-                                type: 'file',
-                                accept: 'application/pdf',
-                                loading: loading_surat_kuasa,
-                                value: data.company.surat_kuasa,
-                                async onChange(file: any) {
-                                  if (!file) {
-                                    setData({
-                                      ...data,
-                                      company: {
-                                        ...data.company,
-                                        surat_kuasa: '',
-                                      },
-                                    });
-                                    return;
-                                  }
-                                  const surat_kuasa: string = (await uploadFile(
-                                    file,
-                                    setLoadingSuratKuasa,
-                                  ))!;
-                                  setData({
-                                    ...data,
-                                    company: {
-                                      ...data.company,
-                                      surat_kuasa,
-                                    },
-                                  });
-                                },
-                              }
-                            ]}
-                          />
-                          <XForm
-                            label_color="#2394E5"
-                            forms={[
-                              {
-                                label: 'Surat Izin Operasional',
-                                hint: 'Must be smaller than 10 MB and only accept pdf, jpg or jpeg or png.',
-                                key: 'surat_izin_operasional',
-                                error: errors['surat_izin_operasional'],
-                                placeholder: 'Surat Izin Operasional',
-                                type: 'file',
-                                accept: 'application/pdf',
-                                loading: loading_surat_izin_operasional,
-                                value: data.company.surat_izin_operasional,
-                                async onChange(file: any) {
-                                  if (!file) {
-                                    setData({
-                                      ...data,
-                                      company: {
-                                        ...data.company,
-                                        surat_izin_operasional: '',
-                                      },
-                                    });
-                                    return;
-                                  }
-                                  const surat_izin_operasional: string = (await uploadFile(
-                                    file,
-                                    setLoadingSuratIzinOperasional,
-                                  ))!;
-                                  setData({
-                                    ...data,
-                                    company: {
-                                      ...data.company,
-                                      surat_izin_operasional,
-                                    },
-                                  });
-                                },
-                              },
-                              {
-                                label: 'NPWP Perusahaan',
-                                hint: 'Must be smaller than 10 MB and only accept pdf, jpg or jpeg or png.',
-                                key: 'npwp_perusahaan',
-                                error: errors['npwp_perusahaan'],
-                                placeholder: 'NPWP Perusahaan',
-                                type: 'file',
-                                accept: 'application/pdf',
-                                loading: loading_npwp_perusahaan,
-                                value: data.company.npwp_perusahaan,
-                                async onChange(file: any) {
-                                  if (!file) {
-                                    setData({
-                                      ...data,
-                                      company: {
-                                        ...data.company,
-                                        npwp_perusahaan: '',
-                                      },
-                                    });
-                                    return;
-                                  }
-                                  const npwp_perusahaan: string = (await uploadFile(
-                                    file,
-                                    setLoadingNpwpPerusahaan,
-                                  ))!;
-                                  setData({
-                                    ...data,
-                                    company: {
-                                      ...data.company,
-                                      npwp_perusahaan,
-                                    },
-                                  });
-                                },
-                              },
-                              {
-                                label: 'Nomor Pokok Wajib Pajak Perusahaan',
-                                key: 'npwp_company',
-                                placeholder: 'Enter your NPWP number',
-                                required: true,
-                                type: 'text',
-                                value: data.company.npwp_company,
-                                onChange: (value: any) => {
-                                    setData({
-                                    ...data,
-                                    company: {
-                                        ...data.company,
-                                        npwp_company: value,
-                                    },
-                                    });
-                                }
-                              },
-                              {
-                                label: 'Akta Perubahan (Optional)',
-                                hint: 'Must be smaller than 10 MB and only accept pdf, jpg or jpeg or png.',
-                                key: 'akta_perubahan',
-                                error: errors['akta_perubahan'],
-                                placeholder: 'Akta Perubahan',
-                                required: false,
-                                type: 'file',
-                                accept: 'application/pdf',
-                                loading: loading_akta_perubahan,
-                                value: data.company.akta_perubahan,
-                                async onChange(file: any) {
-                                  if (!file) {
-                                    setData({
-                                      ...data,
-                                      company: {
-                                        ...data.company,
-                                        akta_perubahan: '',
-                                      },
-                                    });
-                                    return;
-                                  }
-                                  const akta_perubahan: string = (await uploadFile(
-                                    file,
-                                    setLoadingAktaPerubahan,
-                                  ))!;
-                                  setData({
-                                    ...data,
-                                    company: {
-                                      ...data.company,
-                                      akta_perubahan,
-                                    },
-                                  });
-                                },
-                              }
-                            ]}
-                          />
-                        </Flex>
-                      </Box>
-                    </Flex>
+                      {/* Documents Grid */}
+                      <Box 
+                        display="grid" 
+                        gridTemplateColumns="repeat(2, 1fr)" 
+                        gap={6}
+                        bg="#F8F9FA"
+                        p={6}
+                        borderRadius="md"
+                        border="1px solid #E9ECEF"
+                      >
+                        {/* Akta Pendirian */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            Akta Pendirian
+                          </Text>
+                          <Box 
+                            bg="#E3F2FD" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #BBDEFB"
+                            textAlign="center"
+                            cursor={isApproved ? 'not-allowed' : 'pointer'}
+                            opacity={isApproved ? 0.6 : 1}
+                          >
+                            <Text fontSize="sm" color="#1976D2">{merchantData?.documents?.akta_pendirian || 'Akta Pendirian.pdf'}</Text>
+                          </Box>
+                        </Box>
 
-                    <Divider color={'#DBD7D7'} />
+                        {/* Surat Izin Operasional */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            Surat Izin Operasional
+                          </Text>
+                          <Box 
+                            bg="#E3F2FD" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #BBDEFB"
+                            textAlign="center"
+                            cursor={isApproved ? 'not-allowed' : 'pointer'}
+                            opacity={isApproved ? 0.6 : 1}
+                          >
+                            <Text fontSize="sm" color="#1976D2">{merchantData?.documents?.surat_izin_operasional || 'Surat Izin Operasional.pdf'}</Text>
+                          </Box>
+                        </Box>
 
-                    {/* Data Komisaris/Direksi Section */}
-                    <Flex gap={'48px'} mt={'48px'} mb={'120px'} align="flex-start">
-                      <Box w="230px" flex="0 0 auto">
-                        <Text 
-                          fontSize={'20px'}
-                          fontWeight={700}
-                          mb={2}
-                        >
-                          Data Komisaris/Direksi
-                        </Text>
+                        {/* NIB Perusahaan */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            NIB Perusahaan
+                          </Text>
+                          <Box 
+                            bg="#E3F2FD" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #BBDEFB"
+                            textAlign="center"
+                            cursor={isApproved ? 'not-allowed' : 'pointer'}
+                            opacity={isApproved ? 0.6 : 1}
+                          >
+                            <Text fontSize="sm" color="#1976D2">{merchantData?.documents?.nib_perusahaan || 'NIB Perusahaan.pdf'}</Text>
+                          </Box>
+                        </Box>
+
+                        {/* NPWP Perusahaan */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            NPWP Perusahaan
+                          </Text>
+                          <Box 
+                            bg="#E3F2FD" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #BBDEFB"
+                            textAlign="center"
+                            cursor={isApproved ? 'not-allowed' : 'pointer'}
+                            opacity={isApproved ? 0.6 : 1}
+                          >
+                            <Text fontSize="sm" color="#1976D2">{merchantData?.documents?.npwp_perusahaan || 'NPWP Perusahaan.pdf'}</Text>
+                          </Box>
+                        </Box>
+
+                        {/* Nomor NIB/TDP/SIUP */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            Nomor NIB/TDP/SIUP
+                          </Text>
+                          <Box 
+                            bg="#F8F9FA" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #DEE2E6"
+                          >
+                            <Text fontSize="sm" color="#495057">{merchantData?.documents?.nib_number || '3030 3030 3030'}</Text>
+                          </Box>
+                        </Box>
+
+                        {/* Nomor Pokok Wajib Pajak Perusahaan */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            Nomor Pokok Wajib Pajak Perusahaan
+                          </Text>
+                          <Box 
+                            bg="#F8F9FA" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #DEE2E6"
+                          >
+                            <Text fontSize="sm" color="#495057">{merchantData?.documents?.npwp_company || '90.123.456.7-890.123'}</Text>
+                          </Box>
+                        </Box>
+
+                        {/* Surat Kuasa */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            Surat Kuasa
+                          </Text>
+                          <Box 
+                            bg="#E3F2FD" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #BBDEFB"
+                            textAlign="center"
+                            cursor={isApproved ? 'not-allowed' : 'pointer'}
+                            opacity={isApproved ? 0.6 : 1}
+                          >
+                            <Text fontSize="sm" color="#1976D2">{merchantData?.documents?.surat_kuasa || 'Surat Kuasa.pdf'}</Text>
+                          </Box>
+                        </Box>
+
+                        {/* Akta Perubahan (Optional) */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            Akta Perubahan <Text as="span" color="#6C757D">(Optional)</Text>
+                          </Text>
+                          <Box 
+                            bg="#E3F2FD" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #BBDEFB"
+                            textAlign="center"
+                            cursor={isApproved ? 'not-allowed' : 'pointer'}
+                            opacity={isApproved ? 0.6 : 1}
+                          >
+                            <Text fontSize="sm" color="#1976D2">{merchantData?.documents?.akta_perubahan || 'Akta Perubahan.pdf'}</Text>
+                          </Box>
+                        </Box>
                       </Box>
+                    </Box>
+
+                    {/* Data Komesiaris/Direksi Section */}
+                    <Box>
+                      <Text 
+                        fontSize={'18px'}
+                        fontWeight={600}
+                        mb={6}
+                        color="#333"
+                      >
+                        Data Komesiaris/Direksi
+                      </Text>
                       
-                      <Box flex={1}>
-                        <Flex gap={'24px'}>
-                            <XForm
-                            forms={[
-                                {
-                                    label: 'Nama Lengkap',
-                                    key: 'nama_komisaris',
-                                    placeholder: 'Enter name of commissioner/director',
-                                    required: true,
-                                    type: 'text',
-                                    value: data.company.nama_komisaris,
-                                    style: { height: '54px' },
-                                    onChange: (value: any) => {
-                                        setData({
-                                        ...data,
-                                        company: {
-                                            ...data.company,
-                                            nama_komisaris: value,
-                                        },
-                                        });
-                                    }
-                                },
-                                {
-                                    label: 'Nomor KTP',
-                                    key: 'ktp_komisaris',
-                                    placeholder: 'Enter NPWP of commissioner/director',
-                                    required: true,
-                                    type: 'text',
-                                    value: data.company.ktp_komisaris,
-                                    style: { height: '54px' },
-                                    onChange: (value: any) => {
-                                        setData({
-                                        ...data,
-                                        company: {
-                                            ...data.company,
-                                            ktp_komisaris: value,
-                                        },
-                                        });
-                                        validatePhoneNumberChange(value, 'ktp_komisaris');
-                                    }
-                                }
-                            ]}
-                            />
-                            <XForm
-                            label_color="#2394E5"
-                            forms={[
-                                {
-                                label: 'Identitas Pribadi Komisaris/Direksi',
-                                hint: 'Must be smaller than 10 MB and only accept pdf, jpg or jpeg or png.',
-                                key: 'identitas_komisaris',
-                                error: errors['identitas_komisaris'],
-                                placeholder: 'Identitas Pribadi Komisaris/Direksi',
-                                type: 'file',
-                                accept: 'application/pdf',
-                                loading: loading_identitas_komisaris,
-                                value: data.company.identitas_komisaris,
-                                async onChange(file: any) {
-                                    if (!file) {
-                                    setData({
-                                        ...data,
-                                        company: {
-                                        ...data.company,
-                                        identitas_komisaris: '',
-                                        },
-                                    });
-                                    return;
-                                    }
-                                    const identitas_komisaris: string = (await uploadFile(
-                                    file,
-                                    setLoadingIdentitasKomisaris,
-                                    ))!;
-                                    setData({
-                                    ...data,
-                                    company: {
-                                        ...data.company,
-                                        identitas_komisaris,
-                                    },
-                                    });
-                                },
-                                },
-                                {
-                                label: 'NPWP Komisaris/Direksi',
-                                hint: 'Must be smaller than 10 MB and only accept pdf, jpg or jpeg or png.',
-                                key: 'npwp_komisaris',
-                                error: errors['npwp_komisaris'],
-                                placeholder: 'NPWP Komisaris/Direksi',
-                                type: 'file',
-                                accept: 'application/pdf',
-                                loading: loading_npwp_komisaris,
-                                value: data.company.npwp_komisaris,
-                                async onChange(file: any) {
-                                    if (!file) {
-                                    setData({
-                                        ...data,
-                                        company: {
-                                        ...data.company,
-                                        npwp_komisaris: '',
-                                        },
-                                    });
-                                    return;
-                                    }
-                                    const npwp_komisaris: string = (await uploadFile(
-                                    file,
-                                    setLoadingNpwpKomisaris,
-                                    ))!;
-                                    setData({
-                                    ...data,
-                                    company: {
-                                        ...data.company,
-                                        npwp_komisaris,
-                                    },
-                                    });
-                                },
-                                }
-                            ]}
-                            />
-                        </Flex>
+                      {/* Komisaris Grid */}
+                      <Box 
+                        display="grid" 
+                        gridTemplateColumns="repeat(2, 1fr)" 
+                        gap={6}
+                        bg="#F8F9FA"
+                        p={6}
+                        borderRadius="md"
+                        border="1px solid #E9ECEF"
+                      >
+                        {/* Nama Lengkap */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            Nama Lengkap
+                          </Text>
+                          <Box 
+                            bg="#F8F9FA" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #DEE2E6"
+                          >
+                            <Text fontSize="sm" color="#495057">{merchantData?.documents?.nama_komisaris || 'Roland'}</Text>
+                          </Box>
+                        </Box>
+
+                        {/* NPWP Komisaris/Direksi */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            NPWP Komisaris/Direksi
+                          </Text>
+                          <Box 
+                            bg="#E3F2FD" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #BBDEFB"
+                            textAlign="center"
+                            cursor={isApproved ? 'not-allowed' : 'pointer'}
+                            opacity={isApproved ? 0.6 : 1}
+                          >
+                            <Text fontSize="sm" color="#1976D2">{merchantData?.documents?.npwp_komisaris || 'NPWP Komisaris.jpg'}</Text>
+                          </Box>
+                        </Box>
+
+                        {/* Nomor KTP */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            Nomor KTP
+                          </Text>
+                          <Box 
+                            bg="#F8F9FA" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #DEE2E6"
+                          >
+                            <Text fontSize="sm" color="#495057">{merchantData?.documents?.ktp_komisaris || '3030 3030 3030'}</Text>
+                          </Box>
+                        </Box>
+
+                        {/* Identitas Pribadi Komisaris/Direksi */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            Identitas Pribadi Komisaris/Direksi
+                          </Text>
+                          <Box 
+                            bg="#E3F2FD" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #BBDEFB"
+                            textAlign="center"
+                            cursor={isApproved ? 'not-allowed' : 'pointer'}
+                            opacity={isApproved ? 0.6 : 1}
+                          >
+                            <Text fontSize="sm" color="#1976D2">{merchantData?.documents?.identitas_komisaris || 'Identitas Pribadi Komisaris.jpg'}</Text>
+                          </Box>
+                        </Box>
                       </Box>
-                    </Flex>
+                    </Box>
                   </>
                 ) : (
                   // Personal Documents
                   <>
                     {/* Personal Business Documents Section */}
-                    <Flex gap={'48px'} mb={'120px'} align="flex-start">
-                      <Box w="230px" flex="0 0 auto">
-                        <Text 
-                          fontSize={'20px'}
-                          fontWeight={700}
-                          mb={2}
-                        >
-                          Your Business Documents
-                        </Text>
-                      </Box>
+                    <Box>
+                      <Text 
+                        fontSize={'18px'}
+                        fontWeight={600}
+                        mb={6}
+                        color="#333"
+                      >
+                        Your Business Documents
+                      </Text>
                       
-                      <Box flex={1}>
-                        <Flex gap={'24px'}>
-                          <XForm
-                            label_color="#2394E5"
-                            forms={[
-                              {
-                                label: 'Nama Lengkap',
-                                key: 'nama_lengkap',
-                                placeholder: 'Budiman',
-                                required: true,
-                                type: 'text',
-                                value: data.company.nama_lengkap,
-                                style: { height: '54px' },
-                                onChange: (value: any) => {
-                                  setData({
-                                    ...data,
-                                    company: {
-                                      ...data.company,
-                                      nama_lengkap: value,
-                                    },
-                                  });
-                                }
-                              },
-                              {
-                                label: 'Nomor KTP',
-                                key: 'nomor_ktp',
-                                placeholder: '3250 3030 5050',
-                                required: true,
-                                type: 'text',
-                                value: data.company.nomor_ktp,
-                                style: { height: '54px' },
-                                onChange: (value: any) => {
-                                  setData({
-                                    ...data,
-                                    company: {
-                                      ...data.company,
-                                      nomor_ktp: value,
-                                    },
-                                  });
-                                }
-                              },
-                              {
-                                label: 'Nomor Pokok Wajib Pajak',
-                                key: 'nomor_pokok_wajib_pajak',
-                                placeholder: '90 125 456 7 300 123',
-                                required: true,
-                                type: 'text',
-                                value: data.company.nomor_pokok_wajib_pajak,
-                                style: { height: '54px' },
-                                onChange: (value: any) => {
-                                  setData({
-                                    ...data,
-                                    company: {
-                                      ...data.company,
-                                      nomor_pokok_wajib_pajak: value,
-                                    },
-                                  });
-                                }
-                              }
-                            ]}
-                          />
-                          <XForm
-                            label_color="#2394E5"
-                            forms={[
-                              {
-                                label: 'Foto Selfie dengan KTP',
-                                hint: 'Must be smaller than 10 MB and only accept pdf, jpg or jpeg or png.',
-                                key: 'foto_selfie_ktp',
-                                error: errors['foto_selfie_ktp'],
-                                placeholder: 'Foto Selfie dengan KTP',
-                                type: 'file',
-                                accept: 'image/*',
-                                loading: loading_foto_selfie_ktp,
-                                value: data.company.foto_selfie_ktp,
-                                async onChange(file: any) {
-                                  if (!file) {
-                                    setData({
-                                      ...data,
-                                      company: {
-                                        ...data.company,
-                                        foto_selfie_ktp: '',
-                                      },
-                                    });
-                                    return;
-                                  }
-                                  const foto_selfie_ktp: string = (await uploadFile(
-                                    file,
-                                    setLoadingFotoSelfieKtp,
-                                  ))!;
-                                  setData({
-                                    ...data,
-                                    company: {
-                                      ...data.company,
-                                      foto_selfie_ktp,
-                                    },
-                                  });
-                                },
-                              },
-                              {
-                                label: 'foto ktp',
-                                hint: 'must be smaller than 10 mb and only accept pdf, jpg or jpeg or png.',
-                                key: 'foto_ktp',
-                                error: errors['foto_ktp'],
-                                placeholder: 'foto ktp',
-                                type: 'file',
-                                accept: 'image/*',
-                                loading: loading_foto_ktp,
-                                value: data.company.foto_ktp,
-                                async onchange(file: any) {
-                                  if (!file) {
-                                    setdata({
-                                      ...data,
-                                      company: {
-                                        ...data.company,
-                                        foto_ktp: '',
-                                      },
-                                    });
-                                    return;
-                                  }
-                                  const foto_ktp: string = (await uploadfile(
-                                    file,
-                                    setloadingfotoktp,
-                                  ))!;
-                                  setdata({
-                                    ...data,
-                                    company: {
-                                      ...data.company,
-                                      foto_ktp,
-                                    },
-                                  });
-                                },
-                              },
-                              {
-                                label: 'NPWP',
-                                hint: 'Must be smaller than 10 MB and only accept pdf, jpg or jpeg or png.',
-                                key: 'npwp',
-                                error: errors['npwp'],
-                                placeholder: 'NPWP',
-                                type: 'file',
-                                accept: 'application/pdf,image/*',
-                                loading: loading_npwp_personal,
-                                value: data.company.npwp,
-                                async onChange(file: any) {
-                                  if (!file) {
-                                    setData({
-                                      ...data,
-                                      company: {
-                                        ...data.company,
-                                        npwp: '',
-                                      },
-                                    });
-                                    return;
-                                  }
-                                  const npwp: string = (await uploadFile(
-                                    file,
-                                    setLoadingNpwpPersonal,
-                                  ))!;
-                                  setData({
-                                    ...data,
-                                    company: {
-                                      ...data.company,
-                                      npwp,
-                                    },
-                                  });
-                                },
-                              }
-                            ]}
-                          />
-                        </Flex>
+                      {/* Personal Documents Grid */}
+                      <Box 
+                        display="grid" 
+                        gridTemplateColumns="repeat(2, 1fr)" 
+                        gap={6}
+                        bg="#F8F9FA"
+                        p={6}
+                        borderRadius="md"
+                        border="1px solid #E9ECEF"
+                      >
+                        {/* Nama Lengkap */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            Nama Lengkap <Text as="span" color="#E74C3C">*</Text>
+                          </Text>
+                          <Box 
+                            bg="#F8F9FA" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #DEE2E6"
+                          >
+                            <Text fontSize="sm" color="#495057">{merchantData?.documents?.nama_lengkap || 'Budiman'}</Text>
+                          </Box>
+                        </Box>
+
+                        {/* Foto Selfie dengan KTP */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            Foto Selfie dengan KTP <Text as="span" color="#E74C3C">*</Text>
+                          </Text>
+                          <Box 
+                            bg="#E3F2FD" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #BBDEFB"
+                            textAlign="center"
+                            cursor={isApproved ? 'not-allowed' : 'pointer'}
+                            opacity={isApproved ? 0.6 : 1}
+                          >
+                            <Text fontSize="sm" color="#1976D2">{merchantData?.documents?.foto_selfie_ktp || 'NPWP Komisaris.jpg'}</Text>
+                          </Box>
+                        </Box>
+
+                        {/* Nomor KTP */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            Nomor KTP <Text as="span" color="#E74C3C">*</Text>
+                          </Text>
+                          <Box 
+                            bg="#F8F9FA" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #DEE2E6"
+                          >
+                            <Text fontSize="sm" color="#495057">{merchantData?.documents?.nomor_ktp || '3030 3030 3030'}</Text>
+                          </Box>
+                        </Box>
+
+                        {/* Foto KTP */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            Foto KTP <Text as="span" color="#E74C3C">*</Text>
+                          </Text>
+                          <Box 
+                            bg="#E3F2FD" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #BBDEFB"
+                            textAlign="center"
+                            cursor={isApproved ? 'not-allowed' : 'pointer'}
+                            opacity={isApproved ? 0.6 : 1}
+                          >
+                            <Text fontSize="sm" color="#1976D2">{merchantData?.documents?.foto_ktp || 'Akta Pendirian.pdf'}</Text>
+                          </Box>
+                        </Box>
+
+                        {/* Nomor Pokok Wajib Pajak */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            Nomor Pokok Wajib Pajak <Text as="span" color="#E74C3C">*</Text>
+                          </Text>
+                          <Box 
+                            bg="#F8F9FA" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #DEE2E6"
+                          >
+                            <Text fontSize="sm" color="#495057">{merchantData?.documents?.nomor_pokok_wajib_pajak || '90.123.456.7-890.123'}</Text>
+                          </Box>
+                        </Box>
+
+                        {/* NPWP */}
+                        <Box>
+                          <Text fontSize="sm" fontWeight="500" color="#6C757D" mb={2}>
+                            NPWP
+                          </Text>
+                          <Box 
+                            bg="#E3F2FD" 
+                            p={3} 
+                            borderRadius="md" 
+                            border="1px solid #BBDEFB"
+                            textAlign="center"
+                            cursor={isApproved ? 'not-allowed' : 'pointer'}
+                            opacity={isApproved ? 0.6 : 1}
+                          >
+                            <Text fontSize="sm" color="#1976D2">{merchantData?.documents?.npwp_personal || 'NPWP Komisaris.jpg'}</Text>
+                          </Box>
+                        </Box>
                       </Box>
-                    </Flex>
+                    </Box>
                   </>
                 )}
               </Box>
@@ -2155,7 +1834,8 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                               placeholder: 'Enter account name',
                               required: true,
                               type: 'text',
-                              value: profile_data?.list_bank_account[0]?.bank_account_name || 'System House',
+                              value: merchantData?.bank_data?.account_name || 'System House',
+                              disabled: isApproved,
                               onChange: () => {}
                             }
                           ]}
@@ -2170,7 +1850,8 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                               placeholder: 'Enter account number',
                               required: true,
                               type: 'text',
-                              value: profile_data?.list_bank_account[0]?.bank_account_number || '9090 9090 9090',
+                              value: merchantData?.bank_data?.account_number || '9090 9090 9090',
+                              disabled: isApproved,
                               onChange: () => {}
                             }
                           ]}
@@ -2194,7 +1875,8 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                               { label: 'Bank BRI', value: 'Bank BRI' },
                               { label: 'Bank CIMB Niaga', value: 'Bank CIMB Niaga' }
                             ],
-                            value: profile_data?.list_bank_account[0]?.bank_name || 'Bank Mandiri',
+                            value: merchantData?.bank_data?.bank_name || 'Bank Mandiri',
+                            disabled: isApproved,
                             onChange: () => {}
                           }
                         ]}
