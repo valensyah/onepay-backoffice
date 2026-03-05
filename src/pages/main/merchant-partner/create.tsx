@@ -1,5 +1,6 @@
 import { AButton } from '@/components/button/AButton';
 import { XForm } from '@/components/form/XForm';
+import { PageStep } from '@/components/page-step/PageStep';
 import { TemplateAuth } from '@/template-auth';
 import { Flex, Image, Link, Text, useToast } from '@chakra-ui/react';
 import axios from 'axios';
@@ -106,6 +107,16 @@ export default function (props: WithAdminPageProps) {
             <Flex
                 direction={'column'}
                 gap={'12px'}>
+                <PageStep
+                    items={[{
+                        label: 'Home',
+                        href: '/main',
+                    }, {
+                        label: 'Merchant Binaan',
+                        href: '/main/merchant-partner',
+                    }, {
+                        label: 'Create',
+                    }]} />
                 <Flex
                     align={'center'}
                     gap={'12px'}>
