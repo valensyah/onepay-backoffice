@@ -1,23 +1,28 @@
 'use client'
 
-import { Flex, Text } from "@chakra-ui/react"
+import { Flex, Text, useToast } from "@chakra-ui/react"
 import { XForm } from "@/components/form/XForm"
 import { AButton } from "@/components/button/AButton"
 import { useEffect, useState } from "react"
+import axios from "axios"
+import { defaultErrorToastProps } from "@/util"
 
 interface EditEmailModalProps {
     currentEmail?: string
+    merchantId?: number
     onClose: () => void
     onSave: (email: string) => void | Promise<void>
 }
 
 export function EditEmailModal({
     currentEmail = '',
+    merchantId,
     onClose,
     onSave,
 }: EditEmailModalProps) {
     const [email, setEmail] = useState<string>('')
     const [isLoading, setIsLoading] = useState(false)
+    const toast = useToast()
 
     useEffect(() => {
         setEmail(currentEmail)
@@ -29,9 +34,31 @@ export function EditEmailModal({
     }
 
     const handleSave = async () => {
+        if (!merchantId) {
+            toast({
+                ...defaultErrorToastProps,
+                description: 'Merchant ID not found',
+            })
+            return
+        }
+
         setIsLoading(true)
         try {
+            await axios.put(`/merchant-email/${merchantId}`, {
+                email: email,
+            })
+            toast({
+                status: 'success',
+                description: 'Email updated successfully',
+                position: 'top',
+            })
             await onSave(email)
+            onClose()
+        } catch (err: any) {
+            toast({
+                ...defaultErrorToastProps,
+                description: err.response?.data?.toString() || 'Failed to update email',
+            })
         } finally {
             setIsLoading(false)
         }

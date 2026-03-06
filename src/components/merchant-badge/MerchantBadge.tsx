@@ -207,9 +207,8 @@ export function MerchantBadge(props: MerchantBadgeProps) {
   };
 
   const handleSaveEmail = async (newEmail: string) => {
-    // TODO: Implement API call to save email
-    console.log('Saving email:', newEmail);
-    editEmailModal?.close();
+    // Refresh merchant data after email update
+    window.location.reload();
   };
   useEffect(() => {
     getPartner();
@@ -233,6 +232,7 @@ export function MerchantBadge(props: MerchantBadgeProps) {
       >
         <EditEmailModal
           currentEmail={props.merchant?.email}
+          merchantId={props.merchant?.id}
           onClose={() => editEmailModal?.close()}
           onSave={handleSaveEmail}
         />
