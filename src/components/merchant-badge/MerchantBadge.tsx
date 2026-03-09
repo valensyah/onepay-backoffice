@@ -27,12 +27,12 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { AButton } from '../button/AButton';
 import { XInputSelect } from '../form/input/XInputSelect';
-import { MerchantData } from './interface';
 import { ModalInfo, OnModalReady } from '../modal/ModalInfo';
 import { EditEmailModal } from '../modal/kind/EditEmailModal';
+import moment from 'moment';
 
 interface MerchantBadgeProps {
-  merchant?: MerchantData;
+  merchant?: Merchant;
 }
 
 export function MerchantBadge(props: MerchantBadgeProps) {
@@ -318,7 +318,9 @@ export function MerchantBadge(props: MerchantBadgeProps) {
             Approved Date
           </Text>
           <Text fontWeight={600} fontSize={'16px'}>
-            {props.merchant?.approved_date}
+            {props.merchant?.approved_date
+              ? moment(props.merchant.approved_date).format('DD MMM YYYY')
+              : '-'}
           </Text>
         </Flex>
 
