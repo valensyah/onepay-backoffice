@@ -8,7 +8,6 @@ import { useEffect, useState } from 'react';
 import { generateGetServerSideProps, WithAdminPageProps } from '../../../../../cookies.util';
 import _ from "lodash";
 import { EditTransactionService } from '@/components/merchant-forms-and-tabs/transaction-service/EditTransactionService';
-import { MerchantData } from '@/components/merchant-badge/interface';
 import { FeeType } from 'data-design/src/entity/fee-type.enum';
 import { ModalInfo, OnModalReady } from '@/components/modal/ModalInfo';
 import { PaymentResourceAccess } from 'data-design/src/entity/PaymentResourceAccess.entity';
@@ -16,6 +15,7 @@ import { FeeYesNoModal } from '@/components/modal/kind/FeeYesNoModal';
 import { FeeSuccessModal } from '@/components/modal/kind/FeeSuccessModal';
 import { PaymentResourceDuplicateModal } from '@/components/modal/kind/PaymentResourceDuplicateModal';
 import { AssignPaymentMethod, Type } from 'data-design/src/entity/AssignPaymentMethod.entity';
+import { Merchant } from 'data-design/src/entity/Merchant.entity';
 
 export const getServerSideProps = generateGetServerSideProps('merchant-verified');
 export interface TransactionServiceRequest {
@@ -48,7 +48,7 @@ export interface TransactionServiceItemRequest {
 export default function (props: WithAdminPageProps) {
   const router = useRouter();
   const { id } = router.query;
-  const [merchant, setMerchant] = useState<MerchantData>();
+  const [merchant, setMerchant] = useState<Merchant>();
   const [loading, setLoading] = useState<boolean>(false);
   const [loading_submit, setLoadingSubmit] = useState<boolean>(false);
   const [modal, setModal] = useState<OnModalReady>();
