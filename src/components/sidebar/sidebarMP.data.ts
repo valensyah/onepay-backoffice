@@ -7,10 +7,10 @@ export interface SidebarDataMP {
   badge?: string;
 }
 
-export const NEW_SIDEBAR_DATA: SidebarDataMP[] = [
+export const PARTNER_SIDEBAR_DATA: SidebarDataMP[] = [
   {
     label: 'Dashboard',
-    href: '/main',
+    href: '/main/partner-dashboard',
     logo: '/icons/icon-gray-dashboard.svg',
     logoActive: '/icons/icon-red-dashboard.svg',
   },

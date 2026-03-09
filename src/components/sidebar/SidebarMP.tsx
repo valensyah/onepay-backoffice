@@ -1,9 +1,9 @@
 import { Flex, Image, Text } from "@chakra-ui/react";
 import { useTokenCookie } from "cookies.util";
-import { Admin } from "data-design/src/entity/Admin.entity";
 import { useState } from "react";
 import { ItemSidebarMP } from "./ItemSidebarMP";
-import { NEW_SIDEBAR_DATA, SidebarDataMP } from "./sidebarMP.data";
+import { PARTNER_SIDEBAR_DATA, SidebarDataMP } from "./sidebarMP.data";
+import { PartnerManagement } from "data-design/src/entity/PartnerManagement.entity";
 
 export interface MainSidebarGroup {
   title: string;
@@ -11,13 +11,13 @@ export interface MainSidebarGroup {
 }
 
 interface SidebarProps {
-  admin: Admin;
+  partner: PartnerManagement;
 }
 
 export function SidebarMP(props: SidebarProps) {
   const cookie = useTokenCookie();
   const [sidebar_data, setSidebarData] =
-    useState<SidebarDataMP[]>(NEW_SIDEBAR_DATA);
+    useState<SidebarDataMP[]>(PARTNER_SIDEBAR_DATA);
 
   function logout() {
     cookie.removeToken();
@@ -74,11 +74,11 @@ export function SidebarMP(props: SidebarProps) {
           fontSize={".8em"}
           fontWeight={600}
         >
-          <Text>{props.admin.name.slice(0, 2).toUpperCase()}</Text>
+          <Text>{props.partner.name.slice(0, 2).toUpperCase()}</Text>
         </Flex>
         <Flex direction={"column"} flex={1}>
-          <Text fontSize={".9em"}>{props.admin.name}</Text>
-          <Text fontSize={".7em"}>{props.admin.role.name}</Text>
+          <Text fontSize={".9em"}>{props.partner.name}</Text>
+          <Text fontSize={".7em"}>{props.partner.type}</Text>
         </Flex>
         <Image
           cursor={"pointer"}
