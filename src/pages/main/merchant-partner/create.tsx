@@ -89,7 +89,7 @@ export default function (props: WithPartnerPageProps) {
 
         setLoading(true);
         try {
-            await axios.post(`/merchant-partner`, merchant);
+            await axios.post(`/merchant-partner-create`, merchant);
             window.location.href = '/main/merchant-partner';
         } catch (err: any) {
             toast({
