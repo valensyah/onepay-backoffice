@@ -1,14 +1,14 @@
 import { AButton } from '@/components/button/AButton';
 import { XForm } from '@/components/form/XForm';
 import { PageStep } from '@/components/page-step/PageStep';
-import { TemplateAuth } from '@/template-auth';
 import { Flex, Image, Link, Text, useToast } from '@chakra-ui/react';
 import axios from 'axios';
 import { useState } from 'react';
-import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
 import { defaultErrorToastProps } from "@/util";
+import { generatePartnerGetServerSideProps, WithPartnerPageProps } from 'cookies-partner.util';
+import { TemplateAuthPartner } from '@/template-auth-partner';
 
-export const getServerSideProps = generateGetServerSideProps('merchant');
+export const getServerSideProps = generatePartnerGetServerSideProps();
 
 export namespace MerchantCreateDTO {
     export interface MerchantCreateRequestData {
@@ -19,7 +19,7 @@ export namespace MerchantCreateDTO {
     }
 }
 
-export default function (props: WithAdminPageProps) {
+export default function (props: WithPartnerPageProps) {
     const [merchant, setMerchant] = useState<MerchantCreateDTO.MerchantCreateRequestData>({
         pic_name: '',
         business_name: '',
@@ -102,8 +102,8 @@ export default function (props: WithAdminPageProps) {
     }
 
     return (
-        <TemplateAuth
-            admin={props.admin}>
+        <TemplateAuthPartner
+            partner={props.partner}>
             <Flex
                 direction={'column'}
                 gap={'12px'}>
@@ -242,6 +242,6 @@ export default function (props: WithAdminPageProps) {
                     </Flex>
                 </Flex>
             </Flex>
-        </TemplateAuth>
+        </TemplateAuthPartner>
     );
 }
