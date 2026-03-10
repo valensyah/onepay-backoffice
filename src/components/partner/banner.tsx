@@ -1,9 +1,10 @@
-import { Flex, Image, Text } from "@chakra-ui/react";
+import { Flex, Image, Text, SkeletonText, Skeleton } from "@chakra-ui/react";
 import { AButton } from "../button/AButton";
 
 interface BannerPartnerProps {
     name?: string;
     merchant_type?: string;
+    isLoaded: boolean;
 }
 export function BannerPartner(props: BannerPartnerProps) {
     return (
@@ -36,18 +37,24 @@ export function BannerPartner(props: BannerPartnerProps) {
                 zIndex={'20'}
                 roundedRight={'lg'}
             />
-            <Flex w={'100%'} zIndex={'30'} justify={'space-between'} align={'center'}>
-                <Flex direction={'column'} gap={'10px'} justify={'center'}>
-                    <Flex direction={'column'} gap={'0'}>
-                        <Text fontSize={'32px'} fontWeight={'medium'} lineHeight={1.2} color={'white'}>Welcome, {props.name ?? 'John Doe'}</Text>
-                        <Text fontSize={'20px'} fontWeight={'semibold'} color={'white'}>{ 'Aggregator' }</Text>
+                <Flex w={'100%'} zIndex={'30'} justify={'space-between'} align={'center'}>
+                    <Flex direction={'column'} gap={'10px'} justify={'center'}>
+                        <Skeleton isLoaded={props.isLoaded} w={'60%'} h={!props.isLoaded ? '32px' : 'auto'} rounded={'base'}>
+                            <Flex direction={'column'} gap={'0'}>
+                                <Text fontSize={'32px'} fontWeight={'medium'} lineHeight={1.2} color={'white'}>Welcome, {props.name ?? 'John Doe'}</Text>
+                                <Text fontSize={'20px'} fontWeight={'semibold'} color={'white'}>{ 'Aggregator' }</Text>
+                            </Flex>
+                        </Skeleton>
+                        <SkeletonText isLoaded={props.isLoaded} h={!props.isLoaded ? 'full' : 'auto'} rounded={'base'}>
+                            <Text fontSize={'18px'} color={'white'}>Register a new merchant referred by a Partner to join the Onepay Payment Gateway system.</Text>
+                        </SkeletonText>
                     </Flex>
-                    <Text fontSize={'18px'} color={'white'}>Register a new merchant referred by a Partner to join the Onepay Payment Gateway system.</Text>
+                    <Skeleton isLoaded={props.isLoaded} w={'20%'} h={!props.isLoaded ? '32px' : 'auto'} rounded={'base'}>
+                        <AButton bg={'#FFFF'} rounded={'full'} p={'16px 24px'} fontSize={'14px'} color={'#2394E5'}>
+                            Create Merchant
+                        </AButton>
+                    </Skeleton>
                 </Flex>
-                <AButton bg={'#FFFF'} rounded={'full'} p={'16px 24px'} fontSize={'14px'} color={'#2394E5'}>
-                    Create Merchant
-                </AButton>
-            </Flex>
         </Flex>
     )
 }

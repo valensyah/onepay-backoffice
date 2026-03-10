@@ -14,19 +14,20 @@ export default function () {
     const [merchant_basic, setMerchantBasic] = useState<any>(null);
     const [merchant_profit, setMerchantProfit] = useState<any[]>(new Array(4).fill(null));
     const [merchant_summary, setMerchantSummary] = useState<any>(null);
+    const [isLoaded, setIsLoaded] = useState<boolean>(false);
     const toast = useToast();
 
     const getMerchantBasic = async () => {
         try {
             const MerchantBasic = (await axios.get('/merchant-partner-basic')).data;
             setMerchantBasic(MerchantBasic);
-            // console.log(MerchantBasic)
         } catch (error: any) {
-            // console.log(error)
             toast({
                 description: error.response?.data || 'Failed to load response details',
                 ...defaultErrorToastProps
             })
+        } finally {
+            setIsLoaded(true);
         }
     }
     
@@ -45,9 +46,7 @@ export default function () {
                     return updated;
                 });
             }
-            // setMerchantBasic(MerchantBasic);
         } catch (error: any) {
-            // console.log(error)
             toast({
                 description: error.response?.data || 'Failed to load response details',
                 ...defaultErrorToastProps
@@ -60,7 +59,6 @@ export default function () {
             const MerchantSummary = (await axios.get('/merchant-partner-summary')).data;
             setMerchantSummary(MerchantSummary);
         } catch (error: any) {
-            // console.log(error)
             toast({
                 description: error.response?.data || 'Failed to load response details',
                 ...defaultErrorToastProps
@@ -73,12 +71,12 @@ export default function () {
         getMerchantProfit();
         getMerchantSummary();
     }, [])
+
     return (
-        <Flex direction={'row'}>
-            {/* <Box w={'20%'} h={'100vh'} bg={'#FFFF'}></Box> */}
+        <Flex direction={'row'} w={'full'}>
             <Flex direction={'column'} gap={'16px'} w={'100%'} px={'66px'} py={'52px'}>
                 <Text fontSize={'32px'} fontWeight={'extrabold'} color={'#555770'}>Dashboard</Text>
-                <BannerPartner merchant_type="Aggregator" />
+                <BannerPartner isLoaded={isLoaded} merchant_type="Aggregator" />
                 <MerchantStats data={merchant_profit} merchant_type="Aggregator" />
                 <Flex gap={'16px'} w={'full'} flexWrap={'nowrap'}>
                     <TotalMerchant merchant_type="Aggregator" data={merchant_summary} />
