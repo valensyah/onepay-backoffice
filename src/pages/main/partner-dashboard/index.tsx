@@ -9,8 +9,12 @@ import { useToast } from "@chakra-ui/react";
 import { defaultErrorToastProps } from "@/util";
 import moment from "moment";
 import { SkeletonText } from "@chakra-ui/react";
+import { generatePartnerGetServerSideProps, WithPartnerPageProps } from "cookies-partner.util";
+import { TemplateAuthPartner } from "@/template-auth-partner";
 
-export default function () {
+export const getServerSideProps = generatePartnerGetServerSideProps();
+
+export default function (props: WithPartnerPageProps) {
     const [merchant_basic, setMerchantBasic] = useState<any>(null);
     const [merchant_profit, setMerchantProfit] = useState<any[]>(new Array(4).fill(null));
     const [merchant_summary, setMerchantSummary] = useState<any>(null);
@@ -69,22 +73,28 @@ export default function () {
     }
 
     useEffect(() => {
-        getMerchantBasic();
-        getMerchantProfit();
-        getMerchantSummary();
+        const fetchData = async () => {
+            await getMerchantBasic();
+            await getMerchantProfit();
+            await getMerchantSummary();
+        };
+        fetchData();
     }, [])
     return (
-        <Flex direction={'row'}>
-            {/* <Box w={'20%'} h={'100vh'} bg={'#FFFF'}></Box> */}
-            <Flex direction={'column'} gap={'16px'} w={'100%'} px={'66px'} py={'52px'}>
-                <Text fontSize={'32px'} fontWeight={'extrabold'} color={'#555770'}>Dashboard</Text>
-                <BannerPartner merchant_type="Aggregator" />
-                <MerchantStats data={merchant_profit} merchant_type="Aggregator" />
-                <Flex gap={'16px'} w={'full'} flexWrap={'nowrap'}>
-                    <TotalMerchant merchant_type="Aggregator" data={merchant_summary} />
-                    <BasicMerchant data={merchant_basic} />
+        <TemplateAuthPartner 
+            partner={props.partner}>
+            <Flex direction={'row'}>
+                {/* <Box w={'20%'} h={'100vh'} bg={'#FFFF'}></Box> */}
+                <Flex direction={'column'} gap={'16px'} w={'100%'} px={'66px'} py={'52px'}>
+                    <Text fontSize={'32px'} fontWeight={'extrabold'} color={'#555770'}>Dashboard</Text>
+                    <BannerPartner partner_type={props.partner.type} />
+                    <MerchantStats data={merchant_profit} partner_type={props.partner.type} />
+                    <Flex gap={'16px'} w={'full'} flexWrap={'nowrap'}>
+                        <TotalMerchant partner_type={props.partner.type} data={merchant_summary} />
+                        <BasicMerchant data={merchant_basic} />
+                    </Flex>
                 </Flex>
             </Flex>
-        </Flex>
+        </TemplateAuthPartner>
     )
 }

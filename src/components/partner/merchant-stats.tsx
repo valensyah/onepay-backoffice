@@ -4,7 +4,7 @@ import { currencyFormatter } from "../input-number";
 interface MerchantStatsProps {
     period?: string | Date;
     amount?: number;
-    merchant_type?: string;
+    partner_type?: string;
     data: any
 }
 export function MerchantStats(props: MerchantStatsProps) {
@@ -13,7 +13,7 @@ export function MerchantStats(props: MerchantStatsProps) {
             <Flex direction={'column'} gap={'20px'}>
                 <Flex gap={'12px'} align={'center'}>
                     <Image src={'/icons/icon-statistic.svg'} alt={'icon'} />
-                    <Text fontSize={'18px'} fontWeight={'medium'} color={'#555770'}>Profit {props.merchant_type}</Text>
+                    <Text fontSize={'18px'} fontWeight={'medium'} color={'#555770'}>Profit {props.partner_type}</Text>
                 </Flex>
                 <Grid templateColumns={'repeat(4, 1fr)'} gap={'20px'}>
                     {

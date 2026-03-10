@@ -3,7 +3,7 @@ import { AButton } from "../button/AButton";
 
 interface BannerPartnerProps {
     name?: string;
-    merchant_type?: string;
+    partner_type?: string;
 }
 export function BannerPartner(props: BannerPartnerProps) {
     return (
@@ -39,8 +39,8 @@ export function BannerPartner(props: BannerPartnerProps) {
             <Flex w={'100%'} zIndex={'30'} justify={'space-between'} align={'center'}>
                 <Flex direction={'column'} gap={'10px'} justify={'center'}>
                     <Flex direction={'column'} gap={'0'}>
-                        <Text fontSize={'32px'} fontWeight={'medium'} lineHeight={1.2} color={'white'}>Welcome, {props.name ?? 'John Doe'}</Text>
-                        <Text fontSize={'20px'} fontWeight={'semibold'} color={'white'}>{ 'Aggregator' }</Text>
+                        <Text fontSize={'32px'} fontWeight={'medium'} lineHeight={1.2} color={'white'}>Welcome, {props.name || 'John Doe'}</Text>
+                        <Text fontSize={'20px'} fontWeight={'semibold'} color={'white'}>{ props.partner_type || 'Aggregator' }</Text>
                     </Flex>
                     <Text fontSize={'18px'} color={'white'}>Register a new merchant referred by a Partner to join the Onepay Payment Gateway system.</Text>
                 </Flex>
