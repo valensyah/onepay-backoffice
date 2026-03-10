@@ -102,6 +102,7 @@ export default function (props: WithAdminPageProps) {
   // Export modal states
   const [modalExport, setModalExport] = useState<OnModalReady | null>(null);
   const [progressExport, setProgressExport] = useState<number>(0);
+  const [cursor, setCursor] = useState<Record<string, any>>({});
 
   // Function to fetch withdrawal history data from the backend - follow saldo transfer pattern
   async function getListWithdrawal() {
@@ -128,6 +129,8 @@ export default function (props: WithAdminPageProps) {
       end_date: moment(range_date[1]).format('YYYY-MM-DD'),
       search: q,
       status: querySelectStatus && querySelectStatus !== 'ALL' ? querySelectStatus : undefined,
+      cursor_date: cursor.created_at ?? '',
+      cursor_id: cursor.id ?? ''
     };
 
     try {
@@ -144,6 +147,7 @@ export default function (props: WithAdminPageProps) {
         });
       } else {
         setListWithdrawHistoryInternal({ total, data });
+        setCursor(response.data.nextCursor || {});
       }
     } catch (err: any) {
       toast({
