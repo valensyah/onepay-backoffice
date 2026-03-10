@@ -1,10 +1,11 @@
-import { Flex, Grid, Image, Text, Card } from "@chakra-ui/react";
+import { Flex, Grid, Image, Text, Card, SkeletonText } from "@chakra-ui/react";
 import { currencyFormatter } from "../input-number";
 
 interface MerchantStatsProps {
     period?: string | Date;
     amount?: number;
     merchant_type?: string;
+    data: any
 }
 export function MerchantStats(props: MerchantStatsProps) {
     return (
@@ -15,11 +16,21 @@ export function MerchantStats(props: MerchantStatsProps) {
                     <Text fontSize={'18px'} fontWeight={'medium'} color={'#555770'}>Profit {props.merchant_type}</Text>
                 </Flex>
                 <Grid templateColumns={'repeat(4, 1fr)'} gap={'20px'}>
-                    <Card p={'12px 16px'} bg={'#F5F4F5'}>
-                        <Text fontSize={'16px'} color={'#2394E5'}>March 2026</Text>
-                        <Text fontSize={'20px'} fontWeight={'semibold'} color={'#2394E5'}>{ currencyFormatter.format(30000000) }</Text>
-                    </Card>
-                    <Card p={'12px 16px'} bg={'#FFFF'}>
+                    {
+                        props.data?.map((item: any, i: number) => {
+                            return !item ? (
+                                <Card p={'12px 16px'} bg={ i === 0 ? '#F5F4F5' : "#FFFF"}>
+                                    <SkeletonText />
+                                </Card>
+                            ) : (
+                                <Card p={'12px 16px'} bg={ i === 0 ? '#F5F4F5' : "#FFFF"}>
+                                    <Text fontSize={'16px'} color={'#2394E5'}>{ item.month_name }</Text>
+                                    <Text fontSize={'20px'} fontWeight={'semibold'} color={'#2394E5'}>{ currencyFormatter.format(item.profit_AGGREGATOR) }</Text>
+                                </Card>
+                            )
+                        })
+                    }
+                    {/* <Card p={'12px 16px'} bg={'#FFFF'}>
                         <Text fontSize={'14px'} fontWeight={'medium'} color={'#2394E5'}>February 2026</Text>
                         <Text fontSize={'20px'} fontWeight={'semibold'} color={'#2394E5'}>{ currencyFormatter.format(30000000) }</Text>
                     </Card>
@@ -30,7 +41,7 @@ export function MerchantStats(props: MerchantStatsProps) {
                     <Card p={'12px 16px'} bg={'#FFFF'}>
                         <Text fontSize={'14px'} fontWeight={'medium'} color={'#2394E5'}>December 2025</Text>
                         <Text fontSize={'20px'} fontWeight={'semibold'} color={'#2394E5'}>{ currencyFormatter.format(30000000) }</Text>
-                    </Card>
+                    </Card> */}
                 </Grid>
             </Flex>
         </Card>
