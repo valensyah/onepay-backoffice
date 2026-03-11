@@ -5,6 +5,7 @@ interface BannerPartnerProps {
     name?: string;
     merchant_type?: string;
     isLoaded: boolean;
+    partner_type?: string;
 }
 export function BannerPartner(props: BannerPartnerProps) {
     return (
@@ -41,8 +42,8 @@ export function BannerPartner(props: BannerPartnerProps) {
                     <Flex direction={'column'} gap={'10px'} justify={'center'}>
                         <Skeleton isLoaded={props.isLoaded} w={'60%'} h={!props.isLoaded ? '32px' : 'auto'} rounded={'base'}>
                             <Flex direction={'column'} gap={'0'}>
-                                <Text fontSize={'32px'} fontWeight={'medium'} lineHeight={1.2} color={'white'}>Welcome, {props.name ?? 'John Doe'}</Text>
-                                <Text fontSize={'20px'} fontWeight={'semibold'} color={'white'}>{ 'Aggregator' }</Text>
+                                <Text fontSize={'32px'} fontWeight={'medium'} lineHeight={1.2} color={'white'}>Welcome, {props.name || 'John Doe'}</Text>
+                                <Text fontSize={'20px'} fontWeight={'semibold'} color={'white'}>{ props.partner_type || 'Aggregator' }</Text>
                             </Flex>
                         </Skeleton>
                         <SkeletonText isLoaded={props.isLoaded} h={!props.isLoaded ? 'full' : 'auto'} rounded={'base'}>

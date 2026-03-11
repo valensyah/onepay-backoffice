@@ -2,7 +2,7 @@ import { Flex, Grid, Image, Text, Card, Divider, Skeleton } from "@chakra-ui/rea
 
 interface TotalMerchantProps {
     data: any;
-    merchant_type?: string;
+    partner_type?: string;
 }
 export function TotalMerchant(props: TotalMerchantProps) {
     return (
@@ -11,7 +11,7 @@ export function TotalMerchant(props: TotalMerchantProps) {
                 <Skeleton isLoaded={props.data} h={!props.data ? '18px' : 'auto'} w={'full'}>
                     <Flex justify={'start'} align={'center'} w={'100%'}>
                         <Image src="/icons/icon-list-merchant.svg" alt="merchant aggregator count" />
-                        <Text fontSize={'18px'} fontWeight={'medium'} color={'#555770'}>Merchant {props.merchant_type}</Text>
+                        <Text fontSize={'18px'} fontWeight={'medium'} color={'#555770'}>Merchant {props.partner_type}</Text>
                     </Flex>
                 </Skeleton>
                 <Skeleton isLoaded={props.data} h={!props.data ? '18px' : 'auto'} w={'full'}>
