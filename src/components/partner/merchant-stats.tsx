@@ -30,18 +30,6 @@ export function MerchantStats(props: MerchantStatsProps) {
                             )
                         })
                     }
-                    {/* <Card p={'12px 16px'} bg={'#FFFF'}>
-                        <Text fontSize={'14px'} fontWeight={'medium'} color={'#2394E5'}>February 2026</Text>
-                        <Text fontSize={'20px'} fontWeight={'semibold'} color={'#2394E5'}>{ currencyFormatter.format(30000000) }</Text>
-                    </Card>
-                    <Card p={'12px 16px'} bg={'#FFFF'}>
-                        <Text fontSize={'14px'} fontWeight={'medium'} color={'#2394E5'}>January 2026</Text>
-                        <Text fontSize={'20px'} fontWeight={'semibold'} color={'#2394E5'}>{ currencyFormatter.format(30000000) }</Text>
-                    </Card>
-                    <Card p={'12px 16px'} bg={'#FFFF'}>
-                        <Text fontSize={'14px'} fontWeight={'medium'} color={'#2394E5'}>December 2025</Text>
-                        <Text fontSize={'20px'} fontWeight={'semibold'} color={'#2394E5'}>{ currencyFormatter.format(30000000) }</Text>
-                    </Card> */}
                 </Grid>
             </Flex>
         </Card>

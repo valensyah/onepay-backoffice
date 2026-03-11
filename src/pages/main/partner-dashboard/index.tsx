@@ -18,19 +18,20 @@ export default function (props: WithPartnerPageProps) {
     const [merchant_basic, setMerchantBasic] = useState<any>(null);
     const [merchant_profit, setMerchantProfit] = useState<any[]>(new Array(4).fill(null));
     const [merchant_summary, setMerchantSummary] = useState<any>(null);
+    const [isLoaded, setIsLoaded] = useState<boolean>(false);
     const toast = useToast();
 
     const getMerchantBasic = async () => {
         try {
             const MerchantBasic = (await axios.get('/merchant-partner-basic')).data;
             setMerchantBasic(MerchantBasic);
-            // console.log(MerchantBasic)
         } catch (error: any) {
-            // console.log(error)
             toast({
                 description: error.response?.data || 'Failed to load response details',
                 ...defaultErrorToastProps
             })
+        } finally {
+            setIsLoaded(true);
         }
     }
     
@@ -49,9 +50,7 @@ export default function (props: WithPartnerPageProps) {
                     return updated;
                 });
             }
-            // setMerchantBasic(MerchantBasic);
         } catch (error: any) {
-            // console.log(error)
             toast({
                 description: error.response?.data || 'Failed to load response details',
                 ...defaultErrorToastProps
@@ -64,7 +63,6 @@ export default function (props: WithPartnerPageProps) {
             const MerchantSummary = (await axios.get('/merchant-partner-summary')).data;
             setMerchantSummary(MerchantSummary);
         } catch (error: any) {
-            // console.log(error)
             toast({
                 description: error.response?.data || 'Failed to load response details',
                 ...defaultErrorToastProps
@@ -80,6 +78,7 @@ export default function (props: WithPartnerPageProps) {
         };
         fetchData();
     }, [])
+
     return (
         <TemplateAuthPartner 
             partner={props.partner}>
@@ -87,7 +86,7 @@ export default function (props: WithPartnerPageProps) {
                 {/* <Box w={'20%'} h={'100vh'} bg={'#FFFF'}></Box> */}
                 <Flex direction={'column'} gap={'16px'} w={'100%'} px={'66px'} py={'52px'}>
                     <Text fontSize={'32px'} fontWeight={'extrabold'} color={'#555770'}>Dashboard</Text>
-                    <BannerPartner partner_type={props.partner.type} />
+                    <BannerPartner isLoaded={isLoaded} partner_type={props.partner.type} />
                     <MerchantStats data={merchant_profit} partner_type={props.partner.type} />
                     <Flex gap={'16px'} w={'full'} flexWrap={'nowrap'}>
                         <TotalMerchant partner_type={props.partner.type} data={merchant_summary} />
