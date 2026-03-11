@@ -14,7 +14,7 @@ interface MerchantTableProps {
     onlyBasic?: boolean;
 }
 
-export const MerchantTable = (props: MerchantTableProps) => {
+export function MerchantTable (props: MerchantTableProps) {
     const [loading, setLoading] = useState<boolean>(false);
     const [list_merchant, setListMerchant] = useState<IPagination<Merchant>>({
         total: 0,
