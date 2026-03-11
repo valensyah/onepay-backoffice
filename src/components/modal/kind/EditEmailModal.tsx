@@ -3,7 +3,7 @@
 import { Flex, Text, useToast } from "@chakra-ui/react"
 import { XForm } from "@/components/form/XForm"
 import { AButton } from "@/components/button/AButton"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import axios from "axios"
 import { defaultErrorToastProps } from "@/util"
 
@@ -24,9 +24,7 @@ export function EditEmailModal({
     const [isLoading, setIsLoading] = useState(false)
     const toast = useToast()
 
-    useEffect(() => {
-        setEmail(currentEmail)
-    }, [currentEmail])
+
 
     const isValidEmail = (email: string): boolean => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -91,9 +89,9 @@ export function EditEmailModal({
                         },
                     ]}
                 />
-                <Text fontSize={'12px'} fontWeight={'400'} color={'#7E8587'} mt={'4px'}>
+                <Flex fontSize={'12px'} fontWeight={'400'} color={'#7E8587'}>
                     Make sure the email is valid. Notifications will be sent to this address
-                </Text>
+                </Flex>
             </Flex>
 
             <Flex mt={'16px'} gap={'24px'} w={'100%'}>
@@ -110,7 +108,7 @@ export function EditEmailModal({
                 </AButton>
                 <AButton
                     w={'48%'}
-                    isDisabled={!isValidEmail(email) || isLoading}
+                    isDisabled={!isValidEmail(email) || isLoading || email === currentEmail}
                     isLoading={isLoading}
                     onClick={handleSave}
                 >
