@@ -5,14 +5,14 @@ import { ShadowContainer } from '@/components/shadow-container/ShadowContainer';
 import { TemplateAuth } from '@/template-auth';
 import { Box, Flex, Image, Tab, TabList, TabPanel, TabPanels, Tabs, Text } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
-import { generateGetServerSideProps, WithAdminPageProps } from '../../../../cookies.util';
-
 import { MerchantTable } from './table';
 import axios from 'axios';
+import { generatePartnerGetServerSideProps, WithPartnerPageProps } from 'cookies-partner.util';
+import { TemplateAuthPartner } from '@/template-auth-partner';
 
-export const getServerSideProps = generateGetServerSideProps('merchant-basic');
+export const getServerSideProps = generatePartnerGetServerSideProps();
 
-export default function (props: WithAdminPageProps) {
+export default function (props: WithPartnerPageProps) {
     const [loading, setLoading] = useState<boolean>(false);
     const [loading_download, setLoadingDownload] = useState<boolean>(false);
 
@@ -46,8 +46,8 @@ export default function (props: WithAdminPageProps) {
 
 
     return (
-        <TemplateAuth
-            admin={props.admin}>
+        <TemplateAuthPartner
+            partner={props.partner}>
             <Flex
                 direction={'column'}
                 gap={'20px'}>
@@ -133,6 +133,6 @@ export default function (props: WithAdminPageProps) {
                     </Tabs>
                 </ShadowContainer>
             </Flex>
-        </TemplateAuth>
+        </TemplateAuthPartner>
     );
 }
