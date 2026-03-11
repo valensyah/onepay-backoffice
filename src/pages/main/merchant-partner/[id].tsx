@@ -1,6 +1,6 @@
 import { AButton } from '@/components/button/AButton';
 import { TemplateAuth } from '@/template-auth';
-import { Box, Flex, Text, Tab, TabList, TabPanel, TabPanels, Tabs } from '@chakra-ui/react';
+import { Box, Flex, Text, Tab, TabList, TabPanel, TabPanels, Tabs, Toast, useToast } from '@chakra-ui/react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import {
@@ -15,21 +15,21 @@ import {
   DocumentsTab, 
   BankAccountTab 
 } from '@/components/merchant-partner';
+import { TemplateAuthPartner } from '@/template-auth-partner';
+import { WithPartnerPageProps, generatePartnerGetServerSideProps } from 'cookies-partner.util';
+import axios from 'axios';
+import { defaultErrorToastProps } from '@/util';
 
-export const getServerSideProps = generateGetServerSideProps('merchant-verified');
+export const getServerSideProps = generatePartnerGetServerSideProps();
 
-export default function MerchantPartnerForm(props: WithAdminPageProps) {
+export default function MerchantPartnerForm(props: WithPartnerPageProps) {
   const router = useRouter();
   const { id } = router.query;
   const [loading, setLoading] = useState<boolean>(false);
   const [merchantData, setMerchantData] = useState<any>(null);
   const [isApproved, setIsApproved] = useState<boolean>(false);
   const [isDataLoading, setIsDataLoading] = useState<boolean>(true);
-  const [loading_province, setLoadingProvince] = useState<boolean>(false);
-  const [loading_district, setLoadingDistrict] = useState<boolean>(false);
-  const [loading_city, setLoadingCity] = useState<boolean>(false);
-  const [loading_subdistrict, setLoadingSubdistrict] = useState<boolean>(false);
-  
+  const toast = useToast();
   
   // Business type state
   const [businessType, setBusinessType] = useState<'LEGAL_ENTITY' | 'PERSONAL'>('LEGAL_ENTITY');
@@ -42,10 +42,15 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
       company_name: '',
       website: '',
       role: '',
-      phone_number: '',
+      pic_phone_number: '',
       industry: '',
       employee_count: '',
       transaction_size: '',
+      entity_detail_id: null as number | null,
+      business_line_id: null as number | null,
+      number_of_employees_id: null as number | null,
+      transaction_size_monthly_id: null as number | null,
+      pic_role_id: null as number | null,
       province_id: '',
       province_name: '',
       district_id: '',
@@ -55,6 +60,7 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
       subdistrict_id: '',
       subdistrict_name: '',
       address: '',
+      business_logo: '',
       akta_pendirian: '',
       surat_izin_operasional: '',
       nib_perusahaan: '',
@@ -67,14 +73,51 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
       npwp_komisaris: '',
       nama_komisaris: '',
       ktp_komisaris: '',
-      // Personal type documents
       nama_lengkap: '',
       nomor_ktp: '',
       foto_selfie_ktp: '',
       foto_ktp: '',
       akta_pendirian_pdf: '',
       nomor_pokok_wajib_pajak: '',
-      npwp: ''
+      npwp: '',
+      bank_account: '',
+      bank_account_name: '',
+      bank_name: '',
+      bank_name_id: ''
+    },
+    personal: {
+      business_name: '',
+      website: '',
+      role: '',
+      pic_phone_number: '',
+      industry: '',
+      employee_count: '',
+      transaction_size: '',
+      entity_detail_id: null as number | null,
+      business_line_id: null as number | null,
+      number_of_employees_id: null as number | null,
+      transaction_size_monthly_id: null as number | null,
+      pic_role_id: null as number | null,
+      province_id: '',
+      province_name: '',
+      district_id: '',
+      district_name: '',
+      city_id: '',
+      city_name: '',
+      subdistrict_id: '',
+      subdistrict_name: '',
+      address: '',
+      business_logo: '',
+      nama_lengkap: '',
+      nomor_ktp: '',
+      foto_selfie_ktp: '',
+      foto_ktp: '',
+      nomor_pokok_wajib_pajak: '',
+      npwp: '',
+      bank_account: '',
+      bank_account_name: '',
+      bank_name: '',
+      bank_name_id: ''
     },
     pic: {
       business_name: '',
@@ -85,175 +128,269 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
       technical_phone: '',
       finance_name: '',
       finance_email: '',
-      finance_phone: ''
+      finance_phone: '',
+      bank_account: '',
+      bank_account_name: '',
+      bank_name: '',
+      bank_name_id: ''
     }
   });
   
-  // Dummy data for dropdowns
-  const list_province = [
-    { id: 'DKI_JAKARTA', value: 'DKI JAKARTA' },
-    { id: 'JAWA_BARAT', value: 'JAWA BARAT' },
-    { id: 'JAWA_TENGAH', value: 'JAWA TENGAH' },
-    { id: 'JAWA_TIMUR', value: 'JAWA TIMUR' }
-  ];
-  
-  const list_district = [
-    { id: 'MENTENG', value: 'Menteng' },
-    { id: 'TANAH_ABANG', value: 'Tanah Abang' },
-    { id: 'GAMBIR', value: 'Gambir' },
-    { id: 'SAWAH_BESAR', value: 'Sawah Besar' }
-  ];
-  
-  const list_city = [
-    { id: 'JAKARTA_PUSAT', value: 'Jakarta Pusat' },
-    { id: 'JAKARTA_SELATAN', value: 'Jakarta Selatan' },
-    { id: 'JAKARTA_BARAT', value: 'Jakarta Barat' },
-    { id: 'JAKARTA_TIMUR', value: 'Jakarta Timur' }
-  ];
-  
-  const list_subdistrict = [
-    { id: 'MENTENG_SUB', value: 'Menteng' },
-    { id: 'GONDANGDIA', value: 'Gondangdia' },
-    { id: 'CIKINI', value: 'Cikini' },
-    { id: 'PEGANGSAAN', value: 'Pegangsaan' }
-  ];
-  
-
-  // Dummy API function to simulate fetching merchant data
+  // API function to fetch merchant data
   const fetchMerchantData = async (merchantId: string) => {
-    setIsDataLoading(true);
-    // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    // Dummy data - you can modify the status to test different scenarios
-    const dummyMerchantData = {
-      id: merchantId,
-      business_name: 'System House',
-      status: 'APPROVED', // Change to 'PENDING' or other status to test different scenarios
-      // status: 'PENDING', // Change to 'PENDING' or other status to test different scenarios
-      // business_type: 'PERSONAL',
-      business_type: 'LEGAL_ENTITY',
-      logo: '/default_merchant_logo.png',
-      name: 'System House',
-      email: 'admin@systemhouse.com',
-      company_data: {
-        business_name: 'System House',
-        company_name: 'PT System Sistem Indonesia',
-        website: 'www.systemhouse.com',
-        role: 'Finance',
-        phone_number: '+62 888223456',
-        industry: 'Technology',
-        employee_count: '51-100',
-        transaction_size: 'IDR 150jt - 500jt',
-        province_id: 'DKI_JAKARTA',
-        province_name: 'DKI JAKARTA',
-        district_id: 'MENTENG',
-        district_name: 'Menteng',
-        city_id: 'JAKARTA_PUSAT',
-        city_name: 'Jakarta Pusat',
-        subdistrict_id: 'MENTENG_SUB',
-        subdistrict_name: 'Menteng',
-        address: 'Jl. Menteng Raya No. 123'
-      },
-      pic_data: {
-        business_name: 'Jane Smith',
-        business_email: 'jane@systemhouse.com',
-        business_phone: '+62 888252545',
-        technical_name: 'Mike Johnson',
-        technical_email: 'mike@systemhouse.com',
-        technical_phone: '+62 888252546',
-        finance_name: 'Sarah Wilson',
-        finance_email: 'sarah@systemhouse.com',
-        finance_phone: '+62 888252547'
-      },
-      documents: {
-        // Legal Entity Documents
-        akta_pendirian: 'Akta Pendirian.pdf',
-        surat_izin_operasional: 'Surat Izin Operasional.pdf',
-        nib_perusahaan: 'NIB Perusahaan.pdf',
-        nib_number: '3030 3030 3030',
-        npwp_perusahaan: 'NPWP Perusahaan.pdf',
-        npwp_company: '90.123.456.7-890.123',
-        surat_kuasa: 'Surat Kuasa.pdf',
-        akta_perubahan: 'Akta Perubahan.pdf',
-        nama_komisaris: 'Roland',
-        ktp_komisaris: '3030 3030 3030',
-        identitas_komisaris: 'Identitas Pribadi Komisaris.jpg',
-        npwp_komisaris: 'NPWP Komisaris.jpg',
-        // Personal Documents
-        nama_lengkap: 'Budiman',
-        nomor_ktp: '3030 3030 3030',
-        nomor_pokok_wajib_pajak: '90.123.456.7-890.123',
-        foto_selfie_ktp: 'NPWP Komisaris.jpg',
-        foto_ktp: 'Akta Pendirian.pdf',
-        npwp_personal: 'NPWP Komisaris.jpg'
-      },
-      bank_data: {
-        account_name: 'System House',
-        account_number: '9090 9090 9090',
-        bank_name: 'Bank Mandiri'
+    try {
+      setIsDataLoading(true);
+      const response = await axios.get(`/kyc/merchant/${merchantId}`);
+      const responseMerchantData = response.data;
+      console.log('API response for merchant data:', responseMerchantData);
+      
+      setMerchantData(responseMerchantData);
+      setIsApproved(responseMerchantData.status === 'VERIFIED');
+
+      // Set business type from fetched data
+      if (responseMerchantData.business_type) {
+        setBusinessType(responseMerchantData.business_type as 'LEGAL_ENTITY' | 'PERSONAL');
       }
-    };
-    
-    setMerchantData(dummyMerchantData);
-    setIsApproved(dummyMerchantData.status === 'APPROVED');
-    
-    // Set business type from fetched data
-    if (dummyMerchantData.business_type) {
-      setBusinessType(dummyMerchantData.business_type as 'LEGAL_ENTITY' | 'PERSONAL');
-    }
-    
-    // Pre-fill form data if merchant data exists
-    if (dummyMerchantData.company_data) {
-      setData(prevData => ({
-        ...prevData,
-        company: {
-          ...prevData.company,
-          ...dummyMerchantData.company_data,
-          // Add document data if exists (for both Legal Entity and Personal)
-          ...(dummyMerchantData.documents && {
-            // Legal Entity Documents
-            akta_pendirian: dummyMerchantData.documents.akta_pendirian || '',
-            surat_izin_operasional: dummyMerchantData.documents.surat_izin_operasional || '',
-            nib_perusahaan: dummyMerchantData.documents.nib_perusahaan || '',
-            nib_number: dummyMerchantData.documents.nib_number || '',
-            npwp_perusahaan: dummyMerchantData.documents.npwp_perusahaan || '',
-            npwp_company: dummyMerchantData.documents.npwp_company || '',
-            surat_kuasa: dummyMerchantData.documents.surat_kuasa || '',
-            akta_perubahan: dummyMerchantData.documents.akta_perubahan || '',
-            nama_komisaris: dummyMerchantData.documents.nama_komisaris || '',
-            ktp_komisaris: dummyMerchantData.documents.ktp_komisaris || '',
-            identitas_komisaris: dummyMerchantData.documents.identitas_komisaris || '',
-            npwp_komisaris: dummyMerchantData.documents.npwp_komisaris || '',
-            // Personal Documents
-            nama_lengkap: dummyMerchantData.documents.nama_lengkap || '',
-            nomor_ktp: dummyMerchantData.documents.nomor_ktp || '',
-            nomor_pokok_wajib_pajak: dummyMerchantData.documents.nomor_pokok_wajib_pajak || '',
-            foto_selfie_ktp: dummyMerchantData.documents.foto_selfie_ktp || '',
-            foto_ktp: dummyMerchantData.documents.foto_ktp || '',
-            npwp: dummyMerchantData.documents.npwp_personal || ''
-          })
-        },
-        // Add PIC data if exists
-        pic: {
-          ...prevData.pic,
-          ...(dummyMerchantData.pic_data && {
-            business_name: dummyMerchantData.pic_data.business_name || '',
-            business_email: dummyMerchantData.pic_data.business_email || '',
-            business_phone: dummyMerchantData.pic_data.business_phone || '',
-            technical_name: dummyMerchantData.pic_data.technical_name || '',
-            technical_email: dummyMerchantData.pic_data.technical_email || '',
-            technical_phone: dummyMerchantData.pic_data.technical_phone || '',
-            finance_name: dummyMerchantData.pic_data.finance_name || '',
-            finance_email: dummyMerchantData.pic_data.finance_email || '',
-            finance_phone: dummyMerchantData.pic_data.finance_phone || ''
-          })
+
+      // Get detail based on business type
+      const detail = responseMerchantData.business_type === 'LEGAL_ENTITY' ? 
+        responseMerchantData.merchant_legal_entity_detail[0] :
+        responseMerchantData.merchant_personal_detail[0];
+      
+      // Set entity type from fetched data
+      if (detail?.entity_detail?.id) {
+        setEntityType(detail.entity_detail.id.toString());
+      }
+      
+      console.log('Determined business type:', responseMerchantData.business_type);
+      console.log('Entity detail:', detail?.entity_detail);
+
+      console.log('Detail data:', detail);
+
+      // Get address data from business_address array
+      const addressData = responseMerchantData.business_address && responseMerchantData.business_address[0] ? 
+        responseMerchantData.business_address[0] : {};
+
+      console.log('Address data:', addressData);
+      
+      // Get bank account data
+      const bankData = responseMerchantData.list_bank_account && responseMerchantData.list_bank_account[0] ? 
+        responseMerchantData.list_bank_account[0] : {};
+      
+      // Get PIC data for LEGAL_ENTITY from list_legal_entity_pic array
+      const picData = responseMerchantData.business_type === 'LEGAL_ENTITY' 
+        ? {
+            business_name: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'BUSINESS')?.name || '',
+            business_email: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'BUSINESS')?.email || '',
+            business_phone: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'BUSINESS')?.phone_number || '',
+            technical_name: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'TECHNICAL')?.name || '',
+            technical_email: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'TECHNICAL')?.email || '',
+            technical_phone: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'TECHNICAL')?.phone_number || '',
+            finance_name: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'FINANCE')?.name || '',
+            finance_email: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'FINANCE')?.email || '',
+            finance_phone: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'FINANCE')?.phone_number || ''
+          }
+        : responseMerchantData.pic_data || {};
+      
+      // Get documents data from correct arrays
+      const personalDocuments = responseMerchantData.personal_document && responseMerchantData.personal_document[0] ? 
+        responseMerchantData.personal_document[0] : {};
+      const legalEntityDocuments = responseMerchantData.business_type === 'LEGAL_ENTITY' && responseMerchantData.legal_entity_document && responseMerchantData.legal_entity_document[0] ?
+        responseMerchantData.legal_entity_document[0] : {};
+      const merchantLegalEntityDetail = responseMerchantData.business_type === 'LEGAL_ENTITY' && responseMerchantData.merchant_legal_entity_detail && responseMerchantData.merchant_legal_entity_detail[0] ?
+        responseMerchantData.merchant_legal_entity_detail[0] : {};
+      
+      console.log('Personal documents:', personalDocuments);
+      console.log('Legal entity documents:', legalEntityDocuments);
+      console.log('Business type:', responseMerchantData.business_type);
+      
+      // Map entity detail IDs from nested objects
+      const entityMapping = {
+        entity_detail_id: detail?.entity_detail?.id || detail?.entity_detail_id || null,
+        business_line_id: detail?.business_line?.id || detail?.business_line_id || null,
+        number_of_employees_id: detail?.number_of_employees?.id || detail?.number_of_employees_id || null,
+        transaction_size_monthly_id: detail?.transaction_size_monthly?.id || detail?.transaction_size_monthly_id || null,
+        pic_role_id: detail?.pic_role?.id || detail?.pic_role_id || null
+      };
+
+      if (detail) {
+        // Prepare common fields for both business types
+        const commonData = {
+          business_name: detail.business_name || '',
+          website: detail.website || '',
+          role: detail.role || '',
+          pic_phone_number: detail.pic_phone_number || '',
+          industry: detail.business_line?.label || detail.industry || '',
+          employee_count: detail.number_of_employees?.label || detail.employee_count || '',
+          transaction_size: detail.transaction_size_monthly?.label || detail.transaction_size || '',
+          ...entityMapping,
+          // Address data from business_address[0]
+          province_id: addressData.province_id || '',
+          province_name: addressData.province_name || '',
+          district_id: addressData.district_id || '',
+          district_name: addressData.district_name || '',
+          city_id: addressData.city_id || '',
+          city_name: addressData.city_name || '',
+          subdistrict_id: addressData.subdistrict_id || '',
+          subdistrict_name: addressData.subdistrict_name || '',
+          address: addressData.address || '',
+          // Business logo
+          business_logo: responseMerchantData.logo || '',
+          // Bank account data  
+          bank_account: bankData.bank_account_number || '',
+          bank_account_name: bankData.bank_account_name || '',
+          bank_name: bankData.bank_name || '',
+          bank_name_id: bankData.bank_code || ''
+        };
+
+        console.log('Common data for both business types:', commonData);
+
+        if (responseMerchantData.business_type === 'LEGAL_ENTITY') {
+          // Legal Entity specific data
+          setData(prevData => ({
+            ...prevData,
+            company: {
+              ...prevData.company,
+              ...commonData,
+              company_name: detail.company_name || '',
+              // Legal Entity Documents from legal_entity_document[0]
+              akta_pendirian: legalEntityDocuments.akta_pendirian || '',
+              surat_izin_operasional: legalEntityDocuments.surat_izin_operasional || '',
+              nib_perusahaan: legalEntityDocuments.nib_perusahaan || '',
+              nomor_nib_tdp_siup: legalEntityDocuments.nomor_nib_tdp_siup || merchantLegalEntityDetail.nomor_nib_tdp_siup || '',
+              npwp_perusahaan: legalEntityDocuments.npwp_perusahaan || '',
+              nomor_npwp_perusahaan: merchantLegalEntityDetail.nomor_npwp_perusahaan || '',
+              surat_kuasa: legalEntityDocuments.surat_kuasa || '',
+              akta_perubahan: legalEntityDocuments.akta_perubahan || '',
+              nama_komisaris: merchantLegalEntityDetail.nama_komisaris || '',
+              ktp_komisaris: merchantLegalEntityDetail.ktp_komisaris || '',
+              identitas_pribadi_komisaris_direksi: legalEntityDocuments.identitas_pribadi_komisaris_direksi || '',
+              npwp_komisaris_direksi: legalEntityDocuments.npwp_komisaris_direksi || '',
+              // Personal fields for director/owner from legal_entity_document
+              nama_lengkap: legalEntityDocuments.nama_lengkap || '',
+              nik: legalEntityDocuments.nik || '',
+              foto_selfie_ktp: personalDocuments.ktp_selfie || '',
+              foto_ktp: personalDocuments.ktp || '',
+              akta_pendirian_pdf: legalEntityDocuments.akta_pendirian || '',
+              nomor_pokok_wajib_pajak: merchantLegalEntityDetail.nomor_npwp_perusahaan || '',
+              npwp: merchantLegalEntityDetail.nomor_npwp_perusahaan || ''
+            },
+            personal: {
+              ...prevData.personal,
+              ...commonData,
+              // Personal Documents from personal_document[0]
+              nama_lengkap: personalDocuments.nama_lengkap || '',
+              nomor_ktp: personalDocuments.nik || '',
+              foto_selfie_ktp: personalDocuments.ktp_selfie || '',
+              foto_ktp: personalDocuments.ktp || '',
+              nomor_pokok_wajib_pajak: personalDocuments.nomor_npwp || '',
+              npwp: personalDocuments.npwp || ''
+            },
+            pic: {
+              ...prevData.pic,
+              business_name: picData.business_name || '',
+              business_email: picData.business_email || '',
+              business_phone: picData.business_phone || '',
+              technical_name: picData.technical_name || '',
+              technical_email: picData.technical_email || '',
+              technical_phone: picData.technical_phone || '',
+              finance_name: picData.finance_name || '',
+              finance_email: picData.finance_email || '',
+              finance_phone: picData.finance_phone || '',
+              // Sync bank account data
+              bank_account: bankData.bank_account_number || '',
+              bank_account_name: bankData.bank_account_name || '',
+              bank_name: bankData.bank_name || '',
+              bank_name_id: bankData.bank_code || ''
+            }
+          }));
+        } else {
+          // Personal business type
+          setData(prevData => ({
+            ...prevData,
+            company: {
+              ...prevData.company,
+              ...commonData,
+              // Personal Documents from personal_document[0]
+              nama_lengkap: personalDocuments.nama_lengkap || '',
+              nomor_ktp: personalDocuments.nik || '',
+              foto_selfie_ktp: personalDocuments.ktp_selfie || '',
+              foto_ktp: personalDocuments.ktp || '',
+              akta_pendirian_pdf: personalDocuments.akta_pendirian_pdf || '',
+              nomor_pokok_wajib_pajak: personalDocuments.nomor_npwp || '',
+              npwp: personalDocuments.npwp || ''
+            },
+            personal: {
+              ...prevData.personal,
+              ...commonData,
+              // Personal Documents from personal_document[0]
+              nama_lengkap: personalDocuments.nama_lengkap || '',
+              nomor_ktp: personalDocuments.nik || '',
+              foto_selfie_ktp: personalDocuments.ktp_selfie || '',
+              foto_ktp: personalDocuments.ktp || '',
+              nomor_pokok_wajib_pajak: personalDocuments.nomor_npwp || '',
+              npwp: personalDocuments.npwp || ''
+            },
+            pic: {
+              ...prevData.pic,
+              business_name: picData.business_name || '',
+              business_email: picData.business_email || '',
+              business_phone: picData.business_phone || '',
+              technical_name: picData.technical_name || '',
+              technical_email: picData.technical_email || '',
+              technical_phone: picData.technical_phone || '',
+              finance_name: picData.finance_name || '',
+              finance_email: picData.finance_email || '',
+              finance_phone: picData.finance_phone || '',
+              // Sync bank account data
+              bank_account: bankData.bank_account_number || '',
+              bank_account_name: bankData.bank_account_name || '',
+              bank_name: bankData.bank_name || '',
+              bank_name_id: bankData.bank_code || ''
+            }
+          }));
         }
-      }));
+      }
+    } catch (error) {
+      console.error('Error fetching merchant data:', error);
+      toast({
+        description: 'Failed to fetch merchant data',
+        ...defaultErrorToastProps
+      });
+    } finally {
+      setIsDataLoading(false);
     }
-    
-    setIsDataLoading(false);
   };
+
+  async function uploadFile(
+    file: any,
+    _setLoading: (_: boolean) => void,
+    notSecure: boolean = false,
+  ) {
+    _setLoading(true);
+    try {
+      if (file.type.includes("pdf")) throw { response: { data: 'only accept jpg or jpeg or png format.' } };
+
+      const form_data = new FormData();
+
+      form_data.append('file', file);
+      if (notSecure) {
+        form_data.append('NotSecure', 'true');
+      }
+
+      const filename: string = (await axios.post('/kyc/upload', form_data, { headers: { 'Content-Type': 'multipart/form-data' } })).data;
+      // console.log('filename...', filename);
+      return filename;
+    } catch (err: any) {
+      toast({
+        description: err.response.data.toString(),
+        ...defaultErrorToastProps
+      });
+      return;
+    } finally {
+      _setLoading(false);
+    }
+  }
 
   // useEffect to fetch merchant data on component mount
   useEffect(() => {
@@ -285,16 +422,16 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
   // Loading state
   if (isDataLoading) {
     return (
-      <TemplateAuth admin={props.admin}>
+      <TemplateAuthPartner partner={props.partner}>
         <Flex direction={'column'} gap={'12px'} align="center" justify="center" minH="400px">
           <Text fontSize="lg">Loading merchant data...</Text>
         </Flex>
-      </TemplateAuth>
+      </TemplateAuthPartner>
     );
   }
 
   return (
-    <TemplateAuth admin={props.admin}>
+    <TemplateAuthPartner partner={props.partner}>
       <Flex direction={'column'} gap={'12px'}>
         {/* Status Display */}
         {merchantData && (
@@ -311,6 +448,11 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
             </Flex>
           </Box>
         )}
+
+        <Text fontSize="sm" color={isApproved ? '#155724' : '#856404'}>
+          Business Type: {businessType} - 
+          {businessType === 'LEGAL_ENTITY' ? data.company.business_name : data.personal.business_name}
+        </Text>
 
         <Flex direction={'column'} gap={'12px'}>
           <PageStep
@@ -473,14 +615,7 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                 setEntityType={setEntityType}
                 isApproved={isApproved}
                 merchantData={merchantData}
-                loading_province={loading_province}
-                loading_district={loading_district}
-                loading_city={loading_city}
-                loading_subdistrict={loading_subdistrict}
-                list_province={list_province}
-                list_district={list_district}
-                list_city={list_city}
-                list_subdistrict={list_subdistrict}
+                uploadFile={uploadFile}
               />
             </TabPanel>
             {businessType === 'LEGAL_ENTITY' && (
@@ -499,17 +634,21 @@ export default function MerchantPartnerForm(props: WithAdminPageProps) {
                 merchantData={merchantData}
                 data={data}
                 setData={setData}
+                uploadFile={uploadFile}
               />
             </TabPanel>
             <TabPanel bg={'#fff'} ml={'2px'}>
               <BankAccountTab
                 isApproved={isApproved}
                 merchantData={merchantData}
+                data={data}
+                setData={setData}
+                businessType={businessType}
               />
             </TabPanel>
           </TabPanels>
         </Tabs>
       </Flex>
-    </TemplateAuth>
+    </TemplateAuthPartner>
   );
 }

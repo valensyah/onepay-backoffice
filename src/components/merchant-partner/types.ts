@@ -3,10 +3,21 @@ export interface CompanyData {
   company_name: string;
   website: string;
   role: string;
-  phone_number: string;
+  pic_phone_number: string;
   industry: string;
   employee_count: string;
   transaction_size: string;
+  // API-driven fields with IDs
+  entity_detail_id?: number | null;
+  business_line_id?: number | null;
+  number_of_employees_id?: number | null;
+  transaction_size_monthly_id?: number | null;
+  pic_role_id?: number | null;
+  // Bank account fields
+  bank_account?: string;
+  bank_account_name?: string;
+  bank_name?: string;
+  bank_name_id?: string;
   province_id: string;
   province_name: string;
   district_id: string;
@@ -16,6 +27,7 @@ export interface CompanyData {
   subdistrict_id: string;
   subdistrict_name: string;
   address: string;
+  business_logo?: string;
   akta_pendirian: string;
   surat_izin_operasional: string;
   nib_perusahaan: string;
@@ -47,10 +59,53 @@ export interface PICData {
   finance_name: string;
   finance_email: string;
   finance_phone: string;
+  // Bank account fields (synced with company data)
+  bank_account?: string;
+  bank_account_name?: string;
+  bank_name?: string;
+  bank_name_id?: string;
+}
+
+export interface PersonalData {
+  business_name: string;
+  website: string;
+  role: string;
+  pic_phone_number: string;
+  industry: string;
+  employee_count: string;
+  transaction_size: string;
+  // API-driven fields with IDs
+  entity_detail_id?: number | null;
+  business_line_id?: number | null;
+  number_of_employees_id?: number | null;
+  transaction_size_monthly_id?: number | null;
+  pic_role_id?: number | null;
+  // Bank account fields
+  bank_account?: string;
+  bank_account_name?: string;
+  bank_name?: string;
+  bank_name_id?: string;
+  province_id: string;
+  province_name: string;
+  district_id: string;
+  district_name: string;
+  city_id: string;
+  city_name: string;
+  subdistrict_id: string;
+  subdistrict_name: string;
+  address: string;
+  business_logo?: string;
+  nama_lengkap: string;
+  nomor_ktp: string;
+  foto_selfie_ktp: string;
+  foto_ktp: string;
+  nomor_pokok_wajib_pajak: string;
+  npwp: string;
 }
 
 export interface MerchantFormData {
   company: CompanyData;
+  personal: PersonalData;
   pic: PICData;
 }
 
@@ -73,12 +128,5 @@ export interface MerchantPartnerTabProps {
   setEntityType: (type: string) => void;
   isApproved: boolean;
   merchantData: any;
-  loading_province: boolean;
-  loading_district: boolean;
-  loading_city: boolean;
-  loading_subdistrict: boolean;
-  list_province: LocationData[];
-  list_district: LocationData[];
-  list_city: LocationData[];
-  list_subdistrict: LocationData[];
+  uploadFile?: (file: any, setLoading: (loading: boolean) => void, notSecure?: boolean) => Promise<string>;
 }

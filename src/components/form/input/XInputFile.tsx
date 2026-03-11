@@ -47,7 +47,7 @@ export function XInputFile(props: XInputFileProps) {
       return selectedFile.name;
     }
     if (props.value) {
-      return typeof props.value === 'string' ? props.value : 'File selected';
+      return typeof props.value === 'string' ? props.label : 'File selected';
     }
     return 'no file selected';
   };
