@@ -84,9 +84,9 @@ export default function (props: WithPartnerPageProps) {
             partner={props.partner}>
             <Flex direction={'row'}>
                 {/* <Box w={'20%'} h={'100vh'} bg={'#FFFF'}></Box> */}
-                <Flex direction={'column'} gap={'16px'} w={'100%'} px={'66px'} py={'52px'}>
+                <Flex direction={'column'} gap={'16px'} w={'100%'}>
                     <Text fontSize={'32px'} fontWeight={'extrabold'} color={'#555770'}>Dashboard</Text>
-                    <BannerPartner isLoaded={isLoaded} partner_type={props.partner.type} />
+                    <BannerPartner isLoaded={isLoaded} name={props.partner.name} partner_type={props.partner.type} />
                     <MerchantStats data={merchant_profit} partner_type={props.partner.type} />
                     <Flex gap={'16px'} w={'full'} flexWrap={'nowrap'}>
                         <TotalMerchant partner_type={props.partner.type} data={merchant_summary} />

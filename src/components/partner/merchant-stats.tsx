@@ -13,7 +13,7 @@ export function MerchantStats(props: MerchantStatsProps) {
             <Flex direction={'column'} gap={'20px'}>
                 <Flex gap={'12px'} align={'center'}>
                     <Image src={'/icons/icon-statistic.svg'} alt={'icon'} />
-                    <Text fontSize={'18px'} fontWeight={'medium'} color={'#555770'}>Profit {props.partner_type}</Text>
+                    <Text fontSize={'18px'} fontWeight={'medium'} color={'#555770'}>Profit {props.partner_type?.replace('_', ' ')}</Text>
                 </Flex>
                 <Grid templateColumns={'repeat(4, 1fr)'} gap={'20px'}>
                     {
@@ -25,7 +25,7 @@ export function MerchantStats(props: MerchantStatsProps) {
                             ) : (
                                 <Card p={'12px 16px'} bg={ i === 0 ? '#F5F4F5' : "#FFFF"}>
                                     <Text fontSize={'16px'} color={'#2394E5'}>{ item.month_name }</Text>
-                                    <Text fontSize={'20px'} fontWeight={'semibold'} color={'#2394E5'}>{ currencyFormatter.format(item.profit_AGGREGATOR) }</Text>
+                                    <Text fontSize={'20px'} fontWeight={'semibold'} color={'#2394E5'}>{ currencyFormatter.format(item.profit_AGGREGATOR || 0) }</Text>
                                 </Card>
                             )
                         })
