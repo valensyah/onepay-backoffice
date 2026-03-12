@@ -3,7 +3,6 @@ import {
   Box,
   Flex,
   Text,
-  Link,
   Icon,
   VStack,
   Button,
@@ -11,8 +10,9 @@ import {
   keyframes,
   Container
 } from '@chakra-ui/react';
-import { FaHome, FaSearch } from 'react-icons/fa';
+import { FaHome } from 'react-icons/fa';
 import NextLink from 'next/link';
+import { useEffect, useState } from 'react';
 
 const float = keyframes`
   0% { transform: translateY(0px); }
@@ -20,7 +20,41 @@ const float = keyframes`
   100% { transform: translateY(0px); }
 `;
 
+const cookieName = process.env.COOKIES_NAME ?? 'kue-onepay-backoffice';
+
+function getClientCookie(name: string): string | undefined {
+  if (typeof document === 'undefined') return undefined;
+  const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+  return match ? decodeURIComponent(match[1]) : undefined;
+}
+
+function decodeJWTPayload(token: string): any {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const payload = atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'));
+    return JSON.parse(payload);
+  } catch {
+    return null;
+  }
+}
+
 export default function NotFoundPage() {
+  const [dashboardUrl, setDashboardUrl] = useState<string>('/login');
+
+  useEffect(() => {
+    const token = getClientCookie(cookieName);
+    if (token) {
+      const payload = decodeJWTPayload(token);
+      // Partner JWT berisi data.partner_id, admin JWT tidak
+      if (payload?.data?.partner_id) {
+        setDashboardUrl('/main/partner-dashboard');
+      } else {
+        setDashboardUrl('/main');
+      }
+    }
+  }, []);
+
   const bgGradient = useColorModeValue(
     'linear(to-b, gray.50, white)',
     'linear(to-b, gray.900, gray.800)'
@@ -89,7 +123,7 @@ export default function NotFoundPage() {
             >
               <Button
                 as={NextLink}
-                href="/"
+                href={dashboardUrl}
                 leftIcon={<Icon as={FaHome} />}
                 colorScheme="blue"
                 size="lg"
