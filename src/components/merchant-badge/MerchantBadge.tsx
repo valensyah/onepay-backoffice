@@ -27,10 +27,12 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { AButton } from '../button/AButton';
 import { XInputSelect } from '../form/input/XInputSelect';
-import { MerchantData } from './interface';
+import { ModalInfo, OnModalReady } from '../modal/ModalInfo';
+import { EditEmailModal } from '../modal/kind/EditEmailModal';
+import moment from 'moment';
 
 interface MerchantBadgeProps {
-  merchant?: MerchantData;
+  merchant?: Merchant;
 }
 
 export function MerchantBadge(props: MerchantBadgeProps) {
@@ -48,6 +50,7 @@ export function MerchantBadge(props: MerchantBadgeProps) {
   });
   const [list_partner_assign, setListPartnerAssign] = useState<MerchantPartner[]>([]);
   const [selections, setSelections] = useState([{ value: '', label: '' }]);
+  const [editEmailModal, setEditEmailModal] = useState<OnModalReady>();
   const toast = useToast();
 
   async function getListPartner() {
@@ -198,6 +201,15 @@ export function MerchantBadge(props: MerchantBadgeProps) {
       })
       .filter(Boolean);
   };
+
+  const handleEditEmailClick = () => {
+    editEmailModal?.open();
+  };
+
+  const handleSaveEmail = async (newEmail: string) => {
+    // Refresh merchant data after email update
+    window.location.reload();
+  };
   useEffect(() => {
     getPartner();
   }, []);
@@ -211,6 +223,21 @@ export function MerchantBadge(props: MerchantBadgeProps) {
   return (
     <Flex gap={'32px'} p={'24px 32px'} bg={'#FFF'} borderRadius={9} align={'center'}>
       <Portal>{openModal()}</Portal>
+
+      {/* Edit Email Modal */}
+      <ModalInfo
+        title="Edit Email"
+        mdWidth="500px"
+        setOnModalReady={setEditEmailModal}
+      >
+        <EditEmailModal
+          currentEmail={props.merchant?.email}
+          merchantId={props.merchant?.id}
+          onClose={() => editEmailModal?.close()}
+          onSave={handleSaveEmail}
+        />
+      </ModalInfo>
+
       <Flex direction={'column'} align={'center'} gap={'8px'}>
         <Image
           src={props.merchant?.logo}
@@ -259,9 +286,24 @@ export function MerchantBadge(props: MerchantBadgeProps) {
           <Text color={'#A6A0A0'} fontSize={'12px'} mt={'8px'}>
             Email
           </Text>
-          <Text fontWeight={600} fontSize={'16px'}>
-            {props.merchant?.email}
-          </Text>
+          <Flex direction={'row'} align={'center'} gap={'8px'}>
+            <Text fontWeight={600} fontSize={'16px'}>
+              {props.merchant?.email}
+            </Text>
+            <Flex
+              cursor={'pointer'}
+              onClick={handleEditEmailClick}
+              transition={'all 0.2s'}
+              _hover={{ opacity: 0.7 }}
+            >
+              <Image
+                src="/icons/icon-pencil.svg"
+                alt="Edit Email"
+                width="16px"
+                height="16px"
+              />
+            </Flex>
+          </Flex>
         </Flex>
 
         {/* Type and Approved Date Section */}
@@ -276,7 +318,9 @@ export function MerchantBadge(props: MerchantBadgeProps) {
             Approved Date
           </Text>
           <Text fontWeight={600} fontSize={'16px'}>
-            {props.merchant?.approved_date}
+            {props.merchant?.approved_date
+              ? moment(props.merchant.approved_date).format('DD MMM YYYY')
+              : '-'}
           </Text>
         </Flex>
 

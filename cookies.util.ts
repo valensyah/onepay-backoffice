@@ -151,8 +151,6 @@ async function _getServerSideProps(
 ): Promise<GetServerSidePropsResult<WithAdminPageProps>> {
   let cookies: any = {};
 
-  console.log('Getting server side props');
-
   // Simplify cookie extraction
   if (process.env.NODE_ENV === 'development') {
     cookies = req.req.headers;
@@ -164,7 +162,6 @@ async function _getServerSideProps(
   const token = getServerTokenCookie(cookies);
 
   if (!token) {
-    console.log('❌ No token found');
     return NEXT_ERROR_RETURN;
   }
 
@@ -200,6 +197,9 @@ async function _getServerSideProps(
       },
     };
   } catch (err: any) {
+    if(err.response.status === 401){
+      return NEXT_ERROR_NOT_FOUND_ADMIN;
+    }
     return NEXT_ERROR_RETURN;
   }
 }
@@ -329,8 +329,6 @@ export const generateGetServerSideProps = (page_name: string) => {
           ? reqObject?.headers['user-agent'] || ''
           : context?.headers?.['user-agent'] || reqObject?.['user-agent'] || '';
 
-      console.log('IP Address:', ipAddress);
-      console.log('User Agent:', userAgent);
 
       await serverLogger
         .logPageAccess({
@@ -343,7 +341,6 @@ export const generateGetServerSideProps = (page_name: string) => {
 
       return await _getServerSideProps(context, page_name);
     } catch (err: any) {
-      console.error('Error in getServerSideProps:', err);
       return NEXT_ERROR_RETURN;
     }
   };
@@ -359,6 +356,13 @@ export async function initAuthorizationToken(token: string) {
 export const NEXT_ERROR_RETURN = {
   redirect: {
     destination: '/login',
+    permanent: false,
+  },
+};
+
+export const NEXT_ERROR_NOT_FOUND_ADMIN = {
+  redirect: {
+    destination: '/404',
     permanent: false,
   },
 };

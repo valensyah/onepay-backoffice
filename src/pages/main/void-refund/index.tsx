@@ -32,7 +32,6 @@ export namespace VoidRefundData {
 }
 
 export default function (props: WithAdminPageProps) {
-  const router = useRouter();
   const toast = useToast();
   const [loading, setLoading] = useState<boolean>(false);
   const [list_transaction, setListVoidRefund] = useState<any>({
