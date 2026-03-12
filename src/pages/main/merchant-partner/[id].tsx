@@ -767,6 +767,7 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
         const response = await axios.post('/kyc/onboarding-company', legalEntityPayload);
         
         toast({
+          position: 'top',
           title: 'Success',
           description: 'Legal entity KYC data submitted successfully',
           status: 'success',
