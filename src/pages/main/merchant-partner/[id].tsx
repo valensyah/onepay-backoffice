@@ -28,8 +28,8 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
   const { id } = router.query;
   const [loading, setLoading] = useState<boolean>(false);
   const [merchantData, setMerchantData] = useState<any>(null);
-  const [isApproved, setIsApproved] = useState<boolean>(false);
   const [isDataLoading, setIsDataLoading] = useState<boolean>(true);
+  const [isEditable, setIsEditable] = useState<boolean>(false);
   const [showValidationCard, setShowValidationCard] = useState<boolean>(false);
   const [validationErrors, setValidationErrors] = useState<ValidationError[]>([]);
   const toast = useToast();
@@ -148,7 +148,10 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
       console.log('API response for merchant data:', responseMerchantData);
       
       setMerchantData(responseMerchantData);
-      setIsApproved(responseMerchantData.status === 'VERIFIED');
+      
+      // Set editable state based on status - allow edit for PENDING and DECLINED statuses
+      const editableStatuses = ['PENDING', 'DECLINED_MERCHANT_OPERATION', 'DECLINED_RISK_APU_PPT', 'DECLINED_IT'];
+      setIsEditable(editableStatuses.includes(responseMerchantData.status));
 
       // Set business type from fetched data
       if (responseMerchantData.business_type) {
@@ -811,32 +814,12 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
     <TemplateAuthPartner partner={props.partner}>
       <Flex direction={'column'} gap={'12px'}>
         {/* Status Display */}
-        {merchantData && (
-          <Box bg={isApproved ? '#E8F5E8' : '#FFF3CD'} p={4} borderRadius="md" mb={4}>
-            <Flex align="center" gap={2}>
-              <Text fontSize="sm" fontWeight="bold" color={isApproved ? '#155724' : '#856404'}>
-                Status: {merchantData.status}
-              </Text>
-              <Text fontSize="sm" color={isApproved ? '#155724' : '#856404'}>
-                {isApproved 
-                  ? '✅ This merchant is approved. Data is view-only.' 
-                  : '⚠️ This merchant is not yet approved. You can edit the data.'}
-              </Text>
-            </Flex>
-          </Box>
-        )}
-
-        <Text fontSize="sm" color={isApproved ? '#155724' : '#856404'}>
-          Business Type: {businessType} - 
-          {businessType === 'LEGAL_ENTITY' ? data.company.business_name : data.personal.business_name}
-        </Text>
-
         <Flex direction={'column'} gap={'12px'}>
           <PageStep
             items={[
               { label: 'Merchant', href: '#' },
               { label: 'Verified Merchant', href: `/main/merchant-production` },
-              { label: 'Detail' },
+              { label: merchantData?.name || 'Detail', href: '#' },
             ]}
           />
 
@@ -850,36 +833,30 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
 
           <Flex justify="space-between" align="center">
             <Back />
-            <Flex gap={4}>
-              <AButton
-                size="md"
-                variant="outline"
-                colorScheme="blue"
-                onClick={handleSaveData}
-                isLoading={loading}
-                minW="120px"
-                disabled={isApproved}
-              >
-                Save Data
-              </AButton>
-              <AButton
-                size="md"
-                colorScheme="blue"
-                onClick={handleSubmit}
-                isLoading={loading}
-                minW="120px"
-                disabled={isApproved}
-              >
-                Submit
-              </AButton>
-            </Flex>
+            {
+              isEditable && (
+                <Flex gap={4}>
+                  <AButton
+                    size="md"
+                    colorScheme="blue"
+                    onClick={handleSubmit}
+                    isLoading={loading}
+                    minW="120px"
+                    disabled={!isEditable}
+                  >
+                    Submit
+                  </AButton>
+                </Flex>  
+              )
+            }
+            
           </Flex>
         </Flex>
 
         <Tabs orientation="vertical" size={"lg"} variant='unstyled'>
           <TabList>
             <Tab _selected={{ color: '#2394E5', bg: '#FFFFFF', boxShadow: 'inset 4px 0px 0px #2394E5' }} _focus={{ boxShadow: 'inset 4px 0px 0px #2394E5 !important' }} color={'#14142B'} bg={'#FFF'} style={{ justifyContent: 'left', margin: '1px' }} width={'300px'} fontSize={'1.2em'} fontWeight={700} lineHeight={'2.5em'}>
-              {!isApproved && (
+              {isEditable && (
                 <Box 
                     as="span" 
                     mr={3} 
@@ -907,7 +884,7 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
             </Tab>
             {businessType === 'LEGAL_ENTITY' && (
               <Tab _selected={{ color: '#2394E5', bg: '#FFFFFF', boxShadow: 'inset 4px 0px 0px #0F4F7F' }} _focus={{ boxShadow: 'inset 4px 0px 0px #2394E5 !important' }} color={'#14142B'} bg={'#FFF'} style={{ justifyContent: 'left', margin: '1px' }} width={'300px'} fontSize={'1.2em'} fontWeight={700} lineHeight={'2.5em'}>
-                {!isApproved && (
+                {isEditable && (
                     <Box 
                         as="span" 
                         mr={3} 
@@ -935,7 +912,7 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
               </Tab>
             )}
             <Tab _selected={{ color: '#2394E5', bg: '#FFFFFF', boxShadow: 'inset 4px 0px 0px #0F4F7F' }} _focus={{ boxShadow: 'inset 4px 0px 0px #2394E5 !important' }} color={'#14142B'} bg={'#FFF'} style={{ justifyContent: 'left', margin: '1px' }} width={'300px'} fontSize={'1.2em'} fontWeight={700} lineHeight={'2.5em'}>
-              {!isApproved && (
+              {isEditable && (
                 <Box 
                   as="span" 
                   mr={3} 
@@ -962,7 +939,7 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
               Documents
             </Tab>
             <Tab _selected={{ color: '#2394E5', bg: '#FFFFFF', boxShadow: 'inset 4px 0px 0px #0F4F7F' }} _focus={{ boxShadow: 'inset 4px 0px 0px #2394E5 !important' }} color={'#14142B'} bg={'#FFF'} style={{ justifyContent: 'left', margin: '1px' }} width={'300px'} fontSize={'1.2em'} fontWeight={700} lineHeight={'2.5em'}>
-              {!isApproved && (
+              {isEditable && (
                 <Box 
                   as="span" 
                   mr={3} 
@@ -998,7 +975,7 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
                 setBusinessType={setBusinessType}
                 entityType={entityType}
                 setEntityType={setEntityType}
-                isApproved={isApproved}
+                isApproved={!isEditable}
                 merchantData={merchantData}
                 uploadFile={uploadFile}
               />
@@ -1008,14 +985,14 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
                 <PICDataTab
                   data={data}
                   setData={setData}
-                  isApproved={isApproved}
+                  isApproved={!isEditable}
                 />
               </TabPanel>
             )}
             <TabPanel bg={'#fff'} ml={'2px'}>
               <DocumentsTab
                 businessType={businessType}
-                isApproved={isApproved}
+                isApproved={!isEditable}
                 merchantData={merchantData}
                 data={data}
                 setData={setData}
@@ -1024,7 +1001,7 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
             </TabPanel>
             <TabPanel bg={'#fff'} ml={'2px'}>
               <BankAccountTab
-                isApproved={isApproved}
+                isApproved={!isEditable}
                 merchantData={merchantData}
                 data={data}
                 setData={setData}
