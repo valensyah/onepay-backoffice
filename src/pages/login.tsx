@@ -2,9 +2,9 @@ import { AButton } from '@/components/button/AButton';
 import { XForm } from '@/components/form/XForm';
 import { setup } from '@/csrf';
 import { defaultErrorToastProps } from '@/util';
-import { Flex, Image, Text, useToast } from '@chakra-ui/react';
+import { Flex, Image, Switch, Text, useToast } from '@chakra-ui/react';
 import axios from 'axios';
-import { useTokenCookie } from 'cookies.util';
+import { useTokenCookie } from 'cookies-partner.util';
 import { useState } from 'react';
 
 export const getServerSideProps = setup(async (context: any) => {
@@ -26,6 +26,9 @@ export default function LoginPage() {
     email: '',
     password: '',
   });
+
+  const [isPartnerLogin, setIsPartnerLogin] = useState<boolean>(false);
+
   const [loading, setLoading] = useState<boolean>(false);
   const toast = useToast();
 
@@ -63,11 +66,14 @@ export default function LoginPage() {
     }
     setLoading(true);
     try {
+      const endpoint = isPartnerLogin ? '/login-partner' : '/login';
+
       const token: string = (
-        await axios.post('/login', login_data, {
+        await axios.post(endpoint, login_data, {
           withCredentials: true,
         })
       ).data;
+      
       if(!token) {
         toast({
           description: 'Email atau password salah',
@@ -79,7 +85,13 @@ export default function LoginPage() {
         setLoading(false);
         return
       }
-      window.location.href = `/otp-auth?token=${token}&email=${login_data.email}`;
+      if(!isPartnerLogin) {
+        window.location.href = `/otp-auth?token=${token}&email=${login_data.email}`;
+      }else{
+        cookie.setToken(token);
+        window.location.href = '/main/partner-dashboard';
+      }
+    
     } catch (err: any) {
       toast({
         description: err.response.data,
@@ -130,6 +142,16 @@ export default function LoginPage() {
             </Text>
             <Text>Hi enter you detail to login</Text>
           </Flex>
+          
+          <Flex align="center" gap="4px" mt="-10px" mb="-10px">
+            <Switch
+              size="lg"
+              isChecked={isPartnerLogin}
+              onChange={(e) => setIsPartnerLogin(e.target.checked)}
+            />
+            <Text fontSize="md">Login as Partner</Text>
+          </Flex>
+
           <XForm
             forms={[
               {

@@ -1,6 +1,7 @@
 import { Badge, Flex, Text } from "@chakra-ui/react";
 import { XInputDate } from "./input/XInputDate";
 import { XInputFile } from "./input/XInputFile";
+import { XInputCustomFile } from "./XFormInputCustomFile";
 import { XInputMultipleCheck } from "./input/XInputMultipleCheck";
 import { XInputMultiValue } from "./input/XInputMultiValue";
 import { XInputNumber } from "./input/XInputNumber";
@@ -50,6 +51,8 @@ const renderFormItem = (form: XFormItem) => {
       return <XInputFile {...form} />;
     case "constant":
       return <Text>{form.value}</Text>;
+    case "custom-file": 
+      return <XInputCustomFile {...form} />;
     case "badge":
       return (
         <Flex>

@@ -1,0 +1,37 @@
+import { Flex, Grid, Image, Text, Card, SkeletonText } from "@chakra-ui/react";
+import { currencyFormatter } from "../input-number";
+
+interface MerchantStatsProps {
+    period?: string | Date;
+    amount?: number;
+    partner_type?: string;
+    data: any
+}
+export function MerchantStats(props: MerchantStatsProps) {
+    return (
+        <Card p={'16px 20px'}>
+            <Flex direction={'column'} gap={'20px'}>
+                <Flex gap={'12px'} align={'center'}>
+                    <Image src={'/icons/icon-statistic.svg'} alt={'icon'} />
+                    <Text fontSize={'18px'} fontWeight={'medium'} color={'#555770'}>Profit {props.partner_type?.replace('_', ' ')}</Text>
+                </Flex>
+                <Grid templateColumns={'repeat(4, 1fr)'} gap={'20px'}>
+                    {
+                        props.data?.map((item: any, i: number) => {
+                            return !item ? (
+                                <Card p={'12px 16px'} bg={ i === 0 ? '#F5F4F5' : "#FFFF"}>
+                                    <SkeletonText />
+                                </Card>
+                            ) : (
+                                <Card p={'12px 16px'} bg={ i === 0 ? '#F5F4F5' : "#FFFF"}>
+                                    <Text fontSize={'16px'} color={'#2394E5'}>{ item.month_name }</Text>
+                                    <Text fontSize={'20px'} fontWeight={'semibold'} color={'#2394E5'}>{ currencyFormatter.format(item[`profit_${props.partner_type}`] || 0) }</Text>
+                                </Card>
+                            )
+                        })
+                    }
+                </Grid>
+            </Flex>
+        </Card>
+    )
+}

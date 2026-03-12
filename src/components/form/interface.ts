@@ -14,6 +14,7 @@ export enum ConnectionStatus {
 }
 export interface XFormBase {
   label?: string;
+  hint?: string;
   prefix?: string;
   key: string;
   disabled?: boolean;
@@ -46,6 +47,8 @@ export interface XFormItemText extends XFormBase {
 export interface XFormItemFile extends XFormBase {
   type?: 'file';
   value?: string;
+  accept?: string;
+  hint?: string;
   onChange?(value: any): void;
 }
 
@@ -148,6 +151,17 @@ export interface XFormButton extends XFormBase {
   onClick?(values: any): void;
 }
 
+export interface XFormItemCustomFile extends XFormBase {
+  type?: 'custom-file'
+  accept?: string
+  value?: string
+  image?: string
+  defaultImage?: string
+  onChange?(value: any): void
+  onClick?(value: any): void
+  label_color?: string
+}
+
 export type XFormItem =
   | XFormItemText
   | XFormItemTextarea
@@ -164,4 +178,5 @@ export type XFormItem =
   | XFormItemConstant
   | XFormLink
   | XFormItemBadge
-  | XFormButton;
+  | XFormButton
+  | XFormItemCustomFile;

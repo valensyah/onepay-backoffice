@@ -20,14 +20,12 @@ import {
   WithAdminPageProps,
 } from '../../../../cookies.util';
 import { TabHistoryApproval } from '@/components/upgrade-account-forms-and-tabs/history/historyApproval';
-import { MerchantData } from '@/components/merchant-badge/interface';
 import { TabBusinessPIC } from '@/components/upgrade-account-forms-and-tabs/business-owner/TabBusinessPIC';
 import { TabTransferService } from '@/components/merchant-forms-and-tabs/transfer-service/TabTransferService';
-import { TabTopupService } from '@/components/merchant-forms-and-tabs/topup-service/TabTopupService';
 import { TabTransactionService } from '@/components/merchant-forms-and-tabs/transaction-service/TabTransactionService';
-import { TabTransferVaService } from '@/components/merchant-forms-and-tabs/transfer-va-service/TabTransferVaService';
 import { TabWithdrawService } from '@/components/merchant-forms-and-tabs/withdraw-service/TabWithdrawService';
 import { TabMidBiller } from '@/components/upgrade-account-forms-and-tabs/mid-biller/TabMidBiller';
+import { Merchant } from 'data-design/src/entity/Merchant.entity';
 
 export const getServerSideProps = generateGetServerSideProps(
   'merchant-verified',
@@ -70,7 +68,7 @@ const BASIC_TABS = [
 export default function (props: WithAdminPageProps) {
   const router = useRouter();
   const { id } = router.query;
-  const [merchant, setMerchant] = useState<MerchantData>();
+  const [merchant, setMerchant] = useState<Merchant>();
   const [loading, setLoading] = useState<boolean>(false);
   const [topup_bank, setTopupBank] = useState<any>();
   const [loading_top_up, setLoadingTopUp] = useState<boolean>(false);
