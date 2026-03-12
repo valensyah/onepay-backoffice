@@ -124,6 +124,9 @@ async function _getServerSideProps(
       },
     };
   } catch (err: any) {
+    if (err.response.status === 401){
+      return NEXT_ERROR_NOT_FOUND_PARTNER;
+    }
     return NEXT_ERROR_RETURN;
   }
 }
@@ -210,6 +213,13 @@ export async function initAuthorizationToken(token: string) {
 export const NEXT_ERROR_RETURN = {
   redirect: {
     destination: '/login',
+    permanent: false,
+  },
+};
+
+export const NEXT_ERROR_NOT_FOUND_PARTNER = {
+  redirect: {
+    destination: '/404',
     permanent: false,
   },
 };
