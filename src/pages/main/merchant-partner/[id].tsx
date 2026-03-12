@@ -15,7 +15,7 @@ import {
   DocumentsTab, 
   BankAccountTab 
 } from '@/components/merchant-partner';
-import { MerchantFormData } from '@/components/merchant-partner/types';
+import { MerchantFormData, PersonalData } from '@/components/merchant-partner/types';
 import { ValidationErrorCard, ValidationError } from '@/components/modal/ValidationErrorCard';
 import { TemplateAuthPartner } from '@/template-auth-partner';
 import { WithPartnerPageProps, generatePartnerGetServerSideProps } from 'cookies-partner.util';
@@ -68,22 +68,21 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
       akta_pendirian: '',
       surat_izin_operasional: '',
       nib_perusahaan: '',
-      nib_number: '',
+      nomor_nib_tdp_siup: '',
       npwp_perusahaan: '',
       npwp_company: '',
       surat_kuasa: '',
       akta_perubahan: '',
-      identitas_komisaris: '',
-      npwp_komisaris: '',
+      identitas_pribadi_komisaris_direksi: '',
+      npwp_komisaris_direksi: '',
+      nomor_npwp_perusahaan: '',
       nama_komisaris: '',
       ktp_komisaris: '',
       nama_lengkap: '',
-      nomor_ktp: '',
+      nik: '',
       foto_selfie_ktp: '',
       foto_ktp: '',
       akta_pendirian_pdf: '',
-      nomor_pokok_wajib_pajak: '',
-      npwp: '',
       bank_account: '',
       bank_account_name: '',
       bank_name: '',
@@ -124,15 +123,15 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
       bank_name_id: ''
     },
     pic: {
-      business_name: '',
-      business_email: '',
-      business_phone: '',
-      technical_name: '',
-      technical_email: '',
-      technical_phone: '',
-      finance_name: '',
-      finance_email: '',
-      finance_phone: '',
+      business_staff_name: '',
+      business_staff_email: '',
+      business_staff_phone: '',
+      technical_staff_name: '',
+      technical_staff_email: '',
+      technical_staff_phone: '',
+      finance_staff_name: '',
+      finance_staff_email: '',
+      finance_staff_phone: '',
       bank_account: '',
       bank_account_name: '',
       bank_name: '',
@@ -187,15 +186,15 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
       // Get PIC data for LEGAL_ENTITY from list_legal_entity_pic array
       const picData = responseMerchantData.business_type === 'LEGAL_ENTITY' 
         ? {
-            business_name: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'BUSINESS')?.name || '',
-            business_email: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'BUSINESS')?.email || '',
-            business_phone: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'BUSINESS')?.phone_number || '',
-            technical_name: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'TECHNICAL')?.name || '',
-            technical_email: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'TECHNICAL')?.email || '',
-            technical_phone: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'TECHNICAL')?.phone_number || '',
-            finance_name: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'FINANCE')?.name || '',
-            finance_email: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'FINANCE')?.email || '',
-            finance_phone: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'FINANCE')?.phone_number || ''
+            business_staff_name: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'BUSINESS')?.name || '',
+            business_staff_email: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'BUSINESS')?.email || '',
+            business_staff_phone: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'BUSINESS')?.phone_number || '',
+            technical_staff_name: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'TECHNICAL')?.name || '',
+            technical_staff_email: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'TECHNICAL')?.email || '',
+            technical_staff_phone: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'TECHNICAL')?.phone_number || '',
+            finance_staff_name: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'FINANCE')?.name || '',
+            finance_staff_email: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'FINANCE')?.email || '',
+            finance_staff_phone: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'FINANCE')?.phone_number || ''
           }
         : responseMerchantData.pic_data || {};
       
@@ -267,7 +266,7 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
               nib_perusahaan: legalEntityDocuments.nib_perusahaan || '',
               nomor_nib_tdp_siup: legalEntityDocuments.nomor_nib_tdp_siup || merchantLegalEntityDetail.nomor_nib_tdp_siup || '',
               npwp_perusahaan: legalEntityDocuments.npwp_perusahaan || '',
-              nomor_npwp_perusahaan: merchantLegalEntityDetail.nomor_npwp_perusahaan || '',
+              nomor_npwp_perusahaan: legalEntityDocuments.nomor_npwp_perusahaan || '',
               surat_kuasa: legalEntityDocuments.surat_kuasa || '',
               akta_perubahan: legalEntityDocuments.akta_perubahan || '',
               nama_komisaris: merchantLegalEntityDetail.nama_komisaris || '',
@@ -280,8 +279,6 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
               foto_selfie_ktp: personalDocuments.ktp_selfie || '',
               foto_ktp: personalDocuments.ktp || '',
               akta_pendirian_pdf: legalEntityDocuments.akta_pendirian || '',
-              nomor_pokok_wajib_pajak: merchantLegalEntityDetail.nomor_npwp_perusahaan || '',
-              npwp: merchantLegalEntityDetail.nomor_npwp_perusahaan || ''
             },
             personal: {
               ...prevData.personal,
@@ -296,15 +293,15 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
             },
             pic: {
               ...prevData.pic,
-              business_name: responseMerchantData.name || '',
-              business_email: picData.business_email || '',
-              business_phone: picData.business_phone || '',
-              technical_name: picData.technical_name || '',
-              technical_email: picData.technical_email || '',
-              technical_phone: picData.technical_phone || '',
-              finance_name: picData.finance_name || '',
-              finance_email: picData.finance_email || '',
-              finance_phone: picData.finance_phone || '',
+              business_staff_name: picData.business_staff_name || '',
+              business_staff_email: picData.business_staff_email || '',
+              business_staff_phone: picData.business_staff_phone || '',
+              technical_staff_name: picData.technical_staff_name || '',
+              technical_staff_email: picData.technical_staff_email || '',
+              technical_staff_phone: picData.technical_staff_phone || '',
+              finance_staff_name: picData.finance_staff_name || '',
+              finance_staff_email: picData.finance_staff_email || '',
+              finance_staff_phone: picData.finance_staff_phone || '',
               // Sync bank account data
               bank_account: bankData.bank_account_number || '',
               bank_account_name: bankData.bank_account_name || '',
@@ -321,12 +318,11 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
               ...commonData,
               // Personal Documents from personal_document[0]
               nama_lengkap: personalDocuments.nama_lengkap || '',
-              nomor_ktp: personalDocuments.nik || '',
+              nik: personalDocuments.nik || '',
               foto_selfie_ktp: personalDocuments.ktp_selfie || '',
               foto_ktp: personalDocuments.ktp || '',
               akta_pendirian_pdf: personalDocuments.akta_pendirian_pdf || '',
               nomor_pokok_wajib_pajak: personalDocuments.nomor_npwp || '',
-              npwp: personalDocuments.npwp || ''
             },
             personal: {
               ...prevData.personal,
@@ -341,15 +337,15 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
             },
             pic: {
               ...prevData.pic,
-              business_name: responseMerchantData.name || '',
-              business_email: picData.business_email || '',
-              business_phone: picData.business_phone || '',
-              technical_name: picData.technical_name || '',
-              technical_email: picData.technical_email || '',
-              technical_phone: picData.technical_phone || '',
-              finance_name: picData.finance_name || '',
-              finance_email: picData.finance_email || '',
-              finance_phone: picData.finance_phone || '',
+              business_staff_name: responseMerchantData.name || '',
+              business_staff_email: picData.business_staff_email || '',
+              business_staff_phone: picData.business_staff_phone || '',
+              technical_staff_name: picData.technical_staff_name || '',
+              technical_staff_email: picData.technical_staff_email || '',
+              technical_staff_phone: picData.technical_staff_phone || '',
+              finance_staff_name: picData.finance_staff_name || '',
+              finance_staff_email: picData.finance_staff_email || '',
+              finance_staff_phone: picData.finance_staff_phone || '',
               // Sync bank account data
               bank_account: bankData.bank_account_number || '',
               bank_account_name: bankData.bank_account_name || '',
@@ -503,39 +499,39 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
 
     // PIC Data Tab Validation (only for LEGAL_ENTITY)
     if (businessType === 'LEGAL_ENTITY') {
-      if (!data.pic.business_name?.trim()) {
+      if (!data.pic.business_staff_name?.trim()) {
         picDataErrors.push('Business PIC name cannot be empty');
       }
       
-      if (!data.pic.business_email?.trim()) {
+      if (!data.pic.business_staff_email?.trim()) {
         picDataErrors.push('Business PIC email cannot be empty');
       }
       
-      if (!data.pic.business_phone?.trim()) {
+      if (!data.pic.business_staff_phone?.trim()) {
         picDataErrors.push('Business PIC phone cannot be empty');
       }
       
-      if (!data.pic.technical_name?.trim()) {
+      if (!data.pic.technical_staff_name?.trim()) {
         picDataErrors.push('Technical PIC name cannot be empty');
       }
       
-      if (!data.pic.technical_email?.trim()) {
+      if (!data.pic.technical_staff_email?.trim()) {
         picDataErrors.push('Technical PIC email cannot be empty');
       }
       
-      if (!data.pic.finance_name?.trim()) {
+      if (!data.pic.finance_staff_name?.trim()) {
         picDataErrors.push('Finance PIC name cannot be empty');
       }
       
-      if (!data.pic.finance_email?.trim()) {
+      if (!data.pic.finance_staff_email?.trim()) {
         picDataErrors.push('Finance PIC email cannot be empty');
       }
       
-      if (!data.pic.technical_phone?.trim()) {
+      if (!data.pic.technical_staff_phone?.trim()) {
         picDataErrors.push('Technical PIC phone cannot be empty');
       }
       
-      if (!data.pic.finance_phone?.trim()) {
+      if (!data.pic.finance_staff_phone?.trim()) {
         picDataErrors.push('Finance PIC phone cannot be empty');
       }
     }
@@ -563,11 +559,11 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
         documentsErrors.push('NIB Perusahaan cannot be empty');
       }
       
-      if (!data.company.identitas_komisaris?.trim()) {
+      if (!data.company.identitas_pribadi_komisaris_direksi?.trim()) {
         documentsErrors.push('Identitas Pribadi Komisaris/Direksi cannot be empty');
       }
       
-      if (!data.company.npwp_komisaris?.trim()) {
+      if (!data.company.npwp_komisaris_direksi?.trim()) {
         documentsErrors.push('NPWP Komisaris/Direksi cannot be empty');
       }
       
@@ -585,15 +581,11 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
         documentsErrors.push('Foto Selfie dengan KTP cannot be empty');
       }
 
-      if (!currentData.npwp?.trim()) {
-        documentsErrors.push('NPWP cannot be empty');
-      }
-
-      if (!currentData.nomor_ktp?.trim()) {
+      if (!(currentData as PersonalData).nomor_ktp?.trim()) {
         documentsErrors.push('Nomor KTP cannot be empty');
       }
 
-      if (!currentData.nomor_pokok_wajib_pajak?.trim()) {
+      if (!(currentData as PersonalData).nomor_pokok_wajib_pajak?.trim()) {
         documentsErrors.push('Nomor NPWP cannot be empty');
       }
     }
@@ -713,6 +705,7 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
         const response = await axios.post('/kyc/onboarding-personal', personalPayload);
         
         toast({
+          position: 'top',
           title: 'Success',
           description: 'Personal KYC data submitted successfully',
           status: 'success',
@@ -736,23 +729,23 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
           company_name: data.company.company_name,
           pic_phone_number: data.company.pic_phone_number,
           business_logo: data.company.business_logo,
-          business_staff_name: data.pic.business_name,
-          business_staff_email: data.pic.business_email,
-          business_staff_phone: data.pic.business_phone,
-          technic_staff_name: data.pic.technical_name,
-          technic_staff_email: data.pic.technical_email,
-          technic_staff_phone: data.pic.technical_phone,
-          finance_staff_name: data.pic.finance_name,
-          finance_staff_email: data.pic.finance_email,
-          finance_staff_phone: data.pic.finance_phone,
+          business_staff_name: data.pic.business_staff_name,
+          business_staff_email: data.pic.business_staff_email,
+          business_staff_phone: data.pic.business_staff_phone,
+          technic_staff_name: data.pic.technical_staff_name,
+          technic_staff_email: data.pic.technical_staff_email,
+          technic_staff_phone: data.pic.technical_staff_phone,
+          finance_staff_name: data.pic.finance_staff_name,
+          finance_staff_email: data.pic.finance_staff_email,
+          finance_staff_phone: data.pic.finance_staff_phone,
           nama_lengkap_komisaris: data.company.nama_lengkap,
-          nomor_nik_komisaris: data.company.nomor_ktp,
-          nomor_nib_tdp_siup: data.company.nib_number,
-          nomor_npwp_perusahaan: data.company.npwp_perusahaan,
+          nomor_nik_komisaris: data.company.nik,
+          nomor_nib_tdp_siup: data.company.nomor_nib_tdp_siup,
+          nomor_npwp_perusahaan: data.company.nomor_npwp_perusahaan,
           akta_pendirian: data.company.akta_pendirian,
           nib_perusahaan: data.company.nib_perusahaan,
-          identitas_pribadi_komisaris_direksi: data.company.identitas_komisaris,
-          npwp_komisaris_direksi: data.company.npwp_komisaris,
+          identitas_pribadi_komisaris_direksi: data.company.identitas_pribadi_komisaris_direksi,
+          npwp_komisaris_direksi: data.company.npwp_komisaris_direksi,
           surat_izin_operasional: data.company.surat_izin_operasional,
           npwp_perusahaan: data.company.npwp_perusahaan,
           surat_kuasa: data.company.surat_kuasa,

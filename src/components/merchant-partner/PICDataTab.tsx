@@ -31,14 +31,14 @@ export function PICDataTab({
                   placeholder: 'Enter name',
                   required: true,
                   type: 'text',
-                  value: data.pic.business_name,
+                  value: data.pic.business_staff_name,
                   disabled: isApproved,
                   onChange: (value: any) => {
                     setData({
                       ...data,
                       pic: {
                         ...data.pic,
-                        business_name: value,
+                        business_staff_name: value,
                       },
                     });
                   }
@@ -49,14 +49,14 @@ export function PICDataTab({
                   placeholder: 'Enter mobile number',
                   required: true,
                   type: 'text',
-                  value: data.pic.business_phone,
+                  value: data.pic.business_staff_phone,
                   disabled: isApproved,
                   onChange: (value: any) => {
                     setData({
                       ...data,
                       pic: {
                         ...data.pic,
-                        business_phone: value,
+                        business_staff_phone: value,
                       },
                     });
                   }
@@ -71,14 +71,14 @@ export function PICDataTab({
                   placeholder: 'Enter email',
                   required: true,
                   type: 'text',
-                  value: data.pic.business_email,
+                  value: data.pic.business_staff_email,
                   disabled: isApproved,
                   onChange: (value: any) => {
                     setData({
                       ...data,
                       pic: {
                         ...data.pic,
-                        business_email: value,
+                        business_staff_email: value,
                       },
                     });
                   }
@@ -114,14 +114,14 @@ export function PICDataTab({
                     placeholder: 'Enter name',
                     required: true,
                     type: 'text',
-                    value: data.pic.technical_name,
+                    value: data.pic.technical_staff_name,
                     disabled: isApproved,
                     onChange: (value: any) => {
                       setData({
                         ...data,
                         pic: {
                           ...data.pic,
-                          technical_name: value,
+                          technical_staff_name: value,
                         },
                       });
                     }
@@ -138,14 +138,14 @@ export function PICDataTab({
                     placeholder: 'Enter email',
                     required: true,
                     type: 'text',
-                    value: data.pic.technical_email,
+                    value: data.pic.technical_staff_email,
                     disabled: isApproved,
                     onChange: (value: any) => {
                       setData({
                         ...data,
                         pic: {
                           ...data.pic,
-                          technical_email: value,
+                          technical_staff_email: value,
                         },
                       });
                     }
@@ -164,14 +164,14 @@ export function PICDataTab({
                   placeholder: 'Enter mobile number',
                   required: true,
                   type: 'text',
-                  value: data.pic.technical_phone,
+                  value: data.pic.technical_staff_phone,
                   disabled: isApproved,
                   onChange: (value: any) => {
                     setData({
                       ...data,
                       pic: {
                         ...data.pic,
-                        technical_phone: value,
+                        technical_staff_phone: value,
                       },
                     });
                   }
@@ -207,14 +207,14 @@ export function PICDataTab({
                     placeholder: 'Enter name',
                     required: true,
                     type: 'text',
-                    value: data.pic.finance_name,
+                    value: data.pic.finance_staff_name,
                     disabled: isApproved,
                     onChange: (value: any) => {
                       setData({
                         ...data,
                         pic: {
                           ...data.pic,
-                          finance_name: value,
+                          finance_staff_name: value,
                         },
                       });
                     }
@@ -231,14 +231,14 @@ export function PICDataTab({
                     placeholder: 'Enter email',
                     required: true,
                     type: 'text',
-                    value: data.pic.finance_email,
+                    value: data.pic.finance_staff_email,
                     disabled: isApproved,
                     onChange: (value: any) => {
                       setData({
                         ...data,
                         pic: {
                           ...data.pic,
-                          finance_email: value,
+                          finance_staff_email: value,
                         },
                       });
                     }
@@ -257,14 +257,14 @@ export function PICDataTab({
                   placeholder: 'Enter mobile number',
                   required: true,
                   type: 'text',
-                  value: data.pic.finance_phone,
+                  value: data.pic.finance_staff_phone,
                   disabled: isApproved,
                   onChange: (value: any) => {
                     setData({
                       ...data,
                       pic: {
                         ...data.pic,
-                        finance_phone: value,
+                        finance_staff_phone: value,
                       },
                     });
                   }
