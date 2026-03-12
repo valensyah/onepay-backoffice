@@ -15,6 +15,7 @@ import {
   DocumentsTab, 
   BankAccountTab 
 } from '@/components/merchant-partner';
+import { ValidationErrorCard, ValidationError } from '@/components/modal/ValidationErrorCard';
 import { TemplateAuthPartner } from '@/template-auth-partner';
 import { WithPartnerPageProps, generatePartnerGetServerSideProps } from 'cookies-partner.util';
 import axios from 'axios';
@@ -29,6 +30,8 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
   const [merchantData, setMerchantData] = useState<any>(null);
   const [isApproved, setIsApproved] = useState<boolean>(false);
   const [isDataLoading, setIsDataLoading] = useState<boolean>(true);
+  const [showValidationCard, setShowValidationCard] = useState<boolean>(false);
+  const [validationErrors, setValidationErrors] = useState<ValidationError[]>([]);
   const toast = useToast();
   
   // Business type state
@@ -399,6 +402,242 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
     }
   }, [id]);
 
+  // Validation function
+  const validateAllTabs = (): boolean => {
+    const businessInformationErrors: string[] = [];
+    const picDataErrors: string[] = [];
+    const documentsErrors: string[] = [];
+    const bankAccountErrors: string[] = [];
+
+    const currentData = businessType === 'LEGAL_ENTITY' ? data.company : data.personal;
+
+    // Business Information Tab Validation
+    if (!currentData.business_name?.trim()) {
+      businessInformationErrors.push('Business name cannot be empty');
+    }
+    
+    if (businessType === 'LEGAL_ENTITY' && !currentData.company_name?.trim()) {
+      businessInformationErrors.push('Company name cannot be empty');
+    }
+    
+    // Business logo validation
+    if (!currentData.business_logo?.trim()) {
+      businessInformationErrors.push('Business logo cannot be empty');
+    }
+
+    // Entity Type validation (Legal Entity only)
+    if (businessType === 'LEGAL_ENTITY' && (!currentData.entity_detail_id || currentData.entity_detail_id === 0)) {
+      businessInformationErrors.push('Please select your entity type');
+    }
+
+    // Role validation
+    if (!currentData.pic_role_id || currentData.pic_role_id === 0) {
+      businessInformationErrors.push('Please select your role');
+    }
+
+    if (!currentData.pic_phone_number?.trim()) {
+      businessInformationErrors.push('PIC phone number cannot be empty');
+    }
+
+    // Website is optional, so no validation needed
+
+    // Business Line validation
+    if (!currentData.business_line_id || currentData.business_line_id === 0) {
+      businessInformationErrors.push('Please select your industry');
+    }
+
+    // Number of Employees validation
+    if (!currentData.number_of_employees_id || currentData.number_of_employees_id === 0) {
+      businessInformationErrors.push('Please select number of employees');
+    }
+
+    // Transaction Size validation
+    if (!currentData.transaction_size_monthly_id || currentData.transaction_size_monthly_id === 0) {
+      businessInformationErrors.push('Please select your monthly transaction size');
+    }
+
+    // Address validation - only for Legal Entity
+    if (businessType === 'LEGAL_ENTITY') {
+      if (!currentData.address?.trim()) {
+        businessInformationErrors.push('Address cannot be empty');
+      }
+
+      // Province validation
+      if (!currentData.province_id || currentData.province_id === '' || !currentData.province_name?.trim()) {
+        businessInformationErrors.push('Please select a province');
+      }
+
+      // City validation
+      if (!currentData.city_id || currentData.city_id === '' || !currentData.city_name?.trim()) {
+        businessInformationErrors.push('Please select a city');
+      }
+
+      // District validation
+      if (!currentData.district_id || currentData.district_id === '' || !currentData.district_name?.trim()) {
+        businessInformationErrors.push('Please select a district');
+      }
+
+      // Subdistrict validation
+      if (!currentData.subdistrict_id || currentData.subdistrict_id === '' || !currentData.subdistrict_name?.trim()) {
+        businessInformationErrors.push('Please select a subdistrict');
+      }
+    }
+
+    // PIC Data Tab Validation (only for LEGAL_ENTITY)
+    if (businessType === 'LEGAL_ENTITY') {
+      if (!data.pic.business_name?.trim()) {
+        picDataErrors.push('Business PIC name cannot be empty');
+      }
+      
+      if (!data.pic.business_email?.trim()) {
+        picDataErrors.push('Business PIC email cannot be empty');
+      }
+      
+      if (!data.pic.business_phone?.trim()) {
+        picDataErrors.push('Business PIC phone cannot be empty');
+      }
+      
+      if (!data.pic.technical_name?.trim()) {
+        picDataErrors.push('Technical PIC name cannot be empty');
+      }
+      
+      if (!data.pic.technical_email?.trim()) {
+        picDataErrors.push('Technical PIC email cannot be empty');
+      }
+      
+      if (!data.pic.finance_name?.trim()) {
+        picDataErrors.push('Finance PIC name cannot be empty');
+      }
+      
+      if (!data.pic.finance_email?.trim()) {
+        picDataErrors.push('Finance PIC email cannot be empty');
+      }
+      
+      if (!data.pic.technical_phone?.trim()) {
+        picDataErrors.push('Technical PIC phone cannot be empty');
+      }
+      
+      if (!data.pic.finance_phone?.trim()) {
+        picDataErrors.push('Finance PIC phone cannot be empty');
+      }
+    }
+
+    // Documents Tab Validation
+    if (!currentData.nama_lengkap?.trim()) {
+      documentsErrors.push('Nama lengkap cannot be empty');
+    }
+
+    if (businessType === 'LEGAL_ENTITY') {
+      // Legal Entity specific document validation
+      if (!currentData.akta_pendirian?.trim()) {
+        documentsErrors.push('Akta Pendirian cannot be empty');
+      }
+      
+      if (!currentData.npwp_perusahaan?.trim()) {
+        documentsErrors.push('NPWP Perusahaan cannot be empty');
+      }
+      
+      if (!currentData.surat_izin_operasional?.trim()) {
+        documentsErrors.push('Surat Izin Operasional cannot be empty');
+      }
+      
+      if (!currentData.nib_perusahaan?.trim()) {
+        documentsErrors.push('NIB Perusahaan cannot be empty');
+      }
+      
+      if (!currentData.identitas_pribadi_komisaris_direksi?.trim()) {
+        documentsErrors.push('Identitas Pribadi Komisaris/Direksi cannot be empty');
+      }
+      
+      if (!currentData.npwp_komisaris_direksi?.trim()) {
+        documentsErrors.push('NPWP Komisaris/Direksi cannot be empty');
+      }
+      
+      if (!currentData.surat_kuasa?.trim()) {
+        documentsErrors.push('Surat Kuasa cannot be empty');
+      }
+
+    } else {
+      // Personal type specific document validation
+      if (!currentData.foto_ktp?.trim()) {
+        documentsErrors.push('Foto KTP cannot be empty');
+      }
+
+      if (!currentData.foto_selfie_ktp?.trim()) {
+        documentsErrors.push('Foto Selfie dengan KTP cannot be empty');
+      }
+
+      if (!currentData.npwp?.trim()) {
+        documentsErrors.push('NPWP cannot be empty');
+      }
+
+      if (!currentData.nomor_ktp?.trim()) {
+        documentsErrors.push('Nomor KTP cannot be empty');
+      }
+
+      if (!currentData.nomor_pokok_wajib_pajak?.trim()) {
+        documentsErrors.push('Nomor NPWP cannot be empty');
+      }
+    }
+
+    // Bank Account Tab Validation
+    if (!currentData.bank_account?.trim()) {
+      bankAccountErrors.push('Bank account number cannot be empty');
+    }
+
+    if (!currentData.bank_account_name?.trim()) {
+      bankAccountErrors.push('Bank account name cannot be empty');
+    }
+
+    if (!currentData.bank_name?.trim()) {
+      bankAccountErrors.push('Bank name cannot be empty');
+    }
+
+    // bank_name_id only required for Legal Entity
+    if (businessType === 'LEGAL_ENTITY' && (!currentData.bank_name_id || currentData.bank_name_id === '')) {
+      bankAccountErrors.push('Please select a bank');
+    }
+
+    // Collect all validation errors
+    const modalValidationErrors: ValidationError[] = [];
+    
+    if (businessInformationErrors.length > 0) {
+      modalValidationErrors.push({
+        tab: 'Tabs Business Information',
+        errors: businessInformationErrors
+      });
+    }
+
+    if (picDataErrors.length > 0) {
+      modalValidationErrors.push({
+        tab: 'Tabs PIC Data',
+        errors: picDataErrors
+      });
+    }
+
+    if (documentsErrors.length > 0) {
+      modalValidationErrors.push({
+        tab: 'Tabs Documents',
+        errors: documentsErrors
+      });
+    }
+
+    if (bankAccountErrors.length > 0) {
+      modalValidationErrors.push({
+        tab: 'Tabs Bank Account',
+        errors: bankAccountErrors
+      });
+    }
+
+    if (modalValidationErrors.length > 0) {
+      setValidationErrors(modalValidationErrors);
+      setShowValidationCard(true);
+      return false;
+    }
+    
+    return true;
+  };
+
   // Save Data handler
   const handleSaveData = () => {
     setLoading(true);
@@ -410,13 +649,134 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
   };
 
   // Submit handler
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    if (!validateAllTabs()) {
+      return;
+    }
+    
     setLoading(true);
-    console.log('Submitting form...', data);
-    setTimeout(() => {
+    
+    try {
+      if (businessType === 'PERSONAL') {
+        const personalPayload = {
+          nama_lengkap: data.personal.nama_lengkap,
+          business_name: data.personal.business_name,
+          business_logo: data.personal.business_logo,
+          business_line_id: data.personal.business_line_id,
+          number_of_employees_id: data.personal.number_of_employees_id,
+          transaction_size_monthly_id: data.personal.transaction_size_monthly_id,
+          pic_role_id: data.personal.pic_role_id,
+          website: data.personal.website || undefined,
+          pic_phone_number: data.personal.pic_phone_number,
+          ktp: data.personal.foto_ktp,
+          ktp_selfie: data.personal.foto_selfie_ktp,
+          npwp: data.personal.npwp,
+          nomor_npwp: data.personal.nomor_pokok_wajib_pajak,
+          nomor_ktp: data.personal.nomor_ktp,
+          bank_account: data.personal.bank_account,
+          bank_account_name: data.personal.bank_account_name,
+          bank_name: data.personal.bank_name,
+          bank_name_id: parseInt(data.personal.bank_name_id),
+          province_id: parseInt(data.personal.province_id),
+          province_name: data.personal.province_name,
+          city_id: parseInt(data.personal.city_id),
+          city_name: data.personal.city_name,
+          district_id: parseInt(data.personal.district_id),
+          district_name: data.personal.district_name,
+          subdistrict_id: parseInt(data.personal.subdistrict_id),
+          subdistrict_name: data.personal.subdistrict_name,
+          address: data.personal.address,
+          merchant_id: parseInt(id as string)
+        };
+
+        const response = await axios.post('/kyc/onboarding-personal', personalPayload);
+        
+        toast({
+          title: 'Success',
+          description: 'Personal KYC data submitted successfully',
+          status: 'success',
+          duration: 5000,
+          isClosable: true,
+        });
+        
+        // Refresh merchant data after successful submission
+        if (id) {
+          await fetchMerchantData(id as string);
+        }
+      } else if (businessType === 'LEGAL_ENTITY') {
+        const legalEntityPayload = {
+          entity_detail_id: data.company.entity_detail_id,
+          business_line_id: data.company.business_line_id,
+          number_of_employees_id: data.company.number_of_employees_id,
+          transaction_size_monthly_id: data.company.transaction_size_monthly_id,
+          pic_role_id: data.company.pic_role_id,
+          website: data.company.website || undefined,
+          business_name: data.company.business_name,
+          company_name: data.company.company_name,
+          pic_phone_number: data.company.pic_phone_number,
+          business_logo: data.company.business_logo,
+          business_staff_name: data.pic.business_name,
+          business_staff_email: data.pic.business_email,
+          business_staff_phone: data.pic.business_phone,
+          technic_staff_name: data.pic.technical_name,
+          technic_staff_email: data.pic.technical_email,
+          technic_staff_phone: data.pic.technical_phone,
+          finance_staff_name: data.pic.finance_name,
+          finance_staff_email: data.pic.finance_email,
+          finance_staff_phone: data.pic.finance_phone,
+          nama_lengkap_komisaris: data.company.nama_lengkap,
+          nomor_nik_komisaris: data.company.nik,
+          nomor_nib_tdp_siup: data.company.nomor_nib_tdp_siup,
+          nomor_npwp_perusahaan: data.company.npwp_perusahaan,
+          akta_pendirian: data.company.akta_pendirian,
+          nib_perusahaan: data.company.nib_perusahaan,
+          identitas_pribadi_komisaris_direksi: data.company.identitas_pribadi_komisaris_direksi,
+          npwp_komisaris_direksi: data.company.npwp_komisaris_direksi,
+          surat_izin_operasional: data.company.surat_izin_operasional,
+          npwp_perusahaan: data.company.npwp_perusahaan,
+          surat_kuasa: data.company.surat_kuasa,
+          akta_perubahan: data.company.akta_perubahan || undefined,
+          province_id: parseInt(data.company.province_id),
+          province_name: data.company.province_name,
+          city_id: parseInt(data.company.city_id),
+          city_name: data.company.city_name,
+          district_id: parseInt(data.company.district_id),
+          district_name: data.company.district_name,
+          subdistrict_id: parseInt(data.company.subdistrict_id),
+          subdistrict_name: data.company.subdistrict_name,
+          address: data.company.address,
+          bank_account: data.company.bank_account,
+          bank_account_name: data.company.bank_account_name,
+          bank_name: data.company.bank_name,
+          bank_name_id: parseInt(data.company.bank_name_id),
+          merchant_id: parseInt(id as string)
+        };
+
+        const response = await axios.post('/kyc/onboarding-company', legalEntityPayload);
+        
+        toast({
+          title: 'Success',
+          description: 'Legal entity KYC data submitted successfully',
+          status: 'success',
+          duration: 5000,
+          isClosable: true,
+        });
+        
+        // Refresh merchant data after successful submission
+        if (id) {
+          await fetchMerchantData(id as string);
+        }
+      }
+    } catch (error: any) {
+      console.error('Submit error:', error);
+      toast({
+        title: 'Error',
+        description: error.response?.data?.message || 'Failed to submit data',
+        ...defaultErrorToastProps
+      });
+    } finally {
       setLoading(false);
-      alert('Form submitted successfully!');
-    }, 1500);
+    }
   };
 
   // Loading state
@@ -462,6 +822,14 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
               { label: 'Detail' },
             ]}
           />
+
+          {/* Validation Error Card */}
+          {showValidationCard && (
+            <ValidationErrorCard
+              validationErrors={validationErrors}
+              onClose={() => setShowValidationCard(false)}
+            />
+          )}
 
           <Flex justify="space-between" align="center">
             <Back />
@@ -649,6 +1017,7 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
           </TabPanels>
         </Tabs>
       </Flex>
+      
     </TemplateAuthPartner>
   );
 }

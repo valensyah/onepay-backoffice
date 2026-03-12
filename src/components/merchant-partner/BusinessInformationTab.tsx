@@ -225,6 +225,10 @@ export function BusinessInformationTab({
                                 ...data.company,
                                 business_logo: '',
                               },
+                              personal: {
+                                ...data.personal,
+                                business_logo: '',
+                              },
                             });
                             setCompanyLogo('');
                             return;
@@ -239,6 +243,10 @@ export function BusinessInformationTab({
                             ...data,
                             company: {
                               ...data.company,
+                              business_logo,
+                            },
+                            personal: {
+                              ...data.personal,
                               business_logo,
                             },
                           });
@@ -334,6 +342,10 @@ export function BusinessInformationTab({
                         ...data.company,
                         entity_detail_id: value,
                       },
+                      personal: {
+                        ...data.personal,
+                        entity_detail_id: value,
+                      },
                     });
                   }
                 }
@@ -381,6 +393,10 @@ export function BusinessInformationTab({
                               ...data.company,
                               business_name: value,
                             },
+                            personal: {
+                              ...data.personal,
+                              business_name: value,
+                            },
                           });
                         }
                       }
@@ -405,6 +421,11 @@ export function BusinessInformationTab({
                             ...data,
                             company: {
                               ...data.company,
+                              role: value,
+                              pic_role_id: value,
+                            },
+                            personal: {
+                              ...data.personal,
                               role: value,
                               pic_role_id: value,
                             },
@@ -435,6 +456,10 @@ export function BusinessInformationTab({
                               ...data.company,
                               website: value,
                             },
+                            personal: {
+                              ...data.personal,
+                              website: value,
+                            },
                           });
                         }
                       }
@@ -457,6 +482,10 @@ export function BusinessInformationTab({
                             ...data,
                             company: {
                               ...data.company,
+                              pic_phone_number,
+                            },
+                            personal: {
+                              ...data.personal,
                               pic_phone_number,
                             },
                           });
@@ -489,6 +518,10 @@ export function BusinessInformationTab({
                               ...data.company,
                               business_name: value,
                             },
+                            personal: {
+                              ...data.personal,
+                              business_name: value,
+                            },
                           });
                         }
                       }
@@ -512,6 +545,10 @@ export function BusinessInformationTab({
                             ...data,
                             company: {
                               ...data.company,
+                              company_name: value,
+                            },
+                            personal: {
+                              ...data.personal,
                               company_name: value,
                             },
                           });
@@ -542,6 +579,10 @@ export function BusinessInformationTab({
                               ...data.company,
                               website: value,
                             },
+                            personal: {
+                              ...data.personal,
+                              website: value,
+                            },
                           });
                         }
                       }
@@ -565,6 +606,11 @@ export function BusinessInformationTab({
                             ...data,
                             company: {
                               ...data.company,
+                              role: value,
+                              pic_role_id: value,
+                            },
+                            personal: {
+                              ...data.personal,
                               role: value,
                               pic_role_id: value,
                             },
@@ -594,6 +640,10 @@ export function BusinessInformationTab({
                             ...data,
                             company: {
                               ...data.company,
+                              pic_phone_number,
+                            },
+                            personal: {
+                              ...data.personal,
                               pic_phone_number,
                             },
                           });
@@ -644,6 +694,11 @@ export function BusinessInformationTab({
                         industry: value,
                         business_line_id: value,
                       },
+                      personal: {
+                        ...data.personal,
+                        industry: value,
+                        business_line_id: value,
+                      },
                     });
                   }
                 }
@@ -671,6 +726,11 @@ export function BusinessInformationTab({
                         employee_count: value,
                         number_of_employees_id: value,
                       },
+                      personal: {
+                        ...data.personal,
+                        employee_count: value,
+                        number_of_employees_id: value,
+                      },
                     });
                   }
               }
@@ -694,6 +754,11 @@ export function BusinessInformationTab({
                       ...data,
                       company: {
                         ...data.company,
+                        transaction_size: value,
+                        transaction_size_monthly_id: value,
+                      },
+                      personal: {
+                        ...data.personal,
                         transaction_size: value,
                         transaction_size_monthly_id: value,
                       },
@@ -756,6 +821,17 @@ export function BusinessInformationTab({
                         subdistrict_id: '',
                         subdistrict_name: '',
                       },
+                      personal: {
+                        ...data.personal,
+                        province_id,
+                        province_name,
+                        city_id: '',
+                        city_name: '',
+                        district_id: '',
+                        district_name: '',
+                        subdistrict_id: '',
+                        subdistrict_name: '',
+                      },
                     });
                     fetchCities(province_id);
                   },
@@ -781,6 +857,15 @@ export function BusinessInformationTab({
                       ...data,
                       company: {
                         ...data.company,
+                        city_id,
+                        city_name,
+                        district_id: '',
+                        district_name: '',
+                        subdistrict_id: '',
+                        subdistrict_name: '',
+                      },
+                      personal: {
+                        ...data.personal,
                         city_id,
                         city_name,
                         district_id: '',
@@ -826,6 +911,13 @@ export function BusinessInformationTab({
                         subdistrict_id: '',
                         subdistrict_name: '',
                       },
+                      personal: {
+                        ...data.personal,
+                        district_id,
+                        district_name,
+                        subdistrict_id: '',
+                        subdistrict_name: '',
+                      },
                     });
                     if (data.company.province_id && data.company.city_id) {
                       fetchSubdistricts(Number(data.company.province_id), Number(data.company.city_id), district_id);
@@ -856,6 +948,11 @@ export function BusinessInformationTab({
                         subdistrict_id,
                         subdistrict_name,
                       },
+                      personal: {
+                        ...data.personal,
+                        subdistrict_id,
+                        subdistrict_name,
+                      },
                     });
                   },
                 }
@@ -879,6 +976,10 @@ export function BusinessInformationTab({
                       ...data,
                       company: {
                         ...data.company,
+                        address: value,
+                      },
+                      personal: {
+                        ...data.personal,
                         address: value,
                       },
                     });
