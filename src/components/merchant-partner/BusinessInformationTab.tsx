@@ -75,7 +75,7 @@ export function BusinessInformationTab({
   // Initialize entity type when data changes
   useEffect(() => {
     if (data.company.entity_detail_id) {
-      setEntityType(data.company.entity_detail_id);
+      setEntityType(String(data.company.entity_detail_id));
     }
   }, [data.company.entity_detail_id]);
 
@@ -414,7 +414,7 @@ export function BusinessInformationTab({
                         required: true,
                         type: 'dropdown',
                         options: convertToOptions(list_pic_role),
-                        value: data.company.pic_role_id,
+                        value: data.company.pic_role_id ?? undefined,
                         disabled: isApproved,
                         onChange: (value: any) => {
                           setData({
@@ -549,7 +549,6 @@ export function BusinessInformationTab({
                             },
                             personal: {
                               ...data.personal,
-                              company_name: value,
                             },
                           });
                         }
@@ -599,7 +598,7 @@ export function BusinessInformationTab({
                         required: true,
                         type: 'dropdown',
                         options: convertToOptions(list_pic_role),
-                        value: data.company.pic_role_id,
+                        value: data.company.pic_role_id ?? undefined,
                         disabled: isApproved,
                         onChange: (value: any) => {
                           setData({
@@ -684,7 +683,7 @@ export function BusinessInformationTab({
                   required: true,
                   type: 'dropdown',
                   options: convertToOptions(list_business_line),
-                  value: data.company.business_line_id,
+                  value: data.company.business_line_id ?? undefined,
                   disabled: isApproved,
                   onChange: (value: any) => {
                     setData({
@@ -716,7 +715,7 @@ export function BusinessInformationTab({
                   required: true,
                   type: 'dropdown',
                   options: convertToOptions(list_number_of_employees),
-                  value: data.company.number_of_employees_id,
+                  value: data.company.number_of_employees_id ?? undefined,
                   disabled: isApproved,
                   onChange: (value: any) => {
                     setData({
@@ -747,7 +746,7 @@ export function BusinessInformationTab({
                   required: true,
                   type: 'dropdown',
                   options: convertToOptions(list_transaction_size_monthly),
-                  value: data.company.transaction_size_monthly_id,
+                  value: data.company.transaction_size_monthly_id ?? undefined,
                   disabled: isApproved,
                   onChange: (value: any) => {
                     setData({
@@ -802,7 +801,7 @@ export function BusinessInformationTab({
                     label: p.value,
                     value: p.id,
                   })),
-                  value: data.company.province_id,
+                  value: data.company.province_id ?? undefined,
                   disabled: isApproved,
                   onChange(province_id: any) {
                     const province_name = list_province.find(
@@ -847,7 +846,7 @@ export function BusinessInformationTab({
                     label: p.value,
                     value: p.id,
                   })),
-                  value: data.company.city_id,
+                  value: data.company.city_id ?? undefined,
                   disabled: isApproved,
                   onChange(city_id: any) {
                     const city_name = list_city.find(
@@ -896,7 +895,7 @@ export function BusinessInformationTab({
                     label: p.value,
                     value: p.id,
                   })),
-                  value: data.company.district_id,
+                  value: data.company.district_id ?? undefined,
                   disabled: isApproved,
                   onChange(district_id: any) {
                     const district_name = list_district.find(
@@ -935,7 +934,7 @@ export function BusinessInformationTab({
                     label: p.value,
                     value: p.id,
                   })),
-                  value: data.company.subdistrict_id,
+                  value: data.company.subdistrict_id ?? undefined,
                   disabled: isApproved,
                   onChange(subdistrict_id: any) {
                     const subdistrict_name = list_subdistrict.find(

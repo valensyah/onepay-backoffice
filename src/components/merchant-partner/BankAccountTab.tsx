@@ -153,9 +153,9 @@ export function BankAccountTab({
                     const bankFromData = currentData.bank_name_id;
                     if (bankFromData) {
                       const matchingBank = list_bank_name.find(bank => bank.channel_code === bankFromData);
-                      return matchingBank ? matchingBank.id : null;
+                      return matchingBank ? matchingBank.id : undefined;
                     }
-                    return null;
+                    return undefined;
                   })(),
                   disabled: isApproved,
                   onChange(bank_name_id: any) {
