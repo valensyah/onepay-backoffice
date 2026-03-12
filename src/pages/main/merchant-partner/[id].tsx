@@ -15,6 +15,7 @@ import {
   DocumentsTab, 
   BankAccountTab 
 } from '@/components/merchant-partner';
+import { MerchantFormData } from '@/components/merchant-partner/types';
 import { ValidationErrorCard, ValidationError } from '@/components/modal/ValidationErrorCard';
 import { TemplateAuthPartner } from '@/template-auth-partner';
 import { WithPartnerPageProps, generatePartnerGetServerSideProps } from 'cookies-partner.util';
@@ -39,7 +40,7 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
   const [entityType, setEntityType] = useState<string>('PT');
 
   // Form data state
-  const [data, setData] = useState({
+  const [data, setData] = useState<MerchantFormData>({
     company: {
       business_name: '',
       company_name: '',
@@ -49,11 +50,11 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
       industry: '',
       employee_count: '',
       transaction_size: '',
-      entity_detail_id: null as number | null,
-      business_line_id: null as number | null,
-      number_of_employees_id: null as number | null,
-      transaction_size_monthly_id: null as number | null,
-      pic_role_id: null as number | null,
+      entity_detail_id: null,
+      business_line_id: null,
+      number_of_employees_id: null,
+      transaction_size_monthly_id: null,
+      pic_role_id: null,
       province_id: '',
       province_name: '',
       district_id: '',
@@ -96,11 +97,11 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
       industry: '',
       employee_count: '',
       transaction_size: '',
-      entity_detail_id: null as number | null,
-      business_line_id: null as number | null,
-      number_of_employees_id: null as number | null,
-      transaction_size_monthly_id: null as number | null,
-      pic_role_id: null as number | null,
+      entity_detail_id: null,
+      business_line_id: null,
+      number_of_employees_id: null,
+      transaction_size_monthly_id: null,
+      pic_role_id: null,
       province_id: '',
       province_name: '',
       district_id: '',
@@ -186,15 +187,15 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
       // Get PIC data for LEGAL_ENTITY from list_legal_entity_pic array
       const picData = responseMerchantData.business_type === 'LEGAL_ENTITY' 
         ? {
-            business_name: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'BUSINESS')?.name || '',
-            business_email: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'BUSINESS')?.email || '',
-            business_phone: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'BUSINESS')?.phone_number || '',
-            technical_name: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'TECHNICAL')?.name || '',
-            technical_email: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'TECHNICAL')?.email || '',
-            technical_phone: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'TECHNICAL')?.phone_number || '',
-            finance_name: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'FINANCE')?.name || '',
-            finance_email: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'FINANCE')?.email || '',
-            finance_phone: responseMerchantData.list_legal_entity_pic?.find(pic => pic.type === 'FINANCE')?.phone_number || ''
+            business_name: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'BUSINESS')?.name || '',
+            business_email: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'BUSINESS')?.email || '',
+            business_phone: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'BUSINESS')?.phone_number || '',
+            technical_name: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'TECHNICAL')?.name || '',
+            technical_email: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'TECHNICAL')?.email || '',
+            technical_phone: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'TECHNICAL')?.phone_number || '',
+            finance_name: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'FINANCE')?.name || '',
+            finance_email: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'FINANCE')?.email || '',
+            finance_phone: responseMerchantData.list_legal_entity_pic?.find((pic: any) => pic.type === 'FINANCE')?.phone_number || ''
           }
         : responseMerchantData.pic_data || {};
       
@@ -433,7 +434,7 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
       businessInformationErrors.push('Business name cannot be empty');
     }
     
-    if (businessType === 'LEGAL_ENTITY' && !currentData.company_name?.trim()) {
+    if (businessType === 'LEGAL_ENTITY' && !data.company.company_name?.trim()) {
       businessInformationErrors.push('Company name cannot be empty');
     }
     
@@ -546,31 +547,31 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
 
     if (businessType === 'LEGAL_ENTITY') {
       // Legal Entity specific document validation
-      if (!currentData.akta_pendirian?.trim()) {
+      if (!data.company.akta_pendirian?.trim()) {
         documentsErrors.push('Akta Pendirian cannot be empty');
       }
       
-      if (!currentData.npwp_perusahaan?.trim()) {
+      if (!data.company.npwp_perusahaan?.trim()) {
         documentsErrors.push('NPWP Perusahaan cannot be empty');
       }
       
-      if (!currentData.surat_izin_operasional?.trim()) {
+      if (!data.company.surat_izin_operasional?.trim()) {
         documentsErrors.push('Surat Izin Operasional cannot be empty');
       }
       
-      if (!currentData.nib_perusahaan?.trim()) {
+      if (!data.company.nib_perusahaan?.trim()) {
         documentsErrors.push('NIB Perusahaan cannot be empty');
       }
       
-      if (!currentData.identitas_pribadi_komisaris_direksi?.trim()) {
+      if (!data.company.identitas_komisaris?.trim()) {
         documentsErrors.push('Identitas Pribadi Komisaris/Direksi cannot be empty');
       }
       
-      if (!currentData.npwp_komisaris_direksi?.trim()) {
+      if (!data.company.npwp_komisaris?.trim()) {
         documentsErrors.push('NPWP Komisaris/Direksi cannot be empty');
       }
       
-      if (!currentData.surat_kuasa?.trim()) {
+      if (!data.company.surat_kuasa?.trim()) {
         documentsErrors.push('Surat Kuasa cannot be empty');
       }
 
@@ -696,14 +697,14 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
           bank_account: data.personal.bank_account,
           bank_account_name: data.personal.bank_account_name,
           bank_name: data.personal.bank_name,
-          bank_name_id: parseInt(data.personal.bank_name_id),
-          province_id: parseInt(data.personal.province_id),
+          bank_name_id: data.personal.bank_name_id ? parseInt(data.personal.bank_name_id) : 0,
+          province_id: data.personal.province_id ? parseInt(data.personal.province_id) : 0,
           province_name: data.personal.province_name,
-          city_id: parseInt(data.personal.city_id),
+          city_id: data.personal.city_id ? parseInt(data.personal.city_id) : 0,
           city_name: data.personal.city_name,
-          district_id: parseInt(data.personal.district_id),
+          district_id: data.personal.district_id ? parseInt(data.personal.district_id) : 0,
           district_name: data.personal.district_name,
-          subdistrict_id: parseInt(data.personal.subdistrict_id),
+          subdistrict_id: data.personal.subdistrict_id ? parseInt(data.personal.subdistrict_id) : 0,
           subdistrict_name: data.personal.subdistrict_name,
           address: data.personal.address,
           merchant_id: parseInt(id as string)
@@ -745,13 +746,13 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
           finance_staff_email: data.pic.finance_email,
           finance_staff_phone: data.pic.finance_phone,
           nama_lengkap_komisaris: data.company.nama_lengkap,
-          nomor_nik_komisaris: data.company.nik,
-          nomor_nib_tdp_siup: data.company.nomor_nib_tdp_siup,
+          nomor_nik_komisaris: data.company.nomor_ktp,
+          nomor_nib_tdp_siup: data.company.nib_number,
           nomor_npwp_perusahaan: data.company.npwp_perusahaan,
           akta_pendirian: data.company.akta_pendirian,
           nib_perusahaan: data.company.nib_perusahaan,
-          identitas_pribadi_komisaris_direksi: data.company.identitas_pribadi_komisaris_direksi,
-          npwp_komisaris_direksi: data.company.npwp_komisaris_direksi,
+          identitas_pribadi_komisaris_direksi: data.company.identitas_komisaris,
+          npwp_komisaris_direksi: data.company.npwp_komisaris,
           surat_izin_operasional: data.company.surat_izin_operasional,
           npwp_perusahaan: data.company.npwp_perusahaan,
           surat_kuasa: data.company.surat_kuasa,
@@ -768,7 +769,7 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
           bank_account: data.company.bank_account,
           bank_account_name: data.company.bank_account_name,
           bank_name: data.company.bank_name,
-          bank_name_id: parseInt(data.company.bank_name_id),
+          bank_name_id: data.company.bank_name_id ? parseInt(data.company.bank_name_id) : 0,
           merchant_id: parseInt(id as string)
         };
 

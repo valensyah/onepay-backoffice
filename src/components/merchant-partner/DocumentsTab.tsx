@@ -8,7 +8,7 @@ interface DocumentsTabProps {
   merchantData: any;
   data?: any;
   setData?: (data: any) => void;
-  uploadFile?: (file: any, setLoading: (loading: boolean) => void, notSecure?: boolean) => Promise<string>;
+  uploadFile?: (file: any, setLoading: (loading: boolean) => void, notSecure?: boolean) => Promise<string | undefined>;
 }
 
 export function DocumentsTab({

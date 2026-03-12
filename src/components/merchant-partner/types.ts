@@ -128,5 +128,5 @@ export interface MerchantPartnerTabProps {
   setEntityType: (type: string) => void;
   isApproved: boolean;
   merchantData: any;
-  uploadFile?: (file: any, setLoading: (loading: boolean) => void, notSecure?: boolean) => Promise<string>;
+  uploadFile?: (file: any, setLoading: (loading: boolean) => void, notSecure?: boolean) => Promise<string | undefined>;
 }
