@@ -74,7 +74,7 @@ export default function (props: WithPartnerPageProps) {
                 <ShadowContainer p={'20px'}>
                     <Flex direction="column" gap={'20px'} w="100%">
                         <Flex align="center" gap={'10px'}>
-                            <Image src='/icons/icon-dashboard-merchant.svg' w='16px' h='16px' alt='icon' />
+                            <Image src='/icons/layout-grid.svg' w='10px' h='10px' alt='icon' />
                             <Text color="#6B7280" fontSize="16px" fontWeight="600">Total Merchant</Text>
                             <Text color="#2394E5" fontSize="20px" fontWeight="bold">
                                 {numberFormatter.format(summary.basic + summary.verified + summary.inactive + (summary.waiting_for_approval || 0))}
@@ -113,9 +113,9 @@ export default function (props: WithPartnerPageProps) {
                 </ShadowContainer>
                 <ShadowContainer p={'0px'}>
                     <Tabs w={'100%'}>
-                        <TabList>
-                            <Tab>Basic</Tab>
-                            <Tab>Verified</Tab>
+                        <TabList borderBottom="none">
+                            <Tab py={3} px={5} _selected={{ color: '#2394E5', borderColor: '#2394E5' }}>Basic</Tab>
+                            <Tab py={3} px={5} _selected={{ color: '#2394E5', borderColor: '#2394E5' }}>Verified</Tab>
                         </TabList>
                         <TabPanels>
                             <TabPanel>

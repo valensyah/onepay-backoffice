@@ -183,7 +183,7 @@ export function MerchantTable (props: MerchantTableProps) {
                                 }
 
                                 return (
-                                    <Badge colorScheme={colorScheme} borderRadius="full" px={2}>
+                                    <Badge colorScheme={colorScheme} borderRadius="full" px={2} py={1}>
                                         {displayStatus}
                                     </Badge>
                                 );
@@ -216,7 +216,7 @@ export function MerchantTable (props: MerchantTableProps) {
                         renderValue: (row: Merchant) => {
                             return (
                                 <Flex>
-                                    <a href={`#`}>
+                                    <a href={`/main/merchant-partner/${row.id}`} style={{ color: '#2394E5', fontWeight: 'bold' }}>
                                         {props.onlyBasic ? 'Upgrade Merchant' : 'View'}
                                     </a>
                                 </Flex>
