@@ -31,34 +31,33 @@ export interface CompanyData {
   akta_pendirian: string;
   surat_izin_operasional: string;
   nib_perusahaan: string;
-  nib_number: string;
+  nomor_nib_tdp_siup: string;
   npwp_perusahaan: string;
   npwp_company: string;
   surat_kuasa: string;
   akta_perubahan: string;
-  identitas_komisaris: string;
-  npwp_komisaris: string;
+  identitas_pribadi_komisaris_direksi: string;
+  npwp_komisaris_direksi: string;
   nama_komisaris: string;
   ktp_komisaris: string;
   nama_lengkap: string;
-  nomor_ktp: string;
+  nik: string;
   foto_selfie_ktp: string;
   foto_ktp: string;
   akta_pendirian_pdf: string;
-  nomor_pokok_wajib_pajak: string;
-  npwp: string;
+  nomor_npwp_perusahaan: string;
 }
 
 export interface PICData {
-  business_name: string;
-  business_email: string;
-  business_phone: string;
-  technical_name: string;
-  technical_email: string;
-  technical_phone: string;
-  finance_name: string;
-  finance_email: string;
-  finance_phone: string;
+  business_staff_name: string;
+  business_staff_email: string;
+  business_staff_phone: string;
+  technical_staff_name: string;
+  technical_staff_email: string;
+  technical_staff_phone: string;
+  finance_staff_name: string;
+  finance_staff_email: string;
+  finance_staff_phone: string;
   // Bank account fields (synced with company data)
   bank_account?: string;
   bank_account_name?: string;
