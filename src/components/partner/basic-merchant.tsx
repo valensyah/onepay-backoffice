@@ -27,10 +27,9 @@ export function BasicMerchant(props: BasicMerchantProps) {
                                     <Text fontSize={'14px'} fontWeight={'medium'} color={'#28293D'}>{item.name}</Text>
                                     <Text fontSize={'14px'} color={'#28293D'}>{item.email}</Text>
                                 </Flex>
-                                <AButton onClick={() => {window.location.href = `/main/merchant-partner/${item.id}`}} bg={'#2394E5'} color={'white'} rounded={'full'} fontSize={'14px'}>Upgrade Merchant</AButton>
-                                {/* <Link href="/main/merchant-partner/upgrade" _hover={{ border: '0px' }} bg={'#FFFF'} w={'fit'} rounded={'full'} p={'16px 24px'} fontSize={'14px'} color={'#2394E5'}>
+                                <Link href={`/main/merchant-partner/${item.id}`} _hover={{ border: '0px', bg: '#FFFF', outline: '#2394E5 solid 1px', color: '#2394E5' }} bg={'#2394E5'} color={'white'} rounded={'full'} fontSize={'14px'} p={'8px 16px'}>
                                     Upgrade Merchant
-                                </Link> */}
+                                </Link>
                             </Flex>
                         }) : props.data === null || props.data.length === 0 && <Flex w={'full'} h={'250px'} justify={'center'} align={'center'}>
                             <Text fontSize={'20px'} color={'#7E8587'}>No merchants have been registered yet</Text>
