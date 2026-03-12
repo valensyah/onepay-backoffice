@@ -37,11 +37,11 @@ export default function (props: WithPartnerPageProps) {
     
     const getMerchantProfit = async () => {
         try {
-            for (let i = 1; i < 5; i++) {
+            for (let i = 0; i <= 3; i++) {
                 const MerchantProfit = (await axios.get('/merchant-partner-profit', {
                     params: {
-                        start_date: moment().subtract(i, 'months').startOf("month").toDate(),
-                        end_date: moment().subtract(i, 'months').endOf("month").toDate()
+                        start_date: moment().subtract(i, 'months').startOf("month").format('YYYY-MM-DD'),
+                        end_date: moment().subtract(i, 'months').endOf("month").format('YYYY-MM-DD')
                     }
                 })).data;
                 setMerchantProfit(prev => {
