@@ -20,7 +20,7 @@ const float = keyframes`
   100% { transform: translateY(0px); }
 `;
 
-const cookieName = process.env.NEXT_PUBLIC_COOKIES_NAME ?? 'kue-onepay-backoffice';
+const cookieName = process.env.COOKIES_NAME ?? 'kue-onepay-backoffice';
 
 function getClientCookie(name: string): string | undefined {
   if (typeof document === 'undefined') return undefined;
