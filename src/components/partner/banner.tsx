@@ -1,4 +1,4 @@
-import { Flex, Image, Text, SkeletonText, Skeleton } from "@chakra-ui/react";
+import { Flex, Image, Text, SkeletonText, Skeleton, Link } from "@chakra-ui/react";
 import { AButton } from "../button/AButton";
 
 interface BannerPartnerProps {
@@ -43,7 +43,7 @@ export function BannerPartner(props: BannerPartnerProps) {
                         <Skeleton isLoaded={props.isLoaded} w={'60%'} h={!props.isLoaded ? '32px' : 'auto'} rounded={'base'}>
                             <Flex direction={'column'} gap={'0'}>
                                 <Text fontSize={'32px'} fontWeight={'medium'} lineHeight={1.2} color={'white'}>Welcome, {props.name || 'John Doe'}</Text>
-                                <Text fontSize={'20px'} fontWeight={'semibold'} color={'white'}>{ props.partner_type || 'Aggregator' }</Text>
+                                <Text fontSize={'20px'} fontWeight={'semibold'} color={'white'}>{ props.partner_type?.replace('_', ' ') || 'Aggregator' }</Text>
                             </Flex>
                         </Skeleton>
                         <SkeletonText isLoaded={props.isLoaded} h={!props.isLoaded ? 'full' : 'auto'} rounded={'base'}>
@@ -51,9 +51,9 @@ export function BannerPartner(props: BannerPartnerProps) {
                         </SkeletonText>
                     </Flex>
                     <Skeleton isLoaded={props.isLoaded} w={'20%'} h={!props.isLoaded ? '32px' : 'auto'} rounded={'base'}>
-                        <AButton bg={'#FFFF'} rounded={'full'} p={'16px 24px'} fontSize={'14px'} color={'#2394E5'}>
+                        <Link href="/main/merchant-partner/create" _hover={{ border: '0px' }} bg={'#FFFF'} w={'fit'} rounded={'full'} p={'16px 24px'} fontSize={'14px'} color={'#2394E5'}>
                             Create Merchant
-                        </AButton>
+                        </Link>
                     </Skeleton>
                 </Flex>
         </Flex>
