@@ -16,12 +16,14 @@ export default function (props: WithPartnerPageProps) {
     const [loading_download, setLoadingDownload] = useState<boolean>(false);
 
     interface SummaryMerchant {
+        total: number
         verified: number
         basic: number
         inactive: number
         waiting_for_approval?: number
     }
     const [summary, setSummary] = useState<SummaryMerchant>({
+        total: 0,
         verified: 0,
         basic: 0,
         inactive: 0,
@@ -77,7 +79,7 @@ export default function (props: WithPartnerPageProps) {
                             <Image src='/icons/layout-grid.svg' w='10px' h='10px' alt='icon' />
                             <Text color="#6B7280" fontSize="16px" fontWeight="600">Total Merchant</Text>
                             <Text color="#2394E5" fontSize="20px" fontWeight="bold">
-                                {numberFormatter.format(summary.basic + summary.verified + summary.inactive + (summary.waiting_for_approval || 0))}
+                                {numberFormatter.format(summary.total)}
                             </Text>
                         </Flex>
                         <Flex align="center" justify="space-between" w="100%" flex={1}>
