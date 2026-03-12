@@ -46,7 +46,7 @@ export default function (props: WithPartnerPageProps) {
                 })).data;
                 setMerchantProfit(prev => {
                     const updated = [...prev];
-                    updated[i - 1] = MerchantProfit;
+                    updated[i] = MerchantProfit;
                     return updated;
                 });
             }
