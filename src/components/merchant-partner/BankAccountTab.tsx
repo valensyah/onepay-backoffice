@@ -38,7 +38,7 @@ export function BankAccountTab({
   useEffect(() => {
     const fetchBankData = async () => {
       try {
-        const response = await axios.get('/multi-biller/channel', {
+        const response = await axios.get('/kyc/withdraw-list', {
           params: {
             group: Type.WITHDRAW
           },

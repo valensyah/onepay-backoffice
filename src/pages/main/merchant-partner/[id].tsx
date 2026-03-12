@@ -215,11 +215,12 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
         transaction_size_monthly_id: detail?.transaction_size_monthly?.id || detail?.transaction_size_monthly_id || null,
         pic_role_id: detail?.pic_role?.id || detail?.pic_role_id || null
       };
+      console.log('Mapped entity IDs:', responseMerchantData.name);
 
       if (detail) {
         // Prepare common fields for both business types
         const commonData = {
-          business_name: detail.business_name || '',
+          business_name: responseMerchantData.name || '',
           website: detail.website || '',
           role: detail.role || '',
           pic_phone_number: detail.pic_phone_number || '',
@@ -291,7 +292,7 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
             },
             pic: {
               ...prevData.pic,
-              business_name: picData.business_name || '',
+              business_name: responseMerchantData.name || '',
               business_email: picData.business_email || '',
               business_phone: picData.business_phone || '',
               technical_name: picData.technical_name || '',
@@ -336,7 +337,7 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
             },
             pic: {
               ...prevData.pic,
-              business_name: picData.business_name || '',
+              business_name: responseMerchantData.name || '',
               business_email: picData.business_email || '',
               business_phone: picData.business_phone || '',
               technical_name: picData.technical_name || '',
@@ -353,6 +354,19 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
             }
           }));
         }
+      } else {
+        // If no detail data, still set basic merchant data
+        setData(prevData => ({
+          ...prevData,
+          company: {
+            ...prevData.company,
+            business_name: responseMerchantData.name || '',
+          },
+          personal: {
+            ...prevData.personal,
+            business_name: responseMerchantData.name || '',
+          },
+        }));
       }
     } catch (error) {
       console.error('Error fetching merchant data:', error);
