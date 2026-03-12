@@ -101,13 +101,6 @@ export default function (props: WithPartnerPageProps) {
                                     {numberFormatter.format(summary.verified)}
                                 </Text>
                             </Flex>
-                            <Box w="1px" h="40px" bg="#E5E7EB" />
-                            <Flex direction="column" align="center" flex={1}>
-                                <Text color="#9CA3AF" fontSize="14px">Inactive</Text>
-                                <Text color="#374151" fontSize="20px" fontWeight="bold" mt={"8px"}>
-                                    {numberFormatter.format(summary.inactive)}
-                                </Text>
-                            </Flex>
                         </Flex>
                     </Flex>
                 </ShadowContainer>
