@@ -148,6 +148,7 @@ export default function (props: WithPartnerPageProps) {
                             type: 'text',
                             error: errors['pic_name'],
                             value: merchant.pic_name,
+                            isRequired: true,
                             onChange(pic_name: string) {
                                 setMerchant({
                                     ...merchant,
@@ -162,6 +163,7 @@ export default function (props: WithPartnerPageProps) {
                             type: 'text',
                             error: errors['business_name'],
                             value: merchant.business_name,
+                            isRequired: true,
                             onChange(business_name: string) {
                                 setMerchant({
                                     ...merchant,
@@ -176,6 +178,7 @@ export default function (props: WithPartnerPageProps) {
                             type: 'text',
                             error: errors['pic_email'],
                             value: merchant.pic_email,
+                            isRequired: true,
                             onChange(pic_email: string) {
                                 setMerchant({
                                     ...merchant,
@@ -190,6 +193,7 @@ export default function (props: WithPartnerPageProps) {
                             type: 'password',
                             error: errors['password'],
                             value: merchant.password,
+                            isRequired: true,
                             onChange(password: string) {
                                 setMerchant({
                                     ...merchant,
@@ -204,6 +208,7 @@ export default function (props: WithPartnerPageProps) {
                             type: 'password',
                             error: errors['confirm_password'],
                             value: confirmPassword,
+                            isRequired: true,
                             onChange(password: string) {
                                 setConfirmPassword(password);
                             }
