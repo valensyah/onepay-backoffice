@@ -38,12 +38,6 @@ export function TotalMerchant(props: TotalMerchantProps) {
                         <Text fontSize={'22px'} fontWeight={'semibold'} color={'#555770'}>{props.data?.verified || 0}</Text>
                     </Flex>
                 </Skeleton>
-                <Skeleton isLoaded={props.data} h={!props.data ? '18px' : 'auto'} w={'full'}>
-                    <Flex justify={'space-between'} align={'center'}>
-                        <Text fontSize={'15px'} color={'#7E8587'}>Inactive</Text>
-                        <Text fontSize={'22px'} fontWeight={'semibold'} color={'#555770'}>{props.data?.inactive || 0}</Text>
-                    </Flex>
-                </Skeleton>
             </Flex>
         </Card>
     )

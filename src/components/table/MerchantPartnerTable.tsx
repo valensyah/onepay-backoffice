@@ -103,6 +103,7 @@ export function MerchantTable (props: MerchantTableProps) {
                         setSearchQuery(query);
                     }}
                     disabledDateFilter={true}
+                    placeholder="Search Business, email"
                 />
                 <Flex>
                     <Select
@@ -136,9 +137,9 @@ export function MerchantTable (props: MerchantTableProps) {
                             value={blockedFilter}
                             onChange={(e) => setBlockedFilter(e.target.value)}
                         >
-                            <option value="">All Blocked</option>
-                            <option value="true">Blocked</option>
-                            <option value="false">Not Blocked</option>
+                            <option value="">All Status Blocked</option>
+                            <option value="true">True</option>
+                            <option value="false">False</option>
                         </Select>
                     </Flex>
                 )}
@@ -183,7 +184,7 @@ export function MerchantTable (props: MerchantTableProps) {
                                 }
 
                                 return (
-                                    <Badge colorScheme={colorScheme} borderRadius="full" px={2}>
+                                    <Badge colorScheme={colorScheme} borderRadius="full" px={3} py={1}>
                                         {displayStatus}
                                     </Badge>
                                 );
@@ -211,12 +212,20 @@ export function MerchantTable (props: MerchantTableProps) {
                             return moment(row.submit_date).format('DD MMMM YYYY, HH:mm');
                         }
                     },
+                    ...(props.onlyBasic ?[]: [
+                        {
+                        label: 'Approved Date', key: 'approved_date',
+                        renderValue: (row: Merchant) => {
+                            if (!row.approved_date) return '-';
+                            return moment(row.approved_date).format('DD MMMM YYYY, HH:mm');
+                        }
+                    }]),
                     {
                         label: 'Action', key: 'action',
                         renderValue: (row: Merchant) => {
                             return (
                                 <Flex>
-                                    <a href={`#`}>
+                                    <a href={`/main/merchant-partner/${row.id}`} style={{ color: '#2394E5', fontWeight: 'bold' }}>
                                         {props.onlyBasic ? 'Upgrade Merchant' : 'View'}
                                     </a>
                                 </Flex>
