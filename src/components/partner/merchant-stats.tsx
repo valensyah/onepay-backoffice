@@ -25,7 +25,7 @@ export function MerchantStats(props: MerchantStatsProps) {
                             ) : (
                                 <Card p={'12px 16px'} bg={ i === 0 ? '#F5F4F5' : "#FFFF"}>
                                     <Text fontSize={'16px'} color={'#2394E5'}>{ item.month_name }</Text>
-                                    <Text fontSize={'20px'} fontWeight={'semibold'} color={'#2394E5'}>{ currencyFormatter.format(item.profit_AGGREGATOR || 0) }</Text>
+                                    <Text fontSize={'20px'} fontWeight={'semibold'} color={'#2394E5'}>{ currencyFormatter.format(item[`profit_${props.partner_type}`] || 0) }</Text>
                                 </Card>
                             )
                         })
