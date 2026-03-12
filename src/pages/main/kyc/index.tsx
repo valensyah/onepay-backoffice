@@ -323,9 +323,9 @@ export default function (props: WithAdminPageProps) {
                       label: 'Submit Date',
                       key: 'submit_date',
                       renderValue(merchant: Merchant) {
-                        return moment(merchant.updated_at).format(
+                        return merchant.submit_date ? moment(merchant.submit_date).format(
                           'YYYY-MM-DD HH:mm',
-                        );
+                        ) : "-";
                       },
                     },
                     {
