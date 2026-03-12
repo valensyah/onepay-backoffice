@@ -46,6 +46,7 @@ export function EditEmailModal({
         try {
             await axios.put(`/merchant-email/${merchantId}`, {
                 email: email,
+                email_old: currentEmail,
             })
             toast({
                 status: 'success',
