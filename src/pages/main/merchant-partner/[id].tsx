@@ -666,6 +666,9 @@ export default function MerchantPartnerForm(props: WithPartnerPageProps) {
   const handleSubmit = async () => {
     if (!validateAllTabs()) {
       return;
+    } else {
+      //remove validataion 
+      setValidationErrors([]);
     }
     
     setLoading(true);
